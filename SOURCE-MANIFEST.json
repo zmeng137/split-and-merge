@@ -2,7 +2,7 @@
   "schema": "sam.source-freeze-manifest.v1",
   "revision": "refactor-test-baseline",
   "date": "2026-12-01",
-  "parent_commit": "5d7e7234f9ed067f4cd9a459ad9a742aae334d4d",
+  "parent_commit": "af8c8e274b5834a9c82c57fc885ff53402f896c7",
   "scope": "LOCAL_SOURCE",
   "hash_algorithm": "SHA256",
   "self_excluded": "SOURCE-MANIFEST.json",
@@ -9703,8 +9703,68 @@
     },
     {
       "path": "tools/check.py",
-      "bytes": 8731,
-      "sha256": "de70a1079c172907c1738d2b504cc636276cdf0c7186fe1446a2687c8e66ea9a"
+      "bytes": 9745,
+      "sha256": "d313fc08c3fce7062c413a864b09389de71dac33603f5ad6ef0e00d28d8e1bbb"
+    },
+    {
+      "path": "tools/e2e.py",
+      "bytes": 11684,
+      "sha256": "73ce3ff918925edda55b828d634078d33c30d3d45dcb515bf17a539e1463cdd2"
+    },
+    {
+      "path": "tools/golden/e2e/bench-circuit-21.json",
+      "bytes": 1010,
+      "sha256": "7514a3e8507cf2b7e85b7e7955e2b79e77b934532f539bdf228cf68b24338b79"
+    },
+    {
+      "path": "tools/golden/e2e/bench-torus-5x5.json",
+      "bytes": 332,
+      "sha256": "f3c374a9886dc25f275cfa82b6afef2d68f0ad25463a5ba448cabb71c1a9b6a8"
+    },
+    {
+      "path": "tools/golden/e2e/benchmark-baseline.json",
+      "bytes": 82,
+      "sha256": "a3547ac940dfaca9bc66d4a4f1275eae99528c4b82fb60a952d46e3222cc9570"
+    },
+    {
+      "path": "tools/golden/e2e/circuit-parallel-chi4.json",
+      "bytes": 1006,
+      "sha256": "a24bebecfb65508bff5649581f4c538b88a242c1645993d8511aa3cbb263e50b"
+    },
+    {
+      "path": "tools/golden/e2e/circuit-parallel-exact.json",
+      "bytes": 1008,
+      "sha256": "ec6c0b9c3d5fec9a3b6d9c12f8c271df1c60da6cc82b676aedda7f618d62645b"
+    },
+    {
+      "path": "tools/golden/e2e/circuit-serial-chi4.json",
+      "bytes": 1013,
+      "sha256": "ffb6e4ececab13835192d7720a0863c0261a719fd7f1a4b1893c772a148efc10"
+    },
+    {
+      "path": "tools/golden/e2e/circuit-serial-exact.json",
+      "bytes": 1015,
+      "sha256": "0863f760cc7642ded8b38e0ca44656be19746b80717f98b2ac02fed4797f64c2"
+    },
+    {
+      "path": "tools/golden/e2e/expected.json",
+      "bytes": 29926,
+      "sha256": "2fd1757ae8e0a45eb343d439f37c14944710453f31e388da56d424df2476bf18"
+    },
+    {
+      "path": "tools/golden/e2e/measure-circuit-9site.json",
+      "bytes": 4828,
+      "sha256": "815f5e9d1b2da750d637abe96195dc52f22de311d200a570216de9114491a145"
+    },
+    {
+      "path": "tools/golden/e2e/torus-3x3.json",
+      "bytes": 370,
+      "sha256": "3a0d1c33be0d5caac14508bc7169280d50dc425ba7ead18e7566bbe614ec9f5f"
+    },
+    {
+      "path": "tools/golden/e2e/torus-4x3-auto.json",
+      "bytes": 331,
+      "sha256": "f6b33415be7a1b7a0ed9a1ee31e69d983ab2948963cbb458120b512e5aedf34d"
     },
     {
       "path": "tools/golden/sam-resources.chi1024.json",
@@ -9765,6 +9825,11 @@
       "path": "tools/golden/zn-resource-plan.example.json",
       "bytes": 3577,
       "sha256": "152806d7334cbaf5492bf81a23e30bb2108039007cc7f481b0650b57aa66f461"
+    },
+    {
+      "path": "tools/reference/torus_exact.py",
+      "bytes": 2748,
+      "sha256": "f7af698571a60916b285bfcc8920cf972e14363b1cd817ae3525955f8a227ed1"
     },
     {
       "path": "tools/source_reachability.py",

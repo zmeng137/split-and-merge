@@ -4,8 +4,10 @@
 Tiers
   portable  No MPI/ScaLAPACK needed: manifest, Python unit tests, standalone
             C++ controls and golden outputs of the deterministic planners.
-  native    Needs mpicxx, ScaLAPACK and OpenBLAS: the CI production builds and
-            the x86 install qualification (dense-reference numerical checks).
+  native    Needs mpicxx, ScaLAPACK and OpenBLAS: the CI production builds, the
+            x86 install qualification (dense-reference numerical checks) and
+            tools/e2e.py (end-to-end runs vs exact references, golden scientific
+            outputs and benchmark timings).
 
 Golden outputs pin planner results so that refactoring cannot silently change
 them. Regenerate only for an intended behaviour change:
@@ -139,11 +141,15 @@ CI_PRODUCT_FLAGS = (
     '-Wall -Wextra -Wpedantic -Werror -fopenmp')
 
 
+def head():
+    return run('git', 'rev-parse', 'HEAD').strip()
+
+
 def native_circuit_build():
     jobs = str(os.cpu_count() or 2)
     run('make', '-C', CIRCUIT, '-f', 'Makefile', '-f', 'sam_lingsheng/validation/site.mk',
         '-f', 'sam_lingsheng/validation/telemetry.mk', '-j' + jobs,
-        'sam-lingsheng-validation-binaries', 'SAM_LINGSHENG_SOURCE_COMMIT=check',
+        'sam-lingsheng-validation-binaries', f'SAM_LINGSHENG_SOURCE_COMMIT={head()}',
         f'SAM_LINGSHENG_PRODUCT_FLAGS={CI_PRODUCT_FLAGS}',
         'SAM_PRODUCT_LOCAL_MATH_LDLIBS=-llapacke -lopenblas',
         'SAM_GENERIC_MPI_PRODUCT_LDLIBS=-lscalapack-openmpi -lopenblas')
@@ -157,7 +163,7 @@ def native_measurement_build():
 
 def native_x86_build_and_qualify():
     run('sh', 'build_x86.sh', env={'SAM_X86_BUILD_JOBS': str(os.cpu_count() or 2),
-                                   'SAM_X86_SOURCE_COMMIT': 'check'})
+                                   'SAM_X86_SOURCE_COMMIT': head()})
     with tempfile.TemporaryDirectory(prefix='sam-x86-install-') as prefix:
         return run(*PY, '-m', 'sam_x86.install',
                    '--circuit', 'build/x86-circuit-source/sam.out',
@@ -171,10 +177,28 @@ NATIVE = [
     ('production circuit build (CI flags)', native_circuit_build),
     ('standalone measurement build', native_measurement_build),
     ('x86 build + install qualification', native_x86_build_and_qualify),
+    ('end-to-end correctness, golden outputs and benchmarks',
+     lambda: run(*PY, 'tools/e2e.py')),
 ]
 
 
+def use_dependency_prefix():
+    """Expose a user-space MPI/OpenBLAS/ScaLAPACK prefix when none is installed."""
+    prefix = Path(os.environ.get('SAM_DEPS', Path.home() / '.cache' / 'sam-deps'))
+    if shutil.which('mpicxx') or not (prefix / 'bin' / 'mpicxx').exists():
+        return
+    def prepend(name, value):
+        os.environ[name] = value + (os.pathsep + os.environ[name] if os.environ.get(name) else '')
+    prepend('PATH', str(prefix / 'bin'))
+    for name in ('LD_LIBRARY_PATH', 'LIBRARY_PATH'):
+        prepend(name, str(prefix / 'lib'))
+    prepend('CPATH', str(prefix / 'include'))
+    if (prefix / 'python').is_dir():
+        prepend('PYTHONPATH', str(prefix / 'python'))
+
+
 def main():
+    use_dependency_prefix()
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--tier', choices=('portable', 'native', 'all'), default='all')
