@@ -2,7 +2,7 @@
   "schema": "sam.source-freeze-manifest.v1",
   "revision": "refactor-test-baseline",
   "date": "2026-12-01",
-  "parent_commit": "d5a4dc79e350bd6aec7dfbeffc6c30b6e0e922d7",
+  "parent_commit": "1ff1cee4e83860287b5d7a7ba095689e8aad99ac",
   "scope": "LOCAL_SOURCE",
   "hash_algorithm": "SHA256",
   "self_excluded": "SOURCE-MANIFEST.json",
@@ -1865,6 +1865,11 @@
       "path": ".gitignore",
       "bytes": 578,
       "sha256": "850e20483c130de8a87e4f12865357ef2139bf18dbc372f8e80973c813999eff"
+    },
+    {
+      "path": "CLAUDE.md",
+      "bytes": 2783,
+      "sha256": "32987e0eaca7d4c10832620737fb1baa9b7e748769f59bea0f15fea50874875e"
     },
     {
       "path": "CURRENT.json",
