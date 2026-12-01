@@ -1,13 +1,13 @@
-# SAM 串行增量 QR 资源配置
+# SAM Serial Incremental QR Resource Configuration
 
-入口是 `circuit/tools/sam_resources.py`。脚本只接受 `serial_incremental_qr`，生成配置和原生资源计划，不提交作业。无输入文件时默认串行；提供 job 时必须明确采用串行模式。并行 job 会在创建输出或调用原生程序前被拒绝，即使同时传入 `--mode serial` 也不会被转换。
+The entry point is `circuit/tools/sam_resources.py`. The script only accepts `serial_incremental_qr`; it generates configuration and a native resource plan and does not submit jobs. With no input file it defaults to serial; when a job is provided it must explicitly use serial mode. A parallel job is rejected before any output is created or the native program is called, and is not converted even if `--mode serial` is passed as well.
 
 ```bash
 python3 circuit/tools/sam_resources.py --chi 128
 python3 circuit/tools/sam_resources.py --mode serial --core-dimension 8192
 ```
 
-使用当前集群二进制生成完整计划时，先加载站点环境，然后提供原始 job 和 deployment：
+To generate a full plan with the current cluster binary, first load the site environment, then provide the original job and deployment:
 
 ```bash
 source /home/share/zhoujingren/hpc_env.sh
@@ -17,37 +17,37 @@ python3 circuit/tools/sam_resources.py \
   --output new-run
 ```
 
-输出目录必须尚不存在。主要产物：
+The output directory must not already exist. Main products:
 
-- `job.json`、`deployment.json`：独立输出和 checkpoint 路径，明确的核心配置。
-- `science-plan.json`：先按科学算例计算矩阵上界，以 `max(min(m,n))` 判断 QR/LQ 后的 SVD 核心规模。
-- `plan.json`、`resources.json`：原生规划器计算的整作业节点数、MPI 数和各 rank 峰值内存。
-- `configuration.json`：完整测量来源、候选、适用范围和规划状态。
-- `environment.sh`：站点环境加载后使用的线程、单 MPI SVD 后端和 KML HBM 配置。
+- `job.json`, `deployment.json`: separate output and checkpoint paths, explicit core configuration.
+- `science-plan.json`: first computes matrix upper bounds from the scientific case, using `max(min(m,n))` to determine the SVD core size after QR/LQ.
+- `plan.json`, `resources.json`: whole-job node count, MPI count and per-rank peak memory computed by the native planner.
+- `configuration.json`: full measurement sources, candidates, scope and planning status.
+- `environment.sh`: threads, single-MPI SVD backend and KML HBM configuration used after loading the site environment.
 
-单 MPI 指 SVD 核心。张量、QR/LQ、重排和通信仍可使用多个 MPI。参考算例的推荐配置为：
+Single MPI refers to the SVD core. Tensors, QR/LQ, reordering and communication can still use multiple MPI processes. Recommended configurations for the reference case:
 
-| 规模 | χ | 代表 SVD 核心 | SVD MPI × 线程 | 整作业节点 / MPI |
+| Scale | χ | Representative SVD core | SVD MPI × threads | Whole-job nodes / MPI |
 |---|---:|---:|---:|---:|
-| 小 | 128 | 4096² | 1 × 16 | 4 / 32 |
-| 中 | 256 | 8192² | 16 × 16 | 8 / 64 |
-| 大 | 512 | 16384² | 32 × 16 | 16 / 128 |
+| Small | 128 | 4096² | 1 × 16 | 4 / 32 |
+| Medium | 256 | 8192² | 16 × 16 | 8 / 64 |
+| Large | 512 | 16384² | 32 × 16 | 16 / 128 |
 
-这三档仅用于串行增量 QR。表中的整作业资源仅对应原 Sycamore53 电路、P=[5,2,5]、Q=[4,2,2,4]；其他输入由原生规划器重新计算。
+These three tiers are only for serial incremental QR. The whole-job resources in the table correspond only to the original Sycamore53 circuit, P=[5,2,5], Q=[4,2,2,4]; other inputs are recomputed by the native planner.
 
-## 选择规则及证据
+## Selection rule and evidence
 
-按完整物理层 5 的 wall time 选择，前四层准备与末尾 closing record 不计入目标时间。每个候选只测一次；资源增加后提速达到 10% 才采用较大配置。此规则选择本轮候选中的近似配置。
+Selection is by wall time of the full physical layer 5; the first four layers of preparation and the final closing record are not counted in the target time. Each candidate was measured only once; a larger configuration is adopted only if the added resources give at least a 10% speedup. This rule selects an approximate configuration among this round's candidates.
 
-三组串行资源比较直接复用原冻结版本的六次测量，每个候选一次。目录中明确标记为 `reused_historical_measurement`；它们不作为当前 PR head 的新计时。具体二进制哈希、作业号及两档候选保存在 `sam_resources_catalog.json`。
+The three serial resource comparisons directly reuse six measurements of the original frozen version, one per candidate. They are explicitly marked `reused_historical_measurement` in the catalog; they are not new timings of the current PR head. Exact binary hashes, job IDs and the two-tier candidates are saved in `sam_resources_catalog.json`.
 
-中间规模采用向上邻档；超过 χ512 或核心维度 16384 时，使用下述大 χ 候选搜索。`--allow-unmeasured` 保留为兼容参数，不再意味着固定回退到 32 MPI。
+Intermediate sizes use the next tier up; above χ512 or core dimension 16384, the large-χ candidate search below is used. `--allow-unmeasured` is kept as a compatibility argument and no longer means a fixed fallback to 32 MPI.
 
-`PLANNED_AWAITING_ALLOCATION_ADMISSION` 只表示规划通过。计算前仍须按项目约定核对实际整节点独占 allocation、CPU/NUMA 绑定、通信、各节点可用内存及 scheduler/cgroup 限制，并在 qualification 后再次检查。
+`PLANNED_AWAITING_ALLOCATION_ADMISSION` only means planning passed. Before computation, the actual whole-node exclusive allocation, CPU/NUMA binding, communication, available memory per node and scheduler/cgroup limits must still be checked per project conventions, and checked again after qualification.
 
-## 大于 χ512 的规划
+## Planning above χ512
 
-大 χ 需要完整 job/deployment，脚本才会给出内存可行的估计配置：
+Large χ requires a full job/deployment before the script gives a memory-feasible estimated configuration:
 
 ```bash
 source /home/share/zhoujingren/hpc_env.sh
@@ -57,29 +57,29 @@ python3 circuit/tools/sam_resources.py \
   --max-nodes 64 --output plan-chi2048
 ```
 
-`--max-nodes` 只显式设置规划上限，不申请节点。省略时保留 deployment 中的上限，不会自动放宽。节点内存、每 rank 内存、工作区、安全余量全部保留。只给 `--chi 2048` 时输出 `CANDIDATES_REQUIRE_INPUT` 和候选清单，不能代替内存验收。
+`--max-nodes` only explicitly sets the planning cap; it does not request nodes. When omitted, the cap in the deployment is kept and is not relaxed automatically. Node memory, per-rank memory, workspace and safety margins are all kept. Giving only `--chi 2048` outputs `CANDIDATES_REQUIRE_INPUT` and a candidate list, which cannot replace memory acceptance.
 
-流程如下：
+The flow is:
 
-1. 原生 `science-plan` 给出当前电路、分块的矩阵上界，以 QR/LQ 后的核心尺寸确定搜索起点，不把 `32*chi` 当作任意输入的实际尺寸。
-2. 枚举最多 12 个候选：若干二次幂 SVD 核心、每节点 8/16/32 MPI，线程采用已知大 χ 起点 16。小核心沿用小档，大核心逐档扩展，避免让每个小任务都占用最大的核心组。
-3. 每个候选只运行 `plan` 和 `verify-plan`。按原生 rank/node 峰值、原节点上限和启动器统一 rank 额度排除不可行方案：预留节点内存 `max(16 GiB, 5%)`，峰值另留 2 GiB/rank。物理可用内存仍须在实际 allocation 后实测。
-4. 仅在可行候选中，用历史 SVD 分项建立的估计分数排序；相对最省资源方案，分数改善达到 10% 才选择更大的配置。记录原生规划器实际使用的各档核心 MPI 数，包含其内存驱动的扩展。
+1. The native `science-plan` gives matrix upper bounds for the current circuit and blocks, and the core size after QR/LQ determines the search starting point; `32*chi` is not taken as the actual size for arbitrary input.
+2. Enumerate at most 12 candidates: several power-of-two SVD cores, 8/16/32 MPI per node, with threads at the known large-χ starting point of 16. Small cores keep the small tiers and large cores expand tier by tier, so that not every small task occupies the largest core group.
+3. Each candidate only runs `plan` and `verify-plan`. Infeasible options are excluded by native rank/node peaks, the original node cap and the launcher's unified per-rank allowance: node memory reserve `max(16 GiB, 5%)`, with an additional 2 GiB/rank on top of the peak. Physically available memory must still be measured after the actual allocation.
+4. Only among feasible candidates, rank by an estimated score built from historical SVD breakdowns; relative to the most resource-frugal option, a larger configuration is selected only if the score improves by at least 10%. The per-tier core MPI counts actually used by the native planner are recorded, including its memory-driven expansion.
 
-历史 χ2048 记录提供 128/256 MPI 核心及 32 MPI/node 的候选种子。历史电路、分块和版本不同，记录只作为候选来源，不把历史层耗时当作当前版本预测值。证据摘要及原始文件哈希位于 `sam_large_history.json`。
+Historical χ2048 records provide candidate seeds of 128/256 MPI cores and 32 MPI/node. The historical circuits, blocks and versions differ; the records serve only as a candidate source, and historical layer times are not taken as predictions for the current version. An evidence summary and original file hashes are in `sam_large_history.json`.
 
-大 χ 的 `svd_stage_score` 是 **SVD 阶段排序分数**，按当前科学计划逐次累加串行 SVD 的估计成本。大核心模型来自 χ512 的两档 SVD 分项，小核心使用 χ128 单 MPI SVD 分项。它没有预测 parent QR/LQ、GEMM、张量路由、初始化或最终输出的时间，不能解释为整层或整作业耗时。大 χ 推荐明确标记 `ESTIMATED_NOT_BENCHMARKED`。
+For large χ, `svd_stage_score` is an **SVD stage ranking score**, accumulating the estimated cost of serial SVDs one by one over the current scientific plan. The large-core model comes from the two-tier SVD breakdown at χ512, and small cores use the χ128 single-MPI SVD breakdown. It does not predict the time of parent QR/LQ, GEMM, tensor routing, initialization or final output, and cannot be interpreted as whole-layer or whole-job time. Large-χ recommendations are explicitly marked `ESTIMATED_NOT_BENCHMARKED`.
 
-主要产物仍为根目录的选中配置和资源计划，另有 `large-search.json` 和 `candidates/` 保存候选、拒绝原因、内存目标及估计模型。大 χ 使用原生按尺寸分档策略，因此单个作业可以有多种 SVD 核心 MPI 数；小核心可使用 `SAM_LOCAL_CORE_SVD=1`，分布式核心仍走 PZGESVD。
+The main products are still the selected configuration and resource plan in the root directory, plus `large-search.json` and `candidates/` saving candidates, rejection reasons, memory targets and the estimation model. Large χ uses the native size-tiered policy, so a single job can have several SVD core MPI counts; small cores can use `SAM_LOCAL_CORE_SVD=1`, while distributed cores still go through PZGESVD.
 
-成功状态为 `PLANNED_ESTIMATE_AWAITING_ALLOCATION_ADMISSION`。若枚举候选在当前预算内均不可行，保存 `NO_FEASIBLE_CONFIGURATION`，不生成可执行的选中 `plan.json`；这只表示本次候选集合没有通过。应检查报告中的节点上限、分块、维度或内存限制，不能直接增加内存额度来绕过拒绝。候选密度和大 χ 性能仍需运行时 qualification/验收。
+The success status is `PLANNED_ESTIMATE_AWAITING_ALLOCATION_ADMISSION`. If none of the enumerated candidates is feasible within the current budget, `NO_FEASIBLE_CONFIGURATION` is saved and no executable selected `plan.json` is generated; this only means this candidate set did not pass. Check the node cap, blocks, dimensions or memory limits in the report; do not simply raise the memory allowance to bypass the rejection. Candidate density and large-χ performance still require runtime qualification/acceptance.
 
-保留的串行参考输入只读验证示例：χ1024 在 32 节点上限内给出 32 节点、256 MPI、16 线程的估计方案，最大 SVD 核心为 64 MPI。χ2048 将规划上限显式设为 64 后为 56 节点/448 MPI、16 线程，最大 SVD 核心为 128 MPI。这些是当前分块和预算下的估计方案，不是新性能测量。χ4096 在本次所试候选中，即使规划上限为 128 节点仍没有方案通过；报告保留原生规划器拒绝原因，不据此认定其他分块或配置也不可行。
+Read-only validation examples on the retained serial reference input: χ1024 within a 32-node cap gives an estimated option of 32 nodes, 256 MPI, 16 threads, with the largest SVD core at 64 MPI. χ2048, with the planning cap explicitly set to 64, gives 56 nodes/448 MPI, 16 threads, with the largest SVD core at 128 MPI. These are estimated options under the current blocks and budget, not new performance measurements. For χ4096, none of the candidates tried this time passed, even with a planning cap of 128 nodes; the report keeps the native planner's rejection reasons, and this is not taken to mean other blocks or configurations are infeasible.
 
-## 后端依赖与验证边界
+## Backend dependencies and validation boundaries
 
-串行小档使用 `SAM_LOCAL_CORE_SVD=1` 显式启用单 MPI LAPACK 后端：经内存账本约束的完整谱 ZGESDD，当前尺寸上限为 8192；多 MPI 核心继续使用 PZGESVD。默认不启用此选项。`fixed-core-v1` 固定子核心配置，周围 owner 的扩展和全部内存检查仍由原生规划器执行。这两项是串行资源脚本所需的后端支持。
+The small serial tiers use `SAM_LOCAL_CORE_SVD=1` to explicitly enable the single-MPI LAPACK backend: full-spectrum ZGESDD constrained by the memory ledger, with a current size cap of 8192; multi-MPI cores keep using PZGESVD. This option is not enabled by default. `fixed-core-v1` fixes the sub-core configuration, while expansion of surrounding owners and all memory checks are still performed by the native planner. These two are the backend support needed by the serial resource script.
 
-本 PR 不包含固定 χ 数值零空间处理。并行版的 MPS 演化、截断和数值回执源码与当前 main 一致。串行规划仍会使用分布式 MPI 后端；这里的“串行”指增量 QR/逐次截断的算法模式。
+This PR does not include fixed-χ numerical null-space handling. The MPS evolution, truncation and numerical receipt sources of the parallel version are identical to the current main. Serial planning still uses the distributed MPI backend; "serial" here refers to the algorithmic mode of incremental QR/successive truncation.
 
-保留的 8 项原生规划/拒绝路径记录来自此前版本，仅作串行规划依据；当前版本另验证配置规则、并行输入拒绝、源码清单和源码组装，完整构建以当前 head 的 Gitea Actions 为准。本次不新增科学作业或性能测量。
+The 8 retained native planning/rejection path records come from an earlier version and serve only as a basis for serial planning; the current version additionally validates the configuration rules, parallel input rejection, source manifest and source assembly; the full build is judged by Gitea Actions on the current head. This round adds no scientific jobs or performance measurements.

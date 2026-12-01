@@ -1,41 +1,41 @@
-# Linux x86 适配与验证记录
+# Linux x86 Adaptation and Validation Record
 
-日期：2026-10-09。适配增加独立的 x86 构建、安装资格验证和 JSON 启动入口；复用现有分布式数值内核，整个任务 R8T1，最多 27 sites，不支持 torus，不使用灵晟 N/R/T 档位。ScaLAPACK/OpenBLAS/MPI 需要另行安装，源码仓库不携带它们的二进制包。
+Date: 2026-10-09. The adaptation adds a separate x86 build, install qualification and JSON launch entry point; it reuses the existing distributed numerical kernels, the whole task is R8T1, at most 27 sites, torus not supported, and Lingsheng N/R/T tiers are not used. ScaLAPACK/OpenBLAS/MPI must be installed separately; the source repository does not carry their binary packages.
 
-## 已运行的目标主机验证
+## Target host validation that was run
 
-Ubuntu 22.04.5，AMD EPYC 9555，GCC 11.4，Open MPI 4.1.2，OpenBLAS 0.3.20，ScaLAPACK 2.1.0 LP64。ScaLAPACK 安装在用户目录；严格编译通过。真实 8-rank、2×4 网格、非整除 tile=3 的独立解析/标量参考检查：PZGEMM 最大相对误差 7.6682e-16，PZGESVD 奇异值相对误差 1.2298e-15，重构相对误差 1.3246e-15。安装资格验证汇总 498 项断言通过，绑定应用及实际加载的动态库哈希。
+Ubuntu 22.04.5, AMD EPYC 9555, GCC 11.4, Open MPI 4.1.2, OpenBLAS 0.3.20, ScaLAPACK 2.1.0 LP64. ScaLAPACK was installed in a user directory; strict compilation passed. Real 8-rank, 2×4 grid, non-divisible tile=3 independent analytic/scalar reference checks: PZGEMM max relative error 7.6682e-16, PZGESVD singular value relative error 1.2298e-15, reconstruction relative error 1.3246e-15. Install qualification summarized 498 passed assertions, binding the application and the hashes of the dynamic libraries actually loaded.
 
-5-site 端到端计算与独立测量完成；273 项固定查询对独立稠密参考，最大绝对误差 3.3306690738754696e-15。两次各 512 个 Born 样本，同种子结果一致。输入、资源和交付包检查共 19 项 Python 测试通过。
+5-site end-to-end computation and standalone measurement completed; 273 fixed queries against an independent dense reference, max absolute error 3.3306690738754696e-15. Two runs of 512 Born samples each gave identical results with the same seed. 19 Python tests covering input, resources and the delivery package passed.
 
-20 层标准线路采用模式 `ABCDCDABABCDCDABABCD`，fSim theta=0.73、phi=-0.19，chi_max=16384、trunc_tol=1e-15；每个配置实测一次。
+The 20-layer standard circuit used pattern `ABCDCDABABCDCDABABCD`, fSim theta=0.73, phi=-0.19, chi_max=16384, trunc_tol=1e-15; each configuration measured once.
 
-| 测试 | 种子 | 实际最大 chi | 总耗时 | 归一化复 overlap 与 1 的绝对差 |
+| Test | Seed | Actual max chi | Total time | Absolute difference of normalized complex overlap from 1 |
 |---|---:|---:|---:|---:|
-| 21-site，434343 | 2026081904 | 1024 | 14.751072 秒 | 2.71909e-16 |
-| 27-site，545454 | 2026082205 | 8192 | 2231.452392 秒 | 1.91680e-16 |
+| 21-site, 434343 | 2026081904 | 1024 | 14.751072 s | 2.71909e-16 |
+| 27-site, 545454 | 2026082205 | 8192 | 2231.452392 s | 1.91680e-16 |
 
-两组均无日志可见的截断损失，并满足 overlap 差小于 1e-13。独立参考为 Artensor `11f10a52313fa8b314b233c86c9af80e68ceb55a` 的 complex128 完整态；核对全部 2^21/2^27 个振幅，显式处理位序和 Schmidt 权重，未裁剪 overlap。参考在另一台机器计算，其耗时不能用于同机性能比较。相位对齐向量 L2 差分别为 3.15235e-14、1.05286e-13，与 overlap 是不同指标。21-site 的错误态负对照正确失败。
+Neither had log-visible truncation loss, and both satisfied overlap difference below 1e-13. The independent reference is the complex128 full state of Artensor `11f10a52313fa8b314b233c86c9af80e68ceb55a`; all 2^21/2^27 amplitudes were checked, with bit order and Schmidt weights handled explicitly and overlap not clipped. The reference was computed on another machine, so its time cannot be used for same-machine performance comparison. Phase-aligned vector L2 differences were 3.15235e-14 and 1.05286e-13 respectively, a different metric from overlap. The 21-site wrong-state negative control correctly failed.
 
-27-site 最大 8192×8192 核心 PZGESVD 耗时 1127.253204 秒；最终范数与归一化耗时 455.569861 秒，其中范数收缩仅 rank 0 执行。总体作业峰值内存为 **NOT_VERIFIED**，不能把通过这两份输入推广到任意 27-site 参数或更深线路。
+The largest 27-site 8192×8192 core PZGESVD took 1127.253204 seconds; final norm and normalization took 455.569861 seconds, with norm contraction executed only on rank 0. Overall job peak memory is **NOT_VERIFIED**, and passing these two inputs cannot be generalized to arbitrary 27-site parameters or deeper circuits.
 
-## 来源与验证边界
+## Provenance and validation boundaries
 
-上述远端实测使用源码交付包 SHA256 `2dc7268757de8e518d59fd0c032feb173a6d2aa80559ac30983b243f909c1ab9`，其源基线为 `b79d2ce359c27c1c520db5cb5443aa5281d49c7d` 加适配改动。本次提交基于 Gitea 主干 `afcdd4c3049507f7237d86e03e3224db001c8562`，两者已提交源码树一致。
+The remote measurements above used the source delivery package SHA256 `2dc7268757de8e518d59fd0c032feb173a6d2aa80559ac30983b243f909c1ab9`, whose source baseline is `b79d2ce359c27c1c520db5cb5443aa5281d49c7d` plus adaptation changes. This commit is based on Gitea trunk `afcdd4c3049507f7237d86e03e3224db001c8562`; the committed source trees of the two are identical.
 
-本次保留已测 x86 适配源码，并在提交审查后修正一个启动内存准入条件：准备阶段有 200 GiB 可用内存时批准 180 GiB，若启动时降至 190 GiB，必须按新的 171 GiB 安全额度拒绝，不能只扣除固定 4 GiB 后放行。该公共启动检查同时覆盖计算与独立测量，不更改输入、R/T 或数值算法。新增回归先复现失败，修复后通过，并检查内存不变或增加时仍可启动。
+This round keeps the tested x86 adaptation source and, after commit review, fixed a launch memory admission condition: if 180 GiB was approved with 200 GiB available at preparation, and availability drops to 190 GiB at launch, it must be rejected according to the new 171 GiB safe allowance, rather than released after deducting only a fixed 4 GiB. This shared launch check covers both computation and standalone measurement and does not change input, R/T or numerical algorithms. The new regression first reproduced the failure and passes after the fix, also checking that launch still works when memory is unchanged or increases.
 
-首次 CI 的 x86 O2 构建在 GCC 13 上遇到既有路由模板的 `std::optional` 空值载荷告警（`-Werror=maybe-uninitialized`）；本地 GCC 13.4 同样复现。将私有路由参数改为两个始终初始化的字段，分别表示是否指定单个目标及其 rank，修复后计算与测量两份源文件均通过 GCC 13 O2 严格编译。逐一审查 17 处调用确认默认空目标、显式空目标、rank 0 及非零目标含义不变，Gather/Scatter/Alltoall 的选择、载荷和异常边界不变；未降低优化级别或关闭告警。这是另一处与历史实测包的源码差异，未重新运行上述大型科学测试。
+The first CI's x86 O2 build on GCC 13 hit an existing routing template's `std::optional` empty-value payload warning (`-Werror=maybe-uninitialized`); local GCC 13.4 reproduced it too. The private routing parameter was changed to two always-initialized fields, indicating whether a single target is specified and its rank; after the fix both the computation and measurement source files pass GCC 13 O2 strict compilation. Reviewing all 17 call sites one by one confirmed that the meanings of default empty target, explicit empty target, rank 0 and non-zero targets are unchanged, and the Gather/Scatter/Alltoall selection, payload and exception boundaries are unchanged; optimization level was not lowered and warnings were not disabled. This is another source difference from the historically measured package, and the large scientific tests above were not rerun.
 
-远端包另外包含三个预先存在的 profiler 头文件改动：`factor_stage_profile.h`、`live_probe.h`、`native_operation_profile.h`。这些改动属于独立的日志限频工作，本次提交不带入，保留主干日志实现。它们没有替换数值内核，但可能影响日志开销，因此上述时间是指定交付包的历史实测，**不作为本提交的精确性能结果**。启动检查修复尚未替换目标主机上的安装，部署更新需要重新生成安装资格记录。
+The remote package additionally contained three pre-existing profiler header changes: `factor_stage_profile.h`, `live_probe.h`, `native_operation_profile.h`. These belong to separate log rate-limiting work and are not brought in by this commit, which keeps the trunk's logging implementation. They did not replace numerical kernels but may affect logging overhead, so the times above are historical measurements of the specified delivery package and **are not exact performance results of this commit**. The launch check fix has not yet replaced the install on the target host; a deployment update requires regenerating the install qualification record.
 
-最终 MPS 的 SHA256：
+SHA256 of the final MPS:
 
-- 21-site：`9068187b495610dcc65d7145aa896e552ed581e6c9d07b9b52b7a2dad78f012e`
-- 27-site：`2af3047c2886db53cc63a63195a10eedc8f9a25c2777c2e7e87c911089c224ad`
+- 21-site: `9068187b495610dcc65d7145aa896e552ed581e6c9d07b9b52b7a2dad78f012e`
+- 27-site: `2af3047c2886db53cc63a63195a10eedc8f9a25c2777c2e7e87c911089c224ad`
 
-本地原始计算结果和下载包按用户要求删除，保留详细测试记录；本仓库仅提交此摘要，不提交原始日志、测试数据、MPS 或压缩包。
+Local raw computation results and downloaded packages were deleted at the user's request, keeping detailed test records; this repository only commits this summary, not raw logs, test data, MPS or archives.
 
-## 提交前复核
+## Pre-commit review
 
-针对独立提交工作树运行 21 项 Python 回归通过（包括既有 19 项及新增 2 项内存再准入检查）。独立只读审查发现的内存余量问题已修复，复审无剩余 Critical/Important 问题。路由参数兼容修复另经独立审查，无阻塞问题。Windows 沙箱临时目录权限失败和搬移测试时遗漏辅助模块的失败均保留在本地记录；最终验证在 Linux 完成。CI 增加 x86 计算、独立测量、安装验证程序的构建及 Python 入口检查，并对两份路由实现执行严格 Clang 检查，当前提交的 CI 成功后才允许合并。
+21 Python regressions run against a separate commit worktree passed (including the existing 19 and 2 new memory re-admission checks). The memory margin issue found by an independent read-only review was fixed, and re-review found no remaining Critical/Important issues. The routing parameter compatibility fix was also independently reviewed with no blocking issues. A Windows sandbox temp-directory permission failure and a failure from missing a helper module when moving tests are both kept in local records; final validation was done on Linux. CI adds builds of x86 computation, standalone measurement and the install validation program plus Python entry-point checks, and runs strict Clang checks on both routing implementations; merging is only allowed after CI succeeds on the current commit.

@@ -1,15 +1,15 @@
-# 当前源码冻结
+# Current Source Freeze
 
-2026-10-22 基于 main `f0a032014d033083667b5d91a2064d57e7e6791a` 汇总统一集群入口、x86 Torus、QR 镜像进程网格及有界转置崩溃保护。用户侧只选择集群，后台统一完成 `science-plan → plan → run`；x86 固定 1N/8R/1T。当前集成范围、灵晟修复来源和验证边界见[集成验证记录](../records/cluster-qr-integration-20261022.md)，使用方式见[统一集群入口](CLUSTERS.md)。完整新树未部署到灵晟，源码提交不能替代目标环境验收。
+2026-10-22: based on main `f0a032014d033083667b5d91a2064d57e7e6791a`, consolidates the unified cluster entry point, x86 Torus, QR mirrored process grid and bounded transpose crash protection. On the user side only the cluster is chosen, and the backend uniformly performs `science-plan → plan → run`; x86 is fixed at 1N/8R/1T. The current integration scope, provenance of the Lingsheng fix and validation boundaries are in the [integration validation record](../records/cluster-qr-integration-20261022.md); usage is in [Unified cluster entry point](CLUSTERS.md). The full new tree has not been deployed to Lingsheng; committing source cannot replace target-environment acceptance.
 
-## 此前基线
+## Earlier baseline
 
-2026-10-19 按用户授权汇总当前 swap/Torus、悬铃木资源规划与行列分块更新，基于 main `79d96267eba9ba82829575890e48decafdef2edc` 集成。
+2026-10-19: under user authorization, consolidated the current swap/Torus, Sycamore resource planning and row/column blocking updates, integrated on main `79d96267eba9ba82829575890e48decafdef2edc`.
 
-Torus 只保留 swap 演化和直接测量；旧环形并行、MC、波函数收缩测量及其专用入口/构建依赖删除。宽矩阵共轭转置后 QR、计算与存储布局分离、批量搬运和必要失败协调保留。悬铃木包含规划复用、NEXT 布局直接输出及行/列分块。原线路和独立保存 MPS 测量接口保留。
+Torus keeps only swap evolution and direct measurement; the old ring-parallel, MC and wavefunction-contraction measurement and their dedicated entry points/build dependencies were deleted. Conjugate-transpose QR for wide matrices, separation of compute and storage layouts, batched movement and necessary failure coordination are kept. Sycamore includes plan reuse, direct output of the NEXT layout and row/column blocking. The original circuit and standalone saved-MPS measurement interfaces are kept.
 
-开发数值自测、故障注入、测试程序、原始日志和张量结果不进入提交；只保留源码、运行依赖及简要验证记录。生产保留输入、身份、归属、维度、MPI、内存分配、求解器、非有限值和 I/O 的必要失败检测。
+Development numerical self-tests, fault injection, test programs, raw logs and tensor results do not go into commits; only source, runtime dependencies and brief validation records are kept. Production keeps the necessary failure detection for input, identity, ownership, dimensions, MPI, memory allocation, solvers, non-finite values and I/O.
 
-验证口径和已知边界见[本轮记录](../records/swap-sycamore-freeze-20261019.md)。25 site 同配置前四步已恢复到历史 v14 附近；此前完整20步比历史 v14 仍慢约18%，不能用前缀替代完整长程结论。56 site 和目标规模悬铃木性能未验证。
+Validation methodology and known boundaries are in [this round's record](../records/swap-sycamore-freeze-20261019.md). The first four steps of 25 sites with the same configuration have returned to around historical v14; earlier the full 20 steps were still about 18% slower than historical v14, and the prefix cannot substitute for the full long-run conclusion. 56-site and target-scale Sycamore performance are unverified.
 
-`SOURCE-MANIFEST.json` 覆盖最终受控文件；`CURRENT.json` 指明当前选定实现。构建、安装和集群运行是不同阶段，源码合入不更新正在运行的旧安装。合并门槛为当前 PR 提交的完整 Gitea CI 成功。
+`SOURCE-MANIFEST.json` covers the final controlled files; `CURRENT.json` indicates the currently selected implementation. Build, install and cluster run are different stages, and merging source does not update a running old install. The merge gate is full Gitea CI success on the current PR commit.

@@ -1,42 +1,42 @@
-# 随机 SVD 两级认证
+# Two-Level Certification for Randomized SVD
 
-启用现有 `SAM_ZN_SVD_LIGHTWEIGHT=1` 时，按已有截断结果选择认证路线。通常先运行独立重构残差探针，通过即返回。若同χ认证原准入条件成立、且有限尾重提示超过`(distance_limit/2)^2`，则保留原随机域和概率预算，跳过该轮物理残差探针，返回“未接受”并直接进入复杂认证。尾重只用于调度，不能接受候选或充当严格残差下界；below-cap、uncertain、低尾和非法尾重提示仍走原快速检查。快速检查失败或被跳过后，当达到硬秩上限且全局截断已确定时，使用以下证据：
+When the existing `SAM_ZN_SVD_LIGHTWEIGHT=1` is enabled, the certification route is chosen from the existing truncation result. Normally the independent reconstruction-residual probe runs first and returns on success. If the original admission conditions for same-χ certification hold and the finite tail-weight hint exceeds `(distance_limit/2)^2`, the original random domain and probability budget are kept, that round's physical residual probe is skipped, "not accepted" is returned and it goes directly to complex certification. Tail weight is used only for scheduling; it cannot accept a candidate or serve as a strict residual lower bound; below-cap, uncertain, low-tail and invalid tail-weight hints still go through the original fast check. After the fast check fails or is skipped, when the hard rank cap is reached and the global truncation is determined, the following evidence is used:
 
-1. 双侧奇异方程残差：`AV-UΣ` 和 `A*U-VΣ`。
-2. 左右前缀的正交误差，以及带奇异值权重的正交误差。
-3. 独立探针估计前缀外的遗漏谱，再结合截断间隙或谱簇证书，判断同 χ 输出的距离上界。
+1. Two-sided singular equation residuals: `AV-UΣ` and `A*U-VΣ`.
+2. Orthogonality errors of the left and right prefixes, and singular-value-weighted orthogonality errors.
+3. An independent probe estimates the omitted spectrum outside the prefix, which, combined with a truncation-gap or spectral-cluster certificate, determines an upper bound on the distance of the same-χ output.
 
-随机候选只有证书通过才能放行；无法证明时继续既定有界重试。耗尽后允许调用完整 SVD，并执行原全谱截断及结果检查。`SAM_ZN_SVD_REFUSE_COMPLETE_RETRY=1` 仍可用于显式拒绝完整回退的诊断；开启 `RETRY_PREFIX` 或 `LIGHTWEIGHT` 本身不再隐式禁止完整回退。两级接受检验分摊原每切分 ≤1e-12 的概率预算；不改变 χ、物理截断容差或配置的距离门槛。本轮验证使用 χ1024、物理容差1e-10、局部归一化输出距离门槛1e-3。此界依赖现有浮点/高斯模型，不是整个演化轨迹的保真度承诺。
+A randomized candidate is only released when the certificate passes; when it cannot be proven, the established bounded retries continue. After they are exhausted, full SVD may be called, with the original full-spectrum truncation and result checks. `SAM_ZN_SVD_REFUSE_COMPLETE_RETRY=1` can still be used for diagnostics that explicitly refuse full fallback; enabling `RETRY_PREFIX` or `LIGHTWEIGHT` by itself no longer implicitly forbids full fallback. The two-level acceptance tests share the original ≤1e-12 per-split probability budget; χ, the physical truncation tolerance and the configured distance threshold are not changed. This round's validation used χ1024, physical tolerance 1e-10 and a locally normalized output distance threshold of 1e-3. This bound depends on the existing floating-point/Gaussian model and is not a fidelity promise for the whole evolution trajectory.
 
-追加认证保留原分布式 GEMM 网格、32宽面板和逐元素长双精度累加顺序。优化只在单次不可变输入认证内复用操作数范数，使用现有OpenMP线程扫描，并消除相同输出的重复范数计算。缓存不跨重试或输入修改。证据与两份归约缓冲的内存计算由同一函数供准入和实际预约使用。
+Additional certification keeps the original distributed GEMM grid, 32-wide panels and element-wise long-double accumulation order. The optimization only reuses operand norms within a single certification of an immutable input, scans with the existing OpenMP threads, and eliminates repeated norm computation for identical outputs. The cache does not persist across retries or input modifications. Memory for the evidence and the two reduction buffers is computed by the same function used for admission and the actual reservation.
 
-消费者通过 `RequireZnRetainedCandidate` 检查原始保留诊断的长度、有限性和非负性；有效全局证书可以替代旧收敛阈值，不能替代这些必要检查。该入口不增加矩阵重构或全局集合通信。
+Consumers check the length, finiteness and non-negativity of the original retained diagnostics via `RequireZnRetainedCandidate`; a valid global certificate can replace the old convergence threshold but cannot replace these necessary checks. This entry point adds no matrix reconstruction or global collective communication.
 
-## 已测性能与范围
+## Measured performance and scope
 
-作业2165747，8节点×256CPU/360GiB、R256×T8，固定真实矩阵及同一完整谱前缀，旧—新—新—旧顺序，各两次取均值：
+Job 2165747, 8 nodes × 256 CPU/360 GiB, R256×T8, fixed real matrices and the same full-spectrum prefix, old–new–new–old order, mean of two runs each:
 
-| 样本 | 旧追加认证 | 优化后 | 加速 | 耗时减少 |
+| Sample | Old additional certification | Optimized | Speedup | Time reduction |
 |---|---:|---:|---:|---:|
-| 偶支OP66 | 12.2402 s | 8.5336 s | 1.434× | 30.28% |
-| 奇支OP60 | 12.1373 s | 8.4498 s | 1.436× | 30.38% |
+| Even branch OP66 | 12.2402 s | 8.5336 s | 1.434× | 30.28% |
+| Odd branch OP60 | 12.1373 s | 8.4498 s | 1.436× | 30.38% |
 
-计时不包含求解、加载与输入哈希复核。七项证据最大差4.49e-44，输入及因子逐rank哈希未变。这两份候选在正常流程中已通过快速认证；强制追加的三项认证旧、新均以相同前缀尾部原因拒绝。因此此结果证明追加认证的性能与判断一致性，不证明它们通过了第二级，也不代表完整SVD或演化加速。
+Timing excludes solve, loading and input hash re-checks. The max difference over the seven pieces of evidence was 4.49e-44, and per-rank hashes of inputs and factors were unchanged. These two candidates had already passed fast certification in the normal flow; the forced additional three certifications rejected for the same prefix-tail reason in both old and new. This result therefore proves performance and decision consistency of additional certification; it does not prove that they passed the second level, nor does it represent full SVD or evolution speedup.
 
-## 开发控制
+## Development controls
 
-`circuit/tools/sam_zn_validation/certificate/integration_control.cc` 是R4×T8的开发入口，使用项目严格MPI/KML编译配置。配套fixture仅用于开发，不能打包进生产计算。
+`circuit/tools/sam_zn_validation/certificate/integration_control.cc` is the R4×T8 development entry point, using the project's strict MPI/KML compile configuration. The accompanying fixture is for development only and must not be packaged into production computation.
 
-覆盖：解析有限χ正例、错误子空间旋转、隐藏主奇异值、NaN、消费者非法诊断及非法证书距离、单rank内存不足的集体拒绝、溢出和ledger释放；公开分解消费者的分组/非分组、快验/追加认证四组合，独立核对导出的λ/U/V重构矩阵。2051×2049测试尺寸跨过生产随机算法2048阶准入门槛。
+Coverage: analytic finite-χ positive cases, wrong subspace rotation, hidden dominant singular value, NaN, invalid consumer diagnostics and invalid certificate distances, collective rejection when a single rank runs out of memory, overflow and ledger release; the four combinations of grouped/ungrouped and fast/additional certification for public decomposition consumers, independently checking the exported λ/U/V reconstruction matrices. The 2051×2049 test size crosses the production randomized algorithm's order-2048 admission threshold.
 
-`norm_control.h` 另外覆盖权重/伴随、空owner、非整块尺寸、padding、实际八线程及缓存生命周期。完整演化的独立控制使用当前主线Z_n原生入口、12site两步及稠密参考；Z2专用测量驱动不属于主线随机SVD模块。
+`norm_control.h` additionally covers weights/adjoints, empty owners, non-whole-block sizes, padding, actual eight threads and cache lifecycle. Independent controls for full evolution use the current mainline Z_n native entry point, 12 sites two steps and a dense reference; the Z2-specific measurement driver is not part of the mainline randomized SVD module.
 
-2026-11-19，OP92误拒绝已通过收紧归一化及弱谱簇误差界修复，精度门槛未变。独立完整参考2172812测得最终候选的归一化距离约1.73e-13/2.29e-13；主线2172855和Z2兼容构建2172914通过。完整十步的新耗时仍待正式结果。
+2026-11-19: the OP92 false rejection was fixed by tightening normalization and the weak-spectral-cluster error bound; the precision threshold is unchanged. Independent full reference 2172812 measured normalized distances of the final candidates of about 1.73e-13/2.29e-13; mainline 2172855 and the Z2-compatible build 2172914 passed. New timings for the full ten steps still await production results.
 
-2026-11-18主线集成作业2165997通过：四种公共消费者组合的解析重构最大误差2.483e-16；12site两步NORM/Mz/Mz²与独立稠密参考最大差4.663e-15（阈值1e-10）。16项非法原始诊断、3项非法证书界及上述正负控制均通过。R4/R16实际每rank 8核与正常退出、严格BiSheng/KML编译、326项源依赖闭包均已回读核验。9份共享源码与受测冻结版本逐字节一致。节点cgroup内存峰值未验证。
+2026-11-18 mainline integration job 2165997 passed: max analytic reconstruction error over the four public consumer combinations 2.483e-16; 12-site two-step NORM/Mz/Mz² max difference from the independent dense reference 4.663e-15 (threshold 1e-10). The 16 invalid raw diagnostics, 3 invalid certificate bounds and the positive/negative controls above all passed. R4/R16 actual 8 cores per rank with normal exit, strict BiSheng/KML compilation and the 326-item source dependency closure were all read back and verified. The 9 shared source files are byte-identical to the tested frozen version. Node cgroup memory peak is unverified.
 
-2026-11-19恢复完整回退：分组和非分组2051×2049解析控制实际耗尽随机重试并成功完整分解，重构误差为0；独立12site两步误差7.66e-15。2173463在R256×T8下对保存的even/105的14块约9360阶真实矩阵全部成功完整回退，18×1/19×1网格均正常返回。2173510以同正式二进制完成56site、每支χ1024、R512×T8双支两步：各在OP105/126回退，随后直接切分、演化、三次测量、保存和全部rank退出通过。正式脚本不再将成功回退判为失败。节点cgroup峰值仍未验证。
+2026-11-19 full fallback restored: grouped and ungrouped 2051×2049 analytic controls actually exhausted randomized retries and successfully performed full decomposition with reconstruction error 0; independent 12-site two-step error 7.66e-15. 2173463 at R256×T8 successfully performed full fallback on all 14 saved even/105 real matrices of order about 9360, with both 18×1/19×1 grids returning normally. 2173510, using the same production binary, completed 56 sites, χ1024 per branch, R512×T8, two branches two steps: each fell back at OP105/126, then direct split, evolution, three measurements, saving and exit of all ranks passed. The production script no longer treats a successful fallback as failure. Node cgroup peak is still unverified.
 
-2026-11-19认证调度：2174673及严格收集器通过。原快速认证固定1024探针，测量的重构残差含有限χ物理尾部；重复测量无法消除该尾部。现在只跳过不适合该路线的检查，复杂认证、原1e-3距离门槛、1e-10物理tol、重试与完整回退均不变。真实even/92、odd/92、even/105在相同R256×T8和网格下，两级认证合计221.372→131.122秒，减少40.77%；整个切分分别加速1.460、1.537、1.104倍。保留秩、重试、接受/回退、种子及概率预算一致。两份OP92与同一独立参考的距离和小于4.57e-13；OP105完整回退后旧新产品距离3.95e-14。独立12site误差5.00e-15，错误拒绝和低尾快验放行通过。
+2026-11-19 certification scheduling: 2174673 and the strict collector passed. The original fast certification uses a fixed 1024 probes, and the measured reconstruction residual contains the finite-χ physical tail; repeated measurement cannot remove that tail. Now only checks unsuited to that route are skipped; complex certification, the original 1e-3 distance threshold, the 1e-10 physical tol, retries and full fallback are all unchanged. On real even/92, odd/92 and even/105 with the same R256×T8 and grid, total two-level certification went 221.372→131.122 seconds, a 40.77% reduction; whole splits sped up 1.460, 1.537 and 1.104× respectively. Retained rank, retries, accept/fallback, seeds and probability budget are consistent. The sum of distances of the two OP92s to the same independent reference is below 4.57e-13; after OP105 full fallback, old/new product distance 3.95e-14. Independent 12-site error 5.00e-15; false rejection and low-tail fast-check release passed.
 
-2174783以同binary完成正式资源R512×T8双支两步衔接：两支各两次实际回退，后续切分、三次测量、保存和512rank退出正常。含测量演化1393.414→1124.957秒（1.239倍），启动器完整耗时1467.539→1198.167秒（1.225倍）。两步最大观测量差为NORM 1.99e-7、Mz 2.02e-6、Mz² 8.02e-8；全轨迹并非逐位或1e-10一致，不把该比较当独立56site真值或十步加速证明。正式十步2174964已启动，结果待完成。完整证据见项目报告`reports/sam-op92-diagnosis-20261119/SCHEDULE-RESULTS.md`。本次三份生产文件已应用主线工作树，未Git提交/推送；节点cgroup峰值仍未验证。
+2174783, using the same binary, completed the production-resource R512×T8 two-branch two-step hand-off: each branch had two actual fallbacks, and subsequent splits, three measurements, saving and exit of 512 ranks were normal. Evolution including measurement 1393.414→1124.957 seconds (1.239×), full launcher time 1467.539→1198.167 seconds (1.225×). Max observable differences over the two steps were NORM 1.99e-7, Mz 2.02e-6, Mz² 8.02e-8; the whole trajectory is not bit-identical or consistent to 1e-10, and this comparison is not taken as an independent 56-site ground truth or a ten-step speedup proof. The production ten-step 2174964 has started, results pending. Full evidence is in the project report `reports/sam-op92-diagnosis-20261119/SCHEDULE-RESULTS.md`. The three production files of this round have been applied to the mainline working tree, not committed/pushed in Git; node cgroup peak is still unverified.

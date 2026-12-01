@@ -1,92 +1,92 @@
-# SAM 通用 ZN 优化交接
+# SAM General ZN Optimization Handoff
 
-## 2026-11-25 已测资源规划与启动连接
+## 2026-11-25 Measured resource planning and launch hand-off
 
-本次将通用成本模型、自动核心子组及其已验证认证/内存准入依赖合入独立PR。当前30万阶相同输入/努力/精度下24节点优于35节点，已作为窄邻域优先证据；其余配置标成本模型估计，后续更新`zn_resource_calibration.h`。支持固定N，普通与方向转换入口统一排序，单组沿用真实父网格。`zn_resource_launch.py`校验科学身份及原内存预算后生成已有native配置/环境；不会提交任务。
+This change merges the general cost model, automatic core subgroup and their validated certification/memory-admission dependencies into a separate PR. For the current order-300k case with the same input/effort/precision, 24 nodes beat 35 nodes, and this is used as narrow-neighborhood priority evidence; other configurations are labeled cost-model estimates, to be updated later in `zn_resource_calibration.h`. Fixed N is supported; the ordinary and direction-conversion entry points share one ranking, and single groups keep the real parent grid. `zn_resource_launch.py` validates scientific identity and the original memory budget, then generates the existing native config/environment; it does not submit jobs.
 
-来源见[精简验收](records/zn-resource-planning/acceptance.json)，入口和适用范围见[资源规划](docs/zn-resource-planning.md)。本次排除checkpoint/ZZ实验、未运行NUMA绑定方案及其他项目。本轮只做本地验证；灵晟核时额度拒绝新作业，无新HPC ID。PR精确提交的Linux/MPI CI仍须通过，局部测速不能保证整条轨迹最优。
+Sources are in the [condensed acceptance](records/zn-resource-planning/acceptance.json); entry points and scope are in [resource planning](docs/zn-resource-planning.md). This change excludes the checkpoint/ZZ experiments, the un-run NUMA binding scheme and other projects. This round only did local validation; the Lingsheng core-hour quota is rejecting new jobs, so there is no new HPC ID. Linux/MPI CI on the exact PR commit must still pass; local timing does not guarantee whole-trajectory optimality.
 
-## 2026-11-17 输入路由与每步保存
+## 2026-11-17 Input routing and per-step saving
 
-在此前选定主线之上实装有界扇区输入路由、range 阶段缓存准入、按块异步保存及跨资源续算。每步新 MPS 持久完成后再替换本任务旧保存；物理截断及随机 SVD 认证/重试策略保持。目标平台构建和16项独立小系统控制通过，χ16384 配置首步 MPS 已保存，正式续算2150149已通过约10分钟启动观察，08:57 CST已停止监视；最后第二步OP104，无已观察到的大矩阵完整回退，OP126提速尚未验证。具体身份、资源起点和未验证边界见 [本轮交接](records/zn-checkpoint-routing/HANDOFF.md)，配置入口见 [每步保存与续算](docs/ZN-CHECKPOINTS.md)。
+On top of the previously selected mainline, this implements bounded sector input routing, range-stage cache admission, per-block asynchronous saving and cross-resource resume. After each step's new MPS is persisted, it replaces this task's old save; physical truncation and the randomized SVD certification/retry policy are kept. The target-platform build and 16 independent small-system controls passed; the first-step MPS of the χ16384 configuration has been saved, and the production resume 2150149 passed about 10 minutes of startup observation; monitoring stopped at 08:57 CST; the last observed point was step 2 OP104, with no observed full fallback on large matrices; the OP126 speedup is not yet verified. Exact identities, resource starting points and unverified boundaries are in [this round's handoff](records/zn-checkpoint-routing/HANDOFF.md); configuration entry points are in [Per-step saving and resume](docs/ZN-CHECKPOINTS.md).
 
-以下章节保留各自日期的来源和结果，不能作为最新作业状态。
+The sections below keep the sources and results of their own dates and must not be taken as the latest job status.
 
-## 2026-11-16 选定主线同步
+## 2026-11-16 Selected mainline sync
 
-当前版本为 `sam-v26-combined-20261115`，来自私人GitHub `feature/sam-measurement-adaptive` 的 `4861e8bb294a3856bcddf18252d726ccc6a94e9c`。710个生产文件逐项匹配，采用现有 `common/`、`circuit/` 稳定目录；包含此前PR #38优化。参数、历史验收和未验证边界见[自适应SVD与测量](docs/ZN-ADAPTIVE-SVD-MEASUREMENT.md)，精确映射与本次检查见 `records/mainline-adaptive-svd/`。
+The current version is `sam-v26-combined-20261115`, from `4861e8bb294a3856bcddf18252d726ccc6a94e9c` on private GitHub `feature/sam-measurement-adaptive`. 710 production files match one by one, using the existing stable `common/` and `circuit/` directories; it includes the earlier PR #38 optimizations. Parameters, historical acceptance and unverified boundaries are in [Adaptive SVD and measurement](docs/ZN-ADAPTIVE-SVD-MEASUREMENT.md); the exact mapping and this round's checks are in `records/mainline-adaptive-svd/`.
 
-本次为源码及交接发布，不切换2130898、不提交或重启HPC任务。原生编译/跨节点/χ1024十步证据来自历史2131400/2131369/2131421；当前PR完整Linux/MPI CI及大χ完整演化收益另行验证。较早记录不能作为本次实时作业状态。
+This is a source and handoff publication; it does not switch 2130898 and does not submit or restart HPC jobs. Native compilation/cross-node/χ1024 ten-step evidence comes from historical 2131400/2131369/2131421; full Linux/MPI CI of the current PR and the benefit for full large-χ evolution are validated separately. Earlier records must not be taken as this round's live job status.
 
-## PR #38 历史交接
+## PR #38 historical handoff
 
-2026-11-13 的主线优化基于 `b355ec2744de77826344cffdcf6daf200c681c89`，保留 PR #37、两项 CI 修复及主线既有独立实验。方案、开关和验证限制见 [通用 ZN 主线优化](docs/ZN-MAINLINE-OPTIMIZATIONS.md)，生产源码哈希与小样本资格记录见 [validation.json](records/zn-mainline-optimization/validation.json)。
+The 2026-11-13 mainline optimization is based on `b355ec2744de77826344cffdcf6daf200c681c89`, keeping PR #37, two CI fixes and the mainline's existing independent experiments. Design, switches and validation limits are in [General ZN mainline optimizations](docs/ZN-MAINLINE-OPTIMIZATIONS.md); production source hashes and small-sample qualification records are in [validation.json](records/zn-mainline-optimization/validation.json).
 
-完整资格验证 2117461 成功。正式 56-site 任务 2117617/2117618 已通过约五分钟启动检查，尚无完整性能结果。物理峰值内存未验证。下面的 PR #37 交接是较早基线的历史记录。
+Full qualification 2117461 succeeded. Production 56-site jobs 2117617/2117618 passed about five minutes of startup checks; there are no complete performance results yet. Physical peak memory is unverified. The PR #37 handoff below is the historical record of an earlier baseline.
 
-## PR #37 历史交接
+## PR #37 historical handoff
 
-2026-11-12，北京时间。此分支只交付通用ZN的随机SVD回退改进、通信/测量复用和中心QR/LQ扇区并行。基于Gitea主线`73582cf624b0e969217902d9b19bf1841d997242`（PR #35），55个生产文件来自已运行的冻结源码归档；没有合并Z₂实验、没有替换现有主分支。
+2026-11-12, Beijing time. This branch only delivers the general ZN randomized SVD fallback improvements, communication/measurement reuse and center QR/LQ sector parallelism. Based on Gitea mainline `73582cf624b0e969217902d9b19bf1841d997242` (PR #35); 55 production files come from the frozen source archive that was run; the Z₂ experiments were not merged, and the existing main branch was not replaced.
 
-源码入口和开关见[ZN-SVD-COMMUNICATION.md](docs/ZN-SVD-COMMUNICATION.md)，参数和精简证据见`records/zn-svd-communication/`。工作树中的其它实验和私人同步的旧分支仍保留，不能把本分支理解为所有SAM实验已合并。
+Source entry points and switches are in [ZN-SVD-COMMUNICATION.md](docs/ZN-SVD-COMMUNICATION.md); parameters and condensed evidence are in `records/zn-svd-communication/`. Other experiments in the working tree and old privately synced branches are still kept; this branch must not be understood as all SAM experiments having been merged.
 
-## 来源身份
+## Source identity
 
-- 数值源清单SHA256：`21eee9bd27e8fe9203bc6bd5fdd469d83f4d35d3f1bac8b821ca6388b73d7c41`。
-- 693文件归档SHA256：`eef6d478175a244c7085a3eb1a2ea35837a596414c78f40093484f72256f8757`。归档本身不上传；当前源码与来源映射由`production-closure.json`记录。
-- 2106603与2107177复用的二进制SHA256：`7172ffc1ff41b766ade4ff4a5d85639c64a3d02c33fbacb0604f2953e98b43df`。二进制不上传。
-- 原构建使用独立站点profile覆盖：归档`8c692e535eaaa12f4da457893a945313d54883b78734d6171412fbcc6b1cce95`，实编`ccaa3918f2cc5c8c93be57680092b4b67c86e38aa765cfbda7e9bf36dcc559fe`。实编配置保存在`records/zn-svd-communication/build-profile.mk`，完整provider身份见`production-closure.json`；KService用neon，BLAS仍用原sme多线程库。
-- 旧source_commit字段`3a8cf1220e69219120184a323fe11813ba979dff`是v8来源标识，不代表后续脏树改动；必须同时核对逐文件哈希。
+- Numerical source manifest SHA256: `21eee9bd27e8fe9203bc6bd5fdd469d83f4d35d3f1bac8b821ca6388b73d7c41`.
+- 693-file archive SHA256: `eef6d478175a244c7085a3eb1a2ea35837a596414c78f40093484f72256f8757`. The archive itself is not uploaded; the current source and source mapping are recorded by `production-closure.json`.
+- Binary SHA256 reused by 2106603 and 2107177: `7172ffc1ff41b766ade4ff4a5d85639c64a3d02c33fbacb0604f2953e98b43df`. Binaries are not uploaded.
+- The original build used a separate site profile override: archive `8c692e535eaaa12f4da457893a945313d54883b78734d6171412fbcc6b1cce95`, as compiled `ccaa3918f2cc5c8c93be57680092b4b67c86e38aa765cfbda7e9bf36dcc559fe`. The as-compiled configuration is saved in `records/zn-svd-communication/build-profile.mk`; full provider identity is in `production-closure.json`; KService uses neon, BLAS still uses the original sme multithreaded library.
+- The old source_commit field `3a8cf1220e69219120184a323fe11813ba979dff` is a v8 source identifier and does not represent later dirty-tree changes; per-file hashes must be checked as well.
 
-## 已有结果
+## Existing results
 
-| 作业 | 范围与结论 |
+| Job | Scope and conclusion |
 |---|---|
-| 2098507 | 56-site/χ1024/tol1e-10、3步。完整启动器963.815597秒、原生933.544813秒；60切口为33随机、26直接完整、1随机后完整（OP60）。40切口因χ硬上限未达到tol。 |
-| 2103787 | 两节点中心移动独立验证成功。独立合并态与正交性门1e-10，最大误差分别9.1614e-16与1.5754e-15；四个有限合成性能样例约4.02–7.08倍。 |
-| 2105349 | 保存矩阵同输入精度通过；1e-3保护带在七扇区避免全部回退，距离3.1769e-14，权重差5.4778e-15。自适应关闭；不证明任意输入的严格1e-5界。 |
-| 2106603 | 56-site/χ1024/tol0、3步成功，936.502592秒；40随机、17直接完整、3随机后完整。23个大切口无完整回退，OP60按512宽8轮→512宽12轮→615宽12轮接受。 |
-| 2107177 | tol1e-10完整三步成功，808.818288秒；34随机接受、26直接完整、0随机后完整。OP60首次512宽/8轮接受，两级重试没有触发。 |
+| 2098507 | 56-site/χ1024/tol1e-10, 3 steps. Full launcher 963.815597 s, native 933.544813 s; of 60 cuts, 33 randomized, 26 direct full, 1 randomized-then-full (OP60). 40 cuts did not reach tol because of the χ hard cap. |
+| 2103787 | Two-node center-move independent validation succeeded. Independent merged-state and orthogonality gates 1e-10, max errors 9.1614e-16 and 1.5754e-15; four finite synthetic performance cases about 4.02–7.08×. |
+| 2105349 | Saved-matrix same-input precision passed; the 1e-3 guard band avoided fallback on all seven sectors, distance 3.1769e-14, weight difference 5.4778e-15. Adaptivity off; does not prove a strict 1e-5 bound for arbitrary input. |
+| 2106603 | 56-site/χ1024/tol0, 3 steps succeeded, 936.502592 s; 40 randomized, 17 direct full, 3 randomized-then-full. No full fallback on the 23 large cuts; OP60 accepted after 512 width 8 rounds → 512 width 12 rounds → 615 width 12 rounds. |
+| 2107177 | tol1e-10 full three steps succeeded, 808.818288 s; 34 randomized accepted, 26 direct full, 0 randomized-then-full. OP60 accepted on the first 512 width/8 rounds; the two-level retry was not triggered. |
 
-2106603对更早2093743的1851.747935秒为1.9773倍，但对近期2098507仅减少2.8338%。tol0使早期保留态99→128，部分扇区1812→2344阶，跨过2048随机准入门，因此新增OP25/29/33小块回退。不能把不同输入负载的时间差全部解释成通信或边界认证收益。2106603第三步mz/mz2对旧参考最大差5.16e-8/1.31e-7，通过原回归门；没有全轨迹最终态独立全SVD保真度参考。
+2106603 is 1.9773× faster than the earlier 2093743's 1851.747935 s, but only 2.8338% faster than the recent 2098507. tol0 raised the early retained state from 99→128 and some sectors from order 1812→2344, crossing the 2048 randomized admission gate, which added small-block fallbacks at OP25/29/33. Time differences under different input loads must not be attributed entirely to communication or boundary certification gains. 2106603's third-step mz/mz2 max differences from the old reference were 5.16e-8/1.31e-7, passing the original regression gate; there is no independent full-SVD fidelity reference for the final state of the whole trajectory.
 
-## 2107177完成核验
+## 2107177 completion check
 
-2026-11-12 18:39:37启动、18:54:52成功结束；用户通知后于18:57只读收取。240操作、60split、4测量点、256rank退出0及最终保存元数据/负载大小全部通过。21份下载文件经SHA核验；进一步重读1540份rank日志/元数据并精确重现已有结果。没有再次执行MPS或新提交作业。
+Started 2026-11-12 18:39:37, finished successfully 18:54:52; collected read-only at 18:57 after the user's notification. 240 operations, 60 splits, 4 measurement points, exit 0 from 256 ranks, and final save metadata/payload sizes all passed. 21 downloaded files were SHA-verified; a further re-read of 1540 rank logs/metadata exactly reproduced the existing results. No MPS was re-executed and no new job was submitted.
 
-配置：7×8、single_columns、χ1024、3步、截断tol1e-10；1e-3保护带、两级有界重试和中心QR/LQ。N16/R256/T16、父16×16、tile32、360GiB/节点，592调度CPU独占、实际256计算CPU/节点，q_hpcapp。program与2098507逐字节相同；两次仍是不同分配日期及440对360GiB申请的历史比较。
+Configuration: 7×8, single_columns, χ1024, 3 steps, truncation tol1e-10; 1e-3 guard band, two-level bounded retry and center QR/LQ. N16/R256/T16, parent 16×16, tile32, 360 GiB/node, 592 scheduled CPUs exclusive, 256 actual compute CPUs/node, q_hpcapp. The program is byte-identical to 2098507; the two runs are still a historical comparison across different allocation dates and 440 vs. 360 GiB requests.
 
-| 口径 | 2098507 | 2107177 | 时间减少 |
+| Measure | 2098507 | 2107177 | Time reduction |
 |---|---:|---:|---:|
-| 正式启动器墙钟，含启动/最终保存，不含编译/smoke | 963.815597 s | 808.818288 s | 16.08%（1.1916倍） |
-| 原生运行 | 933.544813 s | 759.043147 s | 18.69%（1.2299倍） |
-| 操作最大rank计时累计 | 933.358913 s | 743.826640 s | 20.31% |
-| 中心操作累计 | 37.041568 s | 26.718223 s | 27.87% |
+| Production launcher wall clock, including startup/final save, excluding compile/smoke | 963.815597 s | 808.818288 s | 16.08% (1.1916×) |
+| Native run | 933.544813 s | 759.043147 s | 18.69% (1.2299×) |
+| Cumulative per-operation max-rank timing | 933.358913 s | 743.826640 s | 20.31% |
+| Cumulative center operations | 37.041568 s | 26.718223 s | 27.87% |
 
-60切口中34随机接受、26直接完整，随机后完整回退为0；21个短边≥18000大切口均随机接受。旧唯一回退OP60由259.099989降到23.040762秒，首次512候选/8轮就通过，保护带距离界9.885018e-4≤1e-3。本次两级重试没有触发；之前tol0的2106603才实际验证8→12→宽615的两级成功路径。不能把本次节省归因于新增迭代或扩宽。
+Of 60 cuts, 34 randomized accepted and 26 direct full; randomized-then-full fallbacks were 0; all 21 large cuts with short side ≥18000 were randomized accepted. The old sole fallback OP60 dropped from 259.099989 to 23.040762 seconds, passing on the first 512 candidate/8 rounds, with guard-band distance bound 9.885018e-4≤1e-3. The two-level retry was not triggered this time; only the earlier tol0 2106603 actually validated the two-level success path 8→12→width 615. The savings this time must not be attributed to the added iterations or widening.
 
-OP60节省236.059秒，但其它操作合计增加46.527秒，故操作总计净省189.532秒；启动器净省154.997秒。中心累计虽减少10.323秒，尚无通信单因素消融，不能把整体变化全算成通信优化或仅算成回退减少。
+OP60 saved 236.059 seconds, but other operations together increased by 46.527 seconds, so operations net saved 189.532 seconds in total; the launcher net saved 154.997 seconds. Although cumulative center time dropped by 10.323 seconds, there is no single-factor communication ablation, so the overall change must not be credited entirely to communication optimization or solely to fewer fallbacks.
 
-精度：末步mz/mz2对2098507绝对差5.28725e-8/4.13191e-8，原回归门PASS；最大归一化误差2.44e-15，保留谱残差检查通过。20切口满足tol，40切口因χ1024硬上限未达tol，0不确定；最大实际相对舍弃权重0.00793168。参考同为20/40。此为回归与局部残差证据，不是全轨迹对完整SVD最终态保真度证明，亦非每切口1e-10保证。峰值内存仍NOT_VERIFIED。
+Precision: final-step mz/mz2 absolute differences from 2098507 were 5.28725e-8/4.13191e-8, original regression gate PASS; max normalization error 2.44e-15, retained-spectrum residual check passed. 20 cuts met tol, 40 cuts did not reach tol because of the χ1024 hard cap, 0 undetermined; max actual relative discarded weight 0.00793168. The reference was likewise 20/40. This is regression and local residual evidence, not a proof of final-state fidelity of the whole trajectory against full SVD, nor a per-cut 1e-10 guarantee. Peak memory is still NOT_VERIFIED.
 
-精简机器记录：`records/zn-svd-communication/validation.json`。远端保留目录`/home/share/fangtianyao/sam-56-center-combined-20261112-v12.3`，部署SHA`8b42db37c018fb506dde57915fc29d3842d337ea6aa9653636182f8ed99e13bd`。本次8项便携控制并行4worker通过；修复了坐标控制漏链接两个已有实现单元的问题，数值源码未改。完整Gitea CI在精确提交上另行验收，发布不代表已合并。
+Condensed machine record: `records/zn-svd-communication/validation.json`. Remote retained directory `/home/share/fangtianyao/sam-56-center-combined-20261112-v12.3`, deployment SHA `8b42db37c018fb506dde57915fc29d3842d337ea6aa9653636182f8ed99e13bd`. This round's 8 portable controls passed in parallel with 4 workers; fixed a problem where the coordinate control failed to link two existing implementation units; numerical sources unchanged. Full Gitea CI is accepted separately on the exact commit; publication does not mean merged.
 
-## 失败经验与未完成事项
+## Failure lessons and open items
 
-- 2105990的编译和smoke通过，正式跨节点环境校验失败：Donau重新注入五个已知HPCKit变量。修复仅规范化这些精确值，未知/错值仍拒绝；2106349两节点正反例及2106603全轨迹通过。不要撤销此启动修复或放开所有环境变量。
-- 允许实际608核/0保留与592可调度/16真实保留布局；不要再人为添加保留核。OK不代表无作业；节点必须满足当前CPU、内存和独占申请。排队不是失败，不因此自动重投。
-- 当前1e-3保护带是显式实验策略，默认严格门仍保留。完整回退核心`near-square`的净收益、单/双列完整同精度比较、R/T与网格整体调优均待后续。
-- 物理节点峰值内存`NOT_VERIFIED`，不能用RSS之和或静态估算替代。
-- 不从此handoff自动提交、重启、取消远端作业或恢复监测。新计算按当前用户授权执行；此次Git发布不操作任何作业。
+- 2105990's compile and smoke passed, but production cross-node environment validation failed: Donau re-injected five known HPCKit variables. The fix only normalizes these exact values; unknown/wrong values are still rejected; 2106349 two-node positive/negative cases and the 2106603 full trajectory passed. Do not revert this launch fix or open up all environment variables.
+- The actual 608-core/0-reserved and 592-schedulable/16-truly-reserved layouts are allowed; do not artificially add reserved cores again. OK does not mean no jobs; nodes must satisfy the current CPU, memory and exclusive requests. Queuing is not failure and does not trigger automatic resubmission.
+- The current 1e-3 guard band is an explicit experimental policy; the default strict gate is kept. The net benefit of the full-fallback `near-square` core, single/double-column full same-precision comparisons, and overall R/T and grid tuning are all pending.
+- Physical node peak memory is `NOT_VERIFIED` and cannot be replaced by a sum of RSS or static estimates.
+- Do not automatically submit, restart or cancel remote jobs or resume monitoring from this handoff. New computations proceed under the current user's authorization; this Git publication does not touch any job.
 
-原始证据留在本机`reports/sam-56-center-combined-20261112/`、`reports/sam-op60-matrix-replay-20261112/`、`reports/sam-zn-center-parallel-20261112/`及上述远端私有目录。Git只保存当前源码、必要测试、参数和精简结论，不保存原始输出、保存态、凭据和重复源码包。
+Raw evidence stays locally in `reports/sam-56-center-combined-20261112/`, `reports/sam-op60-matrix-replay-20261112/`, `reports/sam-zn-center-parallel-20261112/` and the remote private directory above. Git only stores current source, necessary tests, parameters and condensed conclusions, not raw output, saved states, credentials or duplicate source packages.
 
-## 2026-11-13：PR37便携入口CI修复
+## 2026-11-13: PR37 portable entry point CI fix
 
-原head9c5cd90的CI run999/job2590在便携控制步骤失败，缺少common/sam头文件。原因是portable.py将已存在的circuit/sam局部overlay误判为完整组装视图；此前Windows验证助手直接指定common/sam，未覆盖真实入口选路。现优先使用canonical的common/sam，组装视图仍使用自身sam/。
+The original head 9c5cd90's CI run999/job2590 failed in the portable controls step, missing common/sam headers. The cause was that portable.py misidentified the existing circuit/sam local overlay as a complete assembled view; the earlier Windows validation helper specified common/sam directly and did not cover the real entry-point path selection. Now the canonical common/sam is preferred, and the assembled view still uses its own sam/.
 
-已通过同一portable.py入口重现原失败，修复后canonical和assembled两个布局各8项控制、4worker并行通过；严格告警和浮点选项不变。693数值源成员逐字节未变，不需要重跑MPS或改变原精度结论。精简红绿证据见records/zn-svd-communication/ci-repair.json。重新提交同一PR37；完整CI须以修复提交的实际Gitea检查为准，不能用本地通过代替。
+The original failure was reproduced through the same portable.py entry point; after the fix, both the canonical and assembled layouts passed 8 controls each in parallel with 4 workers; strict warnings and floating-point options unchanged. The 693 numerical source members are byte-identical, so there is no need to rerun MPS or change the original precision conclusions. Condensed red/green evidence is in records/zn-svd-communication/ci-repair.json. The same PR37 was resubmitted; full CI must be judged by the actual Gitea checks on the fix commit, and a local pass does not substitute for it.
 
-### 后续旧容差测试接口修复
+### Follow-up fix for the old tolerance test interface
 
-新 CI run1009/job2632 的8项便携控制已通过；组装后的旧 tolerance_policy_test.cc 仍调用已移除的后处理接口，随后失败。只更新该测试为当前基于完整范数的 SelectZnPrefixTruncation，保留遗漏谱、硬χ上限、整簇/冲突、Dmin和非法容差验收；3项相关CI控制并行本地通过。693个归档源码成员、数值参数、严格告警和CI步骤均不改；完整CI仍以最新head为准。
+The new CI run1009/job2632's 8 portable controls passed; the assembled old tolerance_policy_test.cc still called a removed post-processing interface and then failed. Only that test was updated to the current full-norm-based SelectZnPrefixTruncation, keeping acceptance of omitted spectrum, hard χ cap, whole-cluster/conflict, Dmin and invalid tolerance; the 3 related CI controls passed locally in parallel. The 693 archived source members, numerical parameters, strict warnings and CI steps are all unchanged; full CI is still judged on the latest head.

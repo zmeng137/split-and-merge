@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "SAM sam.job.v2 QASM source profile",
-  "description": "QASM 接入增量约束；非完整 sam.job.v2 Schema。通用 execution、measurement、output 仍需原后端契约校验。",
+  "description": "Incremental constraints for QASM integration; not a complete sam.job.v2 Schema. General execution, measurement and output still require validation against the original backend contract.",
   "type": "object",
   "additionalProperties": false,
   "required": [

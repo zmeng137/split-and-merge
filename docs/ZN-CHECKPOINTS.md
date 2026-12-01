@@ -1,6 +1,6 @@
-# ZN 每步保存与续算
+# ZN Per-Step Saving and Resume
 
-`sam.out zn-swap-run --config /absolute/config.json` 可在现有配置中增加：
+`sam.out zn-swap-run --config /absolute/config.json` can add the following to an existing configuration:
 
 ```json
 "checkpoint": {
@@ -11,27 +11,27 @@
 }
 ```
 
-每步完成演化后保存可恢复的 MPS，并与该步测量重叠。当前编译线路的最后一个演化操作是对所有块作用 RX；异步路径在一个块的全部 RX 更新完成后，立即将只读视图交给写盘线程，后续块继续计算。不能在该块最后一次修改前保存。工作线程只执行编码、校验和及本地 POSIX I/O；MPI 仍由主线程调用。不复制整份 MPS，最多保留一代在途保存。测量先结束时，主线程等待保存与发布完成，再进入下一步演化。
+After each step's evolution completes, a restorable MPS is saved, overlapping with that step's measurement. The last evolution operation of the current compiled circuit applies RX to all blocks; the asynchronous path hands a read-only view to the disk-writer thread as soon as all of a block's RX updates are complete, while subsequent blocks keep computing. A block cannot be saved before its last modification. Worker threads only perform encoding, checksums and local POSIX I/O; MPI is still called by the main thread. The whole MPS is not copied, and at most one generation of in-flight saving is kept. If measurement finishes first, the main thread waits for saving and publication to complete before entering the next step's evolution.
 
-单列、自动双列和用户固定 P/Q 共用该机制。固定分组沿用当前数值实现的范围：稳定块最多两列，临时合并块最多三列，并通过既有 ZZ 平移轨道闭合校验。保存功能不绕过线路和分组合法性检查。
+Single-column, automatic double-column and user-fixed P/Q share this mechanism. Fixed grouping follows the scope of the current numerical implementation: stable blocks have at most two columns, temporary merged blocks at most three, and pass the existing ZZ translation orbit closure check. The save feature does not bypass circuit and grouping validity checks.
 
-每代目录为 `step-000001` 等；重试使用独立的 `-attempt-N` 目录。`keep_last` 默认是 1，只保留最新一份可恢复 MPS；可设置更大的正整数用于需要历史输入的独立验证。分片完成并验证元数据后，最后发布 `COMPLETE.json`，然后按认证的所有权记录清理同一保存根目录中的旧代次。不会先破坏旧 MPS 再写新数据，也不会扫描删除其它输入、外部恢复来源或无关目录。恢复只接受完成标记认证的 manifest 和实际通过 SHA-256 校验的数据。若演化状态已保存但测量失败，可恢复该状态并补做待完成测量；不把它作为已测量的一步。清理旧文件失败会明确记录，新发布的检查点仍可用于恢复。
+Each generation's directory is `step-000001` etc.; retries use separate `-attempt-N` directories. `keep_last` defaults to 1, keeping only the latest restorable MPS; it can be set to a larger positive integer for independent validation that needs historical inputs. After shards complete and metadata is verified, `COMPLETE.json` is published last, then old generations in the same save root are cleaned up according to the certified ownership records. The old MPS is never destroyed before the new data is written, and other inputs, external restore sources or unrelated directories are not scanned and deleted. Restore only accepts manifests certified by a completion marker and data that actually passes SHA-256 verification. If the evolution state was saved but measurement failed, that state can be restored and the pending measurement completed; it is not treated as a measured step. A failure to clean up old files is explicitly recorded, and the newly published checkpoint can still be used for restore.
 
-续算时保留保存该代时使用的原始程序文件，在新配置中增加：
+When resuming, keep the original program file used when that generation was saved, and add to the new configuration:
 
 ```json
 "resume": {
   "state_root": "/absolute/previous-run/checkpoints/step-000001",
   "program_path": "/absolute/previous-run/program-step1.json",
-  "manifest_sha256": "实际manifest.json的64位SHA256",
+  "manifest_sha256": "64-hex-digit SHA256 of the actual manifest.json",
   "metadata_budget_bytes": 67108864
 }
 ```
 
-外层 `program_path`/`program_sha256` 仍指定新的目标程序，例如完整 20 步。内层 `resume.program_path` 指保存时的原程序，不能用新程序替代。两者必须拥有相同的已完成物理操作前缀、基底、截断语义与数值策略。恢复可改变节点、ranks、线程、网格、tile 和 rank 顺序；数据按目标布局有界重分布。v2 检查点允许已验证的兼容性能构建，但保存源和可执行文件的来源仍被记录。旧最终状态格式保留原有更严格身份约束。
+The outer `program_path`/`program_sha256` still specify the new target program, e.g. the full 20 steps. The inner `resume.program_path` refers to the original program at save time and cannot be replaced by the new program. Both must have the same completed physical operation prefix, basis, truncation semantics and numerical policy. Restore can change nodes, ranks, threads, grid, tile and rank order; data is redistributed in a bounded way to the target layout. v2 checkpoints allow validated compatible performance builds, but the provenance of the saving source and executable is still recorded. The old final-state format keeps its original stricter identity constraints.
 
-数值契约版本为 `sam.zn_swap.numerical_contract.v1`，记录相关环境参数的原始值。它不自动证明任意新实现或默认参数改变后的兼容性；发布者仍需版本管理与独立资格验证。已有 checkpoint 目录中的程序、manifest 和分片应作为一个完整数据集保留。
+The numerical contract version is `sam.zn_swap.numerical_contract.v1`, recording the raw values of relevant environment parameters. It does not automatically prove compatibility after any new implementation or change of default parameters; publishers still need version management and independent qualification. The program, manifest and shards in an existing checkpoint directory should be kept together as one complete data set.
 
-`async_io=false` 使用相同文件格式和发布契约，在测量边界同步写出，适合同输入对照。部署器可为每个 rank 设置 `SAM_ZN_CHECKPOINT_IO_CPU`，指定实际分配给该 rank、且不与计算线程掩码重叠的单独 CPU。CPU、元数据、I/O 缓冲和快照存储都必须计入实际节点准入；不能仅设置环境变量而增加未分配的核心。开启每步保存时，默认导出元数据预算为 `16 MiB + 4096 × world_ranks`，仍需通过实际元数据上界和内存检查。
+`async_io=false` uses the same file format and publication contract, writing synchronously at the measurement boundary, suitable for same-input comparisons. The deployer can set `SAM_ZN_CHECKPOINT_IO_CPU` for each rank, specifying a separate CPU actually allocated to that rank and not overlapping the compute thread mask. CPU, metadata, I/O buffers and snapshot storage must all be counted in actual node admission; you cannot just set an environment variable to add unallocated cores. When per-step saving is on, the default export metadata budget is `16 MiB + 4096 × world_ranks`, which must still pass the actual metadata upper bound and memory checks.
 
-操作 profiler 记录 RX/测量/写盘的时间、实际重叠、末尾等待、发布和数据量。等待块就绪的时间不计入活跃 I/O 重叠；未启用分块写出时 RX 重叠字段为 `null`。这些指标有重叠，不能相加作为独占耗时。小系统功能验证通过不代表大 MPS 的 I/O 已被完全隐藏，也不代表任意分组或物理精度已验证。
+The operation profiler records the time of RX/measurement/disk writes, actual overlap, final waiting, publication and data volume. Time waiting for a block to be ready is not counted as active I/O overlap; when block-wise writing is not enabled the RX overlap field is `null`. These metrics overlap and cannot be added to give exclusive time. Passing small-system functional validation does not mean the I/O of a large MPS is fully hidden, nor that arbitrary grouping or physical precision has been validated.

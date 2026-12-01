@@ -1,17 +1,17 @@
-# Pauli propagation 开发快照
+# Pauli Propagation Development Snapshot
 
-2026-11-26，按用户要求暂停后续计算优化，发布到独立 `pauli-propagation` 分支。
-基于 main `a4d12f2f826d588bdd0a72ebac51cc150ad68694`，不合并、不修改远端 main。
+2026-11-26: at the user's request, further computation optimization was paused and this was published to the separate `pauli-propagation` branch.
+Based on main `a4d12f2f826d588bdd0a72ebac51cc150ad68694`; not merged, and the remote main was not modified.
 
-本次只选当前原生实现及其运行依赖，不包含多个实验版本、原始输出、MPS、矩阵、
-二进制、上传/提交脚本或凭据。源码组成及平台边界见
-[功能说明](../../docs/pauli-propagation.md)。`source-origins.json` 记录选定源码相对开发
-工作区的来源和 LF 归一化 SHA256；这些来源路径是追溯标识，不是运行依赖。
+This round only selects the current native implementation and its runtime dependencies; it does not include multiple experimental versions, raw output, MPS, matrices,
+binaries, upload/submission scripts or credentials. Source composition and platform boundaries are in the
+[feature description](../../docs/pauli-propagation.md). `source-origins.json` records the provenance of the selected source relative to the development
+workspace and LF-normalized SHA256; these provenance paths are traceability identifiers, not runtime dependencies.
 
-小规模完整流程已有灵晟 2223648 的独立解析参考；28-site 2229651 仅验收一层10查询。
-x86 10783 完成普通0～20和反演前缀0～17，只有2/174项反演查询，第三层准备未完成。
-10796 的SWAP方向比较遇到CPU争用后停止，不支持新旧路径加速结论。
+The small-scale full flow has an independent analytic reference from Lingsheng 2223648; 28-site 2229651 only accepted one layer of 10 queries.
+x86 10783 completed ordinary 0–20 and reverse prefix 0–17, with only 2/174 reverse queries; layer-3 preparation did not complete.
+The SWAP direction comparison of 10796 stopped after encountering CPU contention and does not support an old-vs-new path speedup conclusion.
 
-原算符精度、无MPO bond上限、用户选择深度的规则保留。跨晶格/Dmax的设计不等同于
-所有输入已验证；当前主支组合后的 Linux/HMPI 完整重建和物理验收仍需后续授权。
-本次本地打包检查不能替代这些目标平台证据。
+The rules of original operator precision, no MPO bond cap and user-chosen depth are kept. The cross-lattice/Dmax design does not mean
+all inputs have been validated; a full Linux/HMPI rebuild and physical acceptance of the combination with the current mainline still require later authorization.
+This round's local packaging check cannot replace that target-platform evidence.

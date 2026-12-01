@@ -1,53 +1,53 @@
-# SAM OpenQASM 2.0 接入契约
+# SAM OpenQASM 2.0 Integration Contract
 
-适用：源码冻结 `sam-input-connected-20260928.1`。API 名称 `sam`，部署目录 `SAM`；采用既定的 Donau＋鲲鹏 KML 提交流程。本契约补充已有 [参数接口](PLATFORM-PARAMS.md)。本地源码已冻结，尚未部署；旧计算 v19.2 二进制不能直接处理新增输入。
+Applies to: source freeze `sam-input-connected-20260928.1`. API name `sam`, deployment directory `SAM`; uses the established Donau + Kunpeng KML submission flow. This contract supplements the existing [parameter interface](PLATFORM-PARAMS.md). The local source is frozen but not yet deployed; the old computation v19.2 binary cannot handle the new input directly.
 
-## 1. 输入方式与职责
+## 1. Input method and responsibilities
 
-网页上传 `.qasm` 后，由前端或可信后台按 UTF-8 读取原文，放进 `params.json` 的 `qasm.text`。后台调用已安装的入口：
+After a `.qasm` file is uploaded on the web page, the frontend or a trusted backend reads the original text as UTF-8 and puts it in `qasm.text` of `params.json`. The backend calls the installed entry point:
 
 ```bash
 sam-submit --params params.json
 ```
 
-线路来源结构为 `sam.job.v2` → `qasm` → `sam.qasm.v1`。SAM 编译为现有线路 IR，随后沿用分块规划、资源准入、Donau 提交和 MPS 计算。平台跟踪原提交入口产生的作业记录；平台不再给该入口外包第二层调度作业。
+The circuit source structure is `sam.job.v2` → `qasm` → `sam.qasm.v1`. SAM compiles it to the existing circuit IR, then reuses block planning, resource admission, Donau submission and MPS computation. The platform tracks the job records produced by the original submission entry point; the platform no longer wraps this entry point in a second layer of scheduler jobs.
 
-| 责任方 | 负责内容 |
+| Party | Responsibilities |
 |---|---|
-| 前端 | 收集 QASM 文件、拓扑、必要的编号映射与精度设置；保留文本和源行；显示后端诊断 |
-| 可信后台 | 管理文件/账户权限、工作目录、安装版本和队列；写 JSON；调用 SAM；跟踪 attempt 与 Donau 作业 |
-| SAM | 严格读 JSON；解析和展开 QASM；校验物理边及 P/Q 布局；生成可信执行层和资源计划；执行计算 |
+| Frontend | Collect the QASM file, topology, any required index mapping and precision settings; keep text and source lines; display backend diagnostics |
+| Trusted backend | Manage file/account permissions, working directories, installed versions and queues; write the JSON; call SAM; track attempts and Donau jobs |
+| SAM | Read JSON strictly; parse and expand QASM; validate physical edges and the P/Q layout; generate trusted execution layers and the resource plan; run the computation |
 
-SAM 的 `qasm` 对象不接收文件路径、URL、Base64 或已展开矩阵。平台读取上传文件后嵌入文本；原文件名可存于平台自己的记录，不能自行增加 `qasm.path`、`qasm.filename` 等键。读取时保留换行、注释及可选 BOM，避免行号和原文哈希被无意改变。
+SAM's `qasm` object does not accept file paths, URLs, Base64 or pre-expanded matrices. The platform reads the uploaded file and embeds the text; the original file name can be stored in the platform's own records, but keys such as `qasm.path` or `qasm.filename` must not be added. Keep line breaks, comments and an optional BOM when reading, to avoid unintentionally changing line numbers and the source hash.
 
-`--prepare-only` 仍是原准备流程，会涉及安装、资源及平台检查；它不是纯离线的 QASM 语法检查接口。本契约没有新增 HTTP 路由或独立验证命令。
+`--prepare-only` is still the original preparation flow and involves install, resource and platform checks; it is not a purely offline QASM syntax-check interface. This contract adds no new HTTP route or standalone validation command.
 
-## 2. JSON 字段
+## 2. JSON fields
 
-完整最小输入见 [qasm.json](params/qasm.json)。必须恰好选择 `experiment`、`circuit_ir_v2`、`qsim`、`qsim_package`、`qasm` 中一种来源，切换来源时移除原来源对象。
+A complete minimal input is in [qasm.json](params/qasm.json). Exactly one source must be chosen among `experiment`, `circuit_ir_v2`, `qsim`, `qsim_package` and `qasm`; when switching sources, remove the previous source object.
 
-| 路径 | 类型、必填及默认值 | 语义 |
+| Path | Type, required, default | Meaning |
 |---|---|---|
-| `schema` | 必填字符串 `sam.job.v2` | 外层任务版本 |
-| `job_id` | 必填非空字符串 | 用户任务标签，不能当成 Donau 作业号 |
-| `qasm` | 必填对象 | 独立线路来源 |
-| `qasm.schema` | 必填字符串 `sam.qasm.v1` | 来源版本 |
-| `qasm.text` | 必填字符串 | 以 `OPENQASM 2.0;` 开始的源文本，可先有空白、注释或 BOM |
-| `qasm.topology` | 必填对象 | 当前 SAM 支持的交替长短列几何 |
-| `qasm.topology.tall_height` | 整数，必填，≥2 | 长列比特数，短列为该值减 1 |
-| `qasm.topology.width` | 整数，必填，≥1 | 总列数 |
-| `qasm.topology.trim_rightmost_bottom` | 整数，必填，≥0 | 从最右列底部裁掉的比特数；不裁也要写 0 |
-| `qasm.site_order` | 可选整数数组 | `源比特索引 → SAM site ID`，省略为恒等映射 |
-| `qasm.measurement_policy` | 可选，默认 `reject` | `reject` 或 `defer-terminal`，见第 5 节 |
-| `qasm.u_convention` | 可选，默认 `qiskit` | `qiskit` 或 `paper-su2`，见第 4 节 |
-| `partition_program` | 必填，沿用现有契约 | 按列提供候选分块，后端选择可用布局及转换序列 |
-| `execution.retention` | 必填，沿用现有契约 | QASM 不包含 χ 和截断精度；由此字段提供 |
-| `measurement` | 可选，原入口默认关闭 | SAM 自己的测量请求，与 QASM `measure` 不同 |
-| `output` | 可选，沿用原入口规则 | 运行路径由可信后台/控制器绑定 |
+| `schema` | Required string `sam.job.v2` | Outer job version |
+| `job_id` | Required non-empty string | User task label; must not be treated as a Donau job ID |
+| `qasm` | Required object | Standalone circuit source |
+| `qasm.schema` | Required string `sam.qasm.v1` | Source version |
+| `qasm.text` | Required string | Source text beginning with `OPENQASM 2.0;`, which may be preceded by whitespace, comments or a BOM |
+| `qasm.topology` | Required object | The alternating tall/short column geometry currently supported by SAM |
+| `qasm.topology.tall_height` | Integer, required, ≥2 | Number of qubits in a tall column; short columns have this value minus 1 |
+| `qasm.topology.width` | Integer, required, ≥1 | Total number of columns |
+| `qasm.topology.trim_rightmost_bottom` | Integer, required, ≥0 | Number of qubits trimmed from the bottom of the rightmost column; write 0 if none are trimmed |
+| `qasm.site_order` | Optional integer array | `source qubit index → SAM site ID`; omitted means identity mapping |
+| `qasm.measurement_policy` | Optional, default `reject` | `reject` or `defer-terminal`; see Section 5 |
+| `qasm.u_convention` | Optional, default `qiskit` | `qiskit` or `paper-su2`; see Section 4 |
+| `partition_program` | Required, existing contract | Candidate blocks per column; the backend selects usable layouts and the transition sequence |
+| `execution.retention` | Required, existing contract | QASM does not contain χ or truncation precision; they come from this field |
+| `measurement` | Optional, off by default in the original entry point | SAM's own measurement request, distinct from QASM `measure` |
+| `output` | Optional, original entry-point rules | Run paths are bound by the trusted backend/controller |
 
-`qasm` 及其 `topology` 的字段是封闭集合，未知键报错。所有整数必须以 JSON 整数写出，例如 `3`；`3.0`、`"3"`、`true` 都不能替代整数。可选字段省略表示使用默认值，`null` 不表示省略。
+The fields of `qasm` and its `topology` are closed sets; unknown keys are errors. All integers must be written as JSON integers, e.g. `3`; `3.0`, `"3"` and `true` cannot substitute for an integer. Omitting an optional field means using the default; `null` does not mean omitted.
 
-候选分块写法：`schema="sam.partition_program.v1"`、`unit="columns"`、`selection="min-regroup-count"`、非空 `candidate_layouts`。每个候选含唯一非空 `layout_id` 和正整数 `group_sizes`，其和等于总列数。精度示例：
+Candidate block form: `schema="sam.partition_program.v1"`, `unit="columns"`, `selection="min-regroup-count"`, non-empty `candidate_layouts`. Each candidate has a unique non-empty `layout_id` and positive-integer `group_sizes` summing to the total number of columns. Precision example:
 
 ```json
 "execution": {
@@ -60,11 +60,11 @@ SAM 的 `qasm` 对象不接收文件路径、URL、Base64 或已展开矩阵。�
 }
 ```
 
-这是一种精度配置示例，χ 上限不保证达到指定保真度或可装入任意节点。其余 retention 类型、存储和测量选项继续按通用契约校验。节点数、rank 数、工作路径等不从 QASM 推断或填写在 `qasm` 中。
+This is one example precision configuration; the χ cap does not guarantee a given fidelity or that it fits on any node. Other retention kinds, storage and measurement options continue to be validated under the general contract. Node count, rank count, working paths and so on are neither inferred from QASM nor written in `qasm`.
 
-## 3. 几何、编号与 A/B/C/D
+## 3. Geometry, indexing and A/B/C/D
 
-列从 0 开始，偶数列高度为 `h=tall_height`，奇数列高度为 `h−1`。令 `w=width`、`t=trim_rightmost_bottom`：
+Columns start at 0; even columns have height `h=tall_height`, odd columns have height `h−1`. Let `w=width`, `t=trim_rightmost_bottom`:
 
 ```text
 N0 = ceil(w/2)*h + floor(w/2)*(h-1)
@@ -73,133 +73,133 @@ N  = N0 - t
 N0 <= 1,000,000
 ```
 
-所有 `qreg` 声明的量子比特总数必须等于 N，包括未施加门的比特。SAM site ID 按“先行、后列”遍历实际存在的点，删除裁剪点后连续重新编号；不是按列连续编号，也不能仅凭整数相差 1 判断是否相邻。
+The total number of qubits declared by all `qreg` must equal N, including qubits with no gates applied. SAM site IDs traverse the existing points "row first, then column", renumbering contiguously after removing trimmed points; they are not numbered contiguously by column, and adjacency cannot be judged merely by integers differing by 1.
 
-例如 `h=3,w=3,t=0` 对应 8 个点：
+For example, `h=3,w=3,t=0` corresponds to 8 points:
 
 ```text
-          列0  列1  列2
-行0        0    1    2
-行1        3    4    5
-行2        6    —    7
+          col0 col1 col2
+row0       0    1    2
+row1       3    4    5
+row2       6    —    7
 ```
 
-此例的物理边为 A：`(0,1),(3,4)`；B：`(3,1),(6,4)`；C：`(1,2),(4,5)`；D：`(1,5),(4,7)`。端点顺序是 SAM 的规范顺序，原 QASM 的控制端/目标端语义由导入器保留。
+The physical edges in this example are A: `(0,1),(3,4)`; B: `(3,1),(6,4)`; C: `(1,2),(4,5)`; D: `(1,5),(4,7)`. The endpoint order is SAM's canonical order; the importer preserves the original QASM control/target semantics.
 
-多个 `qreg` 按声明先后连接为一个源索引序列，每个寄存器内按索引递增。`site_order[i]` 给出第 i 个源比特对应哪个 SAM 点；数组必须覆盖 N 个点，不能重复或越界。[编号映射示例](params/qasm-site-order.json) 交换源 0、1：`h q[0]; cx q[0],q[1];` 实际作用于 SAM 的 1、0。
+Multiple `qreg`s are concatenated in declaration order into a single source index sequence, ascending by index within each register. `site_order[i]` gives which SAM point the i-th source qubit maps to; the array must cover N points with no duplicates or out-of-range values. The [index mapping example](params/qasm-site-order.json) swaps sources 0 and 1: `h q[0]; cx q[0],q[1];` actually acts on SAM sites 1 and 0.
 
-QASM 不需要用户标注 A/B/C/D。导入器按原操作顺序和依赖生成执行层，不同 matching 切换执行层；不强制 ABCD 周期。所有展开后的双比特门必须连接声明几何中的物理边。后端还要求每个执行层能由候选分块容纳，不能以“语法合法”代替这一检查。`barrier` 按保守的全局融合边界处理；代码可能加入恒等补全或末端承载层，因此编译层数不等于源文件行数或量子线路 cycles。
+QASM does not require users to label A/B/C/D. The importer generates execution layers following the original operation order and dependencies, and a different matching starts a new execution layer; no ABCD cycle is enforced. Every expanded two-qubit gate must connect a physical edge of the declared geometry. The backend additionally requires every execution layer to be accommodated by a candidate block layout; "syntactically valid" cannot substitute for this check. `barrier` is treated as a conservative global fusion boundary; the code may add identity padding or terminal carrier layers, so the number of compiled layers does not equal the number of source lines or quantum circuit cycles.
 
-[54 比特布局示例](params/qasm-54-layout.json) 使用 `(5,4)×6` 几何与 `[5,2,5] ↔ [4,2,2,4]` 候选布局，含少量覆盖 A/B/C/D 的示意门。它用于核对输入和布局，不是完整的 54 比特、20 cycles 随机线路，也不是性能算例。
+The [54-qubit layout example](params/qasm-54-layout.json) uses the `(5,4)×6` geometry and `[5,2,5] ↔ [4,2,2,4]` candidate layouts, with a few illustrative gates covering A/B/C/D. It is for checking input and layout; it is not a complete 54-qubit, 20-cycle random circuit, nor a performance benchmark.
 
-## 4. 支持的 QASM 子集和相位
+## 4. Supported QASM subset and phases
 
-| 内容 | 当前规则 |
+| Item | Current rule |
 |---|---|
-| 文件头 | `OPENQASM 2.0;`，大小写敏感；不接受 QASM 3 |
-| 寄存器 | `qreg/creg`，声明后使用；按寄存器广播时检查维度和比特别名 |
-| 原语 | `U(theta,phi,lambda)`、`CX` |
-| 标准库 | 只读取内嵌的 `qelib1.inc`；其他 include 名称拒绝，不打开服务器文件 |
-| 自定义门 | `gate` 声明后使用，有界、非递归展开；展开后仍须满足物理连接 |
-| 参数 | 有限实数、`pi`、四则运算、幂、括号、`sin/cos/tan/exp/ln/sqrt`；角度为弧度 |
-| 注释、边界 | `//` 注释、空白和 `barrier` |
-| 非幺正/控制 | `reset`、`if`、`opaque` 拒绝；measure 规则见下一节 |
+| File header | `OPENQASM 2.0;`, case-sensitive; QASM 3 not accepted |
+| Registers | `qreg/creg`, declared before use; dimensions and qubit aliasing checked when broadcasting over registers |
+| Primitives | `U(theta,phi,lambda)`, `CX` |
+| Standard library | Only the embedded `qelib1.inc` is read; other include names are rejected and no server file is opened |
+| Custom gates | Used after a `gate` declaration, with bounded, non-recursive expansion; the expansion must still satisfy physical connectivity |
+| Parameters | Finite reals, `pi`, arithmetic, powers, parentheses, `sin/cos/tan/exp/ln/sqrt`; angles in radians |
+| Comments, boundaries | `//` comments, whitespace and `barrier` |
+| Non-unitary/control | `reset`, `if`, `opaque` rejected; measure rules in the next section |
 
-内嵌 qelib1 包含 `u3,u2,u1,cx,id,x,y,z,h,s,sdg,t,tdg,rx,ry,rz,cz,cy,ch,ccx,crz,cu1,cu3`。没有声明的名称报错；例如需要 `swap` 时应自行提供合法的 `gate` 定义，或由上游展开。多比特宏可解析不代表其展开线路满足 SAM 物理边。
+The embedded qelib1 contains `u3,u2,u1,cx,id,x,y,z,h,s,sdg,t,tdg,rx,ry,rz,cz,cy,ch,ccx,crz,cu1,cu3`. Undeclared names are errors; e.g. if `swap` is needed, provide a valid `gate` definition yourself or expand it upstream. A multi-qubit macro being parseable does not mean its expanded circuit satisfies SAM's physical edges.
 
-默认 `qiskit` 下，U 原语采用以下矩阵（这里按通常输出行、输入列展示）：
+Under the default `qiskit`, the U primitive uses the following matrix (shown in the usual output-row, input-column layout):
 
 ```text
 U = [[cos(theta/2),             -exp(i*lambda)*sin(theta/2)],
      [exp(i*phi)*sin(theta/2),   exp(i*(phi+lambda))*cos(theta/2)]]
 ```
 
-`paper-su2` 再乘 `exp[-i*(phi+lambda)/2]`。标准门始终按用户提供的原论文 qelib1 宏定义展开，不按名称替换成别的库的矩阵，也不自动消除整体相位。相位约定进入回执；跨工具比较复振幅时需保持一致。原 qelib1 字节 SHA256 为 `d5daa23fa05f73acd0a140ea0e0db587d80ecc47038776f133aeb20a926ae0e0`。
+`paper-su2` additionally multiplies by `exp[-i*(phi+lambda)/2]`. Standard gates are always expanded from the qelib1 macro definitions of the original paper supplied by the user; they are not replaced by name with another library's matrices, and global phases are not eliminated automatically. The phase convention is recorded in the receipt; keep it consistent when comparing complex amplitudes across tools. The byte SHA256 of the original qelib1 is `d5daa23fa05f73acd0a140ea0e0db587d80ecc47038776f133aeb20a926ae0e0`.
 
-## 5. 末端测量与后续 MPS 测量
+## 5. Terminal measurement and subsequent MPS measurement
 
-`reject` 是默认值：任何 `measure` 都拒绝。
+`reject` is the default: any `measure` is rejected.
 
-用户明确设置 `defer-terminal` 时，接受线路末尾的一组 Z 基测量，保存量子比特到经典位的映射。输出仍是**执行这些测量之前的纯态 MPS**；此设置不触发采样、塌缩或经典寄存器计数。
+When the user explicitly sets `defer-terminal`, one group of Z-basis measurements at the end of the circuit is accepted, and the qubit-to-classical-bit mapping is saved. The output is still **the pure-state MPS before these measurements are performed**; this setting does not trigger sampling, collapse or classical register counts.
 
-首个 measure 之后不能再出现量子门；barrier 可保留。重复测同一量子位、重复写同一经典位、中途测量和条件控制均拒绝。允许只测部分量子位，也允许不按索引顺序写经典位。
+No quantum gate may appear after the first measure; barriers may remain. Measuring the same qubit twice, writing the same classical bit twice, mid-circuit measurement and conditional control are all rejected. Measuring only some qubits is allowed, as is writing classical bits out of index order.
 
-[末端测量示例](params/qasm-defer-terminal.json) 声明 `a[2]`、`b[6]`、`c[2]`，交换源 0、1 的 SAM 编号：
+The [terminal measurement example](params/qasm-defer-terminal.json) declares `a[2]`, `b[6]`, `c[2]` and swaps the SAM indices of sources 0 and 1:
 
-| 源测量 | 源索引 | SAM site ID | 经典目的位 |
+| Source measurement | Source index | SAM site ID | Classical target bit |
 |---|---:|---:|---|
 | `measure a[0] -> c[1]` | 0 | 1 | c[1] |
 | `measure a[1] -> c[0]` | 1 | 0 | c[0] |
 
-后续通过已有独立测量入口读取保存的 MPS，设置 shots、seed 或 connected 等查询。后台按回执将完整 SAM 样本投影到经典位；如选择按 `c[1]c[0]` 展示，此例取 SAM 样本位置 1、0。原生结果不自动产生这一格式，也不为未测经典位伪造量子测量结果。SAM connected 规则见 [测量契约](CONNECTED-CORRELATORS.md)，与 `qasm.measurement_policy` 独立。
+Afterwards, read the saved MPS through the existing standalone measurement entry point and set queries such as shots, seed or connected. The backend projects full SAM samples onto classical bits according to the receipt; if displaying as `c[1]c[0]` is chosen, this example takes SAM sample positions 1, 0. Native results do not produce this format automatically, and do not fabricate quantum measurement results for unmeasured classical bits. SAM connected rules are in the [measurement contract](CONNECTED-CORRELATORS.md), independent of `qasm.measurement_policy`.
 
-## 6. Schema 与后端校验的界线
+## 6. Boundary between Schema and backend validation
 
-交付三个 JSON Schema（Draft 2020-12），以本地文件解析相对 `$ref`，不需要访问在线 schema 服务：
+Three JSON Schemas (Draft 2020-12) are delivered; relative `$ref`s are resolved against local files, with no need to access an online schema service:
 
-1. [sam.qasm.v1.schema.json](contracts/sam.qasm.v1.schema.json)：完整 QASM 来源字段形状。
-2. [sam.job.v2.qasm-profile.schema.json](contracts/sam.job.v2.qasm-profile.schema.json)：外层 QASM 接入增量约束，检查来源互斥、必要外层字段及分块字段形状；**不是完整通用任务 Schema**。execution、measurement、output 的完整语义仍由原 SAM 契约检查。
-3. [sam.qasm_import.v1.schema.json](contracts/sam.qasm_import.v1.schema.json)：后端导入回执中平台可读取的必需字段；不是提交输入，也不替代内部编译关系校验。
+1. [sam.qasm.v1.schema.json](contracts/sam.qasm.v1.schema.json): the full shape of the QASM source fields.
+2. [sam.job.v2.qasm-profile.schema.json](contracts/sam.job.v2.qasm-profile.schema.json): incremental constraints for the outer QASM integration, checking source mutual exclusion, required outer fields and the shape of block fields; **not a complete general job Schema**. The full semantics of execution, measurement and output are still checked by the original SAM contract.
+3. [sam.qasm_import.v1.schema.json](contracts/sam.qasm_import.v1.schema.json): required fields of the backend import receipt that the platform may read; not submission input, and not a substitute for internal compilation-relationship validation.
 
-Schema 的 `default` 只是说明，不会替用户补值。标准 JSON Schema 可能把 `3.0` 判为 integer，而 SAM 要求 JSON 整数类型。`maxLength` 按字符计数，不能代替 UTF-8 字节上限。Schema 也不理解文本内的门、qreg 数量、物理边、编号映射关系或 P/Q 可执行性。
+A Schema `default` is documentation only and does not fill in values for the user. Standard JSON Schema may treat `3.0` as an integer, whereas SAM requires the JSON integer type. `maxLength` counts characters and cannot replace the UTF-8 byte limit. The Schema also does not understand the gates in the text, qreg counts, physical edges, index mappings or P/Q executability.
 
-完整外部 JSON 不超过 16 MiB，源文本本身不超过 16 MiB；转义和其他字段会占空间，不能把 16 MiB 文件必然可上传作为保证。现有严格读入拒绝重复键、NaN/Inf 和非法数字。其他编译边界包括：
+The complete external JSON is at most 16 MiB, and the source text itself at most 16 MiB; escaping and other fields take space, so a 16 MiB file is not guaranteed to be uploadable. The existing strict reader rejects duplicate keys, NaN/Inf and invalid numbers. Other compilation limits include:
 
-| 限制 | 上限 |
+| Limit | Maximum |
 |---|---:|
-| quantum/classical 寄存器总位数（各自） | 1,000,000 |
-| 源 token、累计展开调用（各自） | 1,000,000 |
-| 输出操作位点条目与测量记录累计 | 1,000,000 |
-| 输出 token/经典寄存器名累计字节 | 16 MiB |
-| 表达式/门展开嵌套深度（各自） | 128 |
-| 每个表达式 token | 4,096 |
-| 每个 gate 参数/量子位形参数量（各自） | 1,024 |
-| 导入阶段补全后的逻辑/传输记录累计预算 | 1,000,000 |
+| Total quantum/classical register bits (each) | 1,000,000 |
+| Source tokens, cumulative expansion calls (each) | 1,000,000 |
+| Cumulative output operation site entries and measurement records | 1,000,000 |
+| Cumulative bytes of output tokens/classical register names | 16 MiB |
+| Expression/gate expansion nesting depth (each) | 128 |
+| Tokens per expression | 4,096 |
+| Parameters/qubit formals per gate (each) | 1,024 |
+| Cumulative budget of logical/transport records after import-stage padding | 1,000,000 |
 
-这些是拒绝超限输入的上限，不是保证任意上限输入能通过内存准入或实际执行。
+These are ceilings for rejecting oversized input, not a guarantee that any input under the ceilings passes memory admission or actually runs.
 
-## 7. 返回记录与错误处理
+## 7. Returned records and error handling
 
-导入结果不是另一个同步计算 API。原提交流程返回 attempt 信息并在原记录中保存作业号；返回 0 或拿到作业号只表示相应准备/提交阶段成功。平台按原 Donau 状态机制判断后续完成。
+The import result is not another synchronous computation API. The original submission flow returns attempt information and saves the job ID in the original record; returning 0 or obtaining a job ID only means the corresponding preparation/submission stage succeeded. The platform determines later completion through the original Donau status mechanism.
 
-后端来源清单的 `source_mode` 为 `embedded_qasm`，其 `qasm_import` 对象包括：
+The backend source manifest's `source_mode` is `embedded_qasm`, and its `qasm_import` object contains:
 
-| 字段 | 用途 |
+| Field | Purpose |
 |---|---|
-| `schema="sam.qasm_import.v1"` | 回执类型 |
-| `source.text_sha256` | JSON 解码后完整源文本的 UTF-8 字节 SHA256，包含保留的注释/换行/BOM；不是 JSON 文件哈希 |
-| `source.topology/site_order` | 实际采用的几何、展开后的编号映射 |
-| `source.u_convention/measurement_policy` | 实际采用的默认或显式策略 |
-| `source.terminal_measurements` | 源行、源索引、SAM site、经典寄存器及索引 |
-| `source.state_semantics` | 固定 `before_terminal_measurements` |
-| `source.source_operations` | 展开操作的源调用行/token，以及源和 SAM 位点；barrier 也可出现在其中 |
-| `resolved_fingerprint` | 编译后逻辑线路标识，16 位十六进制字符串 |
-| `lowering` | 原有 IR 转换回执，保留源门与执行层的关系；平台可当作追溯附件 |
+| `schema="sam.qasm_import.v1"` | Receipt type |
+| `source.text_sha256` | SHA256 of the UTF-8 bytes of the complete JSON-decoded source text, including retained comments/line breaks/BOM; not the JSON file hash |
+| `source.topology/site_order` | Geometry actually used, expanded index mapping |
+| `source.u_convention/measurement_policy` | Default or explicit policy actually used |
+| `source.terminal_measurements` | Source line, source index, SAM site, classical register and index |
+| `source.state_semantics` | Fixed `before_terminal_measurements` |
+| `source.source_operations` | Source call line/token of expanded operations, plus source and SAM sites; barriers may also appear |
+| `resolved_fingerprint` | Identifier of the compiled logical circuit, a 16-character hexadecimal string |
+| `lowering` | Original IR conversion receipt, preserving the relation between source gates and execution layers; the platform can treat it as a traceability attachment |
 
-实测生成的回执见 [terminal-import.json](contracts/examples/terminal-import.json)。它只证明示例经过本地解析/规划，不是集群提交或科学结果。另有计划中的 `circuit_summary.num_sites/layer_count` 供控制器读取；这是后端生成的可信派生值，用户不能把它作为输入参数。
+A receipt generated in practice is [terminal-import.json](contracts/examples/terminal-import.json). It only proves the example went through local parsing/planning; it is not a cluster submission or scientific result. The plan additionally has `circuit_summary.num_sites/layer_count` for the controller to read; these are trusted values derived by the backend and users cannot use them as input parameters.
 
-本回执中的 `resolved_fingerprint`、lowering 中的两个线路 fingerprint 都是 16 位十六进制字符串。外层来源清单中的 `job_fingerprint` 则是原有 uint64 JSON 数值。JavaScript `Number` 不能精确表示所有 uint64；后台应保留原始 JSON 或无损整数表示，页面只把它们当标识，不做数字计算。SHA256 与这些标识的用途不同，不能互换。
+The `resolved_fingerprint` in this receipt and the two circuit fingerprints in lowering are all 16-character hexadecimal strings. The `job_fingerprint` in the outer source manifest is the original uint64 JSON number. JavaScript `Number` cannot represent every uint64 exactly; the backend should keep the original JSON or a lossless integer representation, and pages should treat them only as identifiers and do no arithmetic on them. SHA256 serves a different purpose from these identifiers and they are not interchangeable.
 
-当前错误是异常/命令 stderr 诊断，没有新增统一的 `{code,line,message}` 错误响应协议。平台保留完整原始诊断，可附友好解释；不要按一条英文全文写成永久兼容接口。
+Current errors are exception/command stderr diagnostics; no new unified `{code,line,message}` error response protocol has been added. The platform keeps the full raw diagnostic and may attach a friendly explanation; do not turn the full English text of one message into a permanently compatible interface.
 
-| 可观察诊断特征 | 含义与处理 |
+| Observable diagnostic feature | Meaning and handling |
 |---|---|
-| `OpenQASM line <n>:` | 语法、门、表达式、include、measure 或限制错误；n 是源行，宏错误通常定位调用行 |
-| `QASM_SOURCE:` | 来源字段、策略、编号或导入预算问题；部分缺失必填键还可能由 JSON 库先报告 |
-| `QASM_SITE_COUNT` | qreg 总数与拓扑站点数不等 |
-| `QASM_NON_NEIGHBOR line=...` | 门端点经映射后不是合法物理边 |
-| `requires exactly one circuit source` | 同时提交多个来源或缺少来源 |
-| `not contained by any candidate` | 已编译层不能由所给候选分块容纳 |
-| `unknown field` | 未定义字段；核对拼写或移除不属于 SAM 输入的 UI 元数据 |
+| `OpenQASM line <n>:` | Syntax, gate, expression, include, measure or limit error; n is the source line; macro errors usually point to the call line |
+| `QASM_SOURCE:` | Problem with source fields, policy, indexing or import budget; some missing required keys may be reported first by the JSON library |
+| `QASM_SITE_COUNT` | Total qreg count differs from the topology site count |
+| `QASM_NON_NEIGHBOR line=...` | Gate endpoints after mapping are not a valid physical edge |
+| `requires exactly one circuit source` | Multiple sources submitted, or source missing |
+| `not contained by any candidate` | A compiled layer cannot be accommodated by the given candidate blocks |
+| `unknown field` | Undefined field; check spelling or remove UI metadata that does not belong in SAM input |
 
-QASM 不携带 QSIM 的 time 标签，因此不同 matching 连续出现通常会切层，不应期待报“同一个 time 混合 ABCD”的 QSIM 错误。失败时保留参数和诊断，避免平台自行删门、补 SWAP、重编号或改拓扑后静默重新提交。
+QASM carries no QSIM time labels, so consecutive different matchings usually start new layers; do not expect the QSIM error "ABCD mixed within the same time". On failure, keep the parameters and diagnostics, and avoid having the platform delete gates, insert SWAPs, renumber or change topology and then silently resubmit.
 
-## 8. 后台验收清单与版本边界
+## 8. Backend acceptance checklist and version boundaries
 
-- 确认安装包包含本轮 C++ 解析器及提交控制器更新；旧包不能凭新文档获得能力。
-- 使用四个公开 JSON 示例核对来源、编号、末端测量和 54 比特布局；用交付资料中的反例确认逐项拒绝。
-- 对形状检查通过但语义错误的输入，仍调用真实 SAM 解析/规划；保留源行提示。
-- 对 deferred measure 显示“测量前 MPS＋待执行测量映射”，后续采样单独提交。
-- 保留任务参数、来源回执、编译层数及 Donau 记录，区分准备、提交、完成状态。
+- Confirm the install package includes this round's C++ parser and submission controller updates; an old package does not gain capabilities from new documentation.
+- Use the four public JSON examples to check source, indexing, terminal measurement and the 54-qubit layout; use the counterexamples in the delivery materials to confirm item-by-item rejection.
+- For inputs that pass the shape check but are semantically wrong, still call the real SAM parse/plan; keep the source-line hints.
+- For deferred measure, display "pre-measurement MPS + pending measurement mapping"; submit subsequent sampling separately.
+- Keep task parameters, source receipts, compiled layer counts and Donau records, distinguishing preparation, submission and completion states.
 
-计算 v19.2、测量 v27.3 作为父基线保留；本轮契约及示例与新的功能冻结绑定，见 [CURRENT.json](../CURRENT.json) 与 [冻结说明](FREEZE.md)。目标环境编译、完整安装及最小算例验收仍待实际执行。本轮没有改变 SVD、MPS、并行收缩内核或资源策略。
+Computation v19.2 and measurement v27.3 are kept as parent baselines; this round's contract and examples are bound to the new feature freeze, see [CURRENT.json](../CURRENT.json) and the [freeze notes](FREEZE.md). Target-environment compilation, full installation and minimal-case acceptance are still to be performed. This round did not change SVD, MPS, parallel contraction kernels or resource policy.

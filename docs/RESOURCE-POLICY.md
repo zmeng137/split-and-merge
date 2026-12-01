@@ -1,85 +1,85 @@
-# 暂定资源规划与冻结边界
+# Provisional Resource Planning and Freeze Boundaries
 
-## 线路串行模式的前端资源估计
+## Frontend resource estimate for circuit serial mode
 
-`sam.out science-plan` 输出的 `resource_estimate` 现在区分
-`execution.regroup_mode=serial_incremental_qr`。前端仍提供科学输入，后台读取：
+The `resource_estimate` output by `sam.out science-plan` now distinguishes
+`execution.regroup_mode=serial_incremental_qr`. The frontend still supplies the scientific input, and the backend reads:
 
-| 字段 | 含义 |
+| Field | Meaning |
 | --- | --- |
-| `estimated_memory_bytes` | 整项任务的暂定内存估计，字节；不是每进程额度或实测峰值 |
-| `reference_peak_svd_cores` | 依次执行的 SVD 中最大一次的 MPI × 线程数，不把分块相加 |
-| `reference_peak_factor_cores` | 完整父矩阵 QR/LQ/SVD 的历史面积档位参考，防止只看小核心忽略大父矩阵 |
-| `reference_total_cores` | 同事串行配置的整作业核心数参考及外推，至少覆盖父矩阵参考；不是已批准的调度申请 |
-| `reference_threads_per_rank` | 上述灵晟参考的线程数 16，不能当作 x86 实际线程数 |
-| `memory_components`、`basis` | 内存组成、参考来源、外推状态和未计入部分；数值为 `null` 时必须显示原因，不得按 0 处理 |
+| `estimated_memory_bytes` | Provisional memory estimate for the whole task, in bytes; not a per-process allowance or a measured peak |
+| `reference_peak_svd_cores` | MPI × threads of the largest single SVD among those executed sequentially; blocks are not summed |
+| `reference_peak_factor_cores` | Historical area-tier reference for full parent-matrix QR/LQ/SVD, so that a large parent matrix is not ignored by looking only at the small core |
+| `reference_total_cores` | Reference whole-job core count from a colleague's serial configuration, and its extrapolation, covering at least the parent-matrix reference; not an approved scheduler request |
+| `reference_threads_per_rank` | The thread count of 16 from the Lingsheng reference above; must not be taken as the actual x86 thread count |
+| `memory_components`, `basis` | Memory composition, reference source, extrapolation status and uncounted parts; when a value is `null` the reason must be shown and it must not be treated as 0 |
 
-内存按实际分区与转换矩阵估计，包含源分块、细分块、合并输出和中心移动。
-例如 `2|3|4 → 234 → 23|4`，中间 `234` 的完整物理维度及随后分解的父矩阵都会计入，
-不能只按最终 `23|4` 或 χ² 估算。取所有源/目标/细分布局的最大存储 P、
-每布局两端 bond 方阵之和 C，给出 `9P + 2C + max(操作临时量)`：
-源数据加源/细分各四份工作副本，覆盖中心 QR/LQ、连接矩阵和旧/新数据共存。
-复数双精度按 16 字节；分解临时量取 `16*(4mn+4min(m,n)^2)`，
-合并取 `16*(mk+kn+mn)`。这是平台无关的保守估计；网格补齐、库查询工作区、
-MPI/分配器和测量开销仍须由后续原生 `plan` 的完整生命周期准入计算。
+Memory is estimated from the actual partitions and transition matrices, including source blocks, subdivided blocks, merge output and center moves.
+For example, in `2|3|4 → 234 → 23|4`, the full physical dimension of the intermediate `234` and the parent matrix decomposed afterwards are both counted;
+it cannot be estimated from just the final `23|4` or χ². Taking the maximum storage P over all source/target/subdivided layouts,
+and the sum C of the bond square matrices at both ends of each layout, it gives `9P + 2C + max(operation temporaries)`:
+source data plus four working copies each of source/subdivision, covering center QR/LQ, connection matrices and coexistence of old/new data.
+Complex double precision is 16 bytes; decomposition temporaries are `16*(4mn+4min(m,n)^2)`,
+and merges `16*(mk+kn+mn)`. This is a platform-independent conservative estimate; grid padding, library-queried workspace,
+MPI/allocator and measurement overhead must still be admitted by the full lifecycle computation of the later native `plan`.
 
-SVD 核心为 4096/8192/16384 时，沿用同事资源表中的
-1/16/32 MPI、每进程 16 线程，整作业参考分别为 32/64/128 MPI。
-中间尺寸向上取档。小于 4096 时，整作业 MPI 参考按面积缩放并向上取二次幂，
-至少 1 MPI；SVD 仍参考 1 MPI。超过 16384 时，以
-`pow2ceil(32*(k/16384)^2)` 外推 SVD MPI，整作业参考取其四倍，线程仍为 16。
-所有这些数值只是参考；已有计时只对应资源表中的特定 Sycamore53 输入。
-其他分块、外推尺寸及本次代码均未因此获得新的性能实测，外推明确标记
-`EXTRAPOLATED_NOT_BENCHMARKED`。父矩阵超出已有参考范围时整作业核心数返回 `null`。
+When the SVD core is 4096/8192/16384, the colleague's resource table is followed:
+1/16/32 MPI with 16 threads per process, and whole-job references of 32/64/128 MPI respectively.
+Intermediate sizes round up to the next tier. Below 4096, the whole-job MPI reference is scaled by area and rounded up to a power of two,
+at least 1 MPI; SVD still references 1 MPI. Above 16384, SVD MPI is extrapolated as
+`pow2ceil(32*(k/16384)^2)`, the whole-job reference is four times that, and threads stay at 16.
+All of these numbers are only references; existing timings only correspond to the specific Sycamore53 input in the resource table.
+Other blocks, extrapolated sizes and this round's code have not gained new performance measurements from this; extrapolations are explicitly marked
+`EXTRAPOLATED_NOT_BENCHMARKED`. When the parent matrix exceeds the existing reference range, the whole-job core count returns `null`.
 
-资源显示与实际执行分开：x86 当前仍为 **1N、8R、1T**；不能直接把灵晟参考数写回
-x86 启动配置。真正提交所需 N/R/T 和内存上限读取 `PLAN.resources`，继续执行全部
-CPU、矩阵维度、整数溢出、节点/进程内存检查。并行线路与 Torus 的估计规则保持不变。
-串行报告增加模式、中心操作与细分布局，旧串行科学报告须重新生成后再配套规划；已运行任务不受影响。
+Resource display is separate from actual execution: x86 is currently still **1N, 8R, 1T**; the Lingsheng reference numbers cannot be written back directly into
+the x86 launch configuration. The N/R/T and memory caps actually needed for submission are read from `PLAN.resources`, and all
+CPU, matrix dimension, integer overflow and node/process memory checks continue to run. Estimation rules for parallel circuits and Torus are unchanged.
+The serial report adds mode, center operations and subdivided layouts; old serial scientific reports must be regenerated before being paired with planning; already-run tasks are unaffected.
 
-## 当前 swap 与悬铃木策略
+## Current swap and Sycamore policy
 
-x86 后台先固定 1N 8R 1T；Torus 通过显式 `shared_world` 把逻辑张量放到同一个进程组，存储租约仍独立计入总内存，门按同组顺序执行。该配置不改变灵晟默认策略或底层 QR/进程选择实现。用户通过[集群入口](CLUSTERS.md)选择后台。
+The x86 backend is first fixed at 1N 8R 1T; Torus uses an explicit `shared_world` to place logical tensors in the same process group, storage leases are still counted separately in total memory, and gates execute sequentially within the group. This configuration does not change the Lingsheng default policy or the underlying QR/process selection implementation. Users choose the backend through the [cluster entry point](CLUSTERS.md).
 
-Torus 使用[swap 内存策略](SWAP-MEMORY-POLICY.md)，保留节点内存安全余量、完整张量与分解生命周期、通信与工作区约束。存储 owner 与数值计算组分别推导；GEMM、QR、核心 SVD、回乘的实际矩阵形状决定计算配置，避免为下次输出布局切出过细计算网格。宽矩阵通过共轭转置后的 QR 恢复所需因子。
+Torus uses the [swap memory policy](SWAP-MEMORY-POLICY.md), keeping a node memory safety margin, full tensor and decomposition lifecycles, and communication and workspace constraints. Storage owners and numerical compute groups are derived separately; the actual matrix shapes of GEMM, QR, core SVD and back-multiplication determine the compute configuration, avoiding an overly fine compute grid cut for the next output layout. Wide matrices recover the needed factors via QR of the conjugate transpose.
 
-x86 和灵晟的公共规划器不再以矩阵宽高比拒绝 SVD/GEMM 请求。旧部署 JSON 中的 `budget.max_aspect_ratio` 保留原字段和数值格式以兼容读取、写回，其值不再参与准入；后台生成器可以继续携带旧值，前端科学 JSON 无需增加或修改字段。正维度、LP64 维度上限、整数加乘溢出、CPU/进程网格、节点/进程内存、工作区和张量生命周期检查继续生效。这里取消的是额外准入门槛，QR/LQ/SVD 的形状路由条件不变。更新源码后须重新构建、部署才会影响新任务；已冻结的运行任务不变。
+The shared planner of x86 and Lingsheng no longer rejects SVD/GEMM requests by matrix aspect ratio. `budget.max_aspect_ratio` in old deployment JSON keeps its original field and numeric format for compatible reading and writing back, but its value no longer participates in admission; backend generators may keep carrying the old value, and frontend scientific JSON needs no fields added or changed. Checks on positive dimensions, the LP64 dimension cap, integer add/multiply overflow, CPU/process grid, node/process memory, workspace and tensor lifecycles remain in force. What is removed here is an extra admission threshold; QR/LQ/SVD shape routing conditions are unchanged. Source updates only affect new tasks after rebuild and redeployment; frozen running tasks are unchanged.
 
-悬铃木复用一次认证后的规划，并直接写入合法 NEXT 布局，减少中间完整布局搬运。行列分块见[悬铃木分块](SYCAMORE-PARTITIONS.md)。这些策略不保证所有规模最优；56 site 和目标大悬铃木性能仍需实际运行。
+Sycamore reuses the plan after one certification and writes the valid NEXT layout directly, reducing intermediate full-layout movement. Row/column blocking is in [Sycamore partitions](SYCAMORE-PARTITIONS.md). These policies do not guarantee optimality at all scales; 56-site and target large-Sycamore performance still need actual runs.
 
-下面独立 SVD 档位属于历史参考标定，不是本次 Torus 自动选中配置或完整任务时间。旧 ring 的 56-site N128 规划不再适用于当前 swap。
+The standalone SVD tiers below are historical reference calibration, not the configuration automatically selected by Torus this time or a full task time. The old ring 56-site N128 plan no longer applies to the current swap.
 
-## 当前选择
+## Current selection
 
-以独立 120000×120000 矩阵测试中 SVD 用时 **4037.36 秒（67 分 17.36 秒）** 的配置作为当前已测候选中的首选，测试作业号 1705896：
+The configuration whose SVD took **4037.36 seconds (67 min 17.36 s)** in a standalone 120000×120000 matrix test is the preferred choice among currently measured candidates; test job ID 1705896:
 
-| 参数 | 当前大 SVD 核心配置 |
+| Parameter | Current large SVD core configuration |
 |---|---:|
-| 节点数 N | 32 |
-| 参与进程数 R | 128 |
-| 每进程线程数 T | 32 |
-| 每节点参与进程 | 4 |
-| 进程网格 | 8×16 |
+| Nodes N | 32 |
+| Participating processes R | 128 |
+| Threads per process T | 32 |
+| Participating processes per node | 4 |
+| Process grid | 8×16 |
 | tile | 128 |
 
-该选择适用于默认二次幂网格策略中面积等效尺寸 `(113138, 126993]` 的档位。chi3800 的大核心为 121600×121600，因此使用该档位。这里的 67 分钟仅为独立 120000 方阵 SVD 计时，**不能作为 chi3800 完整计算或其 121600 方阵 SVD 已验证的耗时**。
+This selection applies to the tier with area-equivalent size `(113138, 126993]` in the default power-of-two grid policy. The large core of chi3800 is 121600×121600, so it uses this tier. The 67 minutes here is only the timing of a standalone 120000 square SVD and **cannot be taken as a verified time for the full chi3800 computation or its 121600 square SVD**.
 
-全作业仍为 80 节点、640 MPI 进程、每节点 8 进程、T32；MPS owner 块仍为 32/16/16/16 节点。目标 SVD 在它自己的 32 节点上，每节点使用现有 8 个进程中的 4 个；其余进程仍属于原作业。MPS 存储、其他算子档位与网格保持原样。显式选择非二次幂网格的旧策略也保持原样。
+The whole job is still 80 nodes, 640 MPI processes, 8 processes per node, T32; MPS owner blocks are still 32/16/16/16 nodes. The target SVD runs on its own 32 nodes, using 4 of the existing 8 processes per node; the remaining processes still belong to the original job. MPS storage, other operator tiers and grids are unchanged. The old policy of explicitly choosing non-power-of-two grids is also unchanged.
 
-## 配置与内存规划使用同一来源
+## Configuration and memory planning use the same source
 
-默认目标档位定义于 `circuit/tools/sam_auto/resource_policy.py` 的 `SELECTED_120K_CORE`。`planning.default_svd_core_profiles()` 在二次幂网格转换后应用该配置，随后把同一份 deployment policy 传给原 C++ 资源规划器。C++ 规划器据此计算参与 rank、工作区、MPS 常驻数据、阶段生命周期及节点/进程峰值，并进行内存准入。
+The default target tier is defined as `SELECTED_120K_CORE` in `circuit/tools/sam_auto/resource_policy.py`. `planning.default_svd_core_profiles()` applies this configuration after the power-of-two grid conversion, then passes the same deployment policy to the original C++ resource planner. The C++ planner uses it to compute participating ranks, workspace, MPS resident data, stage lifecycles and node/process peaks, and performs memory admission.
 
-**整体资源规划暂定，后续测试后配置选择与内存规划一起修订。** 没有跑过超过 128 节点的配置；这只是实测证据边界，不是代码的最大节点限制，也不表示所有不超过 128 节点的组合都已验证。更大规模仍必须满足实际集群上限、库整数范围、CPU、网格与内存约束。
+**Overall resource planning is provisional; configuration selection and memory planning will be revised together after further testing.** No configuration above 128 nodes has been run; this is only the boundary of measured evidence, not a maximum node limit in the code, and it does not mean all combinations up to 128 nodes have been validated. Larger scales must still satisfy actual cluster limits, library integer ranges, CPU, grid and memory constraints.
 
-本轮保留每进程 52 GiB、每节点 416 GiB 的申请；启动 MemAvailable 门槛仍为 420 GiB，原内存余量与 fast-fail 检查保留。独立 SVD 测试的 400 GiB 申请没有搬到完整 SAM 作业。节点 CPU 申请仍为 8×(32+1)=264，其中每个进程包含原有 1 个辅助 CPU 预算。
+This round keeps the request of 52 GiB per process and 416 GiB per node; the startup MemAvailable threshold is still 420 GiB, and the original memory margin and fast-fail checks are kept. The 400 GiB request of the standalone SVD test was not carried over to the full SAM job. The node CPU request is still 8×(32+1)=264, where each process includes the existing 1 auxiliary CPU budget.
 
-本地原生规划器估算节点峰值约 141.363 GiB、规划上限 395.2 GiB；**这些是估算，实际峰值内存和 SAM 性能均未验证**。规划入口会写入 `resource-policy-status.json`，注明暂定状态、配置参考和测试边界。
+The local native planner estimates a node peak of about 141.363 GiB with a planning cap of 395.2 GiB; **these are estimates; actual peak memory and SAM performance are unverified**. The planning entry point writes `resource-policy-status.json`, noting the provisional status, configuration reference and test boundary.
 
-## 冻结与后续修订
+## Freeze and later revisions
 
-- 当前选择见根目录 `CURRENT.json`；来源提交及核验结果见 `docs/VALIDATION.md`；历史逐文件清单可从来源提交的 `records/` 找回。
-- 当前原生规划检查证明默认策略与已交付 v19.1 实验一致，MPS 布局及内存估算一致；它不证明远端性能。
-- 后续测试调整同一策略模块，重跑规划、内存检查和相应集群测试，记录新的版本和哈希；不要只修改启动命令中的 R/T。
-- 历史源码和记录由 Git 历史保留。PENDING 原因调查暂缓；本轮不宣称解决调度问题，不提交新集群任务。
-- 本仓库保持源码归档范围，测试输入和完整部署配置不随源码上传；原始包 manifest 是历史来源证据，不用于把源码子集当成完整部署包校验。
+- The current selection is in the root `CURRENT.json`; the source commit and verification results are in `docs/VALIDATION.md`; historical per-file manifests can be recovered from `records/` in the source commit.
+- The current native planning check proves the default policy is consistent with the delivered v19.1 experiment, and the MPS layout and memory estimate are consistent; it does not prove remote performance.
+- Later tests adjust the same policy module, rerun planning, memory checks and the corresponding cluster tests, and record the new version and hashes; do not just modify R/T in the launch command.
+- Historical source and records are kept in Git history. Investigation of the PENDING cause is on hold; this round does not claim to solve the scheduling problem and does not submit new cluster jobs.
+- This repository stays within source-archive scope; test inputs and full deployment configurations are not uploaded with the source; the original package manifest is historical provenance evidence and is not used to validate a source subset as a full deployment package.

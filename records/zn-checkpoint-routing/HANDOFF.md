@@ -1,49 +1,49 @@
-# ZN 输入路由、每步保存与续算
+# ZN Input Routing, Per-Step Saving and Resume
 
-2026-11-17。选定源码基于私人同步分支 `research/sam-mainline` 的 `5a9b30fee8f13093a872fc0220690aaac57abc11`，叠加本轮独立验证的生产改动。首步检查点已完成，正式续算2150149已通过节点准入与约10分钟实际计算观察，主代理已停止监视；当前不能声称 χ16384 整轮提速或20步完成。
+2026-11-17. The selected source is based on `5a9b30fee8f13093a872fc0220690aaac57abc11` of the privately synced branch `research/sam-mainline`, plus this round's independently validated production changes. The first-step checkpoint is complete; production resume 2150149 has passed node admission and about 10 minutes of observed actual computation, and the main agent has stopped monitoring; no claim can currently be made of a full-run χ16384 speedup or of 20 steps being complete.
 
-## 本轮实现
+## This round's implementation
 
-- 扇区输入重分布使用有界批处理，减少交换轮数、重复坐标解码和衔接开销。`SAM_ZN_INPUT_ROUTE_WORKSPACE_BYTES` 为独立阶段上限，仍由每个 rank 的实际内存账本共同准入；本次部署选 512 MiB。它不改变 SVD 工作区上限，也不消除总传输字节。
-- 随机子空间行缓存按实际存活的 range 阶段工作区准入，不再叠加后续投影、认证和完整 SVD 的互斥工作区。缓存离开该阶段前释放；整个尝试、重试和完整回退的内存门保持。未实现节点内共享 A 缓存。
-- 每步 MPS 使用只读所有权快照异步保存。当前线路在每个块完成最后一次 RX 后开始该块写盘，与其余 RX 和测量重叠；下一次修改前等待保存完成。工作线程不调用 MPI，不复制整个 MPS。
-- 新一代校验完成并持久发布 `COMPLETE.json` 后，才删除同一保存根目录中旧的、属于本任务的代次；默认 `keep_last=1`。外部续算源保持不动。恢复验证真实负载哈希、已完成操作前缀和数值契约，可改变 ranks、线程、网格、tile 和 rank 顺序。
-- 单列、自动双列、用户固定 P/Q 共用保存路径，仍受现有稳定块最多两列、临时块最多三列的实现范围约束。入口与 profiler 语义见 [ZN-CHECKPOINTS.md](../../docs/ZN-CHECKPOINTS.md)。
+- Sector input redistribution uses bounded batching, reducing exchange rounds, repeated coordinate decoding and hand-off overhead. `SAM_ZN_INPUT_ROUTE_WORKSPACE_BYTES` is a separate stage cap, still jointly admitted by each rank's actual memory ledger; this deployment chose 512 MiB. It does not change the SVD workspace cap and does not eliminate total transferred bytes.
+- The randomized subspace row cache is admitted against the actually live range-stage workspace, no longer stacked with the mutually exclusive workspaces of later projection, certification and full SVD. The cache is released before leaving that stage; the memory gates of the whole attempt, retries and full fallback are kept. An intra-node shared A cache is not implemented.
+- Each step's MPS is saved asynchronously using a read-only ownership snapshot. In the current circuit, each block starts writing to disk after it completes its last RX, overlapping with the remaining RX and measurement; the next modification waits for the save to complete. Worker threads do not call MPI and do not copy the whole MPS.
+- Only after a new generation is verified and `COMPLETE.json` is durably published are old generations belonging to this task in the same save root deleted; default `keep_last=1`. External resume sources are left untouched. Restore verifies the real payload hashes, the completed operation prefix and the numerical contract, and may change ranks, threads, grid, tile and rank order.
+- Single-column, automatic double-column and user-fixed P/Q share the save path, still subject to the existing implementation limits of at most two columns per stable block and at most three columns per temporary block. Entry points and profiler semantics are in [ZN-CHECKPOINTS.md](../../docs/ZN-CHECKPOINTS.md).
 
-## 已验证范围
+## Validated scope
 
-本次实际发布的便携入口27项控制通过，保留独立输入路由预算边界控制及既有测试。目标平台作业 `2149030` 完成严格原生构建及16项独立小系统控制，包括同步/异步、单列/双列/混合 P/Q、跨网格/跨 ranks/逆序布局续算、旧版本检查点和待测量状态恢复。最大归一化态距离 `9.333327020024449e-15`，最大测量绝对误差 `5.0737192225369654e-14`。最新代保留、损坏数据拒绝和恢复控制通过；没有做实际磁盘满或 fsync 失败注入。
+The 27 controls of the portable entry point actually published this round passed, keeping the independent input-routing budget boundary controls and existing tests. Target-platform job `2149030` completed the strict native build and 16 independent small-system controls, including sync/async, single-column/double-column/mixed P/Q, cross-grid/cross-ranks/reversed-layout resume, old-version checkpoints and pending-measurement state restore. Max normalized state distance `9.333327020024449e-15`, max measurement absolute error `5.0737192225369654e-14`. Latest-generation retention, corrupted-data rejection and restore controls passed; no actual disk-full or fsync failure injection was done.
 
-范围缓存关闭/开启的 `257×131` 同输入控制通过，完整谱最大绝对误差分别 `6.38e-16` / `6.66e-16`；开启时所有 rank 实际使用缓存。作业 `2149444` 的四项完整分解路径小矩阵控制通过，最大截断态距离 `3.79e-14`、保留权重相对误差 `3.24e-15`。这些控制不是29万阶完整 SVD 的实测证明。
+The same-input `257×131` control with the range cache off/on passed, with full-spectrum max absolute errors `6.38e-16` / `6.66e-16` respectively; when on, all ranks actually used the cache. Job `2149444`'s four full-decomposition-path small-matrix controls passed, with max truncated state distance `3.79e-14` and retained weight relative error `3.24e-15`. These controls are not a measured proof for a full SVD of order 290k.
 
-此前真实 OP60 χ1024 七扇区同输入路由对照中，512 MiB 批处理将路由墙钟均值 `80.00→46.56 s`，交换轮数 `37944→33`，输出逐项哈希一致，总字节不变。结构 χ1024 样例使用更大约6.54 GiB窗口反而更慢，因此部署不把剩余内存全部交给路由。这些百分比不能直接当作 χ16384 全程提速。
+In the earlier real OP60 χ1024 seven-sector same-input routing comparison, 512 MiB batching reduced the mean routing wall clock `80.00→46.56 s` and exchange rounds `37944→33`; output hashes matched item by item and total bytes were unchanged. The structural χ1024 sample using a larger window of about 6.54 GiB was actually slower, so the deployment does not hand all remaining memory to routing. These percentages cannot be taken directly as a full-run χ16384 speedup.
 
-生产程序 SHA256：`818e248220c670242811468c00dfc4d67e6dce8738c82e3a72773900bcbf1af3`。冻结源清单 SHA256：`7aef6c7d2089e0b4115b101802908161779815b79a3240dc0696fe66dbf80c2b`。前者不含开发用捕获/重放钩子。文件级身份与资格摘要见 [validation.json](validation.json)；Git 源清单按 Git blob 归一化记录，不能与原生构建包的原始换行字节哈希混用。
+Production program SHA256: `818e248220c670242811468c00dfc4d67e6dce8738c82e3a72773900bcbf1af3`. Frozen source manifest SHA256: `7aef6c7d2089e0b4115b101802908161779815b79a3240dc0696fe66dbf80c2b`. The former excludes the development capture/replay hooks. File-level identities and the qualification summary are in [validation.json](validation.json); the Git source manifest is recorded normalized by Git blob and must not be mixed with the native build package's raw line-ending byte hashes.
 
-## 资源与接续
+## Resources and continuation
 
-用户要求每个新增大矩阵配置只运行一次，取消继续重复 warmup/ABBA 的计划。复用已完成的约29.96万阶历史测试：方阵 `299594²`、28节点/R448/T32/28×16、8轮随机迭代计时 `2207.169 s`；该历史记录另计2轮预热。另一个方阵 C8 记录改变了节点拓扑，不能作孤立网格对照。相同分配上的 `299594×57982` 矩形 C8 比 C16 更快，但本次不引入未经整程验证的动态网格选择。
+The user asked that each new large-matrix configuration be run only once, cancelling the plan to keep repeating warmup/ABBA. The completed historical test at order about 299.6k is reused: square `299594²`, 28 nodes/R448/T32/28×16, 8 randomized iterations timed at `2207.169 s`; that historical record additionally counted 2 warmup rounds. Another square C8 record changed the node topology and cannot serve as an isolated grid comparison. On the same allocation, the `299594×57982` rectangular C8 was faster than C16, but this round does not introduce dynamic grid selection that has not been validated over a full run.
 
-本轮续算采用已有生产起点：245节点，每节点16 ranks×32计算线程，父网格245×16，七个35×16扇区网格，tile32、UCX UD；每 rank 数值预算24 GiB、factor工作区16 GiB，节点申请440 GiB。每 rank 另分配1个不与计算掩码重叠的 I/O CPU，合计528 CPU/节点。物理条件和所有 rank 绑定在实际分配后重新验证。这是历史配置复用，不是新测出的全局最优解。
+This round's resume uses the existing production starting point: 245 nodes, 16 ranks × 32 compute threads per node, parent grid 245×16, seven 35×16 sector grids, tile32, UCX UD; numerical budget 24 GiB per rank, factor workspace 16 GiB, node request 440 GiB. Each rank is additionally allocated 1 I/O CPU not overlapping the compute mask, 528 CPUs/node in total. Physical conditions and all rank bindings are revalidated after the actual allocation. This reuses a historical configuration; it is not a newly measured global optimum.
 
-56-site 单列 χ16384、20步、J=-1、h=2、dt=0.25、初始 Ry(π/18)、物理 `trunc_tol=1e-10`、态距离证书上限0.005、既有有界重试和测量策略保持。达到 χ 上限后若实际舍弃比例超过 tol，仍继续并明确记录；并非每个切口都保证1e-10。
+56-site single-column χ16384, 20 steps, J=-1, h=2, dt=0.25, initial Ry(π/18), physical `trunc_tol=1e-10`, state-distance certificate cap 0.005, and the existing bounded retry and measurement policy are kept. After reaching the χ cap, if the actual discarded fraction exceeds tol, computation continues and this is explicitly recorded; 1e-10 is not guaranteed at every cut.
 
-7节点第1步 MPS 生产作业 `2149036` 使用较少资源，OP60耗时5994.82秒且无完整回退；不能用它的时间代表245节点性能。新任务从该已完成第1步状态继续第2～20步。替换顺序为取得新任务提交回执后才结束旧作业 `2145061`。主代理从实际计算开始监视600秒；未在窗口内完成的 OP126 等大切口保留 `NOT_VERIFIED`，不延长窗口冒充已验证。
+The 7-node step-1 MPS production job `2149036` used fewer resources; OP60 took 5994.82 seconds with no full fallback; its time cannot represent 245-node performance. The new task continues steps 2–20 from that completed step-1 state. The replacement order was to end the old job `2145061` only after obtaining the new task's submission receipt. The main agent monitored for 600 seconds from the start of actual computation; large cuts such as OP126 not completed within the window remain `NOT_VERIFIED`, and the window is not extended to pass them off as verified.
 
-物理节点 cgroup 峰值仍 `NOT_VERIFIED`。原始矩阵/MPS、rank日志、二进制和缓存保留在集群与本机报告目录，不纳入此源码发布。远端证据根 `/home/share/fangtianyao/sam-checkpoint-resource-20261117`；本机 `reports/sam-checkpoint-resource-20261117`。运行状态必须按后续部署回执与观察时间解释。
+Physical node cgroup peak is still `NOT_VERIFIED`. Raw matrices/MPS, rank logs, binaries and caches are kept in the cluster and local report directories and are not included in this source publication. Remote evidence root `/home/share/fangtianyao/sam-checkpoint-resource-20261117`; local `reports/sam-checkpoint-resource-20261117`. Run status must be interpreted from later deployment receipts and observation times.
 
-## 首步完成与正式接续
+## First step complete and production continuation
 
-2149036成功结束：原生18756.566秒，启动器18785.496秒，78操作/20切口。三个约6万阶切口OP60/63/66分别5994.821/6000.828/6010.040秒，均无完整回退；7节点配置导致首步生成缓慢。它们是演化中三个不同切口。第1步norm²/mz/mz²对原245节点轨迹的绝对差均不超过2.21e-14，这是标量回归证据，不是全态保真度证明。
+2149036 finished successfully: native 18756.566 seconds, launcher 18785.496 seconds, 78 operations/20 cuts. The three cuts of order about 60k, OP60/63/66, took 5994.821/6000.828/6010.040 seconds respectively, all without full fallback; the 7-node configuration made first-step generation slow. They are three different cuts in the evolution. The step-1 norm²/mz/mz² absolute differences from the original 245-node trajectory were all at most 2.21e-14; this is scalar regression evidence, not proof of full-state fidelity.
 
-实际首步MPS负载13552005120bytes。28-rank保存日志显示最终RX期间已有写盘重叠；测量结束后最大等待0.008659秒，发布最大0.029744秒。各rank的窗口有重叠，不应把不同rank分项最大值相加。这个首步结果不证明最大χ状态的全部I/O都能隐藏。恢复帧按现有MPI计数上限选择22826元素，与目标3920ranks的原生默认上限一致；不再固定4096。
+The actual first-step MPS payload was 13552005120 bytes. The 28-rank save log shows disk writes already overlapping during the final RX; after measurement ended, the max wait was 0.008659 seconds and max publication 0.029744 seconds. The windows of different ranks overlap, so per-rank maxima of different items should not be added. This first-step result does not prove that all I/O for the largest-χ state can be hidden. The restore frame chose 22826 elements based on the existing MPI count cap, consistent with the native default cap for the target 3920 ranks; it is no longer fixed at 4096.
 
-2150085先取得提交回执，再按授权结束旧2145061。2150085在节点准入阶段发现cn12095/cn12112实际MemAvailable不足440GiB，未开始数值计算；保留失败证据，排除这两个当时不满足条件的节点后，以相同程序和科学/资源参数重投2150091。2150091随后在恢复后的首个RX内部MPI_Alltoallv触发UCX UD端点超时，原生启动窗口631.574秒；调用栈不属于SVD，未发现数值异常或OOM。最早且最集中的两个超时目标为cn19593/cn19601，节点当时仍有500GiB以上MemAvailable。作为有记录的端点排除试验，保留其余条件，重投2150149；尚不据此断言硬件故障。当前目录为`/home/share/fangtianyao/sam-checkpoint-resource-20261117/full20history3`，从保存的第1步恢复并执行第2～20步；10分钟观察已结束。
+2150085 first obtained a submission receipt, then the old 2145061 was ended as authorized. During node admission, 2150085 found that cn12095/cn12112 had actual MemAvailable below 440 GiB and did not start numerical computation; the failure evidence was kept, and after excluding those two nodes that did not meet the conditions at the time, it was resubmitted as 2150091 with the same program and scientific/resource parameters. 2150091 then hit a UCX UD endpoint timeout inside MPI_Alltoallv in the first RX after restore, with a native startup window of 631.574 seconds; the call stack was not in SVD, and no numerical anomaly or OOM was found. The earliest and most concentrated two timeout targets were cn19593/cn19601, which still had over 500 GiB MemAvailable at the time. As a recorded endpoint exclusion trial, keeping all other conditions, it was resubmitted as 2150149; no hardware fault is asserted on this basis yet. The current directory is `/home/share/fangtianyao/sam-checkpoint-resource-20261117/full20history3`, restoring from the saved step 1 and running steps 2–20; the 10-minute observation has ended.
 
-## 本次观察终点
+## End point of this observation
 
-2026-11-17 08:47:11～08:57:24 CST，主代理观察实际演化约612.76秒（目标600秒，最后一次远端读取跨过边界），随后停止监视。作业2150149在最后快照仍RUNNING，第二步已完成OP104及5个split，下一大切口为OP105。未观察到快速失败或短边≥16384的完整分解；已完成OP92七个约61512～61520阶扇区均为随机SVD。小矩阵完整路径仍存在，不能概括成所有SVD都没有完整计算。
+2026-11-17 08:47:11–08:57:24 CST, the main agent observed about 612.76 seconds of actual evolution (target 600 seconds; the last remote read crossed the boundary), then stopped monitoring. Job 2150149 was still RUNNING in the last snapshot; step 2 had completed OP104 and 5 splits, and the next large cut is OP105. No fast failure or full decomposition with short side ≥16384 was observed; the seven sectors of order about 61512–61520 in the completed OP92 were all randomized SVD. The full path for small matrices still exists, so it cannot be summarized as no SVD doing full computation.
 
-同科学条件、独立生成的首步状态下，OP92为412.610秒，对照旧410.163秒，约慢0.60%；OP79～104为611.123秒，对照599.811秒，约慢1.89%。这段范围尚未验证提速。恢复后的首个RX/OP78为337.214秒，旧连续运行6.737秒；rank0路由分项332.359/2.569秒，交换轮数16且发送/接收字节17358048均相同。该时点本步检查点写盘尚未开始。启动连接/拥塞是待核实解释，不把332秒全部证明为纯网络等待，也不由它推断每步都会重复。
+With the same scientific conditions and an independently generated first-step state, OP92 took 412.610 seconds vs. the old 410.163 seconds, about 0.60% slower; OP79–104 took 611.123 seconds vs. 599.811 seconds, about 1.89% slower. No speedup has been verified over this range. The first RX/OP78 after restore took 337.214 seconds vs. 6.737 seconds in the old continuous run; rank0 routing items 332.359/2.569 seconds, 16 exchange rounds, and send/receive bytes both 17358048. At that point this step's checkpoint write had not yet started. Startup connection/congestion is an explanation pending verification; the 332 seconds are not all proven to be pure network waiting, and it is not inferred that this will repeat every step.
 
-OP126约29.96万阶大方阵未在本窗口完成，输入批处理/缓存准入对它的整程收益仍NOT_VERIFIED。按用户最新要求不延长监视，不为补统计重复大型测试。需要后续按原作业ID读取结果，或者从该任务最新已发布检查点续算；只把带COMPLETE认证的代次作为可恢复状态。
+The large square matrix of order about 299.6k at OP126 did not complete within this window, so the full-run benefit of input batching/cache admission for it is still NOT_VERIFIED. Per the user's latest request, monitoring is not extended, and large tests are not repeated to fill in statistics. Later, either read results by the original job ID, or resume from this task's latest published checkpoint; only generations with COMPLETE certification are treated as restorable states.

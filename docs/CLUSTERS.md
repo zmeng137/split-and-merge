@@ -1,24 +1,24 @@
-# 统一集群入口
+# Unified Cluster Entry Point
 
-用户只选择算力集群；同一个科学 JSON 不写架构、节点数、MPI 进程数、线程数、数学库或队列。悬铃木使用 `sam.job.v2`，Torus 使用 `sam.swap_ising.v1`。两种科学任务都使用下面的命令：
+Users only choose a compute cluster; the same scientific JSON does not specify architecture, node count, MPI process count, thread count, math library or queue. Sycamore uses `sam.job.v2` and Torus uses `sam.swap_ising.v1`. Both kinds of scientific task use the commands below:
 
 ```sh
 sam-submit --cluster compute-a --params job.json --prepare-only
 sam-submit --cluster compute-a --run-prepared /absolute/attempt
 sam-submit --cluster compute-a --status /absolute/attempt
-# 或一次完成准备和提交：
+# Or prepare and submit in one go:
 sam-submit --cluster compute-a --params job.json
 ```
 
-准备完成会打印 `Attempt: /absolute/attempt`。切换集群只修改 `--cluster`；每个集群分别生成适合本平台的运行计划，不跨集群搬用旧计划。`cluster.json` 记录集群名称、后台命令配置与启动器身份，提交时复核。提交之后查询状态不会再次提交。未知集群、配置变化、错误集群或准备文件变化会报错，不自动重投。
+When preparation completes it prints `Attempt: /absolute/attempt`. Switching clusters only changes `--cluster`; each cluster generates its own run plan suited to its platform, and old plans are not carried across clusters. `cluster.json` records the cluster name, backend command configuration and launcher identity, re-checked at submission. Querying status after submission does not submit again. Unknown clusters, configuration changes, the wrong cluster or changed prepared files are errors and are not resubmitted automatically.
 
-提交后，本地后台可能已开始运行，调度后台也可能仍在排队；只有各后台的完成回执才表示计算完成。状态命令的调用参数相同，返回内容保留各后台的本地进程或调度器状态。
+After submission, a local backend may already be running, and a scheduler backend may still be queued; only each backend's completion receipt means the computation is complete. The status command takes the same arguments, and the returned content keeps each backend's local process or scheduler status.
 
-## 管理员配置
+## Administrator configuration
 
-统一前端通过已安装的后台启动器执行。安装位置、站点资源、队列、资格验证和环境装载在后台配置中维护。前端应安装在能够访问这些启动器、输入和运行目录的管理端或登录节点；它不自行建立 SSH 连接或复制远端数据。
+The unified frontend executes through installed backend launchers. Install locations, site resources, queues, qualification and environment loading are maintained in backend configuration. The frontend should be installed on a management or login node that can access these launchers, inputs and run directories; it does not establish SSH connections or copy remote data itself.
 
-示例注册表（路径均需替换为实际安装路径）：
+Example registry (all paths must be replaced with actual install paths):
 
 ```json
 {
@@ -37,7 +37,7 @@ sam-submit --cluster compute-a --params job.json
 }
 ```
 
-`command` 是参数数组，不经过 shell 字符串拼接；第一个元素必须为绝对路径。Donau 条目指向已验证安装的原启动器，继续读取其受验证的站点配置。不要指向新的统一前端自身。保持旧安装和启动器不动，在独立前缀安装统一入口：
+`command` is an argument array, not concatenated into a shell string; the first element must be an absolute path. The Donau entry points to the original launcher of a validated install, which continues to read its validated site configuration. Do not point it at the new unified frontend itself. Leave the old install and launcher untouched, and install the unified entry point in a separate prefix:
 
 ```sh
 python3 source_tree.py circuit
@@ -46,31 +46,31 @@ PYTHONPATH="$PWD/build/circuit-source/tools" python3 -B -m sam_submit.install \
 "$HOME/.local/opt/sam-front/bin/sam-submit" --cluster compute-b --params job.json
 ```
 
-x86 安装器自动生成 `clusters.json`、`bin/sam-submit-backend` 和统一的 `bin/sam-submit`，默认集群名称为 `local`。该安装内部注册表也属于资格回执，修改后须重新安装验证；需要自定义集群名称或多个后台时，使用上面的独立前端前缀与外部注册表。直接运行 Python 模块时，`SAM_CLUSTERS` 指定注册表路径。
+The x86 installer automatically generates `clusters.json`, `bin/sam-submit-backend` and the unified `bin/sam-submit`, with default cluster name `local`. This install's internal registry is also part of the qualification receipt and must be reinstalled and revalidated after modification; when a custom cluster name or multiple backends are needed, use the separate frontend prefix and external registry above. When running the Python module directly, `SAM_CLUSTERS` specifies the registry path.
 
-x86 后台固定 **1 节点、8 个 MPI 进程、每进程 1 个数值线程**，使用 OpenBLAS。Torus 的所有逻辑张量共享该进程组，但保留独立存储租约和完整内存准入；同组门按现有执行机制顺序运行。灵晟保留原有资源规划、数学库及调度策略。
+The x86 backend is fixed at **1 node, 8 MPI processes, 1 numerical thread per process**, using OpenBLAS. All Torus logical tensors share this process group but keep separate storage leases and full memory admission; gates in the same group run sequentially under the existing execution mechanism. Lingsheng keeps its original resource planning, math libraries and scheduling policy.
 
-管理员可在后台环境设置 `SAM_X86_MEMORY_BYTES`，限制本机任务的总内存预算（整数，至少 1 GiB）。该值只会收紧主机/cgroup 预留后的可用预算，不是内存预留，也不能绕过启动前的容量检查。固定较小额度可避免小算例的准备计划依赖整机空闲内存的细小波动。生产任务的实际 cgroup 峰值仍需另行取得。
+Administrators can set `SAM_X86_MEMORY_BYTES` in the backend environment to limit the total memory budget of local tasks (integer, at least 1 GiB). The value can only tighten the available budget after host/cgroup reservations; it is not a memory reservation and cannot bypass the pre-launch capacity check. A fixed smaller allowance keeps preparation plans for small cases from depending on small fluctuations in whole-machine free memory. The actual cgroup peak of production tasks still needs to be obtained separately.
 
-## 后台原生接口
+## Backend native interface
 
-两种任务、两种平台均使用：
+Both kinds of task on both platforms use:
 
 ```sh
 sam.out science-plan --job JOB --output SCIENCE
 sam.out plan --job JOB --deployment DEPLOYMENT --output PLAN --scientific-plan SCIENCE --performance-profile
-# 后台按 PLAN.resources 配置 MPI 后执行：
+# The backend configures MPI according to PLAN.resources, then runs:
 sam.out run --plan PLAN --thread-api BACKEND_API --performance-profile-root PROFILE
 ```
 
-这些路径和后台参数由提交器补齐，不要求普通用户填写。Torus 可指定 `--result-root`，默认使用计划旁的 `result/`；线路结果路径仍来自后台准备的 job。`PLAN.job.json` 是计划配套任务；`scientific-plan.json` 是科学报告，不能传给 `run`。Torus 不支持 `--resume` 或 `--diagnostic-retention`；线路保留原有续算/诊断契约。
+These paths and backend arguments are filled in by the submitter; ordinary users are not required to supply them. Torus can specify `--result-root`, defaulting to `result/` next to the plan; circuit result paths still come from the job prepared by the backend. `PLAN.job.json` is the plan's companion job; `scientific-plan.json` is a scientific report and cannot be passed to `run`. Torus does not support `--resume` or `--diagnostic-retention`; circuits keep the original resume/diagnostic contract.
 
-两种平台和任务均支持上述 profiler 开关，保留各路径已有的进度输出供动态图使用。
-x86 并行也输出 QR/LQ、SVD、回乘、合并和门作用的实际边界；
-沿用 `sam.frontend_event.v1`，字段及并行显示规则见 [FRONTEND-JSON.md](FRONTEND-JSON.md)。
-记录容量默认 200 万条/进程，可在 plan 时用 `--performance-profile-capacity N` 调整；
-内存与运行时按该冻结容量执行，详见 [PROFILING.md](PROFILING.md)。
+Both platforms and both task kinds support the profiler switches above, keeping each path's existing progress output for dynamic charts.
+x86 parallel also outputs the actual boundaries of QR/LQ, SVD, back-multiplication, merges and gate application;
+it follows `sam.frontend_event.v1`, with fields and parallel display rules in [FRONTEND-JSON.md](FRONTEND-JSON.md).
+Recording capacity defaults to 2 million entries/process and can be adjusted at plan time with `--performance-profile-capacity N`;
+memory and runtime follow that frozen capacity; see [PROFILING.md](PROFILING.md).
 
-旧 `swap-plan`、`swap-run` 是兼容别名；已准备的旧 Torus 冻结命令原样执行。旧 x86 `run --job` 及无集群绑定的准备目录保留兼容。旧 `--installation` 只适用于未显式指定集群的本机调用，不能覆盖已有 `cluster.json` 的任务。旧灵晟后台启动器的 positional job/`--record` 等接口仍由原后台提供；新统一入口使用上面的公共选项。
+The old `swap-plan` and `swap-run` are compatibility aliases; frozen commands of old prepared Torus tasks execute unchanged. The old x86 `run --job` and prepared directories without a cluster binding remain compatible. The old `--installation` only applies to local calls that do not explicitly specify a cluster and cannot override tasks with an existing `cluster.json`. Interfaces of the old Lingsheng backend launcher such as positional job/`--record` are still provided by the original backend; the new unified entry point uses the common options above.
 
-主程序统一叫 `sam.out`，但各架构仍需分别编译、安装、资格验证。同名不表示二进制可以跨架构运行。本次源码修改和本机验证不表示已更新远端安装。
+The main program is uniformly called `sam.out`, but each architecture must still be compiled, installed and qualified separately. The same name does not mean binaries can run across architectures. This round's source changes and local validation do not mean remote installs have been updated.

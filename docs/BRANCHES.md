@@ -1,39 +1,39 @@
-# 主干与实验分支
+# Trunk and Experiment Branches
 
-按用户 2026-09-28 确认的方式维护：固定一套日常源码目录，使用 Git 管理方案和历史，避免每个版本复制一套文件夹。
+Maintained in the way the user confirmed on 2026-09-28: keep one fixed set of day-to-day source directories and use Git to manage approaches and history, instead of copying a folder per version.
 
-这里“冻结”默认指把已确认采用的更新合入 `main`，作为当前运行源码版本；它不默认包含打包、部署或提交超算作业。当前由用户单人维护，经确认完成本地回归和代码审查后可提交增量 PR 并合并；CI 暂不作为合并前提。以后配置 CI 或另行要求时再增加对应检查。
+"Freeze" here by default means merging confirmed updates into `main` as the current run source version; by default it does not include packaging, deployment or submitting supercomputer jobs. Currently maintained by the user alone; after local regression and code review are confirmed complete, incremental PRs can be submitted and merged; CI is not yet a merge prerequisite. Corresponding checks will be added when CI is configured or otherwise required.
 
-## 当前应使用哪里
+## Where to work now
 
-项目根目录下的 `sam-gitea-publish-20260922/` 是当前 SAM 主仓库，当前检出 `main`。目录名中的日期是历史命名，不代表里面的代码停留在该日期；后续在原目录继续维护，不按版本另建源码目录。源码按功能放在 `common/`、`circuit/`、`measurement/`。
+`sam-gitea-publish-20260922/` under the project root is the current SAM main repository, currently checked out on `main`. The date in the directory name is historical naming and does not mean the code in it stopped at that date; maintenance continues in the original directory, and no separate source directory is created per version. Source is organized by function in `common/`, `circuit/` and `measurement/`.
 
-QSIM、OpenQASM 2.0 和 connected 测量的初始冻结提交为 `7752b5813b6f28bf414d003b6207b3cfcb9aa67f`，历史标签为 `sam-input-connected-20260928`。历史修复版 `sam-input-connected-20260928.1` 增加 QASM 表达式的词法类型校验。当前冻结 `sam-torus-ising-20261007` 新增环形 Ising 网络、循环拆分重组、直接磁化量与环形检查点；旧标签保持不动。源码组合仍使用同一组 `build/circuit-source/`、`build/measurement-source/`，它们是可重建的构建副本，不是第二套独立维护的源码。
+The initial freeze commit for QSIM, OpenQASM 2.0 and connected measurement is `7752b5813b6f28bf414d003b6207b3cfcb9aa67f`, with historical tag `sam-input-connected-20260928`. The historical fix release `sam-input-connected-20260928.1` adds lexical type validation for QASM expressions. The current freeze `sam-torus-ising-20261007` adds the toroidal Ising network, cyclic split/regroup, direct magnetization and toroidal checkpoints; old tags are left unchanged. Source assembly still uses the same `build/circuit-source/` and `build/measurement-source/`; these are rebuildable build copies, not a second independently maintained source.
 
-根目录其他 `work/*`、旧本地串行工程和历史交付解压目录不能按名字判断为最新主干；它们没有自动同步这次新功能。旧源码、测试及运行记录在确认归属和保全后再按明确清单清理，不在本次整理中批量删除。
+Other `work/*` directories, old local serial projects and extracted historical delivery directories in the root cannot be judged to be the latest trunk by their names; they did not automatically sync this new feature. Old source, tests and run records will be cleaned up from an explicit list after their ownership is confirmed and they are preserved, not batch-deleted in this reorganization.
 
-## 分支安排
+## Branch layout
 
-| 分支或标签 | 用途 |
+| Branch or tag | Purpose |
 |---|---|
-| `main` | 当前已确认采用的代码；计算 v19.2、测量 v27.3 数值父基线，加已接受的新功能 |
-| `pauli-propagation` | 基于 main 的反向 Pauli 演化/MPO 测量开发分支；完整三层验收未完成，按用户要求不合并主支 |
-| `experiment/measurement-v28` | v28 历史实验，未选入主干；归档提交 `50c827a6a940af0ee2769dc7b6697ffda3d3d933` |
-| `experiment/<方案名>` | 后续算法、性能或资源实验；结果未确认前留在分支 |
-| `feature/<功能名>`、`fix/<问题名>` | 新功能或修复；完成相应验证并确认采用后合入主干 |
-| `sam-input-connected-20260928` | 已有历史冻结标签，保持不动；`.1` 是前次 CURRENT 的冻结标识 |
-| `sam-torus-ising-20261007` | 当前本地源码冻结；新增环形网络，目标平台运行仍待验收 |
+| `main` | Currently confirmed code; computation v19.2 and measurement v27.3 numerical parent baselines, plus accepted new features |
+| `pauli-propagation` | Development branch based on main for reverse Pauli evolution/MPO measurement; full three-layer acceptance not complete; per user request not merged into the mainline |
+| `experiment/measurement-v28` | Historical v28 experiment, not selected for the trunk; archive commit `50c827a6a940af0ee2769dc7b6697ffda3d3d933` |
+| `experiment/<approach-name>` | Future algorithm, performance or resource experiments; stay on the branch until results are confirmed |
+| `feature/<feature-name>`, `fix/<issue-name>` | New features or fixes; merged into the trunk after the corresponding validation is done and adoption is confirmed |
+| `sam-input-connected-20260928` | Existing historical freeze tag, left unchanged; `.1` is the freeze identifier of the previous CURRENT |
+| `sam-torus-ising-20261007` | Current local source freeze; adds the toroidal network; target-platform runs still pending acceptance |
 
-Git 分支是仓库里的提交指针，不需要对应一个常驻文件夹。通常在同一仓库切换分支；有未提交修改或正在使用该工作目录的构建时，先保全并处理当前工作，再切换。只有确需并行隔离且获得相应授权时才使用临时工作树，结束后整理。
+A Git branch is a commit pointer in the repository and does not need a permanent folder. Normally switch branches in the same repository; when there are uncommitted changes or a build is using the working directory, preserve and handle the current work first, then switch. Use a temporary worktree only when parallel isolation is truly needed and authorized, and tidy up afterwards.
 
-v28 分支从新输入和 connected 之前的主干 `89d407a` 分出，按稳定目录保存原 v28 包相对 v27.3 的全部 8 个运行文件差异，逐文件与原包核对一致。它保留父提交的构建清理和 params 适配，不冒充原始部署包的完整逐字节复原，也不包含后来的 QASM/connected 功能。完整历史包和实测记录仍保留在项目的 `dist/retained/measurement/` 与 `reports/`，具体哈希及映射见该分支的 `EXPERIMENT-PROVENANCE.json`。
+The v28 branch was forked from trunk `89d407a`, before the new input and connected, and stores in the stable directories all 8 run-file differences of the original v28 package relative to v27.3, checked file by file against the original package. It keeps the parent commit's build cleanup and params adaptation, does not pretend to be a complete byte-for-byte restoration of the original deployment package, and does not include the later QASM/connected features. The full historical package and measurement records are still kept in the project's `dist/retained/measurement/` and `reports/`; exact hashes and mappings are in that branch's `EXPERIMENT-PROVENANCE.json`.
 
-v28 已观察到运行时间增加，但不同队列和节点分配仍可能影响比较；没有同一分配的受控对照，不能据此断言已证实算法错误。它保持“实验留档、不选作生产”的状态；今后若提取部分有用改动，应基于当前主干重新验证，避免把旧分支整体覆盖主干。
+v28 was observed to increase run time, but different queues and node allocations may still affect the comparison; without a controlled comparison on the same allocation, an algorithmic error cannot be asserted as confirmed. It stays in the state "archived experiment, not selected for production"; if useful parts are extracted in the future, they should be revalidated on the current trunk, avoiding overwriting the trunk wholesale with the old branch.
 
-## 合入与交付规则
+## Merge and delivery rules
 
-1. 在功能或实验分支修改，复用原构建目录；开发测试及详细报告留在发布源码之外。
-2. 先核对正确性、输入兼容和适用范围。性能优化还需要同口径实测收益；没有目标环境证据时明确标为未验证。
-3. 经确认采用后合入 `main`，同步必要接口文档和源码清单。主干表示已选定代码，不自动等同于灵晟已经部署或完成性能验收。
-4. 每次正式冻结用新的提交及标签追溯，不复制 `vXX/` 源码目录。只在需要上传、部署或交付时导出包；日常改动不用重复压缩，已有冻结包不覆盖。
-5. 本次仅整理本地 Git。远端推送、部署和作业提交按各自授权执行。
+1. Modify on a feature or experiment branch, reusing the original build directory; development tests and detailed reports stay outside the published source.
+2. First check correctness, input compatibility and scope. Performance optimizations also need measured gains under the same methodology; without target-environment evidence, mark them explicitly as unverified.
+3. After adoption is confirmed, merge into `main` and sync the necessary interface documentation and source manifest. The trunk means selected code and does not automatically mean it has been deployed on Lingsheng or performance-accepted.
+4. Each formal freeze is traced with a new commit and tag, without copying `vXX/` source directories. Export packages only when upload, deployment or delivery is needed; day-to-day changes need not be re-archived, and existing freeze packages are not overwritten.
+5. This round only organizes the local Git. Remote pushes, deployment and job submission proceed under their own authorizations.

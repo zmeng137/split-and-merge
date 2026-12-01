@@ -1,30 +1,30 @@
-# 优化前冻结基线
+# Pre-Optimization Frozen Baseline
 
-本版本保留已完成 7×8 TFIM、全局 χ1024、20 步的 Z7 SAM 实现。
-它已经包含此前验收的 owner/selective 小块分解和自动路由支持；“优化前”指
-2026-11-07 开始的新一轮大块分布式截断 SVD 优化之前。
+This version keeps the Z7 SAM implementation that completed 7×8 TFIM, global χ1024, 20 steps.
+It already includes the previously accepted owner/selective small-block decomposition and automatic routing support; "pre-optimization" means
+before the new round of large-block distributed truncated SVD optimization that began on 2026-11-07.
 
-- 基于主干 `0597995a7aec492cd3700d0cab7707ddd431a21f`。
-- [source-manifest.json](source-manifest.json) 列出全部冻结源码 SHA-256。
-  其中 32 个文件与已运行的源码包逐字节一致；构建清单来自同一实验工作树。
-- [完整结果报告](RESULT-7x8-chi1024-16nodes-c256.md) 包含 21 个时间点、
-  输入/二进制哈希、实际资源、耗时口径和精度限制。
-- 历史作业 2052643：16 节点、256 MPI ranks ×16 线程，完整运行 24.475 小时；
-  最终 mz=0.10836066743072872，mz²=0.383720144422198。
-  这是成功完成线路的证据，后期真实误差仍未获得独立 56 自旋参考。
-- χ256/512 来自不同二进制和资源布局，报告中的比较只作敏感性参考。
-- `chi1024-input.json` 和 `chi1024-config.json` 是历史冻结输入；路径用于溯源，
-  重跑时必须改成新目录并重新生成/核对 program 文件及哈希。
+- Based on trunk `0597995a7aec492cd3700d0cab7707ddd431a21f`.
+- [source-manifest.json](source-manifest.json) lists SHA-256 of all frozen sources.
+  32 of those files are byte-identical to the source package that was run; the build manifest comes from the same experiment working tree.
+- The [full result report](RESULT-7x8-chi1024-16nodes-c256.md) contains 21 time points,
+  input/binary hashes, actual resources, timing methodology and precision limits.
+- Historical job 2052643: 16 nodes, 256 MPI ranks × 16 threads, full run 24.475 hours;
+  final mz=0.10836066743072872, mz²=0.383720144422198.
+  This is evidence that the circuit completed successfully; the true late-time error still has no independent 56-spin reference.
+- χ256/512 come from different binaries and resource layouts; comparisons in the report are only a sensitivity reference.
+- `chi1024-input.json` and `chi1024-config.json` are historical frozen inputs; paths are for provenance,
+  and a rerun must change them to a new directory and regenerate/check the program file and hashes.
 
-原始证据保存在集群
-`/home/share/zhoujingren/sam-z7-tfim-20261104/target-7x8-chi1024-16nodes-c256-v1`。
-大型程序文件、MPI 日志、二进制和末态 payload 不提交到 Git。
+Raw evidence is kept on the cluster at
+`/home/share/zhoujingren/sam-z7-tfim-20261104/target-7x8-chi1024-16nodes-c256-v1`.
+Large program files, MPI logs, binaries and final-state payloads are not committed to Git.
 
-此前同版本的小系统验证：3×4、χ64、无截断全态相位对齐 L2 误差
-约 1.87e-14；7×4、χ32 自动路由与单列分别为 72.70 秒和 43.46 秒，
-mz² 的第 1–20 步 MAE 分别为 0.160755 和 0.253716。
-自动路由提高了这组算例的精度并增加时间，不能据此认定高 χ 更快。
-近简并截断会改变有限 χ 扇区保留数，已有最大 mz² 轨迹差约 0.001173，
-因此不宣称所有数值路径轨迹逐点严格相同。
+Earlier small-system validation of the same version: 3×4, χ64, no truncation, full-state phase-aligned L2 error
+about 1.87e-14; 7×4, χ32 automatic routing and single column took 72.70 seconds and 43.46 seconds respectively,
+with mz² MAE over steps 1–20 of 0.160755 and 0.253716 respectively.
+Automatic routing improved precision for this case and increased time; this cannot be used to conclude that high χ is faster.
+Near-degenerate truncation changes the number of states retained per sector at finite χ, with an existing max mz² trajectory difference of about 0.001173,
+so it is not claimed that all numerical path trajectories are strictly identical point by point.
 
-新一轮优化通过独立分支与第二份 PR 交付，本基线分支保持不变。
+The new round of optimization is delivered via a separate branch and a second PR; this baseline branch stays unchanged.

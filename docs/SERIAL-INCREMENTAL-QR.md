@@ -1,14 +1,14 @@
-# 串行增量 QR 与布局优化
+# Serial Incremental QR and Layout Optimization
 
-本分支基于 main `1a60f06a62f1666e16ba098a2667ba34d939e8ab`，保留 PR #14 取消矩阵宽高比准入限制的改动。加入原生分布式串行中心移动，并接入已有 SVD 转置 QR、中心 LQ 转置 QR、邻块分块收缩和有预算约束的批量布局路由。默认执行模式与默认路由不变。
+This branch is based on main `1a60f06a62f1666e16ba098a2667ba34d939e8ab` and keeps PR #14's removal of the matrix aspect-ratio admission limit. It adds native distributed serial center moves and wires in the existing SVD transposed QR, center LQ transposed QR, adjacent-block panel contraction and budget-constrained batched layout routing. The default execution mode and default routing are unchanged.
 
-## 启用方式
+## How to enable
 
-科学作业指定 `execution.regroup_mode="serial_incremental_qr"`，并设置 `execution.retention={"kind":"bond-dimension","maximum_bond_dimension":256}`。严格保留 `min(chi, full_rank)`，包括零奇异值方向；后一截断使用前一截断更新后的环境。当前串行模式要求 product 初态，不接受一般 checkpoint 续算。
+The scientific job specifies `execution.regroup_mode="serial_incremental_qr"` and sets `execution.retention={"kind":"bond-dimension","maximum_bond_dimension":256}`. `min(chi, full_rank)` is kept strictly, including zero-singular-value directions; each subsequent truncation uses the environment updated by the previous truncation. Serial mode currently requires a product initial state and does not accept general checkpoint resume.
 
-部署后台可显式启用下列选项；这是后台资源/算法选择，不应作为普通科学输入的额外必填项：
+The deployment backend can explicitly enable the options below; these are backend resource/algorithm choices and should not be extra required fields of ordinary scientific input:
 
-| 部署选项 | 优化值 | 默认值 |
+| Deployment option | Optimized value | Default |
 |---|---|---|
 | `svd_factor_policy` | `rectangular-area-v1` | `legacy-v1` |
 | `svd_wide_route` | `adjoint-qr-v1` | `native-lq-v1` |
@@ -16,31 +16,31 @@
 | `center_contract_route` | `right-bond-panels-v1` | `natural-v1` |
 | `resident_tensor_route` | `admitted-batch-v1` | `legacy-frame-v1` |
 
-原生 v2 驻留内存规划是这些优化的准入依据；不满足兼容条件的配置会被拒绝。宽矩阵 SVD 的转置网格/局部共轭转置内核已经存在于 main，本分支使新增串行流程复用它，不重新声称实现了一份新的分解算法。
+The native v2 resident memory plan is the admission basis for these optimizations; configurations not meeting compatibility conditions are rejected. The transposed grid/local conjugate-transpose kernel for wide-matrix SVD already exists in main; this branch makes the new serial flow reuse it and does not claim to have implemented a new decomposition algorithm.
 
-中心 LQ 在适用宽矩阵上计算 `A^H=Qr R`，返回 `L=R^H, Q=Qr^H`，仍显式生成所需正交因子。邻块分块收缩仅在最后一次向左移动、布局满足条件时使用，保留下一次 SVD 的矩阵布局，不改变门、中心移动或截断顺序。批量路由复用已有重排实现，把已规划工作区传入串行运行时，配合增量坐标映射减少分帧与重复解码。
+On applicable wide matrices, center LQ computes `A^H=Qr R` and returns `L=R^H, Q=Qr^H`, still explicitly generating the needed orthogonal factor. Adjacent-block panel contraction is used only on the last leftward move when the layout meets the conditions, keeping the matrix layout for the next SVD, without changing the order of gates, center moves or truncation. Batched routing reuses the existing reorder implementation, passing the planned workspace into the serial runtime, and together with incremental coordinate mapping reduces framing and repeated decoding.
 
-## 内存和兼容性
+## Memory and compatibility
 
-中心移动的内存包络覆盖源状态、refinement、QR/Q、连接矩阵和收缩输出的共存。有界 GEMM 限制 PBLAS 面板规模；运行时输出节点预算、预留、rank 数及拒绝原因。批量路由预算为 `frame*(56+24*world)+28*world` 字节，来自已有 v2 生命周期预算，不增加本次资源计划上限。默认/非法选项、预算不足和跨 rank 参数不一致均有既有回归证据。
+The center-move memory envelope covers the coexistence of the source state, refinement, QR/Q, connection matrices and contraction output. Bounded GEMM limits PBLAS panel size; at runtime it outputs the node budget, reserve, rank count and rejection reasons. The batched routing budget is `frame*(56+24*world)+28*world` bytes, from the existing v2 lifecycle budget, and does not raise this round's resource plan cap. Default/invalid options, insufficient budget and cross-rank parameter mismatches all have existing regression evidence.
 
-实验启动器还在 allocation、绑定/通信后及求解前检查实际 MemAvailable、调度额度、可读 cgroup、CPU/NUMA 与 MPI 绑定。该外部启动器不属于本仓库部署包；不可读 cgroup 字段仍标记未知，不能把规划值或程序账本称为实测 RSS。
+The experimental launcher also checks actual MemAvailable, scheduler allowance, readable cgroup, CPU/NUMA and MPI binding after allocation, after binding/communication, and before solving. That external launcher is not part of this repository's deployment package; unreadable cgroup fields are still marked unknown, and planning values or the program ledger cannot be called measured RSS.
 
-本分支不包含 `fused-adjoint-qr-v1` 输入融合，不强制标准 QR，不关闭 KML 数值保护，也没有实施 P→Q→P 延迟物化或选择性 SVD。
+This branch does not include `fused-adjoint-qr-v1` input fusion, does not force standard QR, does not disable KML numerical protections, and does not implement P→Q→P deferred materialization or selective SVD.
 
-## 已完成的目标验证
+## Completed target validation
 
-53 个有效比特，χ=256，525/4224 分区，第5物理层含真实截断；各轮同一二进制、5个独占节点、40 MPI×16数学线程，每配置一次。各轮比较独立，百分比不能相加；第6条内部记录是前缀输出闭合层。
+53 effective qubits, χ=256, 525/4224 partitions, physical layer 5 with real truncation; each round used the same binary, 5 exclusive nodes, 40 MPI × 16 math threads, one run per configuration. Each round's comparison is independent and the percentages cannot be added; the 6th internal record is the prefix-output closing layer.
 
-| 方向 | 第5层优化前/秒 | 优化后/秒 | 耗时减少 |
+| Direction | Layer 5 before / s | After / s | Time reduction |
 |---|---:|---:|---:|
-| SVD 宽矩阵转置 QR 接入串行流程 | 728.748 | 544.580 | 25.27% |
-| 中心 LQ 转置 QR | 547.983 | 471.699 | 13.92% |
-| 邻块分块收缩 | 474.076 | 375.923 | 20.70% |
-| 批量路由与增量坐标映射 | 375.713 | 358.410 | 4.61% |
+| SVD wide-matrix transposed QR wired into the serial flow | 728.748 | 544.580 | 25.27% |
+| Center LQ transposed QR | 547.983 | 471.699 | 13.92% |
+| Adjacent-block panel contraction | 474.076 | 375.923 | 20.70% |
+| Batched routing and incremental coordinate mapping | 375.713 | 358.410 | 4.61% |
 
-各轮通过小矩阵/布局正确性、内存拒绝与释放、独立14比特精确态、目标层截断/范数及 checkpoint 回读检查。最新一轮两份14比特精确态保真度为 `0.9999999999999999`；53比特50个振幅抽样相对 L2 差 `9.45e-13`，截断权重最大差 `2.39e-15`。这不是完整53比特态保真度。
+Each round passed small-matrix/layout correctness, memory rejection and release, an independent 14-qubit exact state, target-layer truncation/norm and checkpoint read-back checks. In the latest round the fidelity of both 14-qubit exact states is `0.9999999999999999`; for 53 qubits, the relative L2 difference over 50 sampled amplitudes is `9.45e-13`, and the max truncation weight difference is `2.39e-15`. This is not full 53-qubit state fidelity.
 
-聚合记录见 [acceptance.json](../records/serial-optimization-20261023/acceptance.json)。科学内核逐文件匹配作业1947908的冻结源码；相对该已测树，仅资源规划 `.cc/.h` 保留了最新 main 的宽高比准入修复。历史实验不能替代当前PR的CI：现有工作流负责GCC/Clang、计算、独立测量和x86构建，合并前须核对当前提交结果。未验证χ=2048完整20层的累计收益或所有后端数值行为。
+The aggregated record is [acceptance.json](../records/serial-optimization-20261023/acceptance.json). The scientific kernels match the frozen source of job 1947908 file by file; relative to that tested tree, only the resource planning `.cc/.h` keep the latest main's aspect-ratio admission fix. Historical experiments cannot replace the current PR's CI: the existing workflow handles GCC/Clang, computation, standalone measurement and x86 builds, and the current commit's results must be checked before merging. The cumulative gain of χ=2048 over the full 20 layers, and numerical behavior on all backends, are unverified.
 
-按仓库冻结约定，开发测试、原始日志、矩阵、checkpoint和二进制不进入生产提交；外部证据分别保留在本地 `hpc/sam-{main-lq,center-lq,center-panels,route-batch}-20261022` 及灵晟同名目录。原有 CURRENT 中其他后端和资源策略的验证边界继续适用。
+Per the repository freeze convention, development tests, raw logs, matrices, checkpoints and binaries do not go into production commits; external evidence is kept locally in `hpc/sam-{main-lq,center-lq,center-panels,route-batch}-20261022` and in the Lingsheng directories of the same name. The validation boundaries of other backends and resource policies in the existing CURRENT continue to apply.

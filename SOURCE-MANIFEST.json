@@ -1,8 +1,8 @@
 {
   "schema": "sam.source-freeze-manifest.v1",
-  "revision": "pp-matched-saved-steps",
-  "date": "2026-11-30",
-  "parent_commit": "60da9574deb2c8380da8cd5eab91fde9fb0c3116",
+  "revision": "english-documentation",
+  "date": "2026-12-01",
+  "parent_commit": "196b12630f28224c5159a81d7075fbe4bfcf3bac",
   "scope": "LOCAL_SOURCE",
   "hash_algorithm": "SHA256",
   "self_excluded": "SOURCE-MANIFEST.json",
@@ -31,13 +31,13 @@
     },
     {
       "path": "cluster-interface-20261022.md",
-      "bytes": 3747,
-      "sha256": "edc791335207a91a419988152673b226eb90cb3589a57c6dc21efd3eb9ffd19b"
+      "bytes": 4665,
+      "sha256": "9f7ff3f4b6976598bc5ba57f136c3e0f65922a93b5bde5a26376f65bba405cb5"
     },
     {
       "path": "cluster-qr-integration-20261022.md",
-      "bytes": 3376,
-      "sha256": "529eed3f0afe35bd62cec500d29edb3b2fdeeb5a6231861369f01ffa51981cab"
+      "bytes": 4183,
+      "sha256": "4b3b361185174e4966fead42378f1031c497fe4f288efbd02b1888d4cd58e170"
     },
     {
       "path": "hpc-qr-experiment-20261113/README.md",
@@ -266,8 +266,8 @@
     },
     {
       "path": "pauli-propagation/README.md",
-      "bytes": 1212,
-      "sha256": "a6d53ed6f400a68bff5a10bc29d5a01155a494963bf4688f92a5cd9d0ded72be"
+      "bytes": 1634,
+      "sha256": "7da07210d8c58f8cfb25686cd72d6b7965c2c616039e08937fc44f075faab258"
     },
     {
       "path": "pauli-propagation/source-origins.json",
@@ -291,8 +291,8 @@
     },
     {
       "path": "resource-planning-20261024/README.md",
-      "bytes": 1138,
-      "sha256": "6df5c4fa00ad5cd3cc6017128e4b210ae2c60bea35f59c50844c07664552e134"
+      "bytes": 1457,
+      "sha256": "633048847c9ba61d18aefadfcdda58fe6f930e5d0e6d307429e6c56c41e3ecf2"
     },
     {
       "path": "resource-planning-20261024/large-planning-validation.json",
@@ -416,8 +416,8 @@
     },
     {
       "path": "x86-validation.md",
-      "bytes": 5237,
-      "sha256": "2311232dd8e2f921fa5b1b2cb3933e6a2de85df9a1276130cdac7ae6427958cc"
+      "bytes": 6452,
+      "sha256": "e968d7646dd9166d9b192d072ad43c225b9bb099ef58ea458bca3da010c06dae"
     },
     {
       "path": "z7-adaptive-effort-20261109/README.md",
@@ -636,8 +636,8 @@
     },
     {
       "path": "z7-baseline-20261107/README.md",
-      "bytes": 1978,
-      "sha256": "2f7e1bffaa4ee401d9cdee96084407498d54193eaba1c7770ac2e54d50093ebd"
+      "bytes": 2447,
+      "sha256": "55156216199fec312f0e098f44b0749ef7d2ad6172e9a8e03e8695cee3f4ad21"
     },
     {
       "path": "z7-baseline-20261107/RESULT-7x8-chi1024-16nodes-c256.csv",
@@ -651,8 +651,8 @@
     },
     {
       "path": "z7-baseline-20261107/RESULT-7x8-chi1024-16nodes-c256.md",
-      "bytes": 5463,
-      "sha256": "5ff9284aa1e0072e18acd81da784789a7a686182662271a8e4368280f746da65"
+      "bytes": 5875,
+      "sha256": "c8f4b280b4579bc66e29be17cbfcb7b1e9c5dae16fdab291eb7da78968ed2d05"
     },
     {
       "path": "z7-baseline-20261107/chi1024-config.json",
@@ -1791,8 +1791,8 @@
     },
     {
       "path": "zn-checkpoint-routing/HANDOFF.md",
-      "bytes": 8548,
-      "sha256": "ef6320d2875a30fb0e1a990129dcb8bb1f4eb1efc90b17319f96354d49a85347"
+      "bytes": 11162,
+      "sha256": "7cf164cb39917642e61e0bb33ff218e4c87fa2cd93fcfee6adde34a4f8bb79c2"
     },
     {
       "path": "zn-checkpoint-routing/validation.json",
@@ -1873,13 +1873,13 @@
     },
     {
       "path": "HANDOFF.md",
-      "bytes": 11355,
-      "sha256": "0b2e15729d2916bd6a27135b4ecad8f80a79f1e4424d16179d69503d41195019"
+      "bytes": 14571,
+      "sha256": "65e246740ce4d67f250fabe3731b67c1160f3f17d14f4401cbacff0bc042ca82"
     },
     {
       "path": "README.md",
-      "bytes": 8935,
-      "sha256": "70a65aebeae01234f63256e684d8888ef674e195bb5529f5ef5fdecbe0d63218"
+      "bytes": 11374,
+      "sha256": "faf0ce005525196b6268f716c495c3cf16b49393249cb4f96a61a487e3dfee1b"
     },
     {
       "path": "build_x86.sh",
@@ -6608,13 +6608,13 @@
     },
     {
       "path": "docs/BRANCHES.md",
-      "bytes": 4537,
-      "sha256": "adc6a2a5de6b4376b1456d36d5add57eeb2643848589297cef3b7d349121b664"
+      "bytes": 5799,
+      "sha256": "b25e378f4d12196ed9779c4c9f8f418439fdd71129183f6ddbbe5aa83030eeea"
     },
     {
       "path": "docs/CALIBRATED-RESOURCES.md",
-      "bytes": 7439,
-      "sha256": "612c105eabae14456a24817723ac3787b058431e1259dfa5d52c7f29f8c72736"
+      "bytes": 9185,
+      "sha256": "8bd9f1c8611a6e0f3407ff6e1a07d3b7e29f1151867f01954b23b96ec021f2ea"
     },
     {
       "path": "docs/CI.md",
@@ -6623,13 +6623,13 @@
     },
     {
       "path": "docs/CIRCUIT-FILE-INPUTS.md",
-      "bytes": 5916,
-      "sha256": "075b82b771096074c03b446626ea7f2cfc4330132d1d7572fca17684866aa40b"
+      "bytes": 7334,
+      "sha256": "016f37703a21aef82ae2e4672c17c8a8a776be4eeb6eec1d313589836239f81e"
     },
     {
       "path": "docs/CLUSTERS.md",
-      "bytes": 5480,
-      "sha256": "9990516a25b8bc9ff07e52c602833159fda8e6dbb7371344e73899f81806320e"
+      "bytes": 6680,
+      "sha256": "17c2f8f94984c0a4582bea245119077c504c7aed7a7d7ec6b0d6643f3da883d1"
     },
     {
       "path": "docs/CONNECTED-CORRELATORS.md",
@@ -6638,23 +6638,23 @@
     },
     {
       "path": "docs/FREEZE.md",
-      "bytes": 1888,
-      "sha256": "0f1ac5af937ca5963097a361fee2420818217cfe7e5e51257e429c9284e54022"
+      "bytes": 2504,
+      "sha256": "e10c6464ee89066ce8c47e72e9aae537bd263d6de2d6b7909a9ecca3a03dc4d5"
     },
     {
       "path": "docs/FRONTEND-JSON.md",
-      "bytes": 11504,
-      "sha256": "2114acc22af8808a1f189323ad5ef09c08c0717aed66abbb98ff318cafea445d"
+      "bytes": 13954,
+      "sha256": "c4c6f332947db73a8496fd4a7b9d94111e4f4c8abf69426e4d904fd919ab2feb"
     },
     {
       "path": "docs/INPUT-DEVELOPMENT-VALIDATION.md",
-      "bytes": 5448,
-      "sha256": "99cc3d75a8c82b9fb6ed22eceb2a4fcb37c81e004f8f222c1b019ee66d755801"
+      "bytes": 6883,
+      "sha256": "bcdfa448865f50ef4d506f2b9031f3b3168b7601488e278748dc427d8eaa65d4"
     },
     {
       "path": "docs/PLATFORM-PARAMS.md",
-      "bytes": 11005,
-      "sha256": "a9713524627719b4b979308c9de8c95013f03a2efb951b1647723436e4919fbd"
+      "bytes": 13638,
+      "sha256": "2b918cb4cdda4291cd8b1f393d4ab45d3f2f248e9ec8ba7027711d53fd7e59f1"
     },
     {
       "path": "docs/PROFILING.md",
@@ -6663,13 +6663,13 @@
     },
     {
       "path": "docs/QASM-CONTRACT.md",
-      "bytes": 15451,
-      "sha256": "c081651a5531ece9c1f21bbd4672008a51f22b752866f363d0119e164ce4d909"
+      "bytes": 18848,
+      "sha256": "d18ca5cc4a0e127c083184fc77ef131226c79c24c7ffccbbf782d0a1bc8407d6"
     },
     {
       "path": "docs/RESOURCE-POLICY.md",
-      "bytes": 8008,
-      "sha256": "055d31273cdb77112ad84c7f8532889a9b882d1c40d42967cd211e8693f9d984"
+      "bytes": 10254,
+      "sha256": "6a542fa4fd66389008ec49da69c9e5a6d96fd902fa28621e56e3bc5ef4ed3521"
     },
     {
       "path": "docs/RESULT-FILES.md",
@@ -6678,8 +6678,8 @@
     },
     {
       "path": "docs/SERIAL-INCREMENTAL-QR.md",
-      "bytes": 4571,
-      "sha256": "8a34e722ee6217bba84045e4db561a8732751dcf593f2e8a2a2b161c5a4c58e6"
+      "bytes": 5785,
+      "sha256": "10bcb277581b0d7749a6dc00eb09f27d85cd1dbbb7d4d21f37657edc8aa1e1a7"
     },
     {
       "path": "docs/SUBMISSION-FLOW.md",
@@ -6693,23 +6693,23 @@
     },
     {
       "path": "docs/SYCAMORE-PARTITIONS.md",
-      "bytes": 2884,
-      "sha256": "4d6f6aeda0fd649fc3e0d8ded7834513c7c3fb514a483156c65ee0ea47dc731a"
+      "bytes": 3537,
+      "sha256": "4ba9102de8e5927aeecb6ec0db272a66b0cc15ed272aca642a0d70ec58164159"
     },
     {
       "path": "docs/TORUS-ISING.md",
-      "bytes": 4496,
-      "sha256": "f11f4d1b9de8092ca7f357f67b247d2e11549f7a4fb4b8aed46fdaa5af646cab"
+      "bytes": 5694,
+      "sha256": "a8f147bd1d4609509c774677de6d63d68103c8895a3b39c79564728344fe7546"
     },
     {
       "path": "docs/TORUS-VALIDATION.md",
-      "bytes": 243,
-      "sha256": "f290148a98896df92702e9a65be834a6fe648f61bcd25c7cf519bd3e45ebfd77"
+      "bytes": 340,
+      "sha256": "b0cd9af168c022ad6ad9ddaaf2b2652e76bc6726c27a782b3c5f46d8885c7740"
     },
     {
       "path": "docs/VALIDATION.md",
-      "bytes": 5654,
-      "sha256": "dfdeb9235ad30ec775112abdf383a4811cc7c70fb77f388eb887b3c4a3f498dd"
+      "bytes": 7155,
+      "sha256": "445b4836d09022e931bc90eaf1633fbf770b81c92a2dcb0548281354607cdfe1"
     },
     {
       "path": "docs/Z7-SAM.md",
@@ -6718,33 +6718,33 @@
     },
     {
       "path": "docs/Z7-TFIM-CHI8192-2088719.md",
-      "bytes": 5395,
-      "sha256": "5241e61c8ed23573b339338bc7166a4699c84e9e03719196cdf60c08e924d844"
+      "bytes": 6242,
+      "sha256": "aa163e267daa72b5b81716f3d96196768fa568f08bf3f0f3c2943c4cd723c6e7"
     },
     {
       "path": "docs/ZN-ADAPTIVE-SVD-MEASUREMENT.md",
-      "bytes": 3823,
-      "sha256": "8df34808831f509a4adafa9c4f93151f7226d59c3cf9ab6dfff2ac2e13d2ea8c"
+      "bytes": 4863,
+      "sha256": "7513e3d13f91b8f4a025dfaccca01e958f34b1836033eceeb97e264c14976116"
     },
     {
       "path": "docs/ZN-CHECKPOINTS.md",
-      "bytes": 3941,
-      "sha256": "357aaa1cd5dd09795d02bc1eb78769fd25e7978946ec74c03eef9510d09edf6d"
+      "bytes": 5049,
+      "sha256": "e15cb6e61731abab493839fdfb00fe314f081f84c263a20f846a00cefda4946a"
     },
     {
       "path": "docs/ZN-MAINLINE-OPTIMIZATIONS.md",
-      "bytes": 5647,
-      "sha256": "38f9b82f820e8930aad72440be609181c51ac81bace2df2000f42de6f8df5e49"
+      "bytes": 7141,
+      "sha256": "fd9b736c53f7a81f50cbc0da5409fb41d1334ea9f3f5b7090e0757ab4e599259"
     },
     {
       "path": "docs/ZN-SVD-CERTIFICATION.md",
-      "bytes": 6510,
-      "sha256": "aa8df829f9a564e910c9ffc0c4ea673399b4340178ad829024554b7330d0d593"
+      "bytes": 8980,
+      "sha256": "0f9a8a5f309df810968328556d1a42704eb57385ad45481a1e61a04e20365681"
     },
     {
       "path": "docs/ZN-SVD-COMMUNICATION.md",
-      "bytes": 5703,
-      "sha256": "ad7952aa34ee7e680a5f7f8f62cf3b92c681c55a30dfc9bedb76ea92a4262545"
+      "bytes": 7566,
+      "sha256": "4de699f5015bbc04b7fd44f134b15caaf329e0839c7d434fe9b7bfb972832c53"
     },
     {
       "path": "docs/contracts/examples/terminal-import.json",
@@ -6763,18 +6763,18 @@
     },
     {
       "path": "docs/contracts/sam.job.v2.qasm-profile.schema.json",
-      "bytes": 2375,
-      "sha256": "7c2fd468a8390cd9b967e7b4949d00586fb5837a326df6560c907164294bbe3a"
+      "bytes": 2343,
+      "sha256": "05414e57d0a52a2156e1627eef119c9db8da79c453a7be1fb714a5a92d48eeb0"
     },
     {
       "path": "docs/contracts/sam.qasm.v1.schema.json",
-      "bytes": 2576,
-      "sha256": "40dcfa069d10e42199d815ffdbd636f3785cfcc63783716888906de5d9b4d873"
+      "bytes": 2670,
+      "sha256": "e5a50b5e0cd319ed86f80241fe010eba30c4faacbd6b8f49cc0aa8701c7ed39d"
     },
     {
       "path": "docs/contracts/sam.qasm_import.v1.schema.json",
-      "bytes": 6300,
-      "sha256": "0c625f0b121c25e01ca60fdbf5c67410d74b1fca06e19989fc7f3ab560271bf6"
+      "bytes": 6143,
+      "sha256": "087b3862b0338ccae3b61ce5f2a5918d6dc4d47291dba40091c1fc0a054477cb"
     },
     {
       "path": "docs/params/circuit-serial.json",
@@ -6813,18 +6813,18 @@
     },
     {
       "path": "docs/pauli-propagation.md",
-      "bytes": 9765,
-      "sha256": "19ea172d099972b4ddb670f1f7bd95429addea62e62fed67197eeda9d51b47dd"
+      "bytes": 12564,
+      "sha256": "862079f7253dcf43ff934bb469ae9389c22b5eea279df570765535d2244dd604"
     },
     {
       "path": "docs/x86.md",
-      "bytes": 18698,
-      "sha256": "b33cf30ae25fe6c7a996db124149f4d826ee0ae8d9dc994f3747104fcf06ca93"
+      "bytes": 23027,
+      "sha256": "c5d317900bccc239968fdf4026556dbfcdeee4292358e06a62b9679df2c0fb71"
     },
     {
       "path": "docs/zn-resource-planning.md",
-      "bytes": 11312,
-      "sha256": "f75019888831a810139f3c7888c219bff8d191c577c11e3d641e1fb19bfff12a"
+      "bytes": 14879,
+      "sha256": "3507878cdaf0fec9a583f3d6151a2965587c5acaa707eefe5504db5211828ebb"
     },
     {
       "path": "measurement/execution_overlay.py",
@@ -7178,8 +7178,8 @@
     },
     {
       "path": "pauli_propagation/README.md",
-      "bytes": 1426,
-      "sha256": "8cdaf3bf5e63418d780a9012a974c81a95f228ff0e40e2d36ff9b11557ba470a"
+      "bytes": 1754,
+      "sha256": "9ab51b848a51b877fd7a0ce7fc3f40e6042cc8235aa2edf145f65e72fc64f2d8"
     },
     {
       "path": "pauli_propagation/assemble.py",
@@ -7868,13 +7868,13 @@
     },
     {
       "path": "records/cluster-interface-20261022.md",
-      "bytes": 3747,
-      "sha256": "edc791335207a91a419988152673b226eb90cb3589a57c6dc21efd3eb9ffd19b"
+      "bytes": 4665,
+      "sha256": "9f7ff3f4b6976598bc5ba57f136c3e0f65922a93b5bde5a26376f65bba405cb5"
     },
     {
       "path": "records/cluster-qr-integration-20261022.md",
-      "bytes": 3376,
-      "sha256": "529eed3f0afe35bd62cec500d29edb3b2fdeeb5a6231861369f01ffa51981cab"
+      "bytes": 4183,
+      "sha256": "4b3b361185174e4966fead42378f1031c497fe4f288efbd02b1888d4cd58e170"
     },
     {
       "path": "records/hpc-qr-experiment-20261113/README.md",
@@ -8103,8 +8103,8 @@
     },
     {
       "path": "records/pauli-propagation/README.md",
-      "bytes": 1212,
-      "sha256": "a6d53ed6f400a68bff5a10bc29d5a01155a494963bf4688f92a5cd9d0ded72be"
+      "bytes": 1634,
+      "sha256": "7da07210d8c58f8cfb25686cd72d6b7965c2c616039e08937fc44f075faab258"
     },
     {
       "path": "records/pauli-propagation/source-origins.json",
@@ -8128,8 +8128,8 @@
     },
     {
       "path": "records/resource-planning-20261024/README.md",
-      "bytes": 1138,
-      "sha256": "6df5c4fa00ad5cd3cc6017128e4b210ae2c60bea35f59c50844c07664552e134"
+      "bytes": 1457,
+      "sha256": "633048847c9ba61d18aefadfcdda58fe6f930e5d0e6d307429e6c56c41e3ecf2"
     },
     {
       "path": "records/resource-planning-20261024/large-planning-validation.json",
@@ -8253,8 +8253,8 @@
     },
     {
       "path": "records/x86-validation.md",
-      "bytes": 5237,
-      "sha256": "2311232dd8e2f921fa5b1b2cb3933e6a2de85df9a1276130cdac7ae6427958cc"
+      "bytes": 6452,
+      "sha256": "e968d7646dd9166d9b192d072ad43c225b9bb099ef58ea458bca3da010c06dae"
     },
     {
       "path": "records/z7-adaptive-effort-20261109/README.md",
@@ -8473,8 +8473,8 @@
     },
     {
       "path": "records/z7-baseline-20261107/README.md",
-      "bytes": 1978,
-      "sha256": "2f7e1bffaa4ee401d9cdee96084407498d54193eaba1c7770ac2e54d50093ebd"
+      "bytes": 2447,
+      "sha256": "55156216199fec312f0e098f44b0749ef7d2ad6172e9a8e03e8695cee3f4ad21"
     },
     {
       "path": "records/z7-baseline-20261107/RESULT-7x8-chi1024-16nodes-c256.csv",
@@ -8488,8 +8488,8 @@
     },
     {
       "path": "records/z7-baseline-20261107/RESULT-7x8-chi1024-16nodes-c256.md",
-      "bytes": 5463,
-      "sha256": "5ff9284aa1e0072e18acd81da784789a7a686182662271a8e4368280f746da65"
+      "bytes": 5875,
+      "sha256": "c8f4b280b4579bc66e29be17cbfcb7b1e9c5dae16fdab291eb7da78968ed2d05"
     },
     {
       "path": "records/z7-baseline-20261107/chi1024-config.json",
@@ -9628,8 +9628,8 @@
     },
     {
       "path": "records/zn-checkpoint-routing/HANDOFF.md",
-      "bytes": 8548,
-      "sha256": "ef6320d2875a30fb0e1a990129dcb8bb1f4eb1efc90b17319f96354d49a85347"
+      "bytes": 11162,
+      "sha256": "7cf164cb39917642e61e0bb33ff218e4c87fa2cd93fcfee6adde34a4f8bb79c2"
     },
     {
       "path": "records/zn-checkpoint-routing/validation.json",
@@ -9698,7 +9698,7 @@
     }
   ],
   "publication": {
-    "scope": "pp-matched-saved-steps",
+    "scope": "english-documentation",
     "merge_gate": "Successful complete Gitea CI for the exact current PR head",
     "scientific_validation": "See retained records; build CI is not an HPC trajectory validation"
   }

@@ -1,44 +1,44 @@
-# 当前验证入口
+# Current validation entry points
 
-统一集群入口和 QR 进程网格/转置保护的合并检查见[2026-10-22 集成验证记录](../records/cluster-qr-integration-20261022.md)。
+The combined check of the unified cluster entry point and QR process grid/transpose protection is in the [2026-10-22 integration validation record](../records/cluster-qr-integration-20261022.md).
 
-统一集群入口与 x86 Torus 接入的本地验证见[2026-10-22 验证记录](../records/cluster-interface-20261022.md)。此前 swap/Torus 与悬铃木冻结证据见[2026-10-19 冻结记录](../records/swap-sycamore-freeze-20261019.md)。下文保留历史记录，仅适用于各自注明的旧源码。旧 ring 路径不属于当前实现。
+Local validation of the unified cluster entry point and x86 Torus integration is in the [2026-10-22 validation record](../records/cluster-interface-20261022.md). Earlier swap/Torus and Sycamore freeze evidence is in the [2026-10-19 freeze record](../records/swap-sycamore-freeze-20261019.md). The text below keeps historical records, each applying only to the old source it names. The old ring path is not part of the current implementation.
 
-# 验证与来源
+# Validation and provenance
 
-2026-09-28 的文件输入与 connected 测量已纳入 [本地源码冻结](FREEZE.md)；本轮验证单列于 [功能验证记录](INPUT-DEVELOPMENT-VALIDATION.md)。以下“当前整理”和数值源不变结论描述此前源码整理，不能用来替代新功能验证或目标环境验收。
+The 2026-09-28 file input and connected measurement are included in the [local source freeze](FREEZE.md); this round's validation is listed separately in the [feature validation record](INPUT-DEVELOPMENT-VALIDATION.md). The "Current reorganization" and unchanged-numerical-source conclusions below describe an earlier source reorganization and cannot substitute for validation of new features or target-environment acceptance.
 
-## 当前整理
+## Current reorganization
 
-计算与测量相同的源码集中到 `common/`，有差异的当前文件分别保留在 `circuit/` 与 `measurement/`。`source_tree.py` 按明确的功能选择生成完整源码副本；生成目录不提交到 Git。根 Makefile 仅保留生产目标，删除旧开发测试目标和未被引用的历史 benchmark 构建规则。
+Source identical between computation and measurement is concentrated in `common/`, and differing current files stay in `circuit/` and `measurement/` respectively. `source_tree.py` generates a full source copy according to an explicit feature selection; generated directories are not committed to Git. The root Makefile keeps only production targets; old development test targets and unreferenced historical benchmark build rules were deleted.
 
-数值内核、资源策略、JSON 输入、检查点格式兼容和生产运行检查均保持原样。本地测试专用的通用 `sam-job` 独立 main、构建目标和稠密重构参考头文件已移除；供灵晟主程序调用的 `RunSamJobMain` 保留。`generic`、`local`、`validation`、`benchmark` 等名称并不代表其中所有文件都是开发测试，因此仍保留实际生产依赖。底层构建规则中的可覆盖工具链变量供共享编译逻辑使用，正式测量入口明确加载灵晟配置。
+Numerical kernels, resource policy, JSON input, checkpoint format compatibility and production run checks are all unchanged. The generic `sam-job` standalone main used only for local tests, its build target and the dense reconstruction reference header were removed; `RunSamJobMain`, called by the Lingsheng main program, is kept. Names such as `generic`, `local`, `validation` and `benchmark` do not mean every file in them is a development test, so actual production dependencies are kept. Overridable toolchain variables in the low-level build rules are used by the shared compile logic, and the production measurement entry point explicitly loads the Lingsheng configuration.
 
-## 来源与追溯
+## Provenance and traceability
 
-本次整理基于 `8f7cea849e22b38e176a2b865a756836a75f6eb6`。该提交已经包含参数 JSON 适配，并仅保留每个功能选定的实现。更早的源快照位于 `360f82e1574d39fdb27560929f57cf715434bf01`；来源哈希见根目录 `CURRENT.json`。旧目录、原包清单与历史报告可从 Git 历史取回，不再复制到当前目录中。
+This reorganization is based on `8f7cea849e22b38e176a2b865a756836a75f6eb6`. That commit already contains the parameter JSON adaptation and keeps only the selected implementation for each feature. An earlier source snapshot is at `360f82e1574d39fdb27560929f57cf715434bf01`; source hashes are in the root `CURRENT.json`. Old directories, original package manifests and historical reports can be retrieved from Git history and are no longer copied into the current directory.
 
-## 本地验证
+## Local validation
 
-- 组合后的计算树有 581 个原文件逐字节不变，测量树有 607 个。每套改动 4 个构建文件，删除旧 benchmark 构建文件及稠密参考头文件，新增精简的生产源码列表；`sam_job_main.cc` 仅移除灵晟构建本来就禁用的独立 main。其余 C++、头文件、Python 运行入口、Shell 入口与资源配置均与本次基线一致。
-- 两套各 177 个基础生产源文件、200 个线路源文件及 201 个启动上下文源文件的展开列表不变。计算、测量、检查点诊断三条路径的完整编译/链接命令分别与原始 dry-run 一致。灵晟 profile 的展开编译参数、库、哈希及安装校验保持不变。
-- 删除独立 main 后，生产宏下 `sam_job_main.cc` 的预处理输出逐字节不变，受影响模块重新编译通过；已移除的 `sam-job` 目标不能再构建。
-- 本机 Ubuntu 上实际编译通过：线路启动上下文、profiler 程序、独立测量程序、检查点诊断程序。构建临时目录和二进制已删除。
-- 13 项源码组合回归通过：功能隔离、增量时间戳、缓存保留、碰撞与越界拒绝、本地修改保护、锁、过期文件处理，以及新增文件写入中断后的恢复。Windows 通过其中 12 项；符号链接检查在 Ubuntu 完成。
-- 组合后 16 项参数接口回归在 Windows 和 Ubuntu 通过，覆盖旧入口、输入约束、哈希绑定与篡改拒绝、内存准入和检查点索引。两个公开 Python 入口的帮助命令可运行。
-- 两套共 140 个 Python 文件通过 Python 3.9 语法检查，11 个 Shell 文件通过语法检查，JSON 解析通过。生产 C++ 本地头文件闭包分别覆盖 487、511 个文件；生产宏禁用的旧测试头文件不属于构建依赖。
+- In the assembled computation tree, 581 original files are byte-identical; in the measurement tree, 607. Each set changes 4 build files, deletes the old benchmark build files and the dense reference header, and adds a condensed production source list; `sam_job_main.cc` only removes the standalone main that the Lingsheng build already disabled. All other C++, headers, Python run entry points, Shell entry points and resource configuration match this baseline.
+- The expanded lists of 177 base production sources, 200 circuit sources and 201 launch-context sources in each set are unchanged. The full compile/link commands of the computation, measurement and checkpoint diagnostic paths each match the original dry-run. The expanded compile flags, libraries, hashes and install checks of the Lingsheng profile are unchanged.
+- After deleting the standalone main, the preprocessed output of `sam_job_main.cc` under production macros is byte-identical, and the affected modules recompile; the removed `sam-job` target can no longer be built.
+- Actually compiled on local Ubuntu: circuit launch context, profiler program, standalone measurement program and checkpoint diagnostic program. Temporary build directories and binaries have been deleted.
+- 13 source assembly regressions passed: feature isolation, incremental timestamps, cache preservation, collision and out-of-bounds rejection, local modification protection, locking, stale file handling, and recovery after an interrupted write of a new file. 12 of them pass on Windows; the symlink check was done on Ubuntu.
+- 16 post-assembly parameter interface regressions pass on Windows and Ubuntu, covering old entry points, input constraints, hash binding and tamper rejection, memory admission and checkpoint indexing. The help commands of both public Python entry points run.
+- The 140 Python files of both sets pass Python 3.9 syntax checks, 11 Shell files pass syntax checks, and JSON parses. The production C++ local header closures cover 487 and 511 files respectively; old test headers disabled by production macros are not build dependencies.
 
-详细验证日志和开发测试留在发布仓库之外；PR 保存审查和精确提交记录。
+Detailed validation logs and development tests stay outside the publication repository; the PR keeps the review and exact commit records.
 
-## 未验证边界
+## Unverified boundaries
 
-没有重新运行完整数值计算，没有在灵晟编译、安装、提交或测试性能。本机编译和源码一致性不能替代目标环境验收。仓库仍是源码子集，部分部署入口需要外部部署模块；源码组合不产生完整部署包，旧 `bundle.py create` 也不能直接封装组合目录。更新部署必须重建完整清单与安装回执。
+Full numerical computation was not rerun, and nothing was compiled, installed, submitted or performance-tested on Lingsheng. Local compilation and source consistency cannot substitute for target-environment acceptance. The repository is still a source subset; some deployment entry points need external deployment modules; source assembly does not produce a full deployment package, and the old `bundle.py create` cannot directly package the assembled directory. Updating a deployment requires rebuilding the full manifest and install receipt.
 
-选定的 12 万维资源档位及整体资源规划仍属暂定，SAM 性能和实际峰值内存未验证，超过 128 节点未实测。详见 [资源策略](RESOURCE-POLICY.md)。
+The selected 120k-dimension resource tier and overall resource planning are still provisional; SAM performance and actual peak memory are unverified, and above 128 nodes is untested. See [Resource policy](RESOURCE-POLICY.md).
 
 
-## 2026-10-07 统一 torus 提交前端
+## 2026-10-07 Unified torus submission frontend
 
-在既有 sam-submit/--params 链增加 schema 分派和小型 torus 适配；数值 C++ 与内核不变。开发证据保存在仓库外的 `peps/local-validation/sam-torus-submit/`。聚焦测试覆盖真实 Python controller/planning/runtime 路由，安装/站点发现与 native qualified 执行使用明确模拟边界，生成 launch/submit 脚本经真实 Bash 语法检查。故障注入的输出文件只用于元数据验证，不作为科学运行证据。
+Schema dispatch and a small torus adapter were added to the existing sam-submit/--params chain; numerical C++ and kernels are unchanged. Development evidence is kept outside the repository in `peps/local-validation/sam-torus-submit/`. Focused tests cover real Python controller/planning/runtime routing; install/site discovery and native qualified execution use explicit simulated boundaries; generated launch/submit scripts pass real Bash syntax checks. Output files from fault injection are used only for metadata validation, not as scientific run evidence.
 
-另外使用真实本地构建的 C++ plan 与 verify-plan，在合成 480 GiB 节点资源快照下验证旧线路、3x4 torus、奇数 3x3 和 7x8/chi64/20步四种计划（4/4）。该测试验证接口与资源/路径绑定，不包含站点发现、调度提交、资格执行或科学演化。已有 torus 科学后端由前一阶段独立接受，本次不声称重新验证它；BiSheng/KML 的完整 qualified torus-run、集群性能和节点 cgroup 内存安全仍 NOT_VERIFIED。冻结清单由最终收口独立更新。
+Additionally, using a real locally built C++ plan and verify-plan with a synthetic 480 GiB node resource snapshot, four plans were validated: old circuit, 3x4 torus, odd 3x3 and 7x8/chi64/20 steps (4/4). This test validates the interface and resource/path binding and does not include site discovery, scheduler submission, qualification execution or scientific evolution. The existing torus scientific backend was independently accepted in the previous stage, and this round does not claim to revalidate it; a full qualified torus-run on BiSheng/KML, cluster performance and node cgroup memory safety are still NOT_VERIFIED. The freeze manifest is updated independently at final close-out.

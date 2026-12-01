@@ -1,25 +1,25 @@
-# Pauli propagation（开发分支）
+# Pauli propagation (development branch)
 
-在 SAM 主支上增加反向算符演化与 MPO 测量。此目录是当前选定实现；默认
-`circuit`、`measurement` 源码视图和启动入口保持原样，不默认启用反演。
-是否反演及反演深度由用户选择，不按预测收益自动减少或关闭反演。
+Adds reverse operator evolution and MPO measurement on top of the SAM mainline. This directory is the currently selected implementation; the default
+`circuit` and `measurement` source views and launch entry points are unchanged, and reversal is not enabled by default.
+Whether to reverse and the reversal depth are chosen by the user; reversal is not automatically reduced or turned off based on predicted gains.
 
-完整说明见 [功能、构建和验证边界](../docs/pauli-propagation.md)。
+Full description is in [features, build and validation boundaries](../docs/pauli-propagation.md).
 
-| 目录 | 内容 |
+| Directory | Contents |
 |---|---|
-| `runtime/` | 原生 MPI/ScaLAPACK 算符构造、MPO 收缩、正演接管、全矩汇总、调度和 profiler |
-| `core/` | 此功能需要的检查点读取接口及分块支持；仅覆盖反演构建视图 |
-| `platform/x86/` | Linux 物理核/内存准入、rank 绑定及进程树内存记录 |
-| `platform/lingsheng/` | 已有 Donau 角色启动、内存域和资格支持；部署依赖需重新绑定 |
-| `mpo_backward/` | Python/NumPy 实数 Pauli 参考构造器，非原生生产后端 |
+| `runtime/` | Native MPI/ScaLAPACK operator construction, MPO contraction, forward takeover, full-moment aggregation, scheduling and profiler |
+| `core/` | Checkpoint reading interfaces and block support needed by this feature; only overlays the reverse build view |
+| `platform/x86/` | Linux physical core/memory admission, rank binding and process-tree memory recording |
+| `platform/lingsheng/` | Existing Donau role launch, memory domains and qualification support; deployment dependencies need to be rebound |
+| `mpo_backward/` | Python/NumPy real-valued Pauli reference builder, not the native production backend |
 
 ```sh
 python3 pauli_propagation/assemble.py
 python3 pauli_propagation/build.py build/pauli-propagation --dry-run
-# Linux x86，已配置 MPI + ScaLAPACK + OpenBLAS 的获准构建环境：
+# Linux x86, in an approved build environment with MPI + ScaLAPACK + OpenBLAS configured:
 python3 pauli_propagation/build.py build/pauli-propagation --workers 4
 ```
 
-组装仅生成被 Git 忽略的源码视图，不提交作业、不运行物理计算。构建与运行使用
-独立、经核验的平台分配。该分支保留开发状态，完整 28-site 三层验收尚未完成。
+Assembly only generates a Git-ignored source view; it does not submit jobs or run physical computation. Build and run use
+separate, verified platform allocations. This branch remains in development state; full 28-site three-layer acceptance is not yet complete.

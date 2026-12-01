@@ -1,3 +1,3 @@
-# Torus 验证
+# Torus Validation
 
-当前采用 swap 演化和直接测量。见[2026-10-19 验证记录](../records/swap-sycamore-freeze-20261019.md)。旧环形实现已删除，其历史数值记录仅适用于对应旧提交，不是当前实现的验收。
+Swap evolution and direct measurement are currently used. See the [2026-10-19 validation record](../records/swap-sycamore-freeze-20261019.md). The old ring implementation has been deleted; its historical numerical records apply only to the corresponding old commits and are not acceptance of the current implementation.

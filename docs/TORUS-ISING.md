@@ -1,11 +1,11 @@
-# Torus Ising：swap 演化与直接测量
+# Torus Ising: swap evolution and direct measurement
 
-当前采用开链规范 MPS 的 swap 方法计算双方向周期方格。二维物理边界仍为周期边界；分块与物理轴置换由保存的 swap 计划控制。旧环形并行演化、异步 MC 和完整波函数收缩测量入口已删除，历史代码可从 Git 找回。
+Doubly periodic square lattices are currently computed with the swap method on an open-chain canonical MPS. The 2D physical boundary is still periodic; blocking and physical-axis permutations are controlled by the saved swap plan. The old ring-parallel evolution, asynchronous MC and full-wavefunction contraction measurement entry points have been deleted; historical code can be recovered from Git.
 
-## 科学输入
+## Scientific input
 
-输入 schema 为 `sam.swap_ising.v1`，模型为
-\(H=J\sum_{\langle i,j\rangle}Z_iZ_j+h\sum_iX_i\)，采用 Pauli 矩阵和 \(\hbar=1\)。每条无向最近邻边只计一次。铁磁约定 `-J0 ZZ` 对应 `J=-J0`。
+The input schema is `sam.swap_ising.v1`, with model
+\(H=J\sum_{\langle i,j\rangle}Z_iZ_j+h\sum_iX_i\), using Pauli matrices and \(\hbar=1\). Each undirected nearest-neighbor edge is counted once. The ferromagnetic convention `-J0 ZZ` corresponds to `J=-J0`.
 
 ```json
 {
@@ -22,34 +22,34 @@
 }
 ```
 
-这是格式示例，不是性能或精度保证。行列均至少为 3。选择用户分组时，恰好提供两个有序分块方案，每个方案完整覆盖所有列，不能重复或遗漏。列编号从 1 开始，顺序具有意义，不作循环排序。内部站点编号为 `(column-1)*rows+row`，其中 row 从 0 开始。初态可用 `zero` 或 `uniform_ry`；后者为每站点 `cos(theta/2)|0>+sin(theta/2)|1>`。
+This is a format example, not a performance or precision guarantee. Rows and columns are each at least 3. When choosing user partitions, provide exactly two ordered partition schemes, each fully covering all columns without duplicates or omissions. Column numbers start at 1 and order is meaningful; they are not cyclically sorted. The internal site index is `(column-1)*rows+row`, with row starting at 0. The initial state may be `zero` or `uniform_ry`; the latter is `cos(theta/2)|0>+sin(theta/2)|1>` per site.
 
-选择普通自由路由时，删除整个 `partitions` 字段，改为：
+When choosing ordinary free routing, delete the whole `partitions` field and use instead:
 
 ```json
 "routing": {"mode": "auto_pairs"}
 ```
 
-其余科学字段和 `sam.swap_ising.v1` schema 不变。`routing` 与 `partitions` 必须二选一，同时提供或都不提供会报错。自由路由由内部生成初始两列块及奇数列的单列块，并在演化前编译完整操作计划；不自动启用纠缠提取。常驻块最多两列，临时块最多三列，支持奇偶行列。整列物理维度随行数指数增长，因此可运行尺寸仍由整数、计划展开和实际资源准入决定。
+All other scientific fields and the `sam.swap_ising.v1` schema are unchanged. Exactly one of `routing` and `partitions` must be given; providing both or neither is an error. Free routing internally generates initial two-column blocks and a single-column block for odd column counts, and compiles the full operation plan before evolution; entanglement extraction is not enabled automatically. Resident blocks have at most two columns and temporary blocks at most three, supporting odd/even rows and columns. The physical dimension of a whole column grows exponentially with the number of rows, so the runnable size is still determined by integer limits, plan expansion and actual resource admission.
 
-普通自由路由与用户分组使用同一资源规划入口，根据各自操作、矩阵形状、存储存活期和站点资源配置选择节点、rank、线程、计算网格及 NEXT 存储布局。输入无需指定这些资源，两种模式也不保证得到相同分配。当前生产入口只接受普通自由路由；研究分支的 CAMPS 提取和动态 WORLD 包络不属于这个输入契约。
+Ordinary free routing and user partitions use the same resource planning entry point, choosing nodes, ranks, threads, compute grid and NEXT storage layout from their respective operations, matrix shapes, storage lifetimes and site resource configuration. Input does not need to specify these resources, and the two modes are not guaranteed to get the same allocation. The current production entry point only accepts ordinary free routing; the research branch's CAMPS extraction and dynamic WORLD envelope are not part of this input contract.
 
-每个时间步采用二阶 Strang 演化。编译器生成中心移动、合并、物理轴置换、拆分和门操作；实际操作数以 `scientific-plan.json` 为准。宽矩阵共轭转置后做分布式 QR，再恢复所需分解的路径保留。存储进程组与计算进程网格分别规划，不能为完全匹配下一次输入而任意细碎切分。
+Each time step uses second-order Strang evolution. The compiler generates center moves, merges, physical-axis permutations, splits and gate operations; the actual number of operations is given by `scientific-plan.json`. The path for wide matrices of distributed QR on the conjugate transpose, then recovering the needed decomposition, is kept. Storage process groups and compute process grids are planned separately and cannot be arbitrarily fragmented to exactly match the next input.
 
-## 测量与输出
+## Measurement and output
 
-初态及每个完成时间步直接计算 `norm2`、归一化 `mz=<sum Z>/N` 和 `mz2=<(sum Z)^2>/N^2`。`mz2` 不是 `mz` 的平方。该路径没有 MC 参数，也不构造完整波函数用于正式测量。有限键维度截断误差和时间离散误差仍需独立分析。
+For the initial state and each completed time step, `norm2`, normalized `mz=<sum Z>/N` and `mz2=<(sum Z)^2>/N^2` are computed directly. `mz2` is not the square of `mz`. This path has no MC parameters and does not construct the full wavefunction for formal measurement. Finite bond-dimension truncation error and time discretization error still need independent analysis.
 
-`result/measurements.csv` 保存 steps+1 行测量；`operations.jsonl` 按完成边界保存操作和通信统计；`summary.json` 分开记录演化、测量、记录 I/O、最终导出和总方法时间。`final-mps/manifest.json` 及分片保存最终 MPS。成功必须同时具备进程退出 0、完整结果和身份/维度/长度契约；失败不自动重投。生产发布不重新扫描全部张量做独立数值自检。
+`result/measurements.csv` saves steps+1 rows of measurements; `operations.jsonl` saves operations and communication statistics at completion boundaries; `summary.json` separately records evolution, measurement, record I/O, final export and total method time. `final-mps/manifest.json` and its shards save the final MPS. Success requires process exit 0, complete results and the identity/dimension/length contract together; failures are not resubmitted automatically. Production publication does not rescan all tensors for an independent numerical self-check.
 
-## 提交
+## Submission
 
-在已验证的新安装中使用：
+In a validated new install, use:
 
 ```sh
 sam-submit --cluster compute-a --params ising.json --prepare-only
 ```
 
-去掉 `--prepare-only` 才提交，也可用 `--run-prepared` 启动返回的准备目录。用户只选择集群，部署和队列由后台配置提供。`science-plan` 先生成科学计划，再由一次 `plan` 生成紧凑 v2 资源计划；正式执行为 `run`。x86 与灵晟使用相同科学 JSON 和流程，x86 先固定 1N 8R 1T。旧 `swap-plan/swap-run` 保留为兼容别名。参见[集群入口](CLUSTERS.md)、[提交流程](SUBMISSION-FLOW.md)、[内存策略](SWAP-MEMORY-POLICY.md)。旧 `sam.torus_ising.v1` 显式拒绝，不能仅更名后假定科学计划等价；旧任务继续使用其原冻结安装。
+Removing `--prepare-only` submits; you can also use `--run-prepared` to launch the returned prepared directory. Users only choose the cluster; deployment and queue are supplied by backend configuration. `science-plan` first generates the scientific plan, then a single `plan` generates the compact v2 resource plan; formal execution is `run`. x86 and Lingsheng use the same scientific JSON and flow, with x86 first fixed at 1N 8R 1T. The old `swap-plan/swap-run` are kept as compatibility aliases. See [cluster entry point](CLUSTERS.md), [submission flow](SUBMISSION-FLOW.md), [memory policy](SWAP-MEMORY-POLICY.md). The old `sam.torus_ising.v1` is explicitly rejected; one cannot just rename it and assume the scientific plans are equivalent; old tasks keep using their original frozen install.
 
-目标 24/25 site 的性能及独立参考记录见[冻结验证记录](../records/swap-sycamore-freeze-20261019.md)。56 site 大规模性能、最终发布树的全规模目标平台重测和实际 cgroup 峰值未验证。
+Performance and independent reference records for the target 24/25 sites are in the [freeze validation record](../records/swap-sycamore-freeze-20261019.md). 56-site large-scale performance, full-scale target-platform retesting of the final published tree and the actual cgroup peak are unverified.

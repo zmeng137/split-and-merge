@@ -1,10 +1,10 @@
-# 悬铃木横向与竖向分块
+# Sycamore Horizontal and Vertical Blocking
 
-`sam.job.v2` 的 `partition_program.unit` 支持 `columns`（原竖向分块）和 `rows`（横向分块）。`experiment`、QSIM、QASM 与 `circuit_ir_v2` 仍提供相同的物理线路；分块不会改变 site 编号、门参数、随机种子或线路层序。Torus 使用独立契约，本选项不适用于 Torus。
+`partition_program.unit` in `sam.job.v2` supports `columns` (the original vertical blocking) and `rows` (horizontal blocking). `experiment`, QSIM, QASM and `circuit_ir_v2` still supply the same physical circuit; blocking does not change site numbering, gate parameters, random seeds or circuit layer order. Torus uses a separate contract, and this option does not apply to Torus.
 
-## 横向输入
+## Horizontal input
 
-下面只列任务 JSON 的分块部分，其余线路与提交字段沿用原契约：
+Only the blocking part of the job JSON is listed below; the remaining circuit and submission fields follow the original contract:
 
 ```json
 {
@@ -20,18 +20,18 @@
 }
 ```
 
-对未裁剪的 `tall_column_height=5, width=12` 悬铃木几何，这里的行是图上自上而下的 **9 个物理行**，每行 6 个站点：P 的块大小为 `[24,12,18]`，Q 为 `[18,12,24]`。P 容纳 A/C，Q 容纳 B/D。
+For the untrimmed Sycamore geometry `tall_column_height=5, width=12`, the rows here are the **9 physical rows** from top to bottom on the diagram, each with 6 sites: P's block sizes are `[24,12,18]` and Q's are `[18,12,24]`. P accommodates A/C, and Q accommodates B/D.
 
-本轮用于验证的层序是 **`ACBDACBDACBDACBDACBD`**，选择 P/P/Q/Q 循环，共 9 次重分块、18 个拆分 SVD。这是该测试输入的计数，不是悬铃木所有线路的固定次数，也不是用户此前采用另一循环得到的 28 次记录。实际次数由任务 JSON 的完整层序、有效门位置和候选分块共同决定；部分门省略时以实际非单位双站点门重新规划。
+The layer order used for validation this round is **`ACBDACBDACBDACBDACBD`**, selecting a P/P/Q/Q cycle, with 9 regroupings and 18 split SVDs in total. This is the count for this test input, not a fixed count for all Sycamore circuits, nor the 28 recorded earlier when the user used a different cycle. The actual count is determined jointly by the job JSON's full layer order, effective gate positions and candidate blocks; when some gates are omitted, replanning is based on the actual non-identity two-site gates.
 
-程序内部的几何坐标把交错列保存为不同高度。横向物理行按 `2*row + (column%2)` 排序，同一行从左到右排列；`group_sizes` 按非空物理行计数，不按内部 `row` 字段计数。奇数宽度、右下裁剪或单列几何中，每行站点数可能不同；裁剪后空行不计入行数。每个候选的组大小必须为正整数，且总和覆盖全部非空物理行。
+The program's internal geometric coordinates store staggered columns as different heights. Horizontal physical rows are ordered by `2*row + (column%2)`, and within a row sites are arranged left to right; `group_sizes` counts non-empty physical rows, not the internal `row` field. With odd width, bottom-right trimming or single-column geometry, rows may have different site counts; empty rows after trimming are not counted. Each candidate's group sizes must be positive integers whose sum covers all non-empty physical rows.
 
-任务开始时固定方向与展开顺序。P/Q 切换只移动同一站点顺序上的块边界，不在运行中进行横竖转换。所有有效双站点门必须被至少一个候选完整包含，否则在规划阶段拒绝；只有单站点门的中间层继承前一层分块。
+Direction and unfolding order are fixed at task start. P/Q switching only moves block boundaries along the same site order; there is no horizontal/vertical conversion during the run. Every effective two-site gate must be fully contained by at least one candidate, otherwise it is rejected at the planning stage; intermediate layers with only single-site gates inherit the previous layer's blocking.
 
-## 原竖向输入
+## Original vertical input
 
-保持 `unit: "columns"` 即可，`group_sizes` 仍表示连续列数，例如 12 列的 `[5,2,5]` 和 `[4,2,2,4]`。原列方向的序列化计划和指纹保持不变。
+Just keep `unit: "columns"`; `group_sizes` still means contiguous column counts, e.g. `[5,2,5]` and `[4,2,2,4]` for 12 columns. The serialized plan and fingerprint of the original column direction are unchanged.
 
-横向计划的内部记录使用 `sam.dynamic_partition_schedule.v2`，明确保存 `unit: "rows"` 和 `row_spans`；用户填写的 `sam.partition_program.v1` 不变。恢复时重新构建并核对整个计划；旧二进制不支持横向记录，需要重新编译后使用。
+The internal record of a horizontal plan uses `sam.dynamic_partition_schedule.v2`, explicitly saving `unit: "rows"` and `row_spans`; the user-supplied `sam.partition_program.v1` is unchanged. On restore the whole plan is rebuilt and checked; old binaries do not support horizontal records and must be recompiled before use.
 
-现有拆分、合并、SVD/GEMM、资源匹配和内存准入继续使用展开后的站点和块大小。本功能不调整资源策略，也不提供性能保证。相同 χ 的不同分块可能产生不同截断误差；无截断小规模检查用于验证两种方向计算的是同一物理线路。
+Existing split, merge, SVD/GEMM, resource matching and memory admission continue to use the unfolded sites and block sizes. This feature does not adjust resource policy and provides no performance guarantee. Different blockings at the same χ may produce different truncation errors; small-scale checks without truncation are used to verify that both directions compute the same physical circuit.

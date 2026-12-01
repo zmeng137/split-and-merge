@@ -1,20 +1,20 @@
-# ZN SVD、中心移动与通信优化
+# ZN SVD, Center Moves and Communication Optimization
 
-本分支将已验证的通用 ZN 优化整合到 PR #35 主线，693个归档成员与作业2106603/2107177的源码归档逐字节一致。实际构建另使用已核验的站点profile覆盖，见下文；不能把归档profile当作完整实编输入。没有引入Z₂分支或双支独立截断实验。源码仍只有`common/`、`circuit/`、`measurement/`下的当前实现，使用原`source_tree.py`入口组装。
+This branch integrates the validated general ZN optimizations into the PR #35 mainline; the 693 archive members are byte-identical to the source archive of jobs 2106603/2107177. The actual build additionally used a verified site profile override, see below; the archived profile must not be treated as the complete as-compiled input. No Z₂ branch or two-branch independent truncation experiment was introduced. The source still consists only of the current implementations under `common/`, `circuit/` and `measurement/`, assembled with the original `source_tree.py` entry point.
 
-## 行为与开关
+## Behavior and switches
 
-| 功能 | 行为及边界 |
+| Feature | Behavior and boundaries |
 |---|---|
-| 边界误差认证 | 原截断边界保护拒绝后，使用双边残差、加权Gram误差及独立遗漏谱检查认证候选。未通过仍完整回退；不是严格区间算术证明。 |
-| 两级有界重试 | 第一次在同宽子空间上继续幂迭代，次数向上取整增加50%；第二次在原内存准入内将候选宽度向上取整增加20%，重新计算一次；再失败即完整回退。每个切口独立复位。 |
-| 通用ZN分组及网格 | 按实际扇区形状、rank数和预算规划子组，保留非整除、空扇区和资源不足检查。完整SVD核心网格默认`inherit`；`near-square`尚非本次实测优化结论。 |
-| SVD通信 | 复用前向/伴随行缓存、子组communicator及BLACS会话；子组直接写最终归属布局，减少中间搬运。 |
-| 中心QR/LQ | 复用通用扇区规划，在子组中执行分布式QR/LQ并吸收三角因子。输入直接送子组，输出直接回MPS块，使用独立会话缓存。此操作不截断、不归一化。 |
-| 测量 | 按预算分批处理三通道环境，复用张量面板、Gram和GEMM结果，合并合法归约。保留跨列相关项和原测量负载。 |
-| 计时 | 记录实际准备、路由、求解、返回和缓存信息。嵌套阶段不能相加重复计时；KML内部通信未直接观测。 |
+| Boundary error certification | After the original truncation boundary protection rejects, candidates are certified using two-sided residuals, weighted Gram error and an independent omitted-spectrum check. If not passed, it still falls back to full; this is not a strict interval-arithmetic proof. |
+| Two-level bounded retry | The first retry continues power iteration in the same-width subspace, with the count increased by 50% rounded up; the second recomputes once with the candidate width increased by 20% rounded up, within the original memory admission; if it fails again, full fallback. Each cut is reset independently. |
+| General ZN grouping and grids | Subgroups are planned from actual sector shapes, rank counts and budget, keeping non-divisible, empty-sector and insufficient-resource checks. The full-SVD core grid defaults to `inherit`; `near-square` is not yet a measured optimization conclusion of this round. |
+| SVD communication | Reuses forward/adjoint row caches, subgroup communicators and BLACS sessions; subgroups write directly to the final owning layout, reducing intermediate movement. |
+| Center QR/LQ | Reuses general sector planning, performs distributed QR/LQ in subgroups and absorbs the triangular factor. Input goes directly to subgroups and output directly back to MPS blocks, using a separate session cache. This operation does not truncate or normalize. |
+| Measurement | Processes three-channel environments in budgeted batches, reuses tensor panels, Gram and GEMM results, and merges valid reductions. Cross-column correlation terms and the original measurement load are kept. |
+| Timing | Records actual preparation, routing, solve, return and cache information. Nested stages cannot be added (double counting); KML-internal communication is not directly observed. |
 
-这些优化保留运行开关，不改变全局默认精度策略。对应本轮56-site实验的关键环境为：
+These optimizations keep runtime switches and do not change the global default precision policy. The key environment for this round's 56-site experiment was:
 
 ```sh
 export SAM_ZN_PARTIAL_SVD=1
@@ -28,13 +28,13 @@ export SAM_ZN_SVD_CHECKED_NO_FALLBACK=0
 export SAM_ZN_CENTER_PARALLEL=1
 ```
 
-完整环境及输入身份见`records/zn-svd-communication/parameters.json`。上面的`1e-3`是可选截断边界保护带距离预算，和输入中的物理截断`tol=1e-10`不同。严格边界证书本身仍使用原1e-5门；不能把启用1e-3保护带解释成任意输入仍有1e-5全态保证。
+The full environment and input identity are in `records/zn-svd-communication/parameters.json`. The `1e-3` above is the optional truncation-boundary guard band distance budget, distinct from the physical truncation `tol=1e-10` in the input. The strict boundary certificate itself still uses the original 1e-5 gate; enabling the 1e-3 guard band must not be interpreted as a 1e-5 full-state guarantee for arbitrary input.
 
-正容差在全局χ硬上限内选择态数。若达到χ上限仍不能满足目标，记录`tolerance_satisfied=false`及实际舍弃权重并继续；输入tol并不是所有切口都已达标的证明。舍弃权重与近似谱不确定性需一起检查。
+A positive tolerance selects the number of states within the global χ hard cap. If the target still cannot be met at the χ cap, `tolerance_satisfied=false` and the actual discarded weight are recorded and computation continues; the input tol is not proof that every cut met the target. Discarded weight and approximate-spectrum uncertainty must be checked together.
 
-## 构建与开发检查
+## Build and development checks
 
-生产构建保留原工具链和严格浮点选项；默认不构建测试。原作业实际用的站点配置保存在`records/zn-svd-communication/build-profile.mk`，其SHA为`ccaa3918f2cc5c8c93be57680092b4b67c86e38aa765cfbda7e9bf36dcc559fe`；归档profile为`8c692e535eaaa12f4da457893a945313d54883b78734d6171412fbcc6b1cce95`。差别包括KService从sve512改为原基线实际使用的neon路径及对应rpath/库身份；复刻时应显式选择记录中的profile并核对全部工具链/库哈希，不能直接套用归档默认。组装方式：
+The production build keeps the original toolchain and strict floating-point options; tests are not built by default. The site configuration actually used by the original job is saved in `records/zn-svd-communication/build-profile.mk`, with SHA `ccaa3918f2cc5c8c93be57680092b4b67c86e38aa765cfbda7e9bf36dcc559fe`; the archived profile is `8c692e535eaaa12f4da457893a945313d54883b78734d6171412fbcc6b1cce95`. Differences include KService changing from sve512 to the neon path actually used by the original baseline, with the corresponding rpath/library identities; when reproducing, explicitly select the recorded profile and check all toolchain/library hashes rather than applying the archived default directly. Assembly:
 
 ```sh
 python3 source_tree.py circuit
@@ -42,15 +42,15 @@ python3 source_tree.py measurement
 python3 circuit/tools/sam_zn_validation/portable.py --jobs 4
 ```
 
-八个便携控制覆盖重试次数/溢出/概率预算、缓存坐标、网格和会话规划、正容差语义、解析边界认证及独立中心oracle。`sam_zn_center_bench/`保留原生MPI正确性和性能测试源码；这些测试留在开发环境，不嵌入生产数值流程。目标MPI/HMPI/KML完整构建与已运行证据见[交接](../HANDOFF.md)；便携检查不能代替目标分布式数值验收。
+The eight portable controls cover retry counts/overflow/probability budget, cache coordinates, grid and session planning, positive-tolerance semantics, analytic boundary certification and an independent center oracle. `sam_zn_center_bench/` keeps the native MPI correctness and performance test sources; these tests stay in the development environment and are not embedded in the production numerical flow. The full target MPI/HMPI/KML build and run evidence are in the [handoff](../HANDOFF.md); portable checks cannot replace target distributed numerical acceptance.
 
-并行编译需要实际多核亲和性。灵晟复用已有drun独立worker的构建方式，make-j8分发冻结配方；仅设置-jN而继承单核绑定不算并行。编译产物只有来源、依赖、配方和对象身份匹配时才能复用。
+Parallel compilation needs actual multi-core affinity. Lingsheng reuses the existing build method with separate drun workers, make -j8 distributing the frozen recipe; merely setting -jN while inheriting a single-core binding does not count as parallel. Build products can only be reused when source, dependencies, recipe and object identity match.
 
-## 结果边界
+## Result boundaries
 
-- 中心独立验证2103787：Z3/Z4/Z7、左右/往返、不均匀和空扇区、非WORLD、rank重排、缓存命中/失效与集体拒绝均通过。四个合成中心用例热会话约4.02–7.08倍，不能当作完整路由收益。
-- 保存operation60输入的2105349：原严格策略七扇区均回退；1e-3保护带均随机接受，归一化重构距离3.1769e-14、舍弃权重差5.4778e-15。三节点顺序回放1868.53→96.66秒，不是16节点整轨迹加速比。
-- 2106603：tol0，完整三步936.50秒；三次小切口随机后完整回退，23个大切口无完整回退，operation60两级重试成功。相对近期2098507仅快2.83%，但tol不同，不能全部归因优化。
-- 2107177：tol1e-10，三步240操作完成，808.818秒对963.816秒，缩短16.08%；原生759.043秒对933.545秒，缩短18.69%。34随机接受、26直接完整、0随机后回退；OP60首次接受，259.100→23.041秒，两级重试启用但未触发。中心操作37.042→26.718秒，历史比较减少27.87%，没有单因素通信消融。末步mz/mz2差5.2873e-8/4.1319e-8，通过原回归门；40/60切口因χ硬上限未达tol，与参考一致，不能宣称全部切口1e-10精度。
+- Center independent validation 2103787: Z3/Z4/Z7, left/right/round-trip, non-uniform and empty sectors, non-WORLD, rank reordering, cache hit/invalidation and collective rejection all passed. Four synthetic center cases were about 4.02–7.08× in a warm session, which cannot be taken as full routing gains.
+- 2105349 with the saved operation60 input: under the original strict policy all seven sectors fell back; with the 1e-3 guard band all were randomized accepted, normalized reconstruction distance 3.1769e-14, discarded weight difference 5.4778e-15. Three-node sequential replay 1868.53→96.66 seconds, which is not a 16-node whole-trajectory speedup.
+- 2106603: tol0, full three steps 936.50 seconds; three small cuts fell back to full after randomized, 23 large cuts had no full fallback, and the operation60 two-level retry succeeded. Only 2.83% faster than the recent 2098507, but tol differs, so it cannot all be attributed to the optimization.
+- 2107177: tol1e-10, three steps of 240 operations completed, 808.818 seconds vs. 963.816 seconds, 16.08% shorter; native 759.043 seconds vs. 933.545 seconds, 18.69% shorter. 34 randomized accepted, 26 direct full, 0 fallback after randomized; OP60 accepted on first try, 259.100→23.041 seconds; two-level retry enabled but not triggered. Center operations 37.042→26.718 seconds, a 27.87% reduction in a historical comparison, with no single-factor communication ablation. Final-step mz/mz2 differences 5.2873e-8/4.1319e-8, passing the original regression gate; 40/60 cuts did not reach tol because of the χ hard cap, consistent with the reference, so 1e-10 precision cannot be claimed for all cuts.
 
-所有性能为所述有限样例，各case一次；尚无同输入单因素通信消融、全局R/T和网格最优性结论。节点峰值内存仍为`NOT_VERIFIED`。原始矩阵、MPS、日志、二进制和缓存不进入Git。
+All performance figures are for the limited cases described, each case once; there is no same-input single-factor communication ablation, nor conclusions on global R/T and grid optimality. Node peak memory is still `NOT_VERIFIED`. Raw matrices, MPS, logs, binaries and caches do not go into Git.

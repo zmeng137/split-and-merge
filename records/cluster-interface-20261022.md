@@ -1,33 +1,33 @@
-# 统一集群入口与 x86 Torus 本地验证
+# Unified Cluster Entry Point and x86 Torus Local Validation
 
-日期：2026-10-22。本轮为基于 `f0a032014d033083667b5d91a2064d57e7e6791a` 的未提交工作区修改，未更新 Gitea、远端安装或生产作业。另一个任务的 QR/内存相关修改原样保留；实际构建快照包含其当时版本。此记录不代表这些并行修改已经完成验收。
+Date: 2026-10-22. This round is an uncommitted working-tree modification based on `f0a032014d033083667b5d91a2064d57e7e6791a`; Gitea, remote installs and production jobs were not updated. Another task's QR/memory-related changes were kept as-is; the actual build snapshot contains their version at the time. This record does not mean those parallel changes have completed acceptance.
 
-## 修改范围
+## Scope of changes
 
-- 用户使用同一 `sam-submit --cluster NAME` 入口执行准备、提交和状态查询。悬铃木与 Torus 的科学 JSON 均不随平台改变；后台配置选择安装、队列和资源。具体命令与管理员注册表见[统一集群入口](../docs/CLUSTERS.md)。
-- 两个平台的两类计算均使用 `science-plan → plan → run`，保留旧 Torus 别名和 x86 `run --job` 兼容。集群绑定、冻结输入与启动器身份在提交前复核。
-- x86 实际构建接入现有 Torus swap/直接测量实现，固定 1 节点、8 个 MPI 进程、每进程 1 个数值线程。资源策略与校验封装在后台适配器中；逻辑张量共享 MPI 进程组，各自内存租约仍计入准入。灵晟默认资源规划不启用此固定模式。
+- Users use the same `sam-submit --cluster NAME` entry point for preparation, submission and status queries. The scientific JSON for Sycamore and Torus does not change with the platform; backend configuration selects install, queue and resources. Specific commands and the administrator registry are in [Unified cluster entry point](../docs/CLUSTERS.md).
+- Both kinds of computation on both platforms use `science-plan → plan → run`, keeping the old Torus aliases and x86 `run --job` compatibility. Cluster binding, frozen inputs and launcher identity are re-checked before submission.
+- The actual x86 build wires in the existing Torus swap/direct measurement implementation, fixed at 1 node, 8 MPI processes, 1 numerical thread per process. Resource policy and checks are encapsulated in the backend adapter; logical tensors share the MPI process group, and each one's memory lease is still counted in admission. The Lingsheng default resource planning does not enable this fixed mode.
 
-## 实际验证
+## Actual validation
 
-- 本机 WSL Ubuntu：严格 GCC 编译、链接通过，包含计算、独立测量和安装资格验证程序。通用灵晟入口使用本机 Open MPI/OpenBLAS/ScaLAPACK 实际编译并执行 Torus；另外通过 Clang 的严格语法检查。
-- 通过真实安装资格验证后，用已安装的统一入口完成 `prepare → run → status`。两个任务状态均为 `COMPLETE`，运行资源均为 1N/8R/1T，准备时保存的原始 JSON 与输入逐字节一致。
-- 悬铃木：9 个格点、5 个周期、`chi=4`；另完成保存 MPS 的独立测量小例。
-- Torus：周期 3×3，`J=-1`、`h=-2`、`dt=0.05`、2 步，初态 `uniform_ry(theta=0.25)`，`chi_max=16`、`trunc_tol=0`，P/Q 两组列分区。独立 NumPy 全态参考自行构造周期图与 Strang 演化，并从所有原生分片重构最终态。范数与一、二阶磁化矩最大绝对误差 `1.34e-15` 以内，最终态最大绝对误差 `4.01e-16` 以内，保真度 `0.9999999999999996`；使用的绝对容差为 `2e-11`。
-- 本地原生、旧入口与测量回归覆盖线程参数兼容、相对 profile 路径、两平台科学计划一致、旧冻结命令、错误进程数、内存不足、未确认部署和文件篡改拒绝。前端协议测试覆盖两种后台路由、集群绑定与旧安装兼容；Donau 后台在这组前端测试中使用明确的协议替身。
-- 对同一 Torus 科学输入，通用默认规划得到 3N/24R/1T，而 x86 后台得到 1N/8R/1T；科学分区保持相同。这是规划验证，未执行 3 节点算例。
+- Local WSL Ubuntu: strict GCC compile and link passed, including the computation, standalone measurement and install qualification programs. The generic Lingsheng entry point was actually compiled with local Open MPI/OpenBLAS/ScaLAPACK and ran Torus; it additionally passed Clang strict syntax checks.
+- After passing real install qualification, the installed unified entry point completed `prepare → run → status`. Both tasks ended with status `COMPLETE`, run resources were both 1N/8R/1T, and the original JSON saved at preparation is byte-identical to the input.
+- Sycamore: 9 sites, 5 cycles, `chi=4`; a small standalone measurement case on the saved MPS was also completed.
+- Torus: periodic 3×3, `J=-1`, `h=-2`, `dt=0.05`, 2 steps, initial state `uniform_ry(theta=0.25)`, `chi_max=16`, `trunc_tol=0`, two P/Q column partitions. An independent NumPy full-state reference constructs the periodic graph and Strang evolution itself and reconstructs the final state from all native shards. Max absolute errors of the norm and first/second magnetization moments are within `1.34e-15`, max absolute error of the final state within `4.01e-16`, fidelity `0.9999999999999996`; the absolute tolerance used was `2e-11`.
+- Local native, old entry point and measurement regressions cover thread argument compatibility, relative profile paths, consistent scientific plans across the two platforms, old frozen commands, wrong process counts, insufficient memory, unconfirmed deployments and file tamper rejection. Frontend protocol tests cover routing to both backends, cluster binding and old-install compatibility; the Donau backend uses an explicit protocol stand-in in this set of frontend tests.
+- For the same Torus scientific input, generic default planning gives 3N/24R/1T while the x86 backend gives 1N/8R/1T; the scientific partitions are the same. This is planning validation; the 3-node case was not executed.
 
-最后一轮实际任务标识：
+Last round's actual task identifiers:
 
-| 任务 | 本地 attempt |
+| Task | Local attempt |
 |---|---|
-| 悬铃木 | `20261022T030836Z-f6ac5b3386e7` |
+| Sycamore | `20261022T030836Z-f6ac5b3386e7` |
 | Torus | `20261022T030839Z-afe85bdec6ff` |
 
-开发测试、逐文件源码哈希、构建回执、命令与日志保存在发布仓库之外的 `reports/sam-x86-torus-20261022/`；测试程序保存在 `tools/sam_x86_torus/`。临时编译和运行产物在保留 JSON/日志证据后清理，不加入 SAM 源码。
+Development tests, per-file source hashes, build receipts, commands and logs are saved outside the publication repository in `reports/sam-x86-torus-20261022/`; test programs are saved in `tools/sam_x86_torus/`. Temporary compile and run products were cleaned up after keeping JSON/log evidence, and are not added to the SAM source.
 
-## 验证边界
+## Validation boundaries
 
-本轮没有在灵晟目标硬件上重新编译 BiSheng/HMPI/KML，也没有向 Donau 提交实际作业；本机通用入口验证不能替代该环境验收。没有取得生产规模峰值内存或性能结论。小算例后台内存预算限制为 4 GiB，仍经过原有主机/cgroup 可用容量准入。
+This round did not recompile BiSheng/HMPI/KML on the Lingsheng target hardware, nor submit actual jobs to Donau; local generic entry point validation cannot replace acceptance in that environment. No production-scale peak memory or performance conclusions were obtained. The backend memory budget for small cases was limited to 4 GiB, still going through the original host/cgroup available capacity admission.
 
-该阶段曾按用户要求暂不提交。后续已按新授权核对并行 QR 修改，并将 `CURRENT.json` 与 `SOURCE-MANIFEST.json` 统一更新；详见[集成验证记录](cluster-qr-integration-20261022.md)。目标环境验收边界仍适用。
+At this stage it was not committed, at the user's request. Later, under new authorization, the parallel QR changes were checked and `CURRENT.json` and `SOURCE-MANIFEST.json` were updated together; see the [integration validation record](cluster-qr-integration-20261022.md). Target-environment acceptance boundaries still apply.
