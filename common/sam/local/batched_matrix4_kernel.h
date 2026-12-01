@@ -28,14 +28,6 @@ void ApplyInputMajorMatrix4Batches(std::vector<FourAmplitudes> *batches,
                                    const Matrix4 &gate,
                                    std::size_t threads);
 
-#if SAM_BATCHED_MATRIX4_KERNEL_TEST_HOOKS == 1
-enum class Matrix4MutationPolicy { kCorrect, kTranspose, kSwapEndpoints };
-
-void ApplyInputMajorMatrix4BatchesForTest(
-    std::vector<FourAmplitudes> *batches, const Matrix4 &gate,
-    std::size_t threads, Matrix4MutationPolicy policy);
-#endif
-
 }  // namespace sam::local
 
 #endif  // SAM_LOCAL_BATCHED_MATRIX4_KERNEL_H_

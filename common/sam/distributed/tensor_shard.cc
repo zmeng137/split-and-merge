@@ -271,10 +271,6 @@ void ValidateLogicalTensorManifest(
 
 std::uint64_t ComputeComplex128Checksum(
     const std::vector<sam::Complex> &payload) {
-#ifdef SAM_REGROUP_INTEGRITY_TEST_HOOKS
-  extern std::size_t g_regroup_integrity_checksum_elements;
-  g_regroup_integrity_checksum_elements += payload.size();
-#endif
   std::uint64_t hash = UINT64_C(14695981039346656037);
   for (const auto &value : payload) {
     HashDouble(value.real(), &hash);
@@ -286,10 +282,6 @@ std::uint64_t ComputeComplex128Checksum(
 bool TryComputeFiniteComplex128Checksum(
     const std::vector<sam::Complex> &payload,
     std::uint64_t *checksum) noexcept {
-#ifdef SAM_REGROUP_INTEGRITY_TEST_HOOKS
-  extern std::size_t g_regroup_integrity_checksum_elements;
-  g_regroup_integrity_checksum_elements += payload.size();
-#endif
   if (checksum == nullptr) return false;
   *checksum = 0;
   std::uint64_t hash = UINT64_C(14695981039346656037);

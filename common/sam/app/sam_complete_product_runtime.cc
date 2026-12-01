@@ -43,21 +43,6 @@ enum class CompleteResourceMaterializationStatus : int {
 };
 
 void MaybeInjectCompleteResourceMaterializationFailure() {
-#if defined(SAM_PRODUCT_RUNTIME_RESOURCES_TEST_HOOKS) && \
-    SAM_PRODUCT_RUNTIME_RESOURCES_TEST_HOOKS == 1
-  const char *const requested =
-      std::getenv("SAM_TEST_PRODUCT_RUNTIME_RESOURCE_FAILURE");
-  if (requested == nullptr) return;
-  if (std::strcmp(requested, "bad-alloc") == 0) throw std::bad_alloc();
-  if (std::strcmp(requested, "local-input") == 0) {
-    throw sam::local::LocalInputError(
-        "injected complete resource materialization input failure");
-  }
-  if (std::strcmp(requested, "resource-limit") == 0) {
-    throw sam::local::ResourceLimit(
-        "injected complete resource materialization resource failure");
-  }
-#endif
 }
 
 void BuildCollectiveCompleteRuntimeResources(

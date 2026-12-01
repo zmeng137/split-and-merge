@@ -26,24 +26,6 @@ VerifiedCheckpointPublication PublishFixedPartitionCheckpoint(
 void CommitVerifiedPublication(
     LayerExecutionTransaction *, VerifiedCheckpointPublication &&) noexcept;
 
-#if (defined(SAM_FIXED_PARTITION_TRUNCATION_LEDGER_TEST_HOOKS) && (SAM_FIXED_PARTITION_TRUNCATION_LEDGER_TEST_HOOKS == 1))
-namespace detail {
-class TruncationLedgerTestPeer;
-}  // namespace detail
-#endif
-
-#if (defined(SAM_FIXED_PARTITION_TRANSACTION_TEST_HOOKS) && (SAM_FIXED_PARTITION_TRANSACTION_TEST_HOOKS == 1))
-namespace detail {
-class LayerExecutionTransactionTestPeer;
-}  // namespace detail
-#endif
-
-#if (defined(SAM_FIXED_PARTITION_CHECKPOINT_TEST_HOOKS) && (SAM_FIXED_PARTITION_CHECKPOINT_TEST_HOOKS == 1))
-namespace detail {
-class FixedPartitionCheckpointTestPeer;
-}  // namespace detail
-#endif
-
 /// Classifies whether an SVD record belongs to regrouping or a gate attempt.
 enum class SvdEventKind { kRegroupSplit, kCrossBlockGate };
 
@@ -165,9 +147,6 @@ class SvdErrorRecord {
 
  private:
   friend class CheckpointCodec;
-#if (defined(SAM_FIXED_PARTITION_CHECKPOINT_TEST_HOOKS) && (SAM_FIXED_PARTITION_CHECKPOINT_TEST_HOOKS == 1))
-  friend class detail::FixedPartitionCheckpointTestPeer;
-#endif
   friend SvdErrorRecord MakeCompletedSvdRecord(
       const SvdEventContext &, ExactFactorizationMethod, std::size_t,
       std::size_t, const TruncationConfig &, double,
@@ -176,9 +155,6 @@ class SvdErrorRecord {
       const SvdEventContext &, ExactFactorizationMethod, std::size_t,
       std::size_t, const TruncationConfig &, std::string);
   friend class LayerExecutionTransaction;
-#if (defined(SAM_FIXED_PARTITION_TRUNCATION_LEDGER_TEST_HOOKS) && (SAM_FIXED_PARTITION_TRUNCATION_LEDGER_TEST_HOOKS == 1))
-  friend class detail::TruncationLedgerTestPeer;
-#endif
   friend class TruncationLedger;
 
   static SvdErrorRecord MakeCompletedCrossBlockRecord(
@@ -336,12 +312,6 @@ class PreparedDiagnosticSlots {
   friend class TruncationLedger;
   friend void CommitVerifiedPublication(
       LayerExecutionTransaction *, VerifiedCheckpointPublication &&) noexcept;
-#if (defined(SAM_FIXED_PARTITION_TRANSACTION_TEST_HOOKS) && (SAM_FIXED_PARTITION_TRANSACTION_TEST_HOOKS == 1))
-  friend class detail::LayerExecutionTransactionTestPeer;
-#endif
-#if (defined(SAM_FIXED_PARTITION_CHECKPOINT_TEST_HOOKS) && (SAM_FIXED_PARTITION_CHECKPOINT_TEST_HOOKS == 1))
-  friend class detail::FixedPartitionCheckpointTestPeer;
-#endif
 
   PreparedDiagnosticSlots(std::size_t transaction_id,
                           std::vector<SvdAttemptRecordShell> slots,
@@ -377,12 +347,6 @@ class TruncationLedger {
   friend class PreparedLedgerCommit;
   friend class LayerExecutionTransaction;
   friend class TransactionSvdObserver;
-#if (defined(SAM_FIXED_PARTITION_TRUNCATION_LEDGER_TEST_HOOKS) && (SAM_FIXED_PARTITION_TRUNCATION_LEDGER_TEST_HOOKS == 1))
-  friend class detail::TruncationLedgerTestPeer;
-#endif
-#if (defined(SAM_FIXED_PARTITION_TRANSACTION_TEST_HOOKS) && (SAM_FIXED_PARTITION_TRANSACTION_TEST_HOOKS == 1))
-  friend class detail::LayerExecutionTransactionTestPeer;
-#endif
 
   std::shared_ptr<LedgerCommitControl> commit_control_{
       new LedgerCommitControl};
@@ -393,10 +357,6 @@ class TruncationLedger {
 
   std::shared_ptr<const std::vector<SvdErrorRecord>>
   CommittedRecordsForPublication() const noexcept;
-
-#if (defined(SAM_FIXED_PARTITION_TRANSACTION_TEST_HOOKS) && (SAM_FIXED_PARTITION_TRANSACTION_TEST_HOOKS == 1))
-  std::size_t prepare_commit_count_ = 0;
-#endif
 
   /** @brief Reserves transaction-owned diagnostic capacity before BeginLayer.
    * @warning Only LayerExecutionTransaction may acquire this capability.
@@ -429,11 +389,6 @@ class TruncationLedger {
       SvdAttemptRecordShell *, const CrossBlockSvdSemantics &) noexcept;
   bool FinalizeObservedFailure(SvdAttemptRecordShell &&,
                                SvdRecordStatus) noexcept;
-#if (defined(SAM_FIXED_PARTITION_TRANSACTION_TEST_HOOKS) && (SAM_FIXED_PARTITION_TRANSACTION_TEST_HOOKS == 1))
-  static void SetTestAllocationFailureAfterShells(
-      std::optional<std::size_t>) noexcept;
-  static std::optional<std::size_t> test_allocation_failure_after_shells_;
-#endif
 };
 
 }  // namespace sam::local

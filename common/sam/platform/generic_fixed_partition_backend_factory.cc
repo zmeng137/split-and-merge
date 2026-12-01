@@ -28,11 +28,6 @@ class detail::GenericFactoryProcessGroupAccess {
 };
 
 namespace {
-#if defined(SAM_STAGE4_GENERIC_FACTORY_TEST_HOOKS) && \
-    SAM_STAGE4_GENERIC_FACTORY_TEST_HOOKS == 1
-bool g_fail_final_assembly_once = false;
-bool g_fail_qualification_parse_once = false;
-#endif
 
 int GlobalStatus(MPI_Comm communicator, int local_status, const char *site,
                  sam::benchmark::PerformanceProfileRecorder *recorder) {
@@ -75,13 +70,6 @@ LoadGenericMpiProductQualification(
   std::optional<VerifiedGenericMpiQualification> qualification;
   int qualification_status = 0;
   try {
-#if defined(SAM_STAGE4_GENERIC_FACTORY_TEST_HOOKS) && \
-    SAM_STAGE4_GENERIC_FACTORY_TEST_HOOKS == 1
-    if (g_fail_qualification_parse_once && transport.logical_rank() == 0) {
-      g_fail_qualification_parse_once = false;
-      throw std::bad_alloc();
-    }
-#endif
     qualification.emplace(
         VerifyGenericMpiQualificationManifest(manifest, expectation));
   } catch (const std::bad_alloc &) {
@@ -203,13 +191,6 @@ BuildGenericFixedPartitionBackendFactory(
   std::optional<sam::distributed::FixedPartitionBackendFactory> candidate;
   int construction_status = 0;
   try {
-#if defined(SAM_STAGE4_GENERIC_FACTORY_TEST_HOOKS) && \
-    SAM_STAGE4_GENERIC_FACTORY_TEST_HOOKS == 1
-    if (g_fail_final_assembly_once && transport.logical_rank() == 0) {
-      g_fail_final_assembly_once = false;
-      throw std::bad_alloc();
-    }
-#endif
     std::vector<std::unique_ptr<sam::distributed::DistributedSvdBackend>>
         distributed;
     distributed.push_back(
@@ -236,16 +217,5 @@ BuildGenericFixedPartitionBackendFactory(
                 sam::distributed::FixedPartitionBackendFactory>);
   return std::move(*candidate);
 }
-
-#if defined(SAM_STAGE4_GENERIC_FACTORY_TEST_HOOKS) && \
-    SAM_STAGE4_GENERIC_FACTORY_TEST_HOOKS == 1
-void detail::GenericFactoryTestPeer::FailQualificationParseOnce() noexcept {
-  g_fail_qualification_parse_once = true;
-}
-
-void detail::GenericFactoryTestPeer::FailFinalAssemblyOnce() noexcept {
-  g_fail_final_assembly_once = true;
-}
-#endif
 
 }  // namespace sam::platform

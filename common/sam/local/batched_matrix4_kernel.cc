@@ -50,27 +50,12 @@ void ValidateArguments(const std::vector<FourAmplitudes> *batches,
 
 Complex GateElement(const Matrix4 &gate, std::size_t input,
                     std::size_t output
-#if SAM_BATCHED_MATRIX4_KERNEL_TEST_HOOKS == 1
-                    , Matrix4MutationPolicy policy
-#endif
                     ) {
-#if SAM_BATCHED_MATRIX4_KERNEL_TEST_HOOKS == 1
-  if (policy == Matrix4MutationPolicy::kTranspose) {
-    return gate[4 * output + input];
-  }
-  if (policy == Matrix4MutationPolicy::kSwapEndpoints) {
-    constexpr std::array<std::size_t, 4> kSwapBasis{{0, 2, 1, 3}};
-    return gate[4 * kSwapBasis[input] + kSwapBasis[output]];
-  }
-#endif
   return gate[4 * input + output];
 }
 
 void ApplyImpl(std::vector<FourAmplitudes> *batches, const Matrix4 &gate,
                std::size_t threads
-#if SAM_BATCHED_MATRIX4_KERNEL_TEST_HOOKS == 1
-               , Matrix4MutationPolicy policy
-#endif
                ) {
   ValidateArguments(batches, gate, threads);
   std::vector<FourAmplitudes> output(batches->size());
@@ -90,9 +75,6 @@ void ApplyImpl(std::vector<FourAmplitudes> *batches, const Matrix4 &gate,
       for (std::size_t output_index = 0; output_index < 4; ++output_index) {
         transformed[output_index] += input[input_index] * GateElement(
             gate, input_index, output_index
-#if SAM_BATCHED_MATRIX4_KERNEL_TEST_HOOKS == 1
-            , policy
-#endif
             );
       }
     }
@@ -178,18 +160,7 @@ void ApplyInputMajorMatrix4Batches(std::vector<FourAmplitudes> *batches,
                                    const Matrix4 &gate,
                                    std::size_t threads) {
   ApplyImpl(batches, gate, threads
-#if SAM_BATCHED_MATRIX4_KERNEL_TEST_HOOKS == 1
-            , Matrix4MutationPolicy::kCorrect
-#endif
             );
 }
-
-#if SAM_BATCHED_MATRIX4_KERNEL_TEST_HOOKS == 1
-void ApplyInputMajorMatrix4BatchesForTest(
-    std::vector<FourAmplitudes> *batches, const Matrix4 &gate,
-    std::size_t threads, Matrix4MutationPolicy policy) {
-  ApplyImpl(batches, gate, threads, policy);
-}
-#endif
 
 }  // namespace sam::local

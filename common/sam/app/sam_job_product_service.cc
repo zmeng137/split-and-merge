@@ -30,12 +30,6 @@ namespace {
 namespace fs = std::filesystem;
 using nlohmann::ordered_json;
 
-#if defined(SAM_JOB_PRODUCT_TEST_HOOKS) && \
-    SAM_JOB_PRODUCT_TEST_HOOKS == 1
-std::atomic<SamJobProductTestFault> g_test_fault{
-    SamJobProductTestFault::kNone};
-#endif
-
 void RequireMpi(const int status, const char *message) {
   if (status != MPI_SUCCESS) throw std::runtime_error(message);
 }
@@ -198,47 +192,16 @@ ordered_json RunManifest(const SamJobRequest &job,
 }
 
 bool InjectStage6Failure() noexcept {
-#if defined(SAM_JOB_PRODUCT_TEST_HOOKS) && \
-    SAM_JOB_PRODUCT_TEST_HOOKS == 1
-  return g_test_fault.load(std::memory_order_relaxed) ==
-         SamJobProductTestFault::kFailStage6;
-#else
   return false;
-#endif
 }
 
 bool InjectMeasurementFailure() noexcept {
-#if defined(SAM_JOB_PRODUCT_TEST_HOOKS) && \
-    SAM_JOB_PRODUCT_TEST_HOOKS == 1
-  return g_test_fault.load(std::memory_order_relaxed) ==
-         SamJobProductTestFault::kFailMeasurement;
-#else
   return false;
-#endif
 }
 
 bool InjectTransitionFailure() noexcept {
-#if defined(SAM_JOB_PRODUCT_TEST_HOOKS) && \
-    SAM_JOB_PRODUCT_TEST_HOOKS == 1
-  return g_test_fault.load(std::memory_order_relaxed) ==
-         SamJobProductTestFault::kFailTransition;
-#else
   return false;
-#endif
 }
-
-#if defined(SAM_JOB_PRODUCT_TEST_HOOKS) && \
-    SAM_JOB_PRODUCT_TEST_HOOKS == 1
-bool InjectFinalAfterManifest() noexcept {
-  return g_test_fault.load(std::memory_order_relaxed) ==
-         SamJobProductTestFault::kFailFinalAfterManifest;
-}
-
-bool InjectFinalAfterStatus() noexcept {
-  return g_test_fault.load(std::memory_order_relaxed) ==
-         SamJobProductTestFault::kFailFinalAfterStatus;
-}
-#endif
 
 }  // namespace
 
@@ -514,21 +477,6 @@ static SamJobProductResult RunSamJobProductWithBackendImpl(
         if (!stage6_result.has_value() || !stage6_result->verified_bundle.has_value()) {
           throw std::runtime_error("SAM job publisher has no verified Stage 6 receipt");
         }
-#if defined(SAM_JOB_PRODUCT_TEST_HOOKS) && \
-    SAM_JOB_PRODUCT_TEST_HOOKS == 1
-        if (InjectFinalAfterManifest()) {
-          PublishSamJobSuccessWithTestFault(
-              job, logical_size, final_status,
-              SamJobSuccessPublicationTestFault::kAfterManifest);
-          return;
-        }
-        if (InjectFinalAfterStatus()) {
-          PublishSamJobSuccessWithTestFault(
-              job, logical_size, final_status,
-              SamJobSuccessPublicationTestFault::kAfterStatus);
-          return;
-        }
-#endif
         PublishSamJobSuccess(job, logical_size, final_status,
                              *stage6_result->verified_bundle);
       });
@@ -611,21 +559,6 @@ SamJobProductResult RunSamJobProductWithDiagnosticsForTest(
       job, world, SamDistributedProductMode::kGenericMpi, builder,
       layer_gate_root, thread_runtime_preflight,
       diagnostics.performance_profile, nullptr, &diagnostics);
-}
-#endif
-
-#if defined(SAM_JOB_PRODUCT_TEST_HOOKS) && \
-    SAM_JOB_PRODUCT_TEST_HOOKS == 1
-SamJobProductResult RunSamJobProductWithBackendForTest(
-    const SamJobRequest &job, MPI_Comm world,
-    const SamDistributedProductMode mode,
-    SamDistributedProductBackendBuilder &backend_builder) {
-  return RunSamJobProductWithBackendImpl(job, world, mode, backend_builder,
-                                         std::nullopt, std::nullopt, nullptr);
-}
-
-void SetSamJobProductTestFault(const SamJobProductTestFault fault) noexcept {
-  g_test_fault.store(fault, std::memory_order_relaxed);
 }
 #endif
 

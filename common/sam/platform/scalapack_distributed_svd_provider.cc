@@ -44,17 +44,6 @@ constexpr int kOne = 1;
 constexpr int kZero = 0;
 constexpr int kWorkspaceQuery = -1;
 
-#if defined(SAM_STAGE2B4B_SCALAPACK_TEST_HOOKS) && \
-    SAM_STAGE2B4B_SCALAPACK_TEST_HOOKS == 1
-bool g_fail_provider_construction_once = false;
-bool g_corrupt_workspace_query_once = false;
-bool g_corrupt_singular_spectrum_once = false;
-bool g_corrupt_post_call_output_once = false;
-bool g_fail_u_output_conversion_once = false;
-bool g_fail_vh_output_conversion_once = false;
-std::size_t g_output_conversion_collective_count = 0;
-#endif
-
 [[noreturn]] void ThrowMpiFailure(const char *site) {
   throw sam::local::InternalFault(std::string(site) + " failed");
 }
@@ -508,13 +497,6 @@ WorkspaceSizes QueryWorkspace(
              descriptors.vt.data(), &query, &kWorkspaceQuery,
              real_work.data(), &info);
   }
-#if defined(SAM_STAGE2B4B_SCALAPACK_TEST_HOOKS) && \
-    SAM_STAGE2B4B_SCALAPACK_TEST_HOOKS == 1
-  if (g_corrupt_workspace_query_once) {
-    query.real = std::numeric_limits<double>::quiet_NaN();
-    g_corrupt_workspace_query_once = false;
-  }
-#endif
   int minimum_info = 0;
   int maximum_info = 0;
   RequireMpi(sam::benchmark::InvokeActiveSamMpiCall(
@@ -1181,21 +1163,6 @@ sam::distributed::DistributedSvdResult FactorizeImpl(
             output.data(), &kOne, &kOne, output_desc.data());
   }
 
-#if defined(SAM_STAGE2B4B_SCALAPACK_TEST_HOOKS) && \
-    SAM_STAGE2B4B_SCALAPACK_TEST_HOOKS == 1
-  if (g_corrupt_singular_spectrum_once) {
-    if (state->logical_rank == 0 && !singular_values.empty()) {
-      singular_values.front() += 1.0;
-    }
-    g_corrupt_singular_spectrum_once = false;
-  }
-  if (g_corrupt_post_call_output_once) {
-    if (state->logical_rank == plan.rank_order().front() && !local_u.empty()) {
-      local_u[0].real = std::numeric_limits<double>::quiet_NaN();
-    }
-    g_corrupt_post_call_output_once = false;
-  }
-#endif
   const bool local_finite = FiniteProviderBuffer(local_u) &&
                             FiniteProviderBuffer(local_vt) &&
                             (!reduced || plan.vector_rank() == plan.full_rank() ||
@@ -1228,13 +1195,6 @@ sam::distributed::DistributedSvdResult FactorizeImpl(
         sam::benchmark::PerformanceRegion::kSvdOutputConversion);
     allocation_status = 0;
     try {
-#if defined(SAM_STAGE2B4B_SCALAPACK_TEST_HOOKS) && \
-    SAM_STAGE2B4B_SCALAPACK_TEST_HOOKS == 1
-      const bool fail_u_conversion =
-          g_fail_u_output_conversion_once && state->logical_rank == 0;
-      g_fail_u_output_conversion_once = false;
-      if (fail_u_conversion) throw std::bad_alloc();
-#endif
       row_major_u = FromProviderColumnMajor(local_u, u_storage, output_descriptors.u_layout);
     } catch (const std::bad_alloc &) {
       allocation_status = 1;
@@ -1245,13 +1205,6 @@ sam::distributed::DistributedSvdResult FactorizeImpl(
 
     int vh_conversion_status = 0;
     try {
-#if defined(SAM_STAGE2B4B_SCALAPACK_TEST_HOOKS) && \
-    SAM_STAGE2B4B_SCALAPACK_TEST_HOOKS == 1
-      const bool fail_vh_conversion =
-          g_fail_vh_output_conversion_once && state->logical_rank == 0;
-      g_fail_vh_output_conversion_once = false;
-      if (fail_vh_conversion) throw std::bad_alloc();
-#endif
       row_major_vt =
           FromProviderColumnMajor(local_vt, vh_storage, output_descriptors.vt_layout);
     } catch (const std::bad_alloc &) {
@@ -1262,10 +1215,6 @@ sam::distributed::DistributedSvdResult FactorizeImpl(
     allocation_status = std::max(allocation_status, vh_conversion_status);
     local_vt.Release();
 
-#if defined(SAM_STAGE2B4B_SCALAPACK_TEST_HOOKS) && \
-    SAM_STAGE2B4B_SCALAPACK_TEST_HOOKS == 1
-    ++g_output_conversion_collective_count;
-#endif
     global_allocation_status = 0;
     RequireMpi(sam::benchmark::InvokeActiveSamMpiCall(
         sam::benchmark::NativeMpiOperation::kAllreduce,
@@ -1305,60 +1254,6 @@ sam::distributed::DistributedSvdResult FactorizeConsuming(
 
 }  // namespace
 
-#if defined(SAM_STAGE2B4B_SCALAPACK_TEST_HOOKS) && \
-    SAM_STAGE2B4B_SCALAPACK_TEST_HOOKS == 1
-sam::distributed::DistributedSvdResourceEstimate
-detail::ScalapackProviderTestPeer::PhaseMemoryEstimate(
-    const ScalapackSvdPhaseMemoryInput &input) {
-  return BuildPhaseMemoryEstimate(
-      {input.resident_input_bytes, input.provider_matrix_bytes,
-       input.provider_u_bytes, input.provider_vh_bytes, input.spectrum_bytes,
-       input.complex_workspace_bytes, input.real_workspace_bytes,
-       0,
-       input.output_u_bytes, input.output_vh_bytes,
-       input.safety_reserve_bytes},
-      input.consume_input_after_provider_copy
-          ? sam::distributed::DistributedSvdInputLifetime::
-                kConsumedAfterProviderCopy
-          : sam::distributed::DistributedSvdInputLifetime::kBorrowed);
-}
-
-void detail::ScalapackProviderTestPeer::FailProviderConstructionOnce()
-    noexcept {
-  g_fail_provider_construction_once = true;
-}
-
-void detail::ScalapackProviderTestPeer::CorruptWorkspaceQueryOnce() noexcept {
-  g_corrupt_workspace_query_once = true;
-}
-
-void detail::ScalapackProviderTestPeer::CorruptSingularSpectrumOnce() noexcept {
-  g_corrupt_singular_spectrum_once = true;
-}
-
-void detail::ScalapackProviderTestPeer::CorruptPostCallOutputOnce() noexcept {
-  g_corrupt_post_call_output_once = true;
-}
-
-void detail::ScalapackProviderTestPeer::
-    ResetOutputConversionCollectiveCount() noexcept {
-  g_output_conversion_collective_count = 0;
-}
-
-std::size_t detail::ScalapackProviderTestPeer::
-    OutputConversionCollectiveCount() noexcept {
-  return g_output_conversion_collective_count;
-}
-
-void detail::ScalapackProviderTestPeer::FailUOutputConversionOnce() noexcept {
-  g_fail_u_output_conversion_once = true;
-}
-
-void detail::ScalapackProviderTestPeer::FailVhOutputConversionOnce() noexcept {
-  g_fail_vh_output_conversion_once = true;
-}
-#endif
-
 MpiProviderAssemblyHandle<sam::distributed::DistributedSvdBackend>
 BuildNetlibScalapackDistributedSvdBackendForAssembly(
     const MpiCollectiveTransport &transport,
@@ -1392,13 +1287,6 @@ BuildNetlibScalapackDistributedSvdBackendForAssembly(
   std::optional<sam::distributed::DistributedSvdBackend> candidate;
   int construction_status = 0;
   try {
-#if defined(SAM_STAGE2B4B_SCALAPACK_TEST_HOOKS) && \
-    SAM_STAGE2B4B_SCALAPACK_TEST_HOOKS == 1
-    if (g_fail_provider_construction_once && transport.logical_rank() == 0) {
-      g_fail_provider_construction_once = false;
-      throw std::bad_alloc();
-    }
-#endif
     state = std::make_shared<ScalapackProviderState>();
     state->logical_rank = transport.logical_rank();
     state->logical_size = transport.logical_size();

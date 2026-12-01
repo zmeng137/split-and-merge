@@ -59,26 +59,6 @@ class PersistentRegroupStateBuilder {
 };
 }  // namespace detail
 
-#ifdef SAM_PERSISTENT_REGROUP_TRANSACTION_TEST_HOOKS
-namespace test_support {
-namespace {
-thread_local PersistentRegroupTransactionFaultProbe g_fault_probe = nullptr;
-}  // namespace
-
-void SetPersistentRegroupTransactionFaultProbe(
-    PersistentRegroupTransactionFaultProbe probe) noexcept {
-  g_fault_probe = probe;
-}
-
-void FirePersistentRegroupTransactionFaultProbe(
-    PersistentRegroupTransactionFaultPoint point,
-    std::size_t operation_index) {
-  if (g_fault_probe != nullptr) g_fault_probe(point, operation_index);
-}
-
-}  // namespace test_support
-#endif
-
 namespace {
 
 constexpr std::uint64_t kTransactionEvent =
@@ -502,14 +482,6 @@ std::array<std::size_t, 2> SquareSvdTile(
   return {block, block};
 }
 
-#ifdef SAM_PERSISTENT_REGROUP_TRANSACTION_TEST_HOOKS
-std::array<std::size_t, 2> PersistentRegroupSvdTileForTestImpl(
-    const std::array<std::size_t, 2> &matrix,
-    const std::array<std::size_t, 2> &grid) {
-  return SquareSvdTile(matrix, grid);
-}
-#endif
-
 void ValidateKernelLayout(const std::optional<RegroupKernelLayout>& kernel,
                           std::size_t rank_count, bool square_tile) {
   if (!kernel) return;
@@ -622,12 +594,6 @@ PersistentDistributedTensor RelayoutFragment(
       sam::local::CheckedMultiply({operation_index, std::size_t{8}});
   AgreedForEvent(transport, schedule, kRelayoutAgreementEvent,
                  source_generation, agreement_phase, [&] {
-#ifdef SAM_PERSISTENT_REGROUP_TRANSACTION_TEST_HOOKS
-           test_support::FirePersistentRegroupTransactionFaultProbe(
-               test_support::PersistentRegroupTransactionFaultPoint::
-                   kBeforeRelayout,
-               operation_index);
-#endif
            source.emplace(source_fragment.View());
            const auto &ranks = planned_target_layout.rank_order();
            if (source->layout().identity().generation() ==
@@ -948,11 +914,6 @@ std::conditional_t<RetainMatrix, Fragment, PersistentDistributedTensor> MergeFra
   std::optional<PersistentDistributedTensorView> left_view,right_view;
   std::optional<PersistentTensorMergeRequest> request;
   Agreed(transport, schedule, source_generation, 3000 + operation_index, [&] {
-#ifdef SAM_PERSISTENT_REGROUP_TRANSACTION_TEST_HOOKS
-    test_support::FirePersistentRegroupTransactionFaultProbe(
-        test_support::PersistentRegroupTransactionFaultPoint::kBeforeMerge,
-        operation_index);
-#endif
     left=&left_fragment.Layout();
     right=&right_fragment.Layout();
     if constexpr(!RetainMatrix) {
@@ -1117,12 +1078,6 @@ std::conditional_t<RetainMatrix, PersistentRegroupMatrixSplitResult, PersistentR
     std::size_t full_rank = 0;
     Agreed(transport, schedule, source_generation,
            100 + event_index, [&] {
-#ifdef SAM_PERSISTENT_REGROUP_TRANSACTION_TEST_HOOKS
-             test_support::FirePersistentRegroupTransactionFaultProbe(
-                 test_support::PersistentRegroupTransactionFaultPoint::
-                     kBeforeSplit,
-                 event_index);
-#endif
              matrix_view = SplitView(current.Layout(), cut, ranks, kernel_layout);
              if(!current.matrix) current_view.emplace(current.View());
              const auto shape = matrix_view->global_matrix_shape();
@@ -1184,12 +1139,6 @@ std::conditional_t<RetainMatrix, PersistentRegroupMatrixSplitResult, PersistentR
     }();
     Agreed(transport, schedule, source_generation,
            1000 + event_index, [&] {
-#ifdef SAM_PERSISTENT_REGROUP_TRANSACTION_TEST_HOOKS
-             test_support::FirePersistentRegroupTransactionFaultProbe(
-                 test_support::PersistentRegroupTransactionFaultPoint::
-                     kAfterSplit,
-                 event_index);
-#endif
              auto boundary =
                  CopyBoundary(split.lambda.local_values(), ledger);
              const bool tolerance_satisfied =
@@ -1245,18 +1194,6 @@ std::vector<std::size_t> OrderedSites(const DistributedBlockMps &state) {
 }
 
 }  // namespace
-
-#ifdef SAM_PERSISTENT_REGROUP_TRANSACTION_TEST_HOOKS
-namespace test_support {
-
-std::array<std::size_t, 2> PersistentRegroupSvdTileForTest(
-    const std::array<std::size_t, 2> &matrix,
-    const std::array<std::size_t, 2> &grid) {
-  return PersistentRegroupSvdTileForTestImpl(matrix, grid);
-}
-
-}  // namespace test_support
-#endif
 
 PersistentDistributedMatrix MatricizePersistentRegroupFragment(
     PersistentRegroupFragment source,const PersistentMatrixRedistributionPlan& target,
@@ -1437,10 +1374,6 @@ PersistentDistributedTensor RelayoutPersistentRegroupFragment(
     std::optional<PersistentMatrixRedistributionPlan> inverse;
     AgreedForEvent(transport,context.schedule,kRelayoutAgreementEvent,context.generation,
                    operation_index,[&] {
-#ifdef SAM_PERSISTENT_REGROUP_TRANSACTION_TEST_HOOKS
-      test_support::FirePersistentRegroupTransactionFaultProbe(
-          test_support::PersistentRegroupTransactionFaultPoint::kBeforeRelayout,operation_index);
-#endif
       const auto& matrix=*source.matrix;
       if(target_layout.identity().fingerprint()!=source.Layout().identity().fingerprint() ||
          !SameTensorShape(target_layout.global_shape(),source.Layout().global_shape()) ||
@@ -1566,11 +1499,6 @@ CollectiveReplicatedRegroupReceipt ExecutePersistentRegroupTransaction(
       target_sizes.push_back(block.size());
     }
     plan.emplace(sam::local::BuildRegroupingPlan(source_sizes, target_sizes));
-#ifdef SAM_PERSISTENT_REGROUP_TRANSACTION_TEST_HOOKS
-    test_support::FirePersistentRegroupTransactionFaultProbe(
-        test_support::PersistentRegroupTransactionFaultPoint::kPreparation,
-        0);
-#endif
     const std::size_t refinement_count = plan->refinement_partition().size();
     const std::size_t target_count = plan->target_merges().size();
     ValidatePersistentRegroupOrdinalBounds(
@@ -1704,10 +1632,6 @@ CollectiveReplicatedRegroupReceipt ExecutePersistentRegroupTransaction(
       {transport.process_group_fingerprint(),schedule,kTransactionEvent,80,source_generation}),
       layout_words,layout_words.size());
   Agreed(transport, schedule, source_generation, 2, [&] {
-#ifdef SAM_PERSISTENT_REGROUP_TRANSACTION_TEST_HOOKS
-    test_support::FirePersistentRegroupTransactionFaultProbe(
-        test_support::PersistentRegroupTransactionFaultPoint::kMetadata, 0);
-#endif
     if(layouts.size()!=sam::local::CheckedMultiply({transport.logical_size(),layout_words.size()}))
       throw sam::local::InternalFault("regroup publication layout agreement width differs");
     for(std::size_t i=0;i<layouts.size();++i)
@@ -1767,10 +1691,6 @@ CollectiveReplicatedRegroupReceipt ExecutePersistentRegroupTransaction(
           sealed_targets[target][i].emplace(detail::PersistentRegroupStateBuilder::Seal(
               std::move(piece),identity,ledger));
         }
-#ifdef SAM_PERSISTENT_REGROUP_TRANSACTION_TEST_HOOKS
-        test_support::FirePersistentRegroupTransactionFaultProbe(
-            test_support::PersistentRegroupTransactionFaultPoint::kAfterPublicationPiece,i);
-#endif
         const auto base=checksum_offsets[target]+2*i;
         local_checksums[base]=1;
         local_checksums[base+1]=sealed_targets[target][i]->checksum();
@@ -1879,11 +1799,6 @@ CollectiveReplicatedRegroupReceipt ExecutePersistentRegroupTransaction(
         std::move(target_bonds), ledger));
   });
   Agreed(transport, schedule, source_generation, 7, [&] {
-#ifdef SAM_PERSISTENT_REGROUP_TRANSACTION_TEST_HOOKS
-    test_support::FirePersistentRegroupTransactionFaultProbe(
-        test_support::PersistentRegroupTransactionFaultPoint::kFinalReadiness,
-        0);
-#endif
     if (!candidate.has_value() ||
         candidate->partition_generation() != target_partition_generation ||
         candidate->state_generation() != state->state_generation()) {

@@ -18,12 +18,6 @@ void PublishMeasurementResultBundle(
 void VerifyMeasurementResultBundle(
     const std::filesystem::path &destination);
 
-#if defined(SAM_STAGE7_RESULT_BUNDLE_TEST_HOOKS) && \
-    SAM_STAGE7_RESULT_BUNDLE_TEST_HOOKS == 1
-enum class MeasurementBundleTestFault { kNone, kFailAfterResultWrite, kReplaceResultBeforeVerification };
-void SetMeasurementBundleTestFault(MeasurementBundleTestFault fault) noexcept;
-#endif
-
 }  // namespace sam::measurement
 
 #endif  // SAM_MEASUREMENT_MEASUREMENT_RESULT_BUNDLE_H_

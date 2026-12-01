@@ -10,14 +10,6 @@
 #include <optional>
 
 namespace sam::lingsheng {
-#if defined(SAM_LINGSHENG_EXECUTION_TEST_HOOKS)
-namespace test_support {
-enum class FaultPoint { kNone, kSplitView, kMergeView, kSvdLocalPlan, kActualSvdWorkspace, kGemmLocalPlan, kGemmConsumingPlan, kGemmPlanResult };
-using FaultProbe = void (*)(FaultPoint);
-void SetFaultProbe(FaultProbe) noexcept;
-void FireFaultProbe(FaultPoint);
-}  // namespace test_support
-#endif
 
 /** Owns an actually applied BLAS/OpenMP policy until group execution ends. */
 class ScopedThreadPolicy {

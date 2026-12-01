@@ -113,10 +113,6 @@ class RuntimeScalarObserver final
 
 constexpr std::uint64_t kFnvOffset = UINT64_C(1469598103934665603);
 constexpr std::uint64_t kFnvPrime = UINT64_C(1099511628211);
-#if defined(SAM_PRODUCT_RUNTIME_RESOURCES_TEST_HOOKS) && \
-    SAM_PRODUCT_RUNTIME_RESOURCES_TEST_HOOKS == 1
-bool g_product_runtime_transport_construction_started = false;
-#endif
 void HashByte(std::uint64_t *hash, const std::uint8_t value) noexcept {
   *hash ^= value;
   *hash *= kFnvPrime;
@@ -792,17 +788,6 @@ bool HasToleranceWarning(
 
 }  // namespace
 
-#if defined(SAM_PRODUCT_RUNTIME_RESOURCES_TEST_HOOKS) && \
-    SAM_PRODUCT_RUNTIME_RESOURCES_TEST_HOOKS == 1
-void ResetProductRuntimeTransportConstructionForTest() noexcept {
-  g_product_runtime_transport_construction_started = false;
-}
-
-bool ProductRuntimeTransportConstructionStartedForTest() noexcept {
-  return g_product_runtime_transport_construction_started;
-}
-#endif
-
 class SamDistributedProductRuntime::Impl final {
  public:
   explicit Impl(SamDistributedProductRuntimeOptions options_value)
@@ -1004,10 +989,6 @@ class SamDistributedProductRuntime::Impl final {
             "performance profile aggregation preparation failed");
       }
     }
-#if defined(SAM_PRODUCT_RUNTIME_RESOURCES_TEST_HOOKS) && \
-    SAM_PRODUCT_RUNTIME_RESOURCES_TEST_HOOKS == 1
-    g_product_runtime_transport_construction_started = true;
-#endif
     std::shared_ptr<sam::platform::MpiCollectiveTransport> transport =
         sam::platform::BuildMpiCollectiveTransport(
         options.world, resources->placement, options.maximum_mpi_byte_count,
@@ -1256,10 +1237,6 @@ class SamDistributedProductRuntime::Impl final {
         std::filesystem::create_directories(detail_root);
         if (std::filesystem::is_symlink(detail_root)) throw std::runtime_error("profile detail directory is a symlink");
         const auto path = detail_root / sam::benchmark::PerformanceProfileDetailFilename(rank);
-#if defined(SAM_STAGE6_PRODUCT_TEST_HOOKS) && SAM_STAGE6_PRODUCT_TEST_HOOKS == 1
-        const char *fail = std::getenv("SAM_TEST_FAIL_PROFILE_DETAIL_RANK");
-        if (fail != nullptr && std::to_string(rank) == fail) throw std::runtime_error("injected rank profile detail failure");
-#endif
         std::FILE *file = std::fopen(path.c_str(), "wx");
         if (file == nullptr) throw std::runtime_error("cannot exclusively create rank profile detail");
         bool written = std::fwrite(bytes.data(), 1, bytes.size(), file) == bytes.size();
@@ -1549,12 +1526,6 @@ class SamDistributedProductRuntime::Impl final {
           options.checkpoint_strict_readback;
     }
     run_options.gate = options.gate;
-#if defined(SAM_LAYER12_LOCAL_EXECUTOR_DIAGNOSTICS) && \
-    SAM_LAYER12_LOCAL_EXECUTOR_DIAGNOSTICS == 1 &&                  \
-    defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-    run_options.layer_executor_options.within_block_test_hooks =
-        options.within_block_hooks;
-#endif
     std::optional<sam::distributed::ProfilingCollectiveTransport>
         profiling_transport;
     sam::distributed::CollectiveTransport *runner_transport = transport.get();

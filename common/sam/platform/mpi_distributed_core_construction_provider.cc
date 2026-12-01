@@ -34,16 +34,6 @@ namespace {
 constexpr std::uint64_t kFnvOffset = UINT64_C(14695981039346656037);
 constexpr std::uint64_t kFnvPrime = UINT64_C(1099511628211);
 
-#if defined(SAM_STAGE4_MPI_CORE_TEST_HOOKS) && \
-    SAM_STAGE4_MPI_CORE_TEST_HOOKS == 1
-bool g_fail_provider_state_allocation_once = false;
-bool g_fail_rank_memory_assembly_once = false;
-bool g_fail_panel_allocation_once = false;
-bool g_corrupt_received_panel_once = false;
-bool g_fail_panel_transport_preflight_once = false;
-std::uint64_t g_panel_sequence_fingerprint = kFnvOffset;
-#endif
-
 [[noreturn]] void ThrowMpiFailure(const char *site) {
   throw sam::local::InternalFault(std::string(site) + " failed");
 }
@@ -219,12 +209,6 @@ std::vector<sam::distributed::CoreConstructionResourceEstimate> RankMemory(
   std::vector<sam::distributed::CoreConstructionResourceEstimate> result;
   int allocation_status = 0;
   try {
-#if defined(SAM_STAGE4_MPI_CORE_TEST_HOOKS) && \
-    SAM_STAGE4_MPI_CORE_TEST_HOOKS == 1
-    if (g_fail_rank_memory_assembly_once && state->logical_rank == 0) {
-      throw std::bad_alloc();
-    }
-#endif
     result.reserve(state->logical_size);
     const std::size_t panel_bytes = sam::local::CheckedMultiply(
         {std::size_t{2}, state->options.max_panel_elements,
@@ -257,10 +241,6 @@ std::vector<sam::distributed::CoreConstructionResourceEstimate> RankMemory(
   } catch (...) {
     allocation_status = 2;
   }
-#if defined(SAM_STAGE4_MPI_CORE_TEST_HOOKS) && \
-    SAM_STAGE4_MPI_CORE_TEST_HOOKS == 1
-  g_fail_rank_memory_assembly_once = false;
-#endif
   ThrowAllocationStatus(
       GlobalStatus(state->communicator, allocation_status,
                    "MPI_Allreduce(core rank-memory assembly)"),
@@ -371,12 +351,6 @@ sam::distributed::DistributedCoreShard Construct(
   std::vector<sam::Complex> output;
   int allocation_status = 0;
   try {
-#if defined(SAM_STAGE4_MPI_CORE_TEST_HOOKS) && \
-    SAM_STAGE4_MPI_CORE_TEST_HOOKS == 1
-    if (g_fail_panel_allocation_once && state->logical_rank == 0) {
-      throw std::bad_alloc();
-    }
-#endif
     const std::size_t words = sam::local::CheckedMultiply(
         {std::size_t{2}, state->options.max_panel_elements});
     left_panel.resize(words);
@@ -389,10 +363,6 @@ sam::distributed::DistributedCoreShard Construct(
   } catch (...) {
     allocation_status = 2;
   }
-#if defined(SAM_STAGE4_MPI_CORE_TEST_HOOKS) && \
-    SAM_STAGE4_MPI_CORE_TEST_HOOKS == 1
-  g_fail_panel_allocation_once = false;
-#endif
   ThrowAllocationStatus(
       GlobalStatus(state->communicator, allocation_status,
                    "MPI_Allreduce(core panel allocation)"),
@@ -400,13 +370,6 @@ sam::distributed::DistributedCoreShard Construct(
       "MPI core panel preparation failed");
 
   int transport_status = 0;
-#if defined(SAM_STAGE4_MPI_CORE_TEST_HOOKS) && \
-    SAM_STAGE4_MPI_CORE_TEST_HOOKS == 1
-  if (g_fail_panel_transport_preflight_once && state->logical_rank == 0) {
-    transport_status = 2;
-  }
-  g_fail_panel_transport_preflight_once = false;
-#endif
   ThrowAllocationStatus(
       GlobalStatus(state->communicator, transport_status,
                    "MPI_Allreduce(core panel transport preflight)"),
@@ -416,10 +379,6 @@ sam::distributed::DistributedCoreShard Construct(
   const std::size_t left_rank = left.global_shape()[0];
   const std::size_t right_rank = right.global_shape()[1];
   const std::size_t panel = state->options.max_panel_elements;
-#if defined(SAM_STAGE4_MPI_CORE_TEST_HOOKS) && \
-    SAM_STAGE4_MPI_CORE_TEST_HOOKS == 1
-  g_panel_sequence_fingerprint = kFnvOffset;
-#endif
   for (std::size_t q_left = 0; q_left < 2; ++q_left) {
     for (std::size_t q_right = 0; q_right < 2; ++q_right) {
       for (std::size_t middle = 0; middle < middle_lambda.size(); ++middle) {
@@ -434,26 +393,8 @@ sam::distributed::DistributedCoreShard Construct(
                b_begin += panel) {
             const std::size_t b_count =
                 std::min(panel, right_rank - b_begin);
-#if defined(SAM_STAGE4_MPI_CORE_TEST_HOOKS) && \
-    SAM_STAGE4_MPI_CORE_TEST_HOOKS == 1
-            HashSize(&g_panel_sequence_fingerprint, q_left);
-            HashSize(&g_panel_sequence_fingerprint, q_right);
-            HashSize(&g_panel_sequence_fingerprint, middle);
-            HashSize(&g_panel_sequence_fingerprint, a_begin);
-            HashSize(&g_panel_sequence_fingerprint, b_begin);
-            HashSize(&g_panel_sequence_fingerprint, a_count);
-            HashSize(&g_panel_sequence_fingerprint, b_count);
-#endif
             AssembleRightPanel(*state, right, plan, right_row, b_begin,
                                b_count, &right_panel);
-#if defined(SAM_STAGE4_MPI_CORE_TEST_HOOKS) && \
-    SAM_STAGE4_MPI_CORE_TEST_HOOKS == 1
-            if (g_corrupt_received_panel_once && state->logical_rank == 0) {
-              right_panel[0] =
-                  std::numeric_limits<double>::quiet_NaN();
-            }
-            g_corrupt_received_panel_once = false;
-#endif
             const bool panels_finite =
                 std::all_of(left_panel.begin(),
                             left_panel.begin() + 2 * a_count,
@@ -554,14 +495,6 @@ BuildMpiDistributedCoreConstructionProviderForAssembly(
       candidate;
   int construction_status = 0;
   try {
-#if defined(SAM_STAGE4_MPI_CORE_TEST_HOOKS) && \
-    SAM_STAGE4_MPI_CORE_TEST_HOOKS == 1
-    if (g_fail_provider_state_allocation_once &&
-        transport.logical_rank() == 0) {
-      g_fail_provider_state_allocation_once = false;
-      throw std::bad_alloc();
-    }
-#endif
     state = std::make_shared<ProviderState>();
     state->logical_rank = transport.logical_rank();
     state->logical_size = transport.logical_size();
@@ -630,36 +563,5 @@ BuildMpiDistributedCoreConstructionProvider(
       transport, std::move(options));
   return assembly.TakeBackend();
 }
-
-#if defined(SAM_STAGE4_MPI_CORE_TEST_HOOKS) && \
-    SAM_STAGE4_MPI_CORE_TEST_HOOKS == 1
-void detail::MpiCoreConstructionTestPeer::FailProviderStateAllocationOnce()
-    noexcept {
-  g_fail_provider_state_allocation_once = true;
-}
-
-void detail::MpiCoreConstructionTestPeer::FailRankMemoryAssemblyOnce()
-    noexcept {
-  g_fail_rank_memory_assembly_once = true;
-}
-
-void detail::MpiCoreConstructionTestPeer::FailPanelAllocationOnce() noexcept {
-  g_fail_panel_allocation_once = true;
-}
-
-void detail::MpiCoreConstructionTestPeer::CorruptReceivedPanelOnce() noexcept {
-  g_corrupt_received_panel_once = true;
-}
-
-void detail::MpiCoreConstructionTestPeer::FailPanelTransportPreflightOnce()
-    noexcept {
-  g_fail_panel_transport_preflight_once = true;
-}
-
-std::uint64_t
-detail::MpiCoreConstructionTestPeer::panel_sequence_fingerprint() noexcept {
-  return g_panel_sequence_fingerprint;
-}
-#endif
 
 }  // namespace sam::platform

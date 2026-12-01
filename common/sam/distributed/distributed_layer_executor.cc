@@ -249,16 +249,6 @@ void ExecuteDistributedLayer(
         "distributed layer execution binding is invalid");
   }
 
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-  if (!plan.waves().empty() && performance_profile != nullptr &&
-      options.within_block_test_hooks != nullptr &&
-      options.within_block_test_hooks->record_layer_profile_boundary !=
-          nullptr) {
-    options.within_block_test_hooks->record_layer_profile_boundary(
-        options.within_block_test_hooks->context, plan.layer_ordinal(),
-        performance_profile->snapshot());
-  }
-#endif
   for (const auto &wave : plan.waves()) {
     const auto entry_generation = state->state_generation();
     PayloadTrackingTransport tracked(transport);
@@ -314,9 +304,6 @@ void ExecuteDistributedLayer(
               events.execution};
           within_options.worker_cpu_reservation = options.worker_cpu_reservation;
           within_options.worker_cpu_roles = options.worker_cpu_roles;
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-          within_options.test_hooks = options.within_block_test_hooks;
-#endif
           wave_plan.emplace(
               PlanMemoryBoundedDistributedWithinBlockGateWave(
                   *state, plan, wave, within_options,
@@ -472,16 +459,6 @@ void ExecuteDistributedLayer(
       throw;
     }
   }
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-  if (!plan.waves().empty() && performance_profile != nullptr &&
-      options.within_block_test_hooks != nullptr &&
-      options.within_block_test_hooks->record_layer_profile_boundary !=
-          nullptr) {
-    options.within_block_test_hooks->record_layer_profile_boundary(
-        options.within_block_test_hooks->context, plan.layer_ordinal(),
-        performance_profile->snapshot());
-  }
-#endif
 }
 
 }  // namespace sam::distributed

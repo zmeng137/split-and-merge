@@ -314,18 +314,6 @@ std::vector<std::size_t> BitOrder(
 
 }  // namespace
 
-#if defined(SAM_STAGE7_MEASUREMENT_TEST_HOOKS) && \
-    SAM_STAGE7_MEASUREMENT_TEST_HOOKS == 1
-namespace detail {
-distributed::RecoveryPlacementPlan BuildMeasurementRecoveryPlanForTest(
-    const distributed::CanonicalDistributedCheckpointV2Header &header,
-    const MeasurementRuntimeLimits &limits,
-    const distributed::CollectiveTransport &transport) {
-  return BuildMeasurementRecoveryPlan(header, limits, transport);
-}
-}  // namespace detail
-#endif
-
 MeasurementSnapshot::MeasurementSnapshot(
     distributed::RecoveredDistributedCheckpointV2 recovered,
     std::vector<std::size_t> bit_order_site_ids,

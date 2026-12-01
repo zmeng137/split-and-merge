@@ -520,9 +520,6 @@ PersistentDistributedTensor ExecutePersistentTensorMergeImpl(
   std::optional<PersistentDistributedTensorView> prepared_left,prepared_right;
   Agreed(transport, schedule, generation,
          request.control_base_phase_ordinal, [&] {
-#if defined(SAM_PERSISTENT_TENSOR_MERGE_TEST_HOOKS)
-           test_support::BeforePersistentTensorMergeEntry();
-#endif
            // Every overload prepares checked views inside the same existing
            // subgroup agreement, before any rank can enter redistribution.
            prepared_left.emplace(PrepareMergeInput(left_input));

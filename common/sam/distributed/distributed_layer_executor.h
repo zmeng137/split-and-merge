@@ -25,9 +25,6 @@ class DistributedBlockMps;
 class DistributedLayerPlan;
 class DistributedLayerSession;
 class DistributedLazyPublishingOccurrenceExecutor;
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-struct DistributedWithinBlockGateTestHooks;
-#endif
 
 /// Executes and atomically publishes one complete contained layer. Implementations
 /// retain private candidates across all waves; the formal source stays immutable.
@@ -47,10 +44,6 @@ struct DistributedLayerExecutorOptions {
   std::size_t fully_local_workers;
   std::size_t panel_slot_count;
   std::uint64_t event_id_base;
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-  const DistributedWithinBlockGateTestHooks *within_block_test_hooks =
-      nullptr;
-#endif
   /// Common hard resident-plus-workspace cap. Zero preserves the panel bound.
   std::size_t hard_memory_budget_bytes_per_rank = 0;
   /// Borrowed rank-local manual T1 authority; storage must outlive every plan

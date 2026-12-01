@@ -156,12 +156,6 @@ LoadCollectiveProductPlatformValidationCandidate(
     std::optional<std::size_t> requested_cap_bytes_per_rank,
     const ProductPlatformLiveQualificationVerifier* live_verifier = nullptr);
 
-#if defined(SAM_LINGSHENG_PLATFORM_CONTEXT_TEST_HOOKS)
-void ResetPlatformContextSchedulerLimitObservationForTest() noexcept;
-std::optional<std::size_t>
-PlatformContextSchedulerLimitObservationForTest() noexcept;
-#endif
-
 PreparedProductPlatformValidation FinalizeProductPlatformValidation(
     MPI_Comm world,
     const CollectiveProductPlatformValidationCandidate &candidate,

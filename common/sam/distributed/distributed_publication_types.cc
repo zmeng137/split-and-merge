@@ -14,25 +14,6 @@ constexpr std::uint64_t kFnvOffset = 1469598103934665603ULL;
 constexpr std::uint64_t kFnvPrime = 1099511628211ULL;
 constexpr std::uint64_t kSnapshotEventId = 0x53414d4450334301ULL;
 
-#if defined(SAM_STAGE3C_PUBLICATION_TYPES_TEST_HOOKS) && \
-    SAM_STAGE3C_PUBLICATION_TYPES_TEST_HOOKS == 1
-thread_local std::size_t g_snapshot_metadata_failure_countdown =
-    std::numeric_limits<std::size_t>::max();
-
-void MaybeFailSnapshotMetadataAllocationForTest() {
-  if (g_snapshot_metadata_failure_countdown ==
-      std::numeric_limits<std::size_t>::max()) {
-    return;
-  }
-  if (g_snapshot_metadata_failure_countdown == 0) {
-    g_snapshot_metadata_failure_countdown =
-        std::numeric_limits<std::size_t>::max();
-    throw std::bad_alloc();
-  }
-  --g_snapshot_metadata_failure_countdown;
-}
-#endif
-
 void HashWord(std::uint64_t word, std::uint64_t *hash) noexcept {
   for (unsigned shift = 0; shift != 64; shift += 8) {
     *hash ^= static_cast<std::uint8_t>(word >> shift);
@@ -671,10 +652,6 @@ CommittedGenerationSnapshot BindCommittedGenerationSnapshot(
   FixedMetadataWords local_words;
   auto preparation_status = NoDistributedFailure();
   try {
-#if defined(SAM_STAGE3C_PUBLICATION_TYPES_TEST_HOOKS) && \
-    SAM_STAGE3C_PUBLICATION_TYPES_TEST_HOOKS == 1
-    MaybeFailSnapshotMetadataAllocationForTest();
-#endif
     local_words.reserve(2);
     local_words.push_back(fingerprint);
     local_words.push_back(state.state_generation());
@@ -715,45 +692,5 @@ CommittedGenerationSnapshot BindCommittedGenerationSnapshot(
   }
   return snapshot;
 }
-
-#if defined(SAM_STAGE3C_PUBLICATION_TYPES_TEST_HOOKS) && \
-    SAM_STAGE3C_PUBLICATION_TYPES_TEST_HOOKS == 1
-CanonicalOccurrenceRecord detail::PublicationTypesTestPeer::MakeRecord(
-    const CanonicalOccurrenceRecordInput &input) {
-  return CanonicalOccurrenceRecord::ValidateAndCreate(input);
-}
-
-CanonicalOccurrenceJournal detail::PublicationTypesTestPeer::MakeJournal(
-    std::vector<CanonicalOccurrenceRecord> records) {
-  return CanonicalOccurrenceJournal::ValidateAndCreate(std::move(records));
-}
-
-CanonicalOccurrenceJournal
-detail::PublicationTypesTestPeer::MakeBootstrapJournal(
-    std::uint64_t generation) {
-  return CanonicalOccurrenceJournal::Bootstrap(generation);
-}
-
-VerifiedDistributedNorm detail::PublicationTypesTestPeer::MakeVerifiedNorm(
-    std::uint64_t generation, std::uint64_t snapshot_fingerprint,
-    std::uint64_t arithmetic_fingerprint, double norm2,
-    double imaginary_residual) {
-  return VerifiedDistributedNorm(generation, snapshot_fingerprint,
-                                 arithmetic_fingerprint, norm2,
-                                 imaginary_residual);
-}
-
-DurableGenerationAnchor detail::PublicationTypesTestPeer::MakeAnchor(
-    std::uint64_t generation, std::uint64_t snapshot_fingerprint,
-    std::array<std::uint8_t, 32> checkpoint_sha256) {
-  return DurableGenerationAnchor(generation, snapshot_fingerprint,
-                                 checkpoint_sha256);
-}
-
-void detail::PublicationTypesTestPeer::FailSnapshotMetadataAllocationAfter(
-    std::size_t successful_calls) noexcept {
-  g_snapshot_metadata_failure_countdown = successful_calls;
-}
-#endif
 
 }  // namespace sam::distributed

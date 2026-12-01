@@ -164,16 +164,6 @@ Sha256Digest ComputeSha256(const std::uint8_t *data,
   return state.Final();
 }
 
-#if defined(SAM_STAGE6_RESULT_BUNDLE_TEST_HOOKS)
-namespace {
-thread_local FileSha256ReadObserverForTest g_file_read_observer = nullptr;
-}
-void SetFileSha256ReadObserverForTest(FileSha256ReadObserverForTest observer)
-    noexcept {
-  g_file_read_observer = observer;
-}
-#endif
-
 Sha256Digest ComputeFileSha256(const std::filesystem::path &path) {
   std::error_code status_error;
   const std::filesystem::file_status status =
@@ -206,11 +196,6 @@ Sha256Digest ComputeFileSha256(const std::filesystem::path &path) {
     if (!input || read != static_cast<std::streamsize>(requested)) {
       throw std::runtime_error("SHA-256 file changed or could not be read completely");
     }
-#if defined(SAM_STAGE6_RESULT_BUNDLE_TEST_HOOKS)
-    if (g_file_read_observer != nullptr) {
-      g_file_read_observer(path, requested);
-    }
-#endif
     state.Update(reinterpret_cast<const std::uint8_t *>(buffer.data()), requested);
     remaining -= requested;
   }

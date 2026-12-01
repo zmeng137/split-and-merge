@@ -37,20 +37,6 @@ std::size_t CheckpointV2MaximumIndexBytesForMetadataBudget(
   return metadata_budget_bytes <= fixed ? 0 : (metadata_budget_bytes - fixed) / 4;
 }
 
-#if defined(SAM_CHECKPOINT_V2_TEST_HOOKS)
-namespace {
-thread_local std::size_t checkpoint_v2_chunk_lookup_work = 0;
-}
-
-void ResetCheckpointV2ChunkLookupWorkForTesting() noexcept {
-  checkpoint_v2_chunk_lookup_work = 0;
-}
-
-std::size_t CheckpointV2ChunkLookupWorkForTesting() noexcept {
-  return checkpoint_v2_chunk_lookup_work;
-}
-#endif
-
 namespace {
 
 constexpr std::size_t kPrefixBytes = 8 + 4 + 8 + 8;
@@ -1103,9 +1089,6 @@ V2PublicationPlan BuildV2PublicationPlan(
           Require(chunk_ordinal < header.logical_chunks.size(),
                   "checkpoint-v2 shard fragment has no logical chunk");
           const auto chunk = header.logical_chunks.begin() + chunk_ordinal;
-#if defined(SAM_CHECKPOINT_V2_TEST_HOOKS)
-          ++checkpoint_v2_chunk_lookup_work;
-#endif
           Require(chunk->block_id == logical.block_id() &&
                       current_element >= chunk->logical_begin &&
                       current_element < CheckedAdd(chunk->logical_begin,
@@ -1973,9 +1956,6 @@ std::uint64_t ReadPublishedValidatedRecord(
       header.logical_chunks.begin(), header.logical_chunks.end(),
       std::make_pair(block_id, logical_element),
       [](const LogicalChunkRecord &chunk, const auto &key) {
-#if defined(SAM_CHECKPOINT_V2_TEST_HOOKS)
-        ++checkpoint_v2_chunk_lookup_work;
-#endif
         return chunk.block_id < key.first ||
                (chunk.block_id == key.first &&
                 CheckedAdd(chunk.logical_begin, chunk.logical_count) <= key.second);

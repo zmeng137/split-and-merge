@@ -6,9 +6,6 @@
 #include "sam_lingsheng/final_owner_gemm.h"
 #include "sam_lingsheng/additional_gemm_qualification.h"
 #include "distributed/persistent_matrix_compatibility.h"
-#if defined(SAM_LINGSHENG_EXECUTION_TEST_HOOKS)
-#include "sam_lingsheng/resident_flow_test_hooks.h"
-#endif
 #include "distributed/persistent_tensor_packing.h"
 #include "distributed/persistent_mps_state_bridge.h"
 #include <algorithm>
@@ -106,24 +103,7 @@ Fragment StageInput(Fragment fragment,
            local::CheckedAdd({input.layout->global_shape().element_count(),world.logical_size(),1}),ledger},&world));
       Require(plan->ready(),"group matrix input plan is not ready");
     });
-#if defined(SAM_LINGSHENG_EXECUTION_TEST_HOOKS)
-    const auto& payload=fragment.matrix ? fragment.matrix->local_payload().values() :
-        (fragment.owned ? fragment.owned->local_payload().values() : fragment.borrowed->local_payload());
-    const auto* before=payload.data();
-    const auto elements=payload.size();
-    bool compatible=false;
-    if(fragment.matrix) {
-      const auto& a=fragment.matrix->matrix_view(); const auto& b=plan->matrix_view();
-      compatible=a.process_group_id()==b.process_group_id() && a.rank_order()==b.rank_order() &&
-          SamePersistentMatrixLocalPacking(a,b);
-    }
-    const bool owned=fragment.matrix.has_value() || fragment.owned.has_value();
-    test_support::BeginResidentStage();
-#endif
     auto output=MatricizePersistentRegroupFragment(std::move(fragment),*plan,ledger,world);
-#if defined(SAM_LINGSHENG_EXECUTION_TEST_HOOKS)
-    test_support::EndResidentStage(before,output.local_payload().data(),elements,compatible,owned);
-#endif
     return Fragment::OwnMatrix(std::move(output));
   }
   std::optional<PersistentDistributedTensorView> source;
@@ -150,12 +130,6 @@ Fragment StageInput(Fragment fragment,
           Require(decisions[4*r+f]==decision[f],"resident stage ownership or packing diverged");
     });
   }
-#if defined(SAM_LINGSHENG_EXECUTION_TEST_HOOKS)
-  const auto* before=source->local_payload().data();
-  const auto elements=source->local_payload().size();
-  const bool owned=fragment.owned.has_value();
-  test_support::BeginResidentStage();
-#endif
   std::optional<Fragment> output;
   if(compatible) {
     AgreeGroupPhase(world,event,22,[&] {
@@ -176,12 +150,6 @@ Fragment StageInput(Fragment fragment,
   } else {
     output.emplace(Fragment::Own(RelayoutPersistentRegroupTensor(*source,*layout,event,options,world,ledger)));
   }
-#if defined(SAM_LINGSHENG_EXECUTION_TEST_HOOKS)
-  const auto* after=output->owned ? output->owned->local_payload().data() :
-                                  output->borrowed->local_payload().data();
-  test_support::EndResidentStage(before,after,elements,
-      SamePersistentTensorPacking(source->layout(),*layout),owned);
-#endif
   return std::move(*output);
 }
 void RequireResidentSplitOwners(const PersistentTensorLayoutV1& source,const PlannedTask& task) {
@@ -373,9 +341,6 @@ Refinement Split(const ResourcePlan& resource,const RegroupTransitionAssignment&
       const auto* preceding=i==0 ? nullptr : &state.bonds()[i-1].singular_values();
       std::optional<PersistentDistributedTensorView> split_view;
       AgreeGroupPhase(*group.transport,assignment.split_stage_id,18,[&] {
-#if defined(SAM_LINGSHENG_EXECUTION_TEST_HOOKS)
-        test_support::FireFaultProbe(test_support::FaultPoint::kSplitView);
-#endif
         split_view.emplace(staged[i]->View());
       });
       if(resource.request.resident.version==1) {
@@ -552,9 +517,6 @@ std::vector<PersistentDistributedTensor> Merge(const ResourcePlan& resource,
     for(std::size_t j=0;j<merge.refinement_count;++j) {
       std::optional<Fragment> merge_input;
       AgreeGroupPhase(world,assignment.merge_stage_id,55,[&] {
-#if defined(SAM_LINGSHENG_EXECUTION_TEST_HOOKS)
-        test_support::FireFaultProbe(test_support::FaultPoint::kMergeView);
-#endif
         auto& fragment=refinement->fragments[merge.refinement_begin+j];
         merge_input.emplace(resource.request.resident.version==1 ? std::move(fragment) :
                             Fragment::Borrow(fragment.View()));

@@ -117,16 +117,6 @@ MeasurementSnapshot LoadNativeMeasurementSnapshot(
     distributed::CollectiveTransport &transport,
     const std::shared_ptr<local::MemoryLedger> &ledger);
 
-#if defined(SAM_STAGE7_MEASUREMENT_TEST_HOOKS) && \
-    SAM_STAGE7_MEASUREMENT_TEST_HOOKS == 1
-namespace detail {
-distributed::RecoveryPlacementPlan BuildMeasurementRecoveryPlanForTest(
-    const distributed::CanonicalDistributedCheckpointV2Header &header,
-    const MeasurementRuntimeLimits &limits,
-    const distributed::CollectiveTransport &transport);
-}  // namespace detail
-#endif
-
 }  // namespace sam::measurement
 
 #endif  // SAM_MEASUREMENT_MEASUREMENT_RECOVERY_H_

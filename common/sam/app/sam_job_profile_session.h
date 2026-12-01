@@ -35,13 +35,6 @@ class SamJobProfileSession final {
       sam::benchmark::ProfileClock clock =
           sam::benchmark::SteadyClockNanoseconds,
       std::uint64_t frozen_interval_capacity = 0);
-#if defined(SAM_PERFORMANCE_PROFILE_TEST_HOOKS)
-  static SamJobProfileSession CreateForTest(
-      const std::filesystem::path &profile_root,
-      std::size_t interval_capacity,
-      sam::benchmark::ProfileClock clock,
-      sam::benchmark::ProfileThreadTokenProvider thread_token);
-#endif
 
   SamJobProfileSession(SamJobProfileSession &&) noexcept;
   SamJobProfileSession &operator=(SamJobProfileSession &&) noexcept;

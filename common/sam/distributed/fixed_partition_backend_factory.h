@@ -18,13 +18,6 @@
 
 namespace sam::distributed {
 
-#if defined(SAM_STAGE4_GENERIC_FACTORY_TEST_HOOKS) && \
-    SAM_STAGE4_GENERIC_FACTORY_TEST_HOOKS == 1
-namespace detail {
-class FixedPartitionBackendFactoryTestPeer;
-}
-#endif
-
 /// One exact opaque planner ID bound to a validated local math backend.
 struct LocalCoreSvdBackendBindingInput {
   std::string backend_id;
@@ -106,15 +99,6 @@ FixedPartitionBackendFactory BuildFixedPartitionBackendFactory(
     DistributedOrthogonalizationBackend orthogonalization,
     DistributedCoreConstructionBackend core_construction,
     DistributedGemmBackend gemm);
-
-#if defined(SAM_STAGE4_GENERIC_FACTORY_TEST_HOOKS) && \
-    SAM_STAGE4_GENERIC_FACTORY_TEST_HOOKS == 1
-/// Focused-test-only control for the inner owned-storage allocation boundary.
-class detail::FixedPartitionBackendFactoryTestPeer {
- public:
-  static void FailOwnedStorageOnce() noexcept;
-};
-#endif
 
 }  // namespace sam::distributed
 

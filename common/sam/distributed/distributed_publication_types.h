@@ -54,10 +54,6 @@ class RecoveryPlacementPlan;
 struct RecoveredDistributedCheckpoint;
 
 namespace detail {
-#if defined(SAM_STAGE3C_PUBLICATION_TYPES_TEST_HOOKS) && \
-    SAM_STAGE3C_PUBLICATION_TYPES_TEST_HOOKS == 1
-class PublicationTypesTestPeer;
-#endif
 }  // namespace detail
 
 /// Immutable backend- and placement-independent journal row.
@@ -89,10 +85,6 @@ class CanonicalOccurrenceRecord final {
       const CanonicalOccurrenceRecordInput &input);
   friend class DistributedOccurrencePublicationReceipt;
   friend class CanonicalDistributedCheckpointDecoder;
-#if defined(SAM_STAGE3C_PUBLICATION_TYPES_TEST_HOOKS) && \
-    SAM_STAGE3C_PUBLICATION_TYPES_TEST_HOOKS == 1
-  friend class detail::PublicationTypesTestPeer;
-#endif
 
   CanonicalOccurrenceRecordInput input_;
   std::uint64_t fingerprint_;
@@ -154,10 +146,6 @@ class CanonicalOccurrenceJournal final {
   static CanonicalOccurrenceJournal Bootstrap(std::uint64_t generation);
   friend class DistributedPublicationSession;
   friend class CanonicalDistributedCheckpointDecoder;
-#if defined(SAM_STAGE3C_PUBLICATION_TYPES_TEST_HOOKS) && \
-    SAM_STAGE3C_PUBLICATION_TYPES_TEST_HOOKS == 1
-  friend class detail::PublicationTypesTestPeer;
-#endif
 
   std::vector<CanonicalOccurrenceRecord> records_;
   std::uint64_t first_generation_;
@@ -234,10 +222,6 @@ class VerifiedDistributedNorm final {
   double norm2_;
   double imaginary_residual_;
   bool valid_ = true;
-#if defined(SAM_STAGE3C_PUBLICATION_TYPES_TEST_HOOKS) && \
-    SAM_STAGE3C_PUBLICATION_TYPES_TEST_HOOKS == 1
-  friend class detail::PublicationTypesTestPeer;
-#endif
 };
 
 /// Linear proof produced only after canonical checkpoint durability succeeds.
@@ -307,10 +291,6 @@ class DurableGenerationAnchor final {
       CollectiveTransport &,
       const std::shared_ptr<sam::local::MemoryLedger> &, bool);
   friend class DistributedPublicationSession;
-#if defined(SAM_STAGE3C_PUBLICATION_TYPES_TEST_HOOKS) && \
-    SAM_STAGE3C_PUBLICATION_TYPES_TEST_HOOKS == 1
-  friend class detail::PublicationTypesTestPeer;
-#endif
 
   std::uint64_t generation_;
   std::uint64_t snapshot_fingerprint_;
@@ -346,31 +326,6 @@ class DurableDiagnosticArtifact final {
   std::array<std::uint8_t, 32> checkpoint_sha256_;
   bool valid_ = true;
 };
-
-#if defined(SAM_STAGE3C_PUBLICATION_TYPES_TEST_HOOKS) && \
-    SAM_STAGE3C_PUBLICATION_TYPES_TEST_HOOKS == 1
-/// Test-only access to private record validation; absent from production builds.
-class detail::PublicationTypesTestPeer final {
- public:
-  static CanonicalOccurrenceRecord MakeRecord(
-      const CanonicalOccurrenceRecordInput &input);
-  static CanonicalOccurrenceJournal MakeJournal(
-      std::vector<CanonicalOccurrenceRecord> records);
-  static CanonicalOccurrenceJournal MakeBootstrapJournal(
-      std::uint64_t generation);
-  static VerifiedDistributedNorm MakeVerifiedNorm(
-      std::uint64_t generation, std::uint64_t snapshot_fingerprint,
-      std::uint64_t arithmetic_fingerprint, double norm2,
-      double imaginary_residual);
-  static DurableGenerationAnchor MakeAnchor(
-      std::uint64_t generation, std::uint64_t snapshot_fingerprint,
-      std::array<std::uint8_t, 32> checkpoint_sha256);
-  /// Fails snapshot metadata preparation after this many successful calls on
-  /// the current test thread.
-  static void FailSnapshotMetadataAllocationAfter(
-      std::size_t successful_calls) noexcept;
-};
-#endif
 
 }  // namespace sam::distributed
 

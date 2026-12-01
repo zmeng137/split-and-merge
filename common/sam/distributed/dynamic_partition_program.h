@@ -11,11 +11,6 @@
 
 namespace sam::distributed {
 
-#if defined(SAM_DYNAMIC_PARTITION_JSON_TEST_HOOKS)
-// Observes completed owning-JSON teardown; cannot issue schedule authority.
-void SetDynamicPartitionJsonTeardownObserverForTest(void (*)(bool) noexcept) noexcept;
-#endif
-
 enum class PartitionUnit { kColumns, kRows };
 
 /// One user-named partition candidate expressed as contiguous unit spans.

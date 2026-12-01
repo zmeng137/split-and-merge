@@ -982,11 +982,6 @@ FixedPartitionBackendFactory BuildQualificationCandidateFactory(
        kPreparationEvent,0,0});
   auto preparation_failure=NoDistributedFailure();
   try {
-#if defined(SAM_VALIDATION_FAILURE_TEST_HOOKS)
-    const char* injected=std::getenv("SAM_VALIDATION_FAIL_PHASE");
-    if(transport.logical_rank()==1 && injected && std::string_view(injected)=="factory-prepare")
-      throw std::bad_alloc();
-#endif
     local_math.emplace(sam::local::BuildCompileTimeLocalMathBackend());
     orthogonal_options.emplace(sam::platform::ScalapackOrthogonalizationOptions{
         kProviderVersion,kBuildManifest,candidate,reserve});
@@ -1047,6 +1042,5 @@ FixedPartitionBackendFactory BuildQualificationCandidateFactory(
   }
   return std::move(*result);
 }
-
 
 }  // namespace

@@ -10,11 +10,6 @@
 namespace sam::distributed {
 namespace {
 
-#if defined(SAM_STAGE4_GENERIC_FACTORY_TEST_HOOKS) && \
-    SAM_STAGE4_GENERIC_FACTORY_TEST_HOOKS == 1
-bool g_fail_owned_storage_once = false;
-#endif
-
 bool UnsignedLess(const std::string_view left, const std::string_view right) {
   return std::lexicographical_compare(
       left.begin(), left.end(), right.begin(), right.end(),
@@ -101,13 +96,6 @@ FixedPartitionBackendFactory BuildFixedPartitionBackendFactory(
             [](const auto &left, const auto &right) {
               return UnsignedLess(left.backend_id, right.backend_id);
              });
-#if defined(SAM_STAGE4_GENERIC_FACTORY_TEST_HOOKS) && \
-    SAM_STAGE4_GENERIC_FACTORY_TEST_HOOKS == 1
-  if (g_fail_owned_storage_once) {
-    g_fail_owned_storage_once = false;
-    throw std::bad_alloc();
-  }
-#endif
   std::vector<FixedPartitionBackendFactory::LocalBinding> owned;
   owned.reserve(local_backends.size());
   for (auto &input : local_backends) {
@@ -149,13 +137,5 @@ FixedPartitionBackendFactory BuildFixedPartitionBackendFactory(
       std::make_unique<DistributedGemmBackend>(std::move(gemm));
   return result;
 }
-
-#if defined(SAM_STAGE4_GENERIC_FACTORY_TEST_HOOKS) && \
-    SAM_STAGE4_GENERIC_FACTORY_TEST_HOOKS == 1
-void detail::FixedPartitionBackendFactoryTestPeer::FailOwnedStorageOnce()
-    noexcept {
-  g_fail_owned_storage_once = true;
-}
-#endif
 
 }  // namespace sam::distributed

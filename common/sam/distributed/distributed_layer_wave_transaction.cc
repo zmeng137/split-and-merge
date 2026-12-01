@@ -9,17 +9,6 @@
 #include <utility>
 
 namespace sam::distributed {
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-namespace {
-thread_local std::size_t layer_wave_payload_scans = 0;
-}
-std::size_t LayerWavePayloadScansForTest() noexcept {
-  return layer_wave_payload_scans;
-}
-void RecordLayerWavePayloadScanForTest() noexcept {
-  ++layer_wave_payload_scans;
-}
-#endif
 namespace {
 
 void HashByte(std::uint64_t *hash, std::uint8_t byte) noexcept {
@@ -343,9 +332,6 @@ DistributedLayerWaveTransaction::OwnedReplacement::OwnedReplacement(
     const DistributedBlockMps &state, DistributedLayerWaveReplacementInput input)
     : DistributedLayerWaveReplacementInput(std::move(input)), checksum(0),
       source(&state), generation(state.state_generation()) {
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-  RecordLayerWavePayloadScanForTest();
-#endif
   if (!TryComputeFiniteComplex128Checksum(payload, &checksum)) {
     throw sam::local::NumericalFailure("within-block wave candidate is nonfinite");
   }
@@ -354,9 +340,6 @@ DistributedLayerWaveTransaction::OwnedReplacement::OwnedReplacement(
 bool DistributedLayerWaveTransaction::CheckReplacement(
     const DistributedLayerWaveReplacementInput &input,
     const DistributedBlockMps &, std::uint64_t checksum) {
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-  RecordLayerWavePayloadScanForTest();
-#endif
   std::uint64_t actual = 0;
   if (!TryComputeFiniteComplex128Checksum(input.payload, &actual)) {
     throw sam::local::NumericalFailure("within-block wave replacement is nonfinite");

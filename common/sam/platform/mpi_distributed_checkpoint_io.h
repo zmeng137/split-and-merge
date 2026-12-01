@@ -24,22 +24,6 @@ enum class CheckpointPayloadBackend { kMpiIo, kPosix };
 inline constexpr CheckpointPayloadBackend kCompleteProductCheckpointPayloadBackend =
     CheckpointPayloadBackend::kPosix;
 
-#if defined(SAM_STAGE3C_MPI_CHECKPOINT_TEST_HOOKS) && \
-    SAM_STAGE3C_MPI_CHECKPOINT_TEST_HOOKS == 1
-namespace detail {
-struct MpiCheckpointByteRange {
-  std::uint64_t byte_offset;
-  std::size_t byte_count;
-};
-
-std::uint64_t MpiCheckpointByteRangeCount(
-    std::uint64_t total_bytes, std::size_t maximum_mpi_byte_count);
-MpiCheckpointByteRange BuildMpiCheckpointByteRange(
-    std::uint64_t total_bytes, std::size_t maximum_mpi_byte_count,
-    std::uint64_t ordinal);
-}  // namespace detail
-#endif
-
 namespace detail {
 bool MpiCheckpointParentSupportsFormalDurability(
     const std::filesystem::path &parent) noexcept;

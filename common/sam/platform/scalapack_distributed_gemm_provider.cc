@@ -40,12 +40,6 @@ constexpr int kDescriptorLength = 9;
 constexpr int kOne = 1;
 constexpr int kZero = 0;
 
-#if defined(SAM_SCALAPACK_GEMM_TEST_HOOKS) && \
-    SAM_SCALAPACK_GEMM_TEST_HOOKS == 1
-bool g_fail_rank_allocation_once = false;
-bool g_corrupt_rank_output_once = false;
-#endif
-
 [[noreturn]] void ThrowMpiFailure(const char *site) {
   throw sam::local::InternalFault(std::string(site) + " failed");
 }
@@ -534,12 +528,6 @@ void Multiply(
   std::vector<ScalapackComplex128> local_output;
   int allocation_status = 0;
   try {
-#if defined(SAM_SCALAPACK_GEMM_TEST_HOOKS) && \
-    SAM_SCALAPACK_GEMM_TEST_HOOKS == 1
-    const bool inject = g_fail_rank_allocation_once;
-    g_fail_rank_allocation_once = false;
-    if (inject && state->logical_rank == 0) throw std::bad_alloc();
-#endif
     local_left = ToScalapackColumnMajor(view.left_payload(), left.local);
     local_right = ToScalapackColumnMajor(view.right_payload(), right.local);
     local_output.resize(output.local.storage_elements);
@@ -575,14 +563,6 @@ void Multiply(
             right.values.data(), &beta, local_output.data(), &kOne, &kOne,
             output.values.data());
   }
-#if defined(SAM_SCALAPACK_GEMM_TEST_HOOKS) && \
-    SAM_SCALAPACK_GEMM_TEST_HOOKS == 1
-  const bool corrupt = g_corrupt_rank_output_once;
-  g_corrupt_rank_output_once = false;
-  if (corrupt && state->logical_rank == 0 && !local_output.empty()) {
-    local_output.front().real = std::numeric_limits<double>::infinity();
-  }
-#endif
   if (!CollectiveAll(grid.communicator(), Finite(local_output))) {
     throw sam::local::NumericalFailure(
         "PZGEMM returned a non-finite rank-local output");
@@ -637,12 +617,6 @@ void MultiplyConsuming(
   std::vector<ScalapackComplex128> padded_output;
   int allocation_status = 0;
   try {
-#if defined(SAM_SCALAPACK_GEMM_TEST_HOOKS) && \
-    SAM_SCALAPACK_GEMM_TEST_HOOKS == 1
-    const bool inject = g_fail_rank_allocation_once;
-    g_fail_rank_allocation_once = false;
-    if (inject && state->logical_rank == 0) throw std::bad_alloc();
-#endif
     visited.resize(marker_elements);
     if (!IsCompact(left.local)) {
       padded_left =
@@ -706,16 +680,6 @@ void MultiplyConsuming(
             right.values.data(), &beta, output_values, &kOne, &kOne,
             output.values.data());
   }
-#if defined(SAM_SCALAPACK_GEMM_TEST_HOOKS) && \
-    SAM_SCALAPACK_GEMM_TEST_HOOKS == 1
-  const bool corrupt = g_corrupt_rank_output_once;
-  g_corrupt_rank_output_once = false;
-  if (corrupt && state->logical_rank == 0 &&
-      !view.output_payload().empty()) {
-    view.output_payload().front() =
-        sam::Complex{std::numeric_limits<double>::infinity(), 0.0};
-  }
-#endif
   const bool finite_output = IsCompact(output.local)
                                  ? Finite(view.output_payload())
                                  : Finite(padded_output);
@@ -733,17 +697,6 @@ void MultiplyConsuming(
 }
 
 }  // namespace
-
-#if defined(SAM_SCALAPACK_GEMM_TEST_HOOKS) && \
-    SAM_SCALAPACK_GEMM_TEST_HOOKS == 1
-void detail::ScalapackGemmTestPeer::FailRankAllocationOnce() noexcept {
-  g_fail_rank_allocation_once = true;
-}
-
-void detail::ScalapackGemmTestPeer::CorruptRankOutputOnce() noexcept {
-  g_corrupt_rank_output_once = true;
-}
-#endif
 
 sam::distributed::DistributedGemmBackend
 BuildNetlibScalapackDistributedGemmBackend(

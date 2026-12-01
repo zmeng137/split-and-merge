@@ -651,23 +651,4 @@ std::string DescribeCertifiedMappingTable(
   return output.str();
 }
 
-#ifdef SAM_FACTORIZATION_MAPPING_ESTIMATOR_TEST_HOOKS
-namespace test_support {
-
-void ValidateCertifiedMappingCapacityCounts(
-    std::size_t record_count,
-    std::initializer_list<std::size_t> logical_rank_entry_counts,
-    std::initializer_list<std::size_t> opaque_string_byte_counts) {
-  MappingCapacityPreflight preflight(record_count);
-  for (const auto count : logical_rank_entry_counts) {
-    preflight.AddLogicalRankEntries(count);
-  }
-  for (const auto count : opaque_string_byte_counts) {
-    preflight.AddOpaqueStringBytes(count);
-  }
-}
-
-}  // namespace test_support
-#endif
-
 }  // namespace sam::resource

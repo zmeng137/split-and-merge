@@ -27,27 +27,6 @@ struct ScalapackDistributedSvdBufferAllocator final {
   void (*validate_placement)(void *context) = nullptr;
 };
 
-#if defined(SAM_STAGE2B4B_SCALAPACK_TEST_HOOKS) && \
-    SAM_STAGE2B4B_SCALAPACK_TEST_HOOKS == 1
-namespace detail {
-class ScalapackProviderTestPeer;
-
-struct ScalapackSvdPhaseMemoryInput {
-  std::size_t resident_input_bytes;
-  std::size_t provider_matrix_bytes;
-  std::size_t provider_u_bytes;
-  std::size_t provider_vh_bytes;
-  std::size_t spectrum_bytes;
-  std::size_t complex_workspace_bytes;
-  std::size_t real_workspace_bytes;
-  std::size_t output_u_bytes;
-  std::size_t output_vh_bytes;
-  std::size_t safety_reserve_bytes;
-  bool consume_input_after_provider_copy = false;
-};
-}
-#endif
-
 /// Immutable platform evidence and memory reserve for one PZGESVD provider.
 struct ScalapackDistributedSvdOptions {
   std::string provider_version;
@@ -87,24 +66,6 @@ MpiProviderAssemblyHandle<sam::distributed::DistributedSvdBackend>
 BuildNetlibScalapackDistributedSvdBackendForAssembly(
     const MpiCollectiveTransport &transport,
     ScalapackDistributedSvdOptions options);
-
-#if defined(SAM_STAGE2B4B_SCALAPACK_TEST_HOOKS) && \
-    SAM_STAGE2B4B_SCALAPACK_TEST_HOOKS == 1
-/// Focused-test-only control for post-library numerical validation.
-class detail::ScalapackProviderTestPeer {
- public:
-  static sam::distributed::DistributedSvdResourceEstimate PhaseMemoryEstimate(
-      const ScalapackSvdPhaseMemoryInput &input);
-  static void FailProviderConstructionOnce() noexcept;
-  static void CorruptWorkspaceQueryOnce() noexcept;
-  static void CorruptSingularSpectrumOnce() noexcept;
-  static void CorruptPostCallOutputOnce() noexcept;
-  static void ResetOutputConversionCollectiveCount() noexcept;
-  static std::size_t OutputConversionCollectiveCount() noexcept;
-  static void FailUOutputConversionOnce() noexcept;
-  static void FailVhOutputConversionOnce() noexcept;
-};
-#endif
 
 }  // namespace sam::platform
 

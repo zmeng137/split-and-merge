@@ -19,24 +19,6 @@
 namespace sam::distributed {
 namespace {
 
-#if defined(SAM_STAGE3C_PUBLICATION_TYPES_TEST_HOOKS) && \
-    SAM_STAGE3C_PUBLICATION_TYPES_TEST_HOOKS == 1
-thread_local std::size_t g_norm_shape_failure_countdown =
-    std::numeric_limits<std::size_t>::max();
-
-void MaybeFailNormShapeAllocationForTest() {
-  if (g_norm_shape_failure_countdown ==
-      std::numeric_limits<std::size_t>::max()) {
-    return;
-  }
-  if (g_norm_shape_failure_countdown == 0) {
-    g_norm_shape_failure_countdown = std::numeric_limits<std::size_t>::max();
-    throw std::bad_alloc();
-  }
-  --g_norm_shape_failure_countdown;
-}
-#endif
-
 constexpr std::uint64_t kFnvOffset = 1469598103934665603ULL;
 constexpr std::uint64_t kFnvPrime = 1099511628211ULL;
 constexpr std::uint64_t kNormAlgorithmIdentity = 0x53414d4e4f524d32ULL;
@@ -405,10 +387,6 @@ using sam::local::ApplyNormSchmidtWeights;
 
 std::vector<CanonicalNormBlockShape> ValidateShapes(
     const DistributedBlockMps &state) {
-#if defined(SAM_STAGE3C_PUBLICATION_TYPES_TEST_HOOKS) && \
-    SAM_STAGE3C_PUBLICATION_TYPES_TEST_HOOKS == 1
-  MaybeFailNormShapeAllocationForTest();
-#endif
   std::vector<CanonicalNormBlockShape> shapes;
   const auto &blocks = state.partition_identity()->ordered_blocks();
   shapes.reserve(blocks.size());
@@ -1466,13 +1444,5 @@ VerifiedDistributedNorm ComputeDistributedNorm(
       plan.arithmetic_fingerprint_, final_value.real(),
       std::abs(final_value.imag()));
 }
-
-#if defined(SAM_STAGE3C_PUBLICATION_TYPES_TEST_HOOKS) && \
-    SAM_STAGE3C_PUBLICATION_TYPES_TEST_HOOKS == 1
-void detail::DistributedNormTestPeer::FailShapeAllocationAfter(
-    std::size_t successful_calls) noexcept {
-  g_norm_shape_failure_countdown = successful_calls;
-}
-#endif
 
 }  // namespace sam::distributed

@@ -36,19 +36,6 @@ void PublishSamJobSuccess(const SamJobRequest &job,
                           std::size_t logical_size,
                           SamJobCompletionStatus status);
 
-#if defined(SAM_JOB_PRODUCT_TEST_HOOKS) && \
-    SAM_JOB_PRODUCT_TEST_HOOKS == 1
-enum class SamJobSuccessPublicationTestFault {
-  kAfterManifest,
-  kAfterStatus,
-};
-/// Test-only entry that fails after writing partial success evidence.
-void PublishSamJobSuccessWithTestFault(
-    const SamJobRequest &job, std::size_t logical_size,
-    SamJobCompletionStatus status,
-    SamJobSuccessPublicationTestFault fault);
-#endif
-
 /// Reuses this transaction's unchanged Stage 6 verification; measurement stays detached.
 void PublishSamJobSuccess(const SamJobRequest& job, std::size_t logical_size,
     SamJobCompletionStatus status, const sam::VerifiedStage6BundleReceipt& verified_stage6);

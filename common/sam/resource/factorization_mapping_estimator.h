@@ -157,20 +157,6 @@ inline constexpr std::size_t kMaxCertifiedMappingLogicalRankEntries =
 inline constexpr std::size_t kMaxCertifiedMappingOpaqueStringBytes =
     64ULL * 1024ULL * 1024ULL;
 
-#ifdef SAM_FACTORIZATION_MAPPING_ESTIMATOR_TEST_HOOKS
-namespace test_support {
-
-/// Exercises the production capacity accumulator without allocating at caps.
-///
-/// This focused-test hook is absent from ordinary production declarations.
-void ValidateCertifiedMappingCapacityCounts(
-    std::size_t record_count,
-    std::initializer_list<std::size_t> logical_rank_entry_counts,
-    std::initializer_list<std::size_t> opaque_string_byte_counts);
-
-}  // namespace test_support
-#endif
-
 /// Immutable exact key for one certified factorization mapping.
 ///
 /// The key owns the full problem, method, grid, memory tier, thread plan, and

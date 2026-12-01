@@ -10,13 +10,6 @@
 
 namespace sam::platform {
 
-#if defined(SAM_STAGE4_MPI_CORE_TEST_HOOKS) && \
-    SAM_STAGE4_MPI_CORE_TEST_HOOKS == 1
-namespace detail {
-class MpiCoreConstructionTestPeer;
-}
-#endif
-
 /// Immutable qualification evidence and bounded-panel memory policy.
 struct MpiCoreConstructionOptions {
   std::string provider_version;
@@ -44,20 +37,6 @@ MpiProviderAssemblyHandle<
 BuildMpiDistributedCoreConstructionProviderForAssembly(
     const MpiCollectiveTransport &transport,
     MpiCoreConstructionOptions options);
-
-#if defined(SAM_STAGE4_MPI_CORE_TEST_HOOKS) && \
-    SAM_STAGE4_MPI_CORE_TEST_HOOKS == 1
-/// Focused-test-only rank-asymmetric allocation controls.
-class detail::MpiCoreConstructionTestPeer {
- public:
-  static void FailProviderStateAllocationOnce() noexcept;
-  static void FailRankMemoryAssemblyOnce() noexcept;
-  static void FailPanelAllocationOnce() noexcept;
-  static void CorruptReceivedPanelOnce() noexcept;
-  static void FailPanelTransportPreflightOnce() noexcept;
-  static std::uint64_t panel_sequence_fingerprint() noexcept;
-};
-#endif
 
 }  // namespace sam::platform
 

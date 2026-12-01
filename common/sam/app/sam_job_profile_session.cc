@@ -199,20 +199,6 @@ SamJobProfileSession SamJobProfileSession::CreateEnabledBeforeMpiInit(
   return SamJobProfileSession(std::move(impl));
 }
 
-#if defined(SAM_PERFORMANCE_PROFILE_TEST_HOOKS)
-SamJobProfileSession SamJobProfileSession::CreateForTest(
-    const fs::path &profile_root, const std::size_t interval_capacity,
-    const sam::benchmark::ProfileClock clock,
-    const sam::benchmark::ProfileThreadTokenProvider thread_token) {
-  if (!profile_root.is_absolute() || !fs::is_directory(profile_root) ||
-      interval_capacity == 0 || clock == nullptr || thread_token == nullptr) {
-    throw std::invalid_argument("test performance profile setup is invalid");
-  }
-  return SamJobProfileSession(std::make_unique<Impl>(
-      profile_root, interval_capacity, clock, thread_token));
-}
-#endif
-
 SamJobProfileSession::SamJobProfileSession(SamJobProfileSession &&) noexcept =
     default;
 SamJobProfileSession &SamJobProfileSession::operator=(

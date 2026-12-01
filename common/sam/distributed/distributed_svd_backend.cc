@@ -10,9 +10,6 @@
 #include <optional>
 
 namespace sam::distributed {
-#if defined(SAM_DISTRIBUTED_PLANNING_TEST_HOOKS)
-namespace test_support { void BeforeSvdPlanningAllocation(); }
-#endif
 namespace {
 
 constexpr std::uint64_t kFnvOffset = 14695981039346656037ULL;
@@ -418,9 +415,6 @@ DistributedSvdExecutionPlan DistributedSvdBackend::Plan(
       throw sam::local::LocalInputError(
           "distributed SVD provider does not support consuming input");
     }
-#if defined(SAM_DISTRIBUTED_PLANNING_TEST_HOOKS)
-    test_support::BeforeSvdPlanningAllocation();
-#endif
     input_counts.resize(world_size);
     u_counts.resize(world_size);
     vh_counts.resize(world_size);

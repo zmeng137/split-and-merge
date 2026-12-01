@@ -30,13 +30,6 @@ class MpiTransportFactoryAccess;
 class MpiNativeFactorNormProcessGroupAccess;
 }
 
-#if defined(SAM_STAGE2B4A_MPI_TEST_HOOKS) && \
-    SAM_STAGE2B4A_MPI_TEST_HOOKS == 1
-namespace detail {
-class MpiTransportTestPeer;
-}
-#endif
-
 /// MPI-backed owner of one immutable logical process group.
 ///
 /// The factory borrows its world communicator only while it executes its
@@ -152,48 +145,7 @@ class MpiCollectiveTransport final
   friend class detail::MpiNativeFactorNormProcessGroupAccess;
 
  std::unique_ptr<Impl> impl_;
-#if defined(SAM_STAGE2B4A_MPI_TEST_HOOKS) && \
-    SAM_STAGE2B4A_MPI_TEST_HOOKS == 1
-  friend class detail::MpiTransportTestPeer;
-#endif
 };
-
-#if defined(SAM_STAGE2B4A_MPI_TEST_HOOKS) && \
-    SAM_STAGE2B4A_MPI_TEST_HOOKS == 1
-/// Test-only peer for deterministic wire corruption and request completion.
-/// This declaration exists only in the MPI focused-test composition target.
-class detail::MpiTransportTestPeer {
- public:
-  static void CorruptTransmittedEvent(MpiCollectiveTransport *transport);
-  static void CorruptReceivedDigest(MpiCollectiveTransport *transport);
-  static void OmitExplicitWaitOnce(MpiCollectiveTransport *transport);
-  static void CorruptBatchHeaderPresent(MpiCollectiveTransport *transport,
-                                        std::size_t sequence);
-  static void CorruptBatchHeaderStatus(MpiCollectiveTransport *transport,
-                                       std::size_t sequence);
-  static void CorruptBatchHeaderPhase(MpiCollectiveTransport *transport,
-                                      std::size_t sequence);
-  static void CorruptBatchHeaderSequence(MpiCollectiveTransport *transport,
-                                         std::size_t sequence);
-  static void CorruptBatchHeaderDigest(MpiCollectiveTransport *transport,
-                                       std::size_t sequence);
-  static void CorruptBatchHeaderCount(MpiCollectiveTransport *transport,
-                                      std::size_t sequence);
-  static void CorruptWindowBundleIdentity(MpiCollectiveTransport *transport,
-                                          std::size_t sequence);
-  static void CorruptWindowBundleEntryCount(
-      MpiCollectiveTransport *transport, std::size_t sequence);
-  static void CorruptWindowBundleDecisionIdentity(
-      MpiCollectiveTransport *transport, std::size_t sequence);
-  static void CorruptBatchReceivedPayloadNonfinite(
-      MpiCollectiveTransport *transport, std::size_t sequence);
-  static void ResetRouteManifestBroadcastCount(MpiCollectiveTransport *transport);
-  static std::size_t route_manifest_broadcast_count(
-      const MpiCollectiveTransport &transport);
-  static std::size_t fallback_wait_pairs(
-      const MpiCollectiveTransport &transport);
-};
-#endif
 
 /// Builds a process-group adapter from a caller-initialized borrowed communicator.
 ///

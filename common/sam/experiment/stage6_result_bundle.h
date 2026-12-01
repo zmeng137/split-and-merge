@@ -147,37 +147,6 @@ std::filesystem::path ResolveStage6NativeCheckpoint(
     const std::filesystem::path& stage6,
     std::size_t maximum_metadata_bytes = 64U << 20U);
 
-#if defined(SAM_STAGE6_RESULT_BUNDLE_TEST_HOOKS)
-enum class Stage6BundleTestFault {
-  kNone,
-  kFailAfterFirstPayloadWrite,
-  kCorruptBeforeHashVerification,
-  kForceRenameNoReplaceUnsupported,
-  kForceRenameNoReplaceIneligible,
-  kFailFallbackRename,
-  kFailFallbackRenameWithForeignMarker,
-  kFallbackRenameCommittedThenEio,
-  kFailAfterPublishAndQuarantine,
-  kFailQuarantineParentFlushAfterRename,
-  kReplaceCheckpointSourceAfterCopy,
-  kSubstituteCheckpointBeforeStageVerification,
-  kMutateCheckpointBeforeFinalVerification,
-};
-
-void SetStage6BundleTestFault(Stage6BundleTestFault fault) noexcept;
-
-/// Resets bounded-checkpoint-I/O instrumentation used by focused tests.
-void ResetStage6BundleCheckpointIoStatistics() noexcept;
-
-/// Largest checkpoint read/copy buffer observed since the last reset.
-std::size_t Stage6BundleMaximumCheckpointIoBufferBytes() noexcept;
-
-std::uintmax_t Stage6BundleCheckpointCopySourceBytes() noexcept;
-std::uintmax_t Stage6BundleCheckpointSourceRescanBytes() noexcept;
-/// Bytes supplied to the independent semantic readback verifier.
-std::uintmax_t Stage6BundleCheckpointSemanticReadBytes() noexcept;
-#endif
-
 }  // namespace sam
 
 #endif  // SAM_EXPERIMENT_STAGE6_RESULT_BUNDLE_H_

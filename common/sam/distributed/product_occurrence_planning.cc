@@ -23,9 +23,6 @@
 #include <utility>
 
 namespace sam::distributed {
-#if defined(SAM_WORLD_PLANNING_TEST_HOOKS)
-namespace test_support { void BeforeProductLocalQuery(); }
-#endif
 namespace {
 
 constexpr std::uint64_t kFnvOffset = UINT64_C(1469598103934665603);
@@ -634,9 +631,6 @@ PreparedProductOccurrence BuildPreparedProductOccurrence(
   std::uint64_t query_identity = kFnvOffset;
   std::exception_ptr failure;
   try {
-#if defined(SAM_WORLD_PLANNING_TEST_HOOKS)
-    test_support::BeforeProductLocalQuery();
-#endif
     if (per_rank_budget_bytes == 0) {
       throw sam::local::LocalInputError(
           "product occurrence per-rank budget must be positive");

@@ -12,13 +12,6 @@ namespace sam::platform {
 
 class MpiCollectiveTransport;
 
-#if defined(SAM_STAGE4_GENERIC_FACTORY_TEST_HOOKS) && \
-    SAM_STAGE4_GENERIC_FACTORY_TEST_HOOKS == 1
-namespace detail {
-class GenericFactoryTestPeer;
-}
-#endif
-
 /// Qualification evidence after every process-group member loaded and matched
 /// the same external manifest.  Only the collective loader can construct it.
 class CollectivelyVerifiedGenericMpiQualification {
@@ -72,15 +65,6 @@ sam::distributed::FixedPartitionBackendFactory
 BuildGenericFixedPartitionBackendFactory(
     const MpiCollectiveTransport &transport, GenericMpiBackendOptions options,
     sam::local::LocalMathBackend local_math);
-
-#if defined(SAM_STAGE4_GENERIC_FACTORY_TEST_HOOKS) && \
-    SAM_STAGE4_GENERIC_FACTORY_TEST_HOOKS == 1
-class detail::GenericFactoryTestPeer {
- public:
-  static void FailQualificationParseOnce() noexcept;
-  static void FailFinalAssemblyOnce() noexcept;
-};
-#endif
 
 }  // namespace sam::platform
 

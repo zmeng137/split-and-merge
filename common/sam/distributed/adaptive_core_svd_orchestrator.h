@@ -559,66 +559,6 @@ enum class AdaptiveOccurrenceTerminalPreparationPoint {
 
 }  // namespace test_support
 
-#ifdef SAM_ADAPTIVE_OCCURRENCE_TEST_HOOKS
-namespace test_support {
-
-/// One rank-local incremental requirement used by the runtime-preflight seam.
-struct AdaptiveOccurrenceRuntimeMemoryRequirement {
-  std::size_t additional_resident_bytes;
-  std::size_t additional_workspace_bytes;
-};
-
-/// Runs the production rank-indexed resource agreement without numerical work.
-/// The outer vector is indexed by logical rank and each inner vector by phase.
-std::optional<std::uint64_t> AgreeAdaptiveOccurrenceRuntimeMemoryForTest(
-    const std::vector<
-        std::vector<AdaptiveOccurrenceRuntimeMemoryRequirement>> &authority,
-    const RuntimeCapabilitySnapshot &snapshot,
-    const std::shared_ptr<sam::local::MemoryLedger> &ledger,
-    CollectiveTransport &transport);
-
-/// Installs a thread-local fault probe at the collective-safe source-allocation
-/// boundary. The callback is never retained outside the current thread.
-void SetAdaptiveOccurrenceSourceAllocationProbe(void (*probe)()) noexcept;
-
-/// Installs a thread-local fault probe at rank-resident metadata allocation
-/// boundaries. The callback is never retained outside the current thread.
-void SetAdaptiveOccurrenceRankResidentAllocationProbe(
-    void (*probe)()) noexcept;
-
-/// Installs a thread-local fault probe at rank-metadata preparation and decode
-/// allocation boundaries. The callback is never retained outside the current
-/// thread.
-void SetAdaptiveOccurrenceRankMetadataAllocationProbe(
-    void (*probe)()) noexcept;
-
-/// Installs a thread-local fault probe at successor layout/reverse-plan
-/// materialization. The callback is never retained outside the current thread.
-void SetAdaptiveOccurrenceSuccessorMaterializationProbe(
-    void (*probe)()) noexcept;
-
-/// Installs a thread-local fault probe at post-retention binding metadata
-/// preparation. The callback is never retained outside the current thread.
-void SetAdaptiveOccurrencePostRetentionBindingAllocationProbe(
-    void (*probe)()) noexcept;
-
-/// Installs a thread-local fault probe at distributed-provider entry
-/// preparation. The callback is never retained outside the current thread.
-void SetAdaptiveOccurrenceDistributedProviderPreparationProbe(
-    void (*probe)()) noexcept;
-
-/// Installs a thread-local fault probe while complete replan transitions are
-/// prepared inside the agreed selection boundary.
-void SetAdaptiveOccurrenceReplanPreparationProbe(void (*probe)()) noexcept;
-
-/// Installs a thread-local fault probe at successful terminal preparation
-/// boundaries. The callback is never retained outside the current thread.
-void SetAdaptiveOccurrenceTerminalPreparationProbe(
-    void (*probe)(AdaptiveOccurrenceTerminalPreparationPoint)) noexcept;
-
-}  // namespace test_support
-#endif
-
 }  // namespace sam::distributed
 
 #endif  // SAM_DISTRIBUTED_ADAPTIVE_CORE_SVD_ORCHESTRATOR_H_

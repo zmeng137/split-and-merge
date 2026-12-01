@@ -19,15 +19,6 @@ Sha256Digest ComputeSha256(const std::uint8_t *data,
 /// Streams and hashes one regular file without staging the whole file.
 Sha256Digest ComputeFileSha256(const std::filesystem::path &path);
 
-#if defined(SAM_STAGE6_RESULT_BUNDLE_TEST_HOOKS)
-/// Observes actual file hash read work on this thread; absent in production.
-using FileSha256ReadObserverForTest =
-    void (*)(const std::filesystem::path &, std::size_t);
-void SetFileSha256ReadObserverForTest(FileSha256ReadObserverForTest observer)
-    noexcept;
-#endif
-
-
 /// Encodes a digest as 64 canonical lowercase hexadecimal characters.
 std::string Sha256Hex(const Sha256Digest &digest);
 

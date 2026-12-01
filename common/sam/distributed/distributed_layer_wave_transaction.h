@@ -20,12 +20,6 @@ class DistributedWithinBlockGateExecutionPlan;
 
 class CollectiveTransport;
 
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-/// Counts full candidate payload scans on the calling execution thread.
-std::size_t LayerWavePayloadScansForTest() noexcept;
-void RecordLayerWavePayloadScanForTest() noexcept;
-#endif
-
 /// One rank-local replacement whose resident lease follows its payload.
 struct DistributedLayerWaveReplacementInput {
   std::size_t shard_id;

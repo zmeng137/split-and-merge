@@ -56,12 +56,6 @@ namespace sam::app {
 
 class SamDistributedExecutionExtension;
 
-#if defined(SAM_PRODUCT_RUNTIME_RESOURCES_TEST_HOOKS) && \
-    SAM_PRODUCT_RUNTIME_RESOURCES_TEST_HOOKS == 1
-void ResetProductRuntimeTransportConstructionForTest() noexcept;
-bool ProductRuntimeTransportConstructionStartedForTest() noexcept;
-#endif
-
 enum class SamDistributedProductMode { kLocalOneRank, kGenericMpi };
 
 /// Qualified backend family plus identities recorded by the portable runtime.

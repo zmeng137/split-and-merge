@@ -138,21 +138,6 @@ class DistributedTransfer final {
       : DistributedTransfer(recovered.state,bit_order_site_ids,options,transport,
                             ledger,profile,InternalTag{},false) {}
 
-#if defined(SAM_STAGE7_MEASUREMENT_TEST_HOOKS) && \
-    SAM_STAGE7_MEASUREMENT_TEST_HOOKS == 1
-  /// Test-only entry point for independently constructed canonical states.
-  DistributedTransfer(
-      const distributed::DistributedBlockMps &state,
-      const std::vector<std::size_t> &bit_order_site_ids,
-      const TransferOptions options,
-      distributed::CollectiveTransport &transport,
-      const std::shared_ptr<local::MemoryLedger> &ledger,
-      sam::benchmark::PerformanceProfileRecorder
-          *performance_profile = nullptr, bool right_canonical_for_test = false)
-      : DistributedTransfer(state, bit_order_site_ids, options, transport,
-                            ledger, performance_profile, InternalTag{}, right_canonical_for_test) {}
-#endif
-
   DistributedTransfer(DistributedTransfer &&) noexcept;
   DistributedTransfer &operator=(DistributedTransfer &&) noexcept;
   DistributedTransfer(const DistributedTransfer &) = delete;

@@ -384,11 +384,6 @@ bool TruncationLedger::FinalizeObservedFailure(
   return true;
 }
 
-#if (defined(SAM_FIXED_PARTITION_TRANSACTION_TEST_HOOKS) && (SAM_FIXED_PARTITION_TRANSACTION_TEST_HOOKS == 1))
-std::optional<std::size_t>
-    TruncationLedger::test_allocation_failure_after_shells_ = std::nullopt;
-#endif
-
 SvdErrorRecord::SvdErrorRecord(
     SvdEventContext context, const SvdEventKind event_kind,
     const ExactFactorizationMethod method, const std::size_t rows,
@@ -713,12 +708,6 @@ PreparedDiagnosticSlots TruncationLedger::PrepareDiagnosticSlots(
   slots.reserve(max_svd_attempts);
   for (std::size_t slot = 0; slot < max_svd_attempts; ++slot) {
     slots.emplace_back();
-#if (defined(SAM_FIXED_PARTITION_TRANSACTION_TEST_HOOKS) && (SAM_FIXED_PARTITION_TRANSACTION_TEST_HOOKS == 1))
-    if (test_allocation_failure_after_shells_.has_value() &&
-        *test_allocation_failure_after_shells_ == slot + 1) {
-      throw std::bad_alloc();
-    }
-#endif
   }
   pending_records.reserve(max_svd_attempts);
   diagnostic_records_.reserve(diagnostic_capacity);
@@ -817,13 +806,6 @@ bool TruncationLedger::FinalizeAbortedTransaction(
   return true;
 }
 
-#if (defined(SAM_FIXED_PARTITION_TRANSACTION_TEST_HOOKS) && (SAM_FIXED_PARTITION_TRANSACTION_TEST_HOOKS == 1))
-void TruncationLedger::SetTestAllocationFailureAfterShells(
-    const std::optional<std::size_t> value) noexcept {
-  test_allocation_failure_after_shells_ = value;
-}
-#endif
-
 PreparedLedgerCommit TruncationLedger::PrepareCommit(
     const std::size_t transaction_id,
     const std::vector<SvdErrorRecord> &records) {
@@ -831,9 +813,6 @@ PreparedLedgerCommit TruncationLedger::PrepareCommit(
     throw InternalFault(
         "diagnostic finalization fault blocks scientific ledger commit");
   }
-#if (defined(SAM_FIXED_PARTITION_TRANSACTION_TEST_HOOKS) && (SAM_FIXED_PARTITION_TRANSACTION_TEST_HOOKS == 1))
-  ++prepare_commit_count_;
-#endif
   ValidateCompletedBatch(transaction_id, records);
   if (HasTransaction(*commit_control_->committed_records_, transaction_id)) {
     throw InternalFault("SVD transaction was already committed");

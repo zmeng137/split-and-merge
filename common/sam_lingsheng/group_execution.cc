@@ -8,13 +8,6 @@
 #include <numeric>
 
 namespace sam::lingsheng {
-#if defined(SAM_LINGSHENG_EXECUTION_TEST_HOOKS)
-namespace test_support {
-namespace { thread_local FaultProbe fault_probe = nullptr; }
-void SetFaultProbe(FaultProbe probe) noexcept { fault_probe=probe; }
-void FireFaultProbe(FaultPoint point) { if(fault_probe) fault_probe(point); }
-}  // namespace test_support
-#endif
 namespace {
 using namespace distributed;
 constexpr std::uint64_t kEvent = UINT64_C(0x4c5347524f555031);

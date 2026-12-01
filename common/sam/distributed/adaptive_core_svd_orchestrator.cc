@@ -17,9 +17,6 @@
 #include <cmath>
 #include <cstring>
 #include <exception>
-#ifdef SAM_STAGE4_GENERIC_FACTORY_TEST_HOOKS
-#include <iostream>
-#endif
 #include <limits>
 #include <memory>
 #include <new>
@@ -30,63 +27,6 @@
 #include <utility>
 
 namespace sam::distributed {
-
-#ifdef SAM_ADAPTIVE_OCCURRENCE_TEST_HOOKS
-namespace test_support {
-namespace {
-
-thread_local void (*g_source_allocation_probe)() = nullptr;
-thread_local void (*g_rank_resident_allocation_probe)() = nullptr;
-thread_local void (*g_rank_metadata_allocation_probe)() = nullptr;
-thread_local void (*g_successor_materialization_probe)() = nullptr;
-thread_local void (*g_post_retention_binding_allocation_probe)() = nullptr;
-thread_local void (*g_distributed_provider_preparation_probe)() = nullptr;
-thread_local void (*g_replan_preparation_probe)() = nullptr;
-thread_local void (*g_terminal_preparation_probe)(
-    AdaptiveOccurrenceTerminalPreparationPoint) = nullptr;
-
-}  // namespace
-
-void SetAdaptiveOccurrenceSourceAllocationProbe(void (*probe)()) noexcept {
-  g_source_allocation_probe = probe;
-}
-
-void SetAdaptiveOccurrenceRankResidentAllocationProbe(
-    void (*probe)()) noexcept {
-  g_rank_resident_allocation_probe = probe;
-}
-
-void SetAdaptiveOccurrenceRankMetadataAllocationProbe(
-    void (*probe)()) noexcept {
-  g_rank_metadata_allocation_probe = probe;
-}
-
-void SetAdaptiveOccurrenceSuccessorMaterializationProbe(
-    void (*probe)()) noexcept {
-  g_successor_materialization_probe = probe;
-}
-
-void SetAdaptiveOccurrencePostRetentionBindingAllocationProbe(
-    void (*probe)()) noexcept {
-  g_post_retention_binding_allocation_probe = probe;
-}
-
-void SetAdaptiveOccurrenceDistributedProviderPreparationProbe(
-    void (*probe)()) noexcept {
-  g_distributed_provider_preparation_probe = probe;
-}
-
-void SetAdaptiveOccurrenceReplanPreparationProbe(void (*probe)()) noexcept {
-  g_replan_preparation_probe = probe;
-}
-
-void SetAdaptiveOccurrenceTerminalPreparationProbe(
-    void (*probe)(AdaptiveOccurrenceTerminalPreparationPoint)) noexcept {
-  g_terminal_preparation_probe = probe;
-}
-
-}  // namespace test_support
-#endif
 
 namespace {
 
@@ -163,71 +103,27 @@ std::uint64_t StringFingerprint(std::string_view value) noexcept {
   return hash;
 }
 
-#ifdef SAM_ADAPTIVE_OCCURRENCE_TEST_HOOKS
-void InvokeSourceAllocationProbe() {
-  if (test_support::g_source_allocation_probe != nullptr) {
-    test_support::g_source_allocation_probe();
-  }
-}
-#endif
-
 void InvokeRankResidentAllocationProbe() {
-#ifdef SAM_ADAPTIVE_OCCURRENCE_TEST_HOOKS
-  if (test_support::g_rank_resident_allocation_probe != nullptr) {
-    test_support::g_rank_resident_allocation_probe();
-  }
-#endif
 }
 
 void InvokeRankMetadataAllocationProbe() {
-#ifdef SAM_ADAPTIVE_OCCURRENCE_TEST_HOOKS
-  if (test_support::g_rank_metadata_allocation_probe != nullptr) {
-    test_support::g_rank_metadata_allocation_probe();
-  }
-#endif
 }
 
 void InvokeSuccessorMaterializationProbe() {
-#ifdef SAM_ADAPTIVE_OCCURRENCE_TEST_HOOKS
-  if (test_support::g_successor_materialization_probe != nullptr) {
-    test_support::g_successor_materialization_probe();
-  }
-#endif
 }
 
 void InvokePostRetentionBindingAllocationProbe() {
-#ifdef SAM_ADAPTIVE_OCCURRENCE_TEST_HOOKS
-  if (test_support::g_post_retention_binding_allocation_probe != nullptr) {
-    test_support::g_post_retention_binding_allocation_probe();
-  }
-#endif
 }
 
 void InvokeDistributedProviderPreparationProbe() {
-#ifdef SAM_ADAPTIVE_OCCURRENCE_TEST_HOOKS
-  if (test_support::g_distributed_provider_preparation_probe != nullptr) {
-    test_support::g_distributed_provider_preparation_probe();
-  }
-#endif
 }
 
 void InvokeReplanPreparationProbe() {
-#ifdef SAM_ADAPTIVE_OCCURRENCE_TEST_HOOKS
-  if (test_support::g_replan_preparation_probe != nullptr) {
-    test_support::g_replan_preparation_probe();
-  }
-#endif
 }
 
 void InvokeTerminalPreparationProbe(
     test_support::AdaptiveOccurrenceTerminalPreparationPoint point) {
-#ifdef SAM_ADAPTIVE_OCCURRENCE_TEST_HOOKS
-  if (test_support::g_terminal_preparation_probe != nullptr) {
-    test_support::g_terminal_preparation_probe(point);
-  }
-#else
   static_cast<void>(point);
-#endif
 }
 
 bool UnsignedLess(const std::string &left, const std::string &right) {
@@ -1804,12 +1700,6 @@ auto RunAgreedPrecommitPhase(
   } catch (const std::bad_alloc &) {
     local_resource_outcome = AgreedResourceOutcome::kAllocatorFailure;
   } catch (const sam::local::NumericalFailure &error) {
-#ifdef SAM_STAGE4_GENERIC_FACTORY_TEST_HOOKS
-    std::cerr << "adaptive occurrence numerical diagnostic rank="
-              << transport.logical_rank() << " event=" << event
-              << " phase=" << agreement_phase
-              << " message=" << error.what() << '\n';
-#endif
     local = BuildDistributedFailure(
         DistributedFailureCode::kBackend, transport.logical_rank(), event,
         agreement_phase);
@@ -3060,19 +2950,9 @@ DistributedOrthogonalizationResult ExecuteOrthogonalization(
     const FixedPartitionBackendFactory &backends,
     const std::shared_ptr<sam::local::MemoryLedger> &ledger,
     CollectiveTransport &transport) {
-#ifdef SAM_ADAPTIVE_OCCURRENCE_TEST_HOOKS
-  static_cast<void>(RunAgreedPrecommitPhase(
-      snapshot, schedule_fingerprint, state.state_generation(), event, 0,
-      resource_failure_phase, allocator_failure_phase, transport, [&]() {
-        InvokeSourceAllocationProbe();
-        return true;
-      }));
-  constexpr std::uint64_t kAdapterSupportPhase = 1;
-#else
   static_cast<void>(resource_failure_phase);
   static_cast<void>(allocator_failure_phase);
   constexpr std::uint64_t kAdapterSupportPhase = 0;
-#endif
   auto matrix = ExecuteForwardFactorizationRedistribution(
       state, gate, layout, redistribution,
       BuildCollectiveOperationKey(
@@ -3085,40 +2965,6 @@ DistributedOrthogonalizationResult ExecuteOrthogonalization(
 }
 
 }  // namespace
-
-#ifdef SAM_ADAPTIVE_OCCURRENCE_TEST_HOOKS
-namespace test_support {
-
-std::optional<std::uint64_t> AgreeAdaptiveOccurrenceRuntimeMemoryForTest(
-    const std::vector<
-        std::vector<AdaptiveOccurrenceRuntimeMemoryRequirement>> &authority,
-    const RuntimeCapabilitySnapshot &snapshot,
-    const std::shared_ptr<sam::local::MemoryLedger> &ledger,
-    CollectiveTransport &transport) {
-  RuntimeMemoryAuthority internal;
-  internal.reserve(authority.size());
-  std::size_t phase_count = 0;
-  for (const auto &rank : authority) {
-    if (phase_count == 0) phase_count = rank.size();
-    std::vector<RuntimeMemoryRequirement> requirements;
-    requirements.reserve(rank.size());
-    for (const auto &requirement : rank) {
-      requirements.push_back({requirement.additional_resident_bytes,
-                              requirement.additional_workspace_bytes});
-    }
-    internal.push_back(std::move(requirements));
-  }
-  const auto failure = AgreeRuntimeResourcePreflight(
-      phase_count, internal,
-      StringFingerprint("sam.adaptive-occurrence.runtime-memory-test.v1"), 0,
-      snapshot, ledger, transport);
-  return failure.has_value()
-             ? std::optional<std::uint64_t>{failure->phase}
-             : std::nullopt;
-}
-
-}  // namespace test_support
-#endif
 
 class AdaptiveDistributedOccurrenceExecutor::Impl final {
  public:

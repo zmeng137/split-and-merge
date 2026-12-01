@@ -33,10 +33,6 @@
 namespace sam::distributed {
 namespace {
 
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-thread_local std::size_t staging_zero_elements_for_test = 0;
-#endif
-
 constexpr std::size_t kMaximumWithinBlockTranscriptWindow = 4;
 // Compatibility-only offline estimate; native execution rechecks actual cost.
 constexpr std::size_t kLegacyTranscriptRequestBytesPerFrame = 1024;
@@ -245,98 +241,6 @@ bool HasLocalApplyCandidate(const DistributedBlockMps &state,
            !candidate.payload.empty();
   });
 }
-
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-bool DiagnosticEnabled(
-    const DistributedWithinBlockGateTestHooks *hooks) noexcept {
-  return hooks != nullptr && hooks->record_diagnostic != nullptr;
-}
-
-void RecordDiagnostic(
-    const DistributedWithinBlockGateTestHooks *hooks,
-    const DistributedWithinBlockDiagnosticPhase phase,
-    const std::size_t task_ordinal, const std::size_t calls,
-    const std::size_t elements, const std::uint64_t begin,
-    const std::uint64_t end) noexcept {
-  if (hooks == nullptr || hooks->record_diagnostic == nullptr) return;
-  hooks->record_diagnostic(
-      hooks->context,
-      {phase, task_ordinal, calls, elements, begin, end});
-}
-
-struct PendingArithmeticDiagnostics final {
-  struct Entry final {
-    DistributedWithinBlockDiagnosticPhase phase =
-        DistributedWithinBlockDiagnosticPhase::kCount;
-    std::size_t task_ordinal = 0;
-    std::size_t call_count = 0;
-    std::size_t element_count = 0;
-    std::uint64_t begin_nanoseconds = 0;
-    std::uint64_t end_nanoseconds = 0;
-  };
-
-  explicit PendingArithmeticDiagnostics(const std::size_t capacity)
-      : entries(capacity) {}
-
-  void Add(const DistributedWithinBlockDiagnosticPhase phase,
-           const std::size_t task_ordinal, const std::size_t call_count,
-           const std::size_t element_count, const std::uint64_t begin,
-           const std::uint64_t end) {
-    if (size == entries.size()) {
-      throw sam::local::InternalFault(
-          "within-block diagnostic event capacity is too small");
-    }
-    entries[size++] =
-        {phase, task_ordinal, call_count, element_count, begin, end};
-  }
-
-  void RequireComplete() const {
-    if (size != entries.size()) {
-      throw sam::local::InternalFault(
-          "within-block diagnostic event capacity is too large");
-    }
-  }
-
-  void Flush(const DistributedWithinBlockGateTestHooks *hooks) const noexcept {
-    for (std::size_t index = 0; index < size; ++index) {
-      const auto &entry = entries[index];
-      RecordDiagnostic(hooks, entry.phase, entry.task_ordinal,
-                       entry.call_count, entry.element_count,
-                       entry.begin_nanoseconds, entry.end_nanoseconds);
-    }
-  }
-
-  std::vector<Entry> entries;
-  std::size_t size = 0;
-};
-
-std::size_t CanonicalTaskOrdinalForBlock(
-    const DistributedLayerPlan &layer,
-    const std::vector<std::size_t> &task_ordinals,
-    const std::size_t block_id) {
-  for (const auto task_ordinal : task_ordinals) {
-    if (TaskBlockId(layer.TaskInCanonicalOrder(task_ordinal)) == block_id) {
-      return task_ordinal;
-    }
-  }
-  throw sam::local::InternalFault(
-      "within-block diagnostic block has no canonical task");
-}
-
-std::size_t LocalTaskElementCount(const DistributedBlockMps &state,
-                                  const DistributedPlannedTask &task) {
-  std::size_t elements = 0;
-  const auto block_id = TaskBlockId(task);
-  for (const auto &shard : state.manifest()) {
-    if (shard.owner_rank() == state.logical_rank() &&
-        shard.block_id() == block_id) {
-      elements = sam::local::CheckedAdd(
-          {elements, shard.logical_range().element_count()});
-    }
-  }
-  return elements;
-}
-#endif
 
 LocalCandidate &FindCandidate(std::vector<LocalCandidate> *candidates,
                               std::size_t manifest_ordinal) {
@@ -865,11 +769,6 @@ void ApplyPreparedWithinBlockPanel(
     const std::size_t output_element_count,
     const std::vector<sam::Complex> &staging,
     std::vector<sam::Complex> *candidate
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-    ,
-    const std::size_t task_ordinal,
-    PendingArithmeticDiagnostics *diagnostics
-#endif
     ) {
   if (candidate == nullptr || destination_range.extent().size() != 3 ||
       destination_range.begin().size() != 3 ||
@@ -895,11 +794,6 @@ void ApplyPreparedWithinBlockPanel(
   const auto physical_end =
       destination_range.begin()[1] + physical_extent;
   std::size_t completed = 0;
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-  const auto arithmetic_begin = diagnostics == nullptr
-                                    ? 0
-                                    : sam::benchmark::SteadyClockNanoseconds();
-#endif
   while (completed < output_element_count) {
     const auto run = std::min(output_element_count - completed,
                               right_extent - right_offset);
@@ -927,14 +821,6 @@ void ApplyPreparedWithinBlockPanel(
       physical = destination_range.begin()[1];
     }
   }
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-  if (diagnostics != nullptr && gate.basis_count == 2) {
-    diagnostics->Add(
-        DistributedWithinBlockDiagnosticPhase::kOneSiteArithmetic,
-        task_ordinal, 1, output_element_count, arithmetic_begin,
-        sam::benchmark::SteadyClockNanoseconds());
-  }
-#endif
 }
 
 using ContiguousMatrix4Kernel = decltype(&sam::local::ApplyInputMajorMatrix4Contiguous);
@@ -946,10 +832,6 @@ void ComputePanel(const DistributedWithinBlockPanel &panel,
                   std::vector<sam::Complex> *transformed,
                   std::vector<LocalCandidate> *candidates,
                   ContiguousMatrix4Kernel matrix4_kernel
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-                  ,
-                  PendingArithmeticDiagnostics *diagnostics
-#endif
                   ) {
   auto &candidate =
       FindCandidate(candidates, panel.destination_shard_ordinal());
@@ -989,22 +871,9 @@ void ComputePanel(const DistributedWithinBlockPanel &panel,
       throw sam::local::InternalFault(
           "within-block spectator panel gate type is stale");
     }
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-    const auto arithmetic_begin = diagnostics == nullptr
-                                      ? 0
-                                      : sam::benchmark::SteadyClockNanoseconds();
-#endif
     matrix4_kernel(
         matrix->matrix(), staging.data(), panel.active_group_count(),
         transformed->data());
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-    if (diagnostics != nullptr) {
-      diagnostics->Add(
-          DistributedWithinBlockDiagnosticPhase::kMatrix4Arithmetic,
-          panel.task_ordinal(), 1, panel.active_group_count(), arithmetic_begin,
-          sam::benchmark::SteadyClockNanoseconds());
-    }
-#endif
     VisitActiveSpectatorGroups(
         panel, task, destination,
         [&](const auto &coordinates, const std::size_t active) {
@@ -1023,10 +892,6 @@ void ComputePanel(const DistributedWithinBlockPanel &panel,
   ApplyPreparedWithinBlockPanel(
       gate, destination.logical_range(), panel.output_local_offset(),
       panel.output_element_count(), staging, &candidate.payload
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-      ,
-      panel.task_ordinal(), diagnostics
-#endif
       );
 }
 
@@ -1037,11 +902,6 @@ void ComputeFullyLocalSpectatorTask(
     std::vector<sam::Complex> *transformed,
     std::vector<LocalCandidate> *candidates,
     ContiguousMatrix4Kernel matrix4_kernel
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-    ,
-    const std::size_t task_ordinal,
-    PendingArithmeticDiagnostics *diagnostics
-#endif
     ) {
   const auto *two =
       std::get_if<sam::local::AuthenticatedLocalTwoSiteTask>(
@@ -1119,21 +979,8 @@ void ComputeFullyLocalSpectatorTask(
               source.payload()[LocalOffsetFromCoordinate(range, coordinate)];
         }
       }
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-      const auto arithmetic_begin =
-          diagnostics == nullptr ? 0
-                                 : sam::benchmark::SteadyClockNanoseconds();
-#endif
       matrix4_kernel(
           two->matrix(), staging->data(), batch_count, transformed->data());
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-      if (diagnostics != nullptr) {
-        diagnostics->Add(
-            DistributedWithinBlockDiagnosticPhase::kMatrix4Arithmetic,
-            task_ordinal, 1, batch_count, arithmetic_begin,
-            sam::benchmark::SteadyClockNanoseconds());
-      }
-#endif
       for (std::size_t group = 0; group < batch_count; ++group) {
         const auto base = group_coordinate(group_begin + group);
         for (std::size_t output = 0; output < 4; ++output) {
@@ -1195,20 +1042,12 @@ void ComputeFullyLocalTask(
     std::vector<sam::Complex> *transformed,
     std::vector<LocalCandidate> *candidates,
     ContiguousMatrix4Kernel matrix4_kernel
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-    ,
-    PendingArithmeticDiagnostics *diagnostics
-#endif
     ) {
   if (InputBasisCount(task) == 4 && staging != nullptr &&
       transformed != nullptr &&
       TaskOrbitsStayWithinShards(state, task, TaskBlockId(task))) {
     ComputeFullyLocalSpectatorTask(
         state, task, staging, transformed, candidates, matrix4_kernel
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-        ,
-        task_ordinal, diagnostics
-#endif
         );
     return;
   }
@@ -1263,23 +1102,9 @@ void ComputeFullyLocalTask(
             }
             ++owned_groups;
           });
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-      const auto arithmetic_begin = diagnostics == nullptr
-          ? 0 : sam::benchmark::SteadyClockNanoseconds();
-#endif
       if (owned_groups != 0)
         matrix4_kernel(two->matrix(), staging->data(), owned_groups,
                        transformed->data());
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-      if (diagnostics != nullptr) {
-        // One record per admitted panel, including empty filtered panels;
-        // call_count zero explicitly records that no arithmetic ran there.
-        diagnostics->Add(
-            DistributedWithinBlockDiagnosticPhase::kMatrix4Arithmetic,
-            task_ordinal, owned_groups == 0 ? 0 : 1, owned_groups,
-            arithmetic_begin, sam::benchmark::SteadyClockNanoseconds());
-      }
-#endif
       std::size_t scattered_groups = 0;
       VisitActiveSpectatorGroups(
           panel, task, destination,
@@ -1313,11 +1138,6 @@ void ComputeFullyLocalTask(
       }
       continue;
     }
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-    const auto arithmetic_begin = diagnostics == nullptr
-                                      ? 0
-                                      : sam::benchmark::SteadyClockNanoseconds();
-#endif
     if (direct_one_site) {
       const auto &source = FindLocalShard(state, destination.shard_id());
       ComputeLocalOneSitePanel(
@@ -1347,15 +1167,6 @@ void ComputeFullyLocalTask(
         candidate.payload[panel.output_local_offset() + output] = value;
       }
     }
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-    if (diagnostics != nullptr &&
-        task.kind() == DistributedLayerTaskKind::kWithinBlockOneSite) {
-      diagnostics->Add(
-          DistributedWithinBlockDiagnosticPhase::kOneSiteArithmetic,
-          task_ordinal, 1, panel.output_element_count(), arithmetic_begin,
-          sam::benchmark::SteadyClockNanoseconds());
-    }
-#endif
   }
 }
 
@@ -1393,68 +1204,6 @@ bool TaskOrbitsStayWithinShards(
   }
   return false;
 }
-
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-std::size_t PanelArithmeticEventCapacity(
-    const DistributedWithinBlockPanel &panel,
-    const DistributedPlannedTask &task) noexcept {
-  return panel.layout() ==
-                     DistributedWithinBlockPanelLayout::kSpectatorMajorGroups ||
-                 panel.layout() == DistributedWithinBlockPanelLayout::kSharedSpectatorGather ||
-                 InputBasisCount(task) == 2
-             ? 1
-             : 0;
-}
-
-std::size_t FullyLocalArithmeticEventCapacity(
-    const DistributedBlockMps &state, const DistributedPlannedTask &task,
-    const std::size_t task_ordinal,
-    const std::vector<DistributedWithinBlockPanel> &panels,
-    const std::vector<sam::Complex> *staging,
-    const std::vector<sam::Complex> *transformed) {
-  if (InputBasisCount(task) == 4 && staging != nullptr &&
-      transformed != nullptr &&
-      TaskOrbitsStayWithinShards(state, task, TaskBlockId(task))) {
-    if (staging->size() < 4 || transformed->size() < 4) {
-      throw sam::local::InternalFault(
-          "within-block diagnostic spectator workspace is invalid");
-    }
-    const auto group_capacity =
-        std::min(staging->size(), transformed->size()) / 4;
-    std::size_t capacity = 0;
-    for (const auto &shard : state.manifest()) {
-      if (shard.block_id() != TaskBlockId(task) ||
-          shard.owner_rank() != state.logical_rank()) {
-        continue;
-      }
-      const auto &range = shard.logical_range();
-      const auto group_count = sam::local::CheckedMultiply(
-          {range.extent()[0], range.extent()[1] / 4, range.extent()[2]});
-      capacity = sam::local::CheckedAdd(
-          {capacity, group_count / group_capacity +
-                         (group_count % group_capacity != 0 ? 1U : 0U)});
-    }
-    return capacity;
-  }
-
-  std::size_t capacity = 0;
-  for (const auto &panel : panels) {
-    if (panel.task_ordinal() != task_ordinal ||
-        panel.destination_logical_rank() != state.logical_rank()) {
-      continue;
-    }
-    const bool matrix4_kernel =
-        panel.layout() ==
-            DistributedWithinBlockPanelLayout::kSpectatorMajorGroups &&
-        staging != nullptr && transformed != nullptr;
-    if (matrix4_kernel ||
-        task.kind() == DistributedLayerTaskKind::kWithinBlockOneSite) {
-      capacity = sam::local::CheckedAdd({capacity, std::size_t{1}});
-    }
-  }
-  return capacity;
-}
-#endif
 
 template <typename Visitor>
 std::size_t VisitPackedRouteElements(
@@ -1575,12 +1324,7 @@ class WithinBlockPanelTranscriptProvider final
       const DistributedTensorOwnershipIndex *ownership,
       std::vector<sam::Complex> *staging,
       std::vector<std::uint8_t> *progressively_unpacked
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-      ,
-      const DistributedWithinBlockGateTestHooks *test_hooks) noexcept
-#else
       ) noexcept
-#endif
       : plan_(plan),
         panel_(panel),
         intent_fingerprint_(intent.fingerprint()),
@@ -1594,12 +1338,7 @@ class WithinBlockPanelTranscriptProvider final
         ownership_(ownership),
         staging_(staging),
         progressively_unpacked_(progressively_unpacked)
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-        ,
-        test_hooks_(test_hooks) {}
-#else
         {}
-#endif
 
   std::uint64_t provider_contract_fingerprint() const noexcept override {
     return PanelTranscriptFingerprint(
@@ -1706,14 +1445,6 @@ class WithinBlockPanelTranscriptProvider final
       return DistributedFailureCode::kProtocolMismatch;
     }
     try {
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-      if (test_hooks_ != nullptr &&
-          test_hooks_->after_payload_exchange != nullptr) {
-        test_hooks_->after_payload_exchange(
-            test_hooks_->context, logical_rank_, route.source_logical_rank,
-            route.destination_logical_rank, offset, transfer_);
-      }
-#endif
       if (BitwiseComplexDigest(transfer_->data() + offset,
                                route.element_count) !=
           (*sender_digests_)[*relative]) {
@@ -1785,9 +1516,6 @@ class WithinBlockPanelTranscriptProvider final
   const DistributedTensorOwnershipIndex *ownership_;
   std::vector<sam::Complex> *staging_;
   std::vector<std::uint8_t> *progressively_unpacked_;
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-  const DistributedWithinBlockGateTestHooks *test_hooks_;
-#endif
 };
 
 struct PreparedWithinBlockWavePanel final {
@@ -1810,29 +1538,6 @@ struct PreparedWithinBlockWavePanel final {
 };
 
 }  // namespace
-
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-std::size_t WithinBlockStagingZeroElementsForTest() noexcept {
-  return staging_zero_elements_for_test;
-}
-
-void ApplyPreparedWithinBlockPanelForTesting(
-    const DistributedPlannedTask &task,
-    const TensorIndexRange &destination_range,
-    const std::size_t output_local_offset,
-    const std::size_t output_element_count,
-    const std::vector<sam::Complex> &staging,
-    std::vector<sam::Complex> *candidate) {
-  ApplyPreparedWithinBlockPanel(
-      PrepareWithinBlockGate(task), destination_range, output_local_offset,
-      output_element_count, staging, candidate, 0, nullptr);
-}
-std::array<std::array<std::size_t, 3>, 4> SpectatorCoordinatesForTesting(
-    const DistributedPlannedTask &task, const TensorShape &shape,
-    const std::size_t group) {
-  return PrepareSpectatorCoordinates(PrepareWithinBlockGate(task), shape).Coordinates(group);
-}
-#endif
 
 DistributedLayerLiveGenerationBinding::
     DistributedLayerLiveGenerationBinding(
@@ -2221,11 +1926,6 @@ WithinBlockGatePlanner::Build(
   }
   if (materialize && counted_panel_elements_ != options.maximum_panel_elements)
     (void)Build(state, layer, wave, options, live_binding, transport, false);
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-  DistributedWithinBlockPlannerStatistics planner_statistics;
-  planner_statistics.plan_builds = 1;
-  planner_statistics.materialized_plans = materialize ? 1 : 0;
-#endif
   if (!ownership_) {
     sam::benchmark::ScopedComputeProbeRegion probe(
         sam::benchmark::ComputeProbeRegion::kPlanningOwnership, state.manifest().size());
@@ -2234,9 +1934,6 @@ WithinBlockGatePlanner::Build(
     ownership_ = std::shared_ptr<const DistributedTensorOwnershipIndex>(
         new DistributedTensorOwnershipIndex(BuildDistributedTensorOwnershipIndex(
             state.manifest(), state.world_size(), state.state_generation())));
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-    ++planner_statistics.ownership_builds;
-#endif
   }
   const auto &ownership = ownership_;
   std::vector<std::size_t> task_ordinals;
@@ -2311,9 +2008,6 @@ WithinBlockGatePlanner::Build(
       const bool local = TaskOrbitsStayWithinShards(state, task, block_id) || index->FullyLocal();
       geometry_.emplace_back(task_ordinal, TaskGeometry{std::move(index), local});
       geometry = std::prev(geometry_.end());
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-      ++planner_statistics.geometry_builds;
-#endif
     }
     const auto &task_geometry = *geometry->second.index;
     const bool fully_local = geometry->second.fully_local;
@@ -2564,13 +2258,6 @@ WithinBlockGatePlanner::Build(
     HashWord(&fingerprint, memory.complete_resident_bytes);
     HashWord(&fingerprint, memory.complete_workspace_bytes);
   }
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-  if (options.test_hooks != nullptr &&
-      options.test_hooks->record_planner_statistics != nullptr) {
-    options.test_hooks->record_planner_statistics(
-        options.test_hooks->context, planner_statistics);
-  }
-#endif
   return DistributedWithinBlockGateExecutionPlan(
       state.state_generation(),
       state.partition_identity()->fingerprint(),
@@ -2683,17 +2370,7 @@ void ExecuteAndCommitDistributedWithinBlockGateWave(
   std::vector<std::unique_ptr<PreparedWithinBlockWavePanel>>
       prepared_transcript_panels;
   std::vector<FixedTranscriptWavePreparationView> prepared_wave_views;
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-  const bool diagnostic_enabled = DiagnosticEnabled(plan.options_.test_hooks);
-#endif
   try {
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-    if (plan.options_.test_hooks != nullptr &&
-        plan.options_.test_hooks->before_preflight != nullptr) {
-      plan.options_.test_hooks->before_preflight(
-          plan.options_.test_hooks->context, transport.logical_rank());
-    }
-#endif
     if (state == nullptr || ledger == nullptr ||
         state->state_generation() != plan.source_generation_ ||
         layer.fingerprint() != plan.layer_fingerprint_ ||
@@ -2809,28 +2486,10 @@ void ExecuteAndCommitDistributedWithinBlockGateWave(
             {logical.logical_range().element_count(), sizeof(sam::Complex)});
         candidate_bytes = sam::local::CheckedAdd({candidate_bytes, bytes});
         auto reservation = ledger->ReserveResident(bytes);
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-        const auto allocation_begin =
-            diagnostic_enabled ? sam::benchmark::SteadyClockNanoseconds() : 0;
-#endif
         candidates.push_back(
             {ordinal, logical.shard_id(),
              std::vector<sam::Complex>(logical.logical_range().element_count()),
              std::move(reservation)});
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-        if (diagnostic_enabled) {
-          const auto allocation_end =
-              sam::benchmark::SteadyClockNanoseconds();
-          RecordDiagnostic(
-              plan.options_.test_hooks,
-              DistributedWithinBlockDiagnosticPhase::
-                  kCandidateAllocationAndZeroing,
-              CanonicalTaskOrdinalForBlock(
-                  layer, plan.task_ordinals_, logical.block_id()),
-              1, logical.logical_range().element_count(), allocation_begin,
-              allocation_end);
-        }
-#endif
       }
       if (candidate_bytes != memory.candidate_resident_bytes) {
         throw sam::local::LocalInputError(
@@ -2912,10 +2571,6 @@ void ExecuteAndCommitDistributedWithinBlockGateWave(
                 plan.ownership_.get(),
                 &staging_slots[prepared->staging_slot],
                 &prepared->progressively_unpacked
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-                ,
-                plan.options_.test_hooks
-#endif
                 );
         prepared->workspace.emplace(PrepareFixedTranscriptBatchWorkspace(
             prepared->intent, *prepared->provider,
@@ -2975,26 +2630,10 @@ void ExecuteAndCommitDistributedWithinBlockGateWave(
   std::optional<sam::benchmark::NativeOperationScope> panel_operation;
   std::size_t panel_operation_task_ordinal = 0;
   std::size_t current_panel_task_ordinal = 0;
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-  std::size_t panel_worker_task_ordinal = 0;
-#endif
   const auto finish_panel_worker = [&] {
     if (!panel_worker_pending) return;
     if (panel_worker.joinable()) {
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-      const auto join_begin =
-          diagnostic_enabled ? sam::benchmark::SteadyClockNanoseconds() : 0;
-#endif
       panel_worker.join();
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-      if (diagnostic_enabled) {
-        RecordDiagnostic(
-            plan.options_.test_hooks,
-            DistributedWithinBlockDiagnosticPhase::kJoinWait,
-            panel_worker_task_ordinal, 1, 0, join_begin,
-            sam::benchmark::SteadyClockNanoseconds());
-      }
-#endif
     }
     if (performance_profile != nullptr && panel_worker_timed) {
       performance_profile->RecordRegion(
@@ -3049,9 +2688,6 @@ void ExecuteAndCommitDistributedWithinBlockGateWave(
     // Sources pack into transfer; only this panel's destination consumes staging.
     if (transport.logical_rank() == panel.destination_logical_rank()) {
       std::fill(staging.begin(), staging.end(), sam::Complex{});
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-      staging_zero_elements_for_test += staging.size();
-#endif
     }
     if (SupportsPreparedFixedTranscript(
             transport.fixed_transcript_batch_capability())) {
@@ -3184,15 +2820,6 @@ void ExecuteAndCommitDistributedWithinBlockGateWave(
           }
           if (progressively_unpacked[relative] != 0) continue;
           const auto offset = route_offsets[relative];
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-          if (plan.options_.test_hooks != nullptr &&
-              plan.options_.test_hooks->after_payload_exchange != nullptr) {
-            plan.options_.test_hooks->after_payload_exchange(
-                plan.options_.test_hooks->context, transport.logical_rank(),
-                route.source_logical_rank,
-                route.destination_logical_rank, offset, &transfer);
-          }
-#endif
           const auto digest = BitwiseComplexDigest(
               transfer.data() + offset, route.element_count);
           if (digest != sender_digests[relative]) {
@@ -3329,14 +2956,6 @@ void ExecuteAndCommitDistributedWithinBlockGateWave(
         sam::benchmark::ScopedPerformanceRegion unpack_profile(
             performance_profile,
             sam::benchmark::PerformanceRegion::kWithinBlockUnpackValidate);
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-        if (plan.options_.test_hooks != nullptr &&
-            plan.options_.test_hooks->after_payload_exchange != nullptr) {
-          plan.options_.test_hooks->after_payload_exchange(
-              plan.options_.test_hooks->context, transport.logical_rank(),
-              route.source_logical_rank, destination_rank, 0, &transfer);
-        }
-#endif
         auto receipt = NoDistributedFailure();
         if (route.source_logical_rank != destination_rank &&
             transport.logical_rank() == destination_rank) {
@@ -3388,49 +3007,12 @@ void ExecuteAndCommitDistributedWithinBlockGateWave(
                 performance_profile,
                 sam::benchmark::PerformanceRegion::
                     kWithinBlockGateArithmetic);
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-            if (plan.options_.test_hooks != nullptr &&
-                plan.options_.test_hooks->before_worker != nullptr) {
-              plan.options_.test_hooks->before_worker(
-                  plan.options_.test_hooks->context,
-                  transport.logical_rank(), panel.task_ordinal());
-            }
-#endif
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-            std::optional<PendingArithmeticDiagnostics>
-                arithmetic_diagnostics;
-            if (diagnostic_enabled) {
-              arithmetic_diagnostics.emplace(
-                  PanelArithmeticEventCapacity(panel, task));
-            }
-            const auto useful_begin =
-                diagnostic_enabled ? sam::benchmark::SteadyClockNanoseconds()
-                                   : 0;
-#endif
             ComputePanel(panel, task, state->manifest(), staging,
                          &transformed,
                          &candidates, plan.options_.worker_cpu_roles != nullptr
                              ? &sam::local::ApplyInputMajorMatrix4ContiguousSerial
                              : &sam::local::ApplyInputMajorMatrix4Contiguous
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-                         ,
-                         diagnostic_enabled ? &*arithmetic_diagnostics
-                                            : nullptr
-#endif
                          );
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-            if (diagnostic_enabled) {
-              const auto useful_end =
-                  sam::benchmark::SteadyClockNanoseconds();
-              arithmetic_diagnostics->RequireComplete();
-              RecordDiagnostic(
-                  plan.options_.test_hooks,
-                  DistributedWithinBlockDiagnosticPhase::kMainUseful,
-                  panel.task_ordinal(), 1, panel.output_element_count(),
-                  useful_begin, useful_end);
-              arithmetic_diagnostics->Flush(plan.options_.test_hooks);
-            }
-#endif
           } catch (...) {
             if (panel_operation) panel_operation->MarkFailed();
             panel_status = BuildDistributedFailure(
@@ -3448,21 +3030,12 @@ void ExecuteAndCommitDistributedWithinBlockGateWave(
         const auto *task_address = &task;
         const auto *staging_address = &staging;
         auto *transformed_address = &transformed;
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-        const auto logical_rank = transport.logical_rank();
-        if (diagnostic_enabled) {
-          panel_worker_task_ordinal = panel.task_ordinal();
-        }
-#endif
         panel_worker_failure = nullptr;
         panel_worker_timed = false;
         try {
           panel_worker = std::thread(
               [&, panel_address, task_address, staging_address,
                transformed_address
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-               , logical_rank
-#endif
                ] {
                 try {
                   sam::platform::ApplyOrdinaryWorkerCpuPolicy(
@@ -3477,27 +3050,6 @@ void ExecuteAndCommitDistributedWithinBlockGateWave(
                   }
                   if (!worker_probe.ready())
                     throw sam::local::InternalFault("compute probe worker affinity failed");
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-                  if (plan.options_.test_hooks != nullptr &&
-                      plan.options_.test_hooks->before_worker != nullptr) {
-                    plan.options_.test_hooks->before_worker(
-                        plan.options_.test_hooks->context, logical_rank,
-                        panel_address->task_ordinal());
-                  }
-#endif
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-                  std::optional<PendingArithmeticDiagnostics>
-                      arithmetic_diagnostics;
-                  if (diagnostic_enabled) {
-                    arithmetic_diagnostics.emplace(
-                        PanelArithmeticEventCapacity(*panel_address,
-                                                     *task_address));
-                  }
-                  const auto useful_begin =
-                      diagnostic_enabled
-                          ? sam::benchmark::SteadyClockNanoseconds()
-                          : 0;
-#endif
                   ComputePanel(*panel_address, *task_address,
                                state->manifest(), *staging_address,
                                transformed_address,
@@ -3505,26 +3057,7 @@ void ExecuteAndCommitDistributedWithinBlockGateWave(
                                plan.options_.worker_cpu_roles != nullptr
                                    ? &sam::local::ApplyInputMajorMatrix4ContiguousSerial
                                    : &sam::local::ApplyInputMajorMatrix4Contiguous
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-                               ,
-                               diagnostic_enabled ? &*arithmetic_diagnostics
-                                                  : nullptr
-#endif
                                );
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-                  if (diagnostic_enabled) {
-                    const auto useful_end =
-                        sam::benchmark::SteadyClockNanoseconds();
-                    arithmetic_diagnostics->RequireComplete();
-                    RecordDiagnostic(
-                        plan.options_.test_hooks,
-                        DistributedWithinBlockDiagnosticPhase::kWorkerUseful,
-                        panel_address->task_ordinal(), 1,
-                        panel_address->output_element_count(), useful_begin,
-                        useful_end);
-                    arithmetic_diagnostics->Flush(plan.options_.test_hooks);
-                  }
-#endif
                 } catch (...) {
                   panel_worker_failure = std::current_exception();
                 }
@@ -3559,20 +3092,7 @@ void ExecuteAndCommitDistributedWithinBlockGateWave(
                          std::size_t{2}})}));
   } catch (...) {
     if (panel_worker.joinable()) {
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-      const auto join_begin =
-          diagnostic_enabled ? sam::benchmark::SteadyClockNanoseconds() : 0;
-#endif
       panel_worker.join();
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-      if (diagnostic_enabled) {
-        RecordDiagnostic(
-            plan.options_.test_hooks,
-            DistributedWithinBlockDiagnosticPhase::kJoinWait,
-            panel_worker_task_ordinal, 1, 0, join_begin,
-            sam::benchmark::SteadyClockNanoseconds());
-      }
-#endif
     }
     throw;
   }
@@ -3597,32 +3117,6 @@ void ExecuteAndCommitDistributedWithinBlockGateWave(
                 *state, layer, task, "apply", "local_fully_local_task"));
           }
         }
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-        if (plan.options_.test_hooks != nullptr &&
-            plan.options_.test_hooks->before_worker != nullptr) {
-          plan.options_.test_hooks->before_worker(
-              plan.options_.test_hooks->context, state->logical_rank(),
-              plan.task_ordinals_[task_index]);
-        }
-        std::optional<PendingArithmeticDiagnostics> arithmetic_diagnostics;
-        if (diagnostic_enabled) {
-          const auto &diagnostic_task =
-              layer.TaskInCanonicalOrder(plan.task_ordinals_[task_index]);
-          const auto *diagnostic_staging =
-              scratch_slot < staging_slots.size()
-                  ? &staging_slots[scratch_slot]
-                  : nullptr;
-          const auto *diagnostic_transformed =
-              scratch_slot < transformed_slots.size()
-                  ? &transformed_slots[scratch_slot]
-                  : nullptr;
-          arithmetic_diagnostics.emplace(FullyLocalArithmeticEventCapacity(
-              *state, diagnostic_task, plan.task_ordinals_[task_index],
-              plan.panels_, diagnostic_staging, diagnostic_transformed));
-        }
-        const auto useful_begin =
-            diagnostic_enabled ? sam::benchmark::SteadyClockNanoseconds() : 0;
-#endif
         ComputeFullyLocalTask(
             *state,
             layer.TaskInCanonicalOrder(plan.task_ordinals_[task_index]),
@@ -3637,26 +3131,7 @@ void ExecuteAndCommitDistributedWithinBlockGateWave(
             plan.options_.worker_cpu_roles != nullptr
                 ? &sam::local::ApplyInputMajorMatrix4ContiguousSerial
                 : &sam::local::ApplyInputMajorMatrix4Contiguous
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-            ,
-            diagnostic_enabled ? &*arithmetic_diagnostics : nullptr
-#endif
             );
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-        if (diagnostic_enabled) {
-          const auto useful_end = sam::benchmark::SteadyClockNanoseconds();
-          arithmetic_diagnostics->RequireComplete();
-          const auto &task =
-              layer.TaskInCanonicalOrder(plan.task_ordinals_[task_index]);
-          RecordDiagnostic(
-              plan.options_.test_hooks,
-              worker ? DistributedWithinBlockDiagnosticPhase::kWorkerUseful
-                     : DistributedWithinBlockDiagnosticPhase::kMainUseful,
-              plan.task_ordinals_[task_index], 1,
-              LocalTaskElementCount(*state, task), useful_begin, useful_end);
-          arithmetic_diagnostics->Flush(plan.options_.test_hooks);
-        }
-#endif
       };
       if (plan.options_.fully_local_workers == 0) {
         for (std::size_t task_index = 0;
@@ -3673,16 +3148,8 @@ void ExecuteAndCommitDistributedWithinBlockGateWave(
           std::optional<sam::benchmark::NativeOperationScope> worker_operation;
           std::vector<std::thread> workers;
           std::vector<std::exception_ptr> failures;
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-          std::vector<std::size_t> worker_task_ordinals;
-#endif
           workers.reserve(plan.options_.fully_local_workers);
           failures.resize(plan.options_.fully_local_workers);
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-          if (diagnostic_enabled) {
-            worker_task_ordinals.reserve(plan.options_.fully_local_workers);
-          }
-#endif
           std::size_t launched = 0;
           for (; task_begin < plan.task_ordinals_.size() &&
                  launched < plan.options_.fully_local_workers;
@@ -3696,11 +3163,6 @@ void ExecuteAndCommitDistributedWithinBlockGateWave(
                   *state, layer, task, "apply_worker_dispatch_join",
                   "local_fully_local_task_dispatch_through_join"));
             }
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-            if (diagnostic_enabled) {
-              worker_task_ordinals.push_back(plan.task_ordinals_[task_begin]);
-            }
-#endif
             workers.emplace_back([&, task_begin, slot] {
               try {
                 sam::platform::ApplyOrdinaryWorkerCpuPolicy(
@@ -3731,25 +3193,7 @@ void ExecuteAndCommitDistributedWithinBlockGateWave(
               main_failure = std::current_exception();
             }
           }
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-          if (diagnostic_enabled) {
-            for (std::size_t worker_index = 0; worker_index < workers.size();
-                 ++worker_index) {
-              const auto join_begin =
-                  sam::benchmark::SteadyClockNanoseconds();
-              workers[worker_index].join();
-              RecordDiagnostic(
-                  plan.options_.test_hooks,
-                  DistributedWithinBlockDiagnosticPhase::kJoinWait,
-                  worker_task_ordinals[worker_index], 1, 0, join_begin,
-                  sam::benchmark::SteadyClockNanoseconds());
-            }
-          } else {
-            for (auto &worker : workers) worker.join();
-          }
-#else
           for (auto &worker : workers) worker.join();
-#endif
           if (worker_operation) {
             if (failures.front() != nullptr) worker_operation->MarkFailed();
             worker_operation.reset();
@@ -3767,29 +3211,12 @@ void ExecuteAndCommitDistributedWithinBlockGateWave(
           sam::benchmark::PerformanceRegion::
               kWithinBlockCandidateValidation);
       for (auto &candidate : candidates) {
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-        const auto validation_begin =
-            diagnostic_enabled ? sam::benchmark::SteadyClockNanoseconds() : 0;
-#endif
         replacements.emplace_back(
             *state, DistributedLayerWaveReplacementInput{
                         candidate.shard_id, std::move(candidate.payload),
                         std::move(candidate.reservation)});
         candidate.checksum = replacements.back().checksum;
         candidate.validated = true;
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-        if (diagnostic_enabled) {
-          const auto validation_end =
-              sam::benchmark::SteadyClockNanoseconds();
-          const auto &logical = state->manifest()[candidate.manifest_ordinal];
-          RecordDiagnostic(
-              plan.options_.test_hooks,
-              DistributedWithinBlockDiagnosticPhase::kCandidateValidation,
-              CanonicalTaskOrdinalForBlock(
-                  layer, plan.task_ordinals_, logical.block_id()),
-              1, replacements.back().payload.size(), validation_begin, validation_end);
-        }
-#endif
       }
     }
     } catch (...) {
@@ -3844,14 +3271,6 @@ void ExecuteAndCommitDistributedWithinBlockGateWave(
         local_words[2 * ordinal + 1] = state->manifest()[ordinal].checksum();
       }
     }
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-    if (plan.options_.test_hooks != nullptr &&
-        plan.options_.test_hooks->mutate_checksum_words != nullptr) {
-      plan.options_.test_hooks->mutate_checksum_words(
-          plan.options_.test_hooks->context, transport.logical_rank(),
-          &local_words);
-    }
-#endif
   } catch (...) {
     metadata_preparation = BuildDistributedFailure(
         FailureCodeForCurrentException(), transport.logical_rank(),

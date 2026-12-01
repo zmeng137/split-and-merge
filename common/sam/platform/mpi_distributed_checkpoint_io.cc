@@ -793,23 +793,6 @@ bool PlacementLocallyValid(
 
 }  // namespace
 
-#if defined(SAM_STAGE3C_MPI_CHECKPOINT_TEST_HOOKS) && \
-    SAM_STAGE3C_MPI_CHECKPOINT_TEST_HOOKS == 1
-std::uint64_t detail::MpiCheckpointByteRangeCount(
-    std::uint64_t total_bytes, std::size_t maximum_mpi_byte_count) {
-  return ByteRangeCount(total_bytes, maximum_mpi_byte_count);
-}
-
-detail::MpiCheckpointByteRange detail::BuildMpiCheckpointByteRange(
-    std::uint64_t total_bytes, std::size_t maximum_mpi_byte_count,
-    std::uint64_t ordinal) {
-  const auto range =
-      ByteRangeAt(total_bytes, maximum_mpi_byte_count, ordinal);
-  return {range.first, range.second};
-}
-
-#endif
-
 bool detail::MpiCheckpointParentSupportsFormalDurability(
     const std::filesystem::path &parent) noexcept {
   try {

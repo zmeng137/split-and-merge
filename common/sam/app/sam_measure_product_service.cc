@@ -97,17 +97,7 @@ void AgreeInputIdentity(const std::string &source_manifest,
   HashString(&local, destination);
   HashWord(&local, memory_bytes);
   HashWord(&local, parallelism_fingerprint);
-#if defined(SAM_STAGE7_MEASUREMENT_TEST_HOOKS) && \
-    SAM_STAGE7_MEASUREMENT_TEST_HOOKS == 1
-  const char *diverge_parallelism =
-      std::getenv("SAM_STAGE7_TEST_DIVERGE_PARALLEL_IDENTITY");
-  if (world_rank == 1 && diverge_parallelism != nullptr &&
-      std::string(diverge_parallelism) == "1") {
-    local ^= UINT64_C(1);
-  }
-#else
   static_cast<void>(world_rank);
-#endif
   std::uint64_t minimum = 0;
   std::uint64_t maximum = 0;
   RequireMpi(sam::benchmark::InvokeActiveSamMpiCall(
@@ -147,18 +137,7 @@ std::vector<measurement::SamplingRankCapacity> GatherSamplingCapacities(
                                                             : UINT64_C(0);
     gathered.resize(
         local::CheckedMultiply({world_size, std::size_t{3}}), 0);
-#if defined(SAM_STAGE7_MEASUREMENT_TEST_HOOKS) && \
-    SAM_STAGE7_MEASUREMENT_TEST_HOOKS == 1
-    const char *fail_capacity =
-        std::getenv("SAM_STAGE7_TEST_FAIL_RANK1_CAPACITY");
-    if (world_rank == 1 && fail_capacity != nullptr &&
-        std::string(fail_capacity) == "1") {
-      throw local::ResourceLimit(
-          "injected rank-1 Stage 7 sampling capacity failure");
-    }
-#else
     static_cast<void>(world_rank);
-#endif
   } catch (...) {
     local_setup_succeeded = false;
   }
@@ -300,22 +279,6 @@ SamMeasureProductResult RunSnapshotProduct(
     bool summary_setup_succeeded = true;
     try {
       local_summary = MeasurementRunFingerprint(*result);
-#if defined(SAM_STAGE7_MEASUREMENT_TEST_HOOKS) && \
-    SAM_STAGE7_MEASUREMENT_TEST_HOOKS == 1
-      const char *fail_summary =
-          std::getenv("SAM_STAGE7_TEST_FAIL_RANK1_SUMMARY_SETUP");
-      if (world_rank == 1 && fail_summary != nullptr &&
-          std::string(fail_summary) == "1") {
-        throw local::ResourceLimit(
-            "injected rank-1 Stage 7 summary setup failure");
-      }
-      const char *diverge_summary =
-          std::getenv("SAM_STAGE7_TEST_DIVERGE_SUMMARY");
-      if (world_rank == 1 && diverge_summary != nullptr &&
-          std::string(diverge_summary) == "1") {
-        local_summary ^= UINT64_C(1);
-      }
-#endif
     } catch (...) {
       summary_setup_succeeded = false;
     }
@@ -415,15 +378,6 @@ SamMeasureProductResult RunAndPublishMeasurementProduct(
         fs::exists(destination) || memory_bytes == 0) {
       throw std::invalid_argument("Stage 7 source/result parent is invalid");
     }
-#if defined(SAM_STAGE7_MEASUREMENT_TEST_HOOKS) && \
-    SAM_STAGE7_MEASUREMENT_TEST_HOOKS == 1
-    const char *fail_preflight =
-        std::getenv("SAM_STAGE7_TEST_FAIL_RANK1_PREFLIGHT");
-    if (world_rank == 1 && fail_preflight != nullptr &&
-        std::string(fail_preflight) == "1") {
-      throw std::runtime_error("injected rank-1 Stage 7 preflight failure");
-    }
-#endif
     const auto reparsed =
         measurement::ParseMeasurementRequest(request.measurement_document);
     if (measurement::MeasurementRequestFingerprint(reparsed) !=
@@ -494,15 +448,6 @@ SamMeasureProductResult RunAndPublishMeasurementProduct(
       throw local::ResourceLimit(
           "explicit sampling threads exceed the discovered CPU affinity");
     }
-#if defined(SAM_STAGE7_MEASUREMENT_TEST_HOOKS) && \
-    SAM_STAGE7_MEASUREMENT_TEST_HOOKS == 1
-    const char *fail_affinity =
-        std::getenv("SAM_STAGE7_TEST_FAIL_RANK1_AFFINITY");
-    if (world_rank == 1 && fail_affinity != nullptr &&
-        std::string(fail_affinity) == "1") {
-      throw local::ResourceLimit("injected rank-1 Stage 7 affinity failure");
-    }
-#endif
   } catch (...) {
     affinity_succeeded = false;
   }
@@ -538,15 +483,6 @@ SamMeasureProductResult RunAndPublishMeasurementProduct(
     transfer_tile = std::max<std::size_t>(
         1, std::min<std::size_t>(4096,
                                  memory_bytes / (4 * sizeof(Complex))));
-#if defined(SAM_STAGE7_MEASUREMENT_TEST_HOOKS) && \
-    SAM_STAGE7_MEASUREMENT_TEST_HOOKS == 1
-    const char *fail_setup =
-        std::getenv("SAM_STAGE7_TEST_FAIL_RANK1_SETUP");
-    if (world_rank == 1 && fail_setup != nullptr &&
-        std::string(fail_setup) == "1") {
-      throw local::ResourceLimit("injected rank-1 Stage 7 local setup failure");
-    }
-#endif
   } catch (...) {
     local_setup_succeeded = false;
   }

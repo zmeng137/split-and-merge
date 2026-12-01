@@ -78,79 +78,6 @@ struct DistributedWithinBlockRankMemory {
   std::size_t complete_workspace_bytes;
 };
 
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-/// Test-only counters for proving planner traversal and candidate-build bounds.
-struct DistributedWithinBlockPlannerStatistics {
-  std::size_t ownership_builds = 0;
-  std::size_t geometry_builds = 0;
-  std::size_t materialized_plans = 0;
-  std::size_t coordinate_preparations = 0;
-  std::size_t plan_builds = 0;
-  std::size_t spectator_groups_visited = 0;
-  std::size_t destination_lookups = 0;
-  std::size_t source_route_lookups = 0;
-};
-
-/// Diagnostic-only phases emitted without changing production execution.
-enum class DistributedWithinBlockDiagnosticPhase : std::uint8_t {
-  kCandidateAllocationAndZeroing,
-  kOneSiteArithmetic,
-  kMatrix4Arithmetic,
-  kWorkerUseful,
-  kMainUseful,
-  kJoinWait,
-  kCandidateValidation,
-  kCount,
-};
-
-/// One exact diagnostic observation attributed to a canonical layer task.
-struct DistributedWithinBlockDiagnosticEvent final {
-  DistributedWithinBlockDiagnosticPhase phase;
-  std::size_t task_ordinal;
-  std::size_t call_count;
-  std::size_t element_count;
-  std::uint64_t begin_nanoseconds;
-  std::uint64_t end_nanoseconds;
-};
-
-/// Test-only fault/concurrency hooks. Production builds do not expose them.
-/// Callbacks may run concurrently on the executor's main and worker threads.
-/// The context must remain alive until the executor returns, and collectors
-/// shared by callbacks must provide their own synchronization.
-struct DistributedWithinBlockGateTestHooks {
-  void *context = nullptr;
-  void (*before_preflight)(void *, std::size_t) = nullptr;
-  void (*after_payload_exchange)(void *, std::size_t, std::size_t,
-                                 std::size_t, std::size_t,
-                                 std::vector<sam::Complex> *) = nullptr;
-  void (*before_worker)(void *, std::size_t, std::size_t) = nullptr;
-  void (*mutate_checksum_words)(void *, std::size_t,
-                                std::vector<std::uint64_t> *) = nullptr;
-  void (*record_planner_statistics)(
-      void *, const DistributedWithinBlockPlannerStatistics &) = nullptr;
-  void (*record_diagnostic)(
-      void *, const DistributedWithinBlockDiagnosticEvent &) noexcept =
-      nullptr;
-  void (*record_layer_profile_boundary)(
-      void *, std::size_t,
-      const sam::benchmark::PerformanceProfileSnapshot &) noexcept = nullptr;
-};
-
-/// Applies the production staged-panel arithmetic without MPI or commit.
-/// This entry point exists only for an independent numerical/performance
-/// oracle and is absent from production builds.
-void ApplyPreparedWithinBlockPanelForTesting(
-    const DistributedPlannedTask &task,
-    const TensorIndexRange &destination_range,
-    std::size_t output_local_offset,
-    std::size_t output_element_count,
-    const std::vector<sam::Complex> &staging,
-    std::vector<sam::Complex> *candidate);
-std::array<std::array<std::size_t, 3>, 4> SpectatorCoordinatesForTesting(
-    const DistributedPlannedTask &task, const TensorShape &shape,
-    std::size_t group);
-#endif
-
 /// Bounded execution policy for one deterministic within-block wave.
 struct DistributedWithinBlockGateOptions {
   std::size_t maximum_panel_elements;
@@ -158,9 +85,6 @@ struct DistributedWithinBlockGateOptions {
   std::size_t fully_local_workers;
   std::size_t panel_slot_count;
   std::uint64_t event_id;
-#if defined(SAM_STAGE5_WITHIN_BLOCK_TEST_HOOKS)
-  const DistributedWithinBlockGateTestHooks *test_hooks = nullptr;
-#endif
   /// Borrowed rank-local manual T1 authority. Caller storage must outlive this
   /// plan and all joined workers; it is not part of the common plan identity.
   const std::vector<std::size_t> *worker_cpu_reservation = nullptr;

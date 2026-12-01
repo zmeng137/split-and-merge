@@ -40,12 +40,6 @@ constexpr char kManifestSchema[] = "sam.measurement_manifest.v1";
 constexpr char kStatusSchema[] = "sam.measurement_status.v1";
 std::atomic<std::uint64_t> g_staging_counter{0};
 
-#if defined(SAM_STAGE7_RESULT_BUNDLE_TEST_HOOKS) && \
-    SAM_STAGE7_RESULT_BUNDLE_TEST_HOOKS == 1
-std::atomic<MeasurementBundleTestFault> g_fault{
-    MeasurementBundleTestFault::kNone};
-#endif
-
 std::string JsonBytes(const nlohmann::ordered_json &document) {
   return document.dump() + "\n";
 }
@@ -553,13 +547,6 @@ void PublishMeasurementResultBundle(
     const std::string result_bytes = JsonBytes(published_result);
     std::vector<WrittenPayload> written;
     written.push_back(WriteFile(staging / "measurement_result.json", result_bytes));
-#if defined(SAM_STAGE7_RESULT_BUNDLE_TEST_HOOKS) && \
-    SAM_STAGE7_RESULT_BUNDLE_TEST_HOOKS == 1
-    if (g_fault.load(std::memory_order_relaxed) ==
-        MeasurementBundleTestFault::kFailAfterResultWrite) {
-      throw std::runtime_error("injected measurement staging write failure");
-    }
-#endif
 
     if (result.sampling.has_value()) {
       written.push_back(WriteFile(staging / "samples.txt", sample_bytes, sample_sha256));
@@ -587,13 +574,6 @@ void PublishMeasurementResultBundle(
         {"runtime", runtime},
         {"files", std::move(files)}};
     written.push_back(WriteFile(staging / "measurement_manifest.json", JsonBytes(manifest)));
-#if defined(SAM_STAGE7_RESULT_BUNDLE_TEST_HOOKS) && SAM_STAGE7_RESULT_BUNDLE_TEST_HOOKS == 1
-    if (g_fault.load(std::memory_order_relaxed) == MeasurementBundleTestFault::kReplaceResultBeforeVerification) {
-      fs::rename(staging / "measurement_result.json", staging / "replaced-result.json");
-      static_cast<void>(WriteFile(staging / "measurement_result.json", result_bytes));
-      fs::remove(staging / "replaced-result.json");
-    }
-#endif
     const PublicationView publication{manifest, status, published_result, written,
         result.sampling ? result.sampling->bitstrings.size() : 0};
     VerifyMeasurementResultBundleImpl(staging, &publication);
@@ -617,13 +597,5 @@ void VerifyMeasurementResultBundle(const fs::path &destination) {
     throw local::LocalInputError("measurement bundle verification failed");
   }
 }
-
-#if defined(SAM_STAGE7_RESULT_BUNDLE_TEST_HOOKS) && \
-    SAM_STAGE7_RESULT_BUNDLE_TEST_HOOKS == 1
-void SetMeasurementBundleTestFault(
-    const MeasurementBundleTestFault fault) noexcept {
-  g_fault.store(fault, std::memory_order_relaxed);
-}
-#endif
 
 }  // namespace sam::measurement

@@ -225,20 +225,6 @@ void PublishSamJobSuccess(const SamJobRequest &job,
                            SuccessPublicationFault::kNone);
 }
 
-#if defined(SAM_JOB_PRODUCT_TEST_HOOKS) && \
-    SAM_JOB_PRODUCT_TEST_HOOKS == 1
-void PublishSamJobSuccessWithTestFault(
-    const SamJobRequest &job, const std::size_t logical_size,
-    const SamJobCompletionStatus status,
-    const SamJobSuccessPublicationTestFault fault) {
-  PublishSamJobSuccessImpl(
-      job, logical_size, status,
-      fault == SamJobSuccessPublicationTestFault::kAfterManifest
-          ? SuccessPublicationFault::kAfterManifest
-          : SuccessPublicationFault::kAfterStatus);
-}
-#endif
-
 void PublishSamJobSuccess(const SamJobRequest& job, const std::size_t logical_size,
     const SamJobCompletionStatus status, const sam::VerifiedStage6BundleReceipt& verified_stage6) {
   PublishSamJobSuccessImpl(job, logical_size, status, SuccessPublicationFault::kNone, &verified_stage6);

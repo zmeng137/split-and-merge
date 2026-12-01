@@ -21,6 +21,8 @@ import subprocess
 import sys
 import tempfile
 import time
+import re
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -173,7 +175,60 @@ def native_x86_build_and_qualify():
                    env={'PYTHONPATH': 'build/x86-measurement-source/tools'})
 
 
+LINGSHENG_MACROS = (
+    '-DSAM_LOCAL_MATH_BACKEND_KML=1 -DSAM_LINGSHENG_SCALAPACK_ENABLED=1 -DSAM_PRODUCT_LINGSHENG_PROFILE=1 '
+    '-DOMPI_SKIP_MPICXX=1 -DSAM_JOB_ENTRY_NO_MAIN=1 -DSAM_PRODUCT_RUNTIME_DISABLE_DENSE_VALIDATION=1 '
+    '-DSAM_PRODUCT_DISABLE_FACTOR_ARTIFACTS=1 -DSAM_CHECKPOINT_OPENSSL=1 -DSAM_MEASUREMENT_SCALAPACK_ENABLED=1')
+ARCH_GUARD = 'requires an AArch64 compiler target'
+
+
+def lingsheng_configuration_syntax():
+    """Compile every Lingsheng product source under the real KML/Lingsheng macros.
+
+    That configuration targets AArch64 + Huawei KML and cannot link here, but
+    every translation unit must still parse; only the explicit AArch64 #error
+    guard is tolerated. Catches code that is only live under those macros.
+    """
+    plan = run('make', '-n', '-C', CIRCUIT, '-f', 'Makefile', '-f', 'sam_lingsheng/validation/site.mk',
+               '-f', 'sam_lingsheng/validation/telemetry.mk', 'sam-lingsheng-validation-binaries',
+               f'SAM_LINGSHENG_SOURCE_COMMIT={head()}')
+    sources = sorted(set(re.findall(r' -c (\S+\.cc)', plan)))
+    flags = ['-std=c++17', '-fsyntax-only', '-fopenmp', '-I.', '-Isam', '-isystem', 'third_party',
+             *LINGSHENG_MACROS.split(), f'-DSAM_SOURCE_COMMIT="{head()}"',
+             '-Wall', '-Wextra', '-Werror']
+    with ThreadPoolExecutor(os.cpu_count() or 2) as pool:
+        results = list(pool.map(lambda src: (src, sh('mpicxx', *flags, src, cwd=ROOT / CIRCUIT)), sources))
+    errors = [f'{src}: {r.stderr[-600:]}' for src, r in results
+              if r.returncode and ARCH_GUARD not in r.stderr]
+    if errors:
+        raise RuntimeError('\n'.join(errors[:10]))
+    return f'{len(sources)} sources parse under the Lingsheng/KML configuration'
+
+
+NATIVE_TESTS = ('optimization-compatibility', 'sector-completion', 'local-threading',
+                'layout-handoff', 'projected-core')
+
+
+def native_test_programs():
+    """Build the MPI-native test programs; run the ones that fit one host.
+
+    Three need two physical nodes and local-threading needs the KML BLAS thread
+    API, so here they are compile/link checks; projected-core runs on 4 ranks.
+    """
+    product = CI_PRODUCT_FLAGS.replace(' -Wall -Wextra -Wpedantic -Werror', '')
+    for test in NATIVE_TESTS:
+        run('make', '-C', CIRCUIT, '-f', 'Makefile', '-f', f'tools/sam_zn_validation/native-{test}.mk',
+            '-j' + str(os.cpu_count() or 2), f'native-{test}', f'SAM_LINGSHENG_SOURCE_COMMIT={head()}',
+            f'SAM_LINGSHENG_PRODUCT_FLAGS={product}',
+            'SAM_PRODUCT_LOCAL_MATH_LDLIBS=-llapacke -lopenblas',
+            'SAM_GENERIC_MPI_PRODUCT_LDLIBS=-lscalapack-openmpi -lopenblas')
+    return run('mpirun', '--oversubscribe', '-np', '4',
+               f'{CIRCUIT}/tmp/sam-lingsheng-product/sam-native-projected-core.out')
+
+
 NATIVE = [
+    ('Lingsheng/KML configuration syntax check', lingsheng_configuration_syntax),
+    ('native MPI test programs', native_test_programs),
     ('production circuit build (CI flags)', native_circuit_build),
     ('standalone measurement build', native_measurement_build),
     ('x86 build + install qualification', native_x86_build_and_qualify),

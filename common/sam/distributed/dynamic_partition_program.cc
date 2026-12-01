@@ -17,18 +17,7 @@
 #include <vector>
 
 namespace sam::distributed {
-#if defined(SAM_DYNAMIC_PARTITION_JSON_TEST_HOOKS)
-namespace {void (*teardown_observer)(bool) noexcept=nullptr;}
-void SetDynamicPartitionJsonTeardownObserverForTest(void (*observer)(bool) noexcept) noexcept {teardown_observer=observer;}
-#endif
 namespace {
-#if defined(SAM_DYNAMIC_PARTITION_JSON_TEST_HOOKS)
-struct JsonTeardownProbe final {
-  bool armed=false;
-  void Arm() noexcept {armed=true;if(teardown_observer)teardown_observer(true);}
-  ~JsonTeardownProbe() noexcept {if(armed && teardown_observer)teardown_observer(false);}
-};
-#endif
 
 constexpr std::uint64_t kFnvOffset = UINT64_C(14695981039346656037);
 constexpr std::uint64_t kFnvPrime = UINT64_C(1099511628211);
@@ -220,15 +209,9 @@ MaterializedColumnPartition MaterializeCandidate(
     }
     seen.at(site) = true;
   }
-#if defined(SAM_DYNAMIC_PARTITION_JSON_TEST_HOOKS)
-  JsonTeardownProbe teardown_probe;
-#endif
   auto fingerprint_document = CandidateJson(candidate, false);
   sam::ScopedOwnedJsonTeardown fingerprint_cleanup(fingerprint_document);
   candidate.fingerprint = Fingerprint(fingerprint_document.dump());
-#if defined(SAM_DYNAMIC_PARTITION_JSON_TEST_HOOKS)
-  teardown_probe.Arm();
-#endif
   return candidate;
 }
 
@@ -452,15 +435,9 @@ DynamicPartitionSchedule BuildDynamicPartitionSchedule(
     schedule.layers.push_back({layer, selected, transition});
     schedule.transition_count += static_cast<std::size_t>(transition);
   }
-#if defined(SAM_DYNAMIC_PARTITION_JSON_TEST_HOOKS)
-  JsonTeardownProbe teardown_probe;
-#endif
   auto fingerprint_document = ToCanonicalJson(schedule, false);
   sam::ScopedOwnedJsonTeardown fingerprint_cleanup(fingerprint_document);
   schedule.fingerprint = Fingerprint(fingerprint_document.dump());
-#if defined(SAM_DYNAMIC_PARTITION_JSON_TEST_HOOKS)
-  teardown_probe.Arm();
-#endif
   return schedule;
 }
 

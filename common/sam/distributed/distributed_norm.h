@@ -117,18 +117,6 @@ VerifiedDistributedNorm ComputeDistributedNorm(
     sam::benchmark::PerformanceProfileRecorder *performance_profile =
         nullptr);
 
-#if defined(SAM_STAGE3C_PUBLICATION_TYPES_TEST_HOOKS) && \
-    SAM_STAGE3C_PUBLICATION_TYPES_TEST_HOOKS == 1
-namespace detail {
-/// Test-only rank-local planning allocation injector.
-class DistributedNormTestPeer final {
- public:
-  static void FailShapeAllocationAfter(
-      std::size_t successful_calls) noexcept;
-};
-}  // namespace detail
-#endif
-
 }  // namespace sam::distributed
 
 #endif  // SAM_DISTRIBUTED_DISTRIBUTED_NORM_H_

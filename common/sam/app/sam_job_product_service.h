@@ -48,25 +48,6 @@ SamJobProductResult RunSamJobProductWithDiagnosticsForTest(
     const SamJobProductDiagnostics &diagnostics);
 #endif
 
-#if defined(SAM_JOB_PRODUCT_TEST_HOOKS) && \
-    SAM_JOB_PRODUCT_TEST_HOOKS == 1
-/// Test-only dependency seam; it is absent from every production build.
-SamJobProductResult RunSamJobProductWithBackendForTest(
-    const SamJobRequest &job, MPI_Comm world,
-    SamDistributedProductMode mode,
-    SamDistributedProductBackendBuilder &backend_builder);
-
-enum class SamJobProductTestFault {
-  kNone,
-  kFailStage6,
-  kFailMeasurement,
-  kFailTransition,
-  kFailFinalAfterManifest,
-  kFailFinalAfterStatus,
-};
-void SetSamJobProductTestFault(SamJobProductTestFault fault) noexcept;
-#endif
-
 }  // namespace sam::app
 
 #endif  // SAM_APP_SAM_JOB_PRODUCT_SERVICE_H_

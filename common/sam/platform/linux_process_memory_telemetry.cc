@@ -176,15 +176,4 @@ BuildLinuxProcessPeakMemoryTelemetry() {
 #endif
 }
 
-#ifdef SAM_STAGE3D_TELEMETRY_TEST_HOOKS
-std::unique_ptr<ProcessPeakMemoryTelemetry>
-BuildLinuxProcessPeakMemoryTelemetryForTesting(
-    std::function<std::string()> reader) {
-  return std::make_unique<LinuxProcessPeakMemoryTelemetry>(
-      ProcessPeakMemoryAdapterId(
-          std::string(kLinuxProcStatusVmHwmAdapterId)),
-      std::move(reader));
-}
-#endif
-
 }  // namespace sam::platform

@@ -12,12 +12,6 @@
 
 namespace sam::distributed {
 
-#if defined(SAM_PERSISTENT_TENSOR_MERGE_TEST_HOOKS)
-namespace test_support {
-void BeforePersistentTensorMergeEntry();
-}
-#endif
-
 /// Fully authenticated split-fragment merge request. The target seed layout
 /// represents the output placement at generation `successor_generation - 1`;
 /// inverse redistribution publishes its exact successor without gathering.

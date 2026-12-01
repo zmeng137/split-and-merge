@@ -278,9 +278,6 @@ class DistributedBlockMps {
       const std::shared_ptr<sam::local::MemoryLedger>& ledger,
       std::vector<std::uint64_t> sealed_checksums);
   friend class detail::PersistentRegroupStateBuilder;
-#ifdef SAM_REGROUP_INTEGRITY_TEST_HOOKS
-  friend class detail::RegroupIntegrityTestPeer;
-#endif
   static DistributedBlockMps CreateImpl(
       std::string source_circuit_fingerprint,
       std::uint64_t partition_generation,
@@ -320,10 +317,6 @@ class DistributedBlockMps {
   friend class DistributedNativeStateTransaction;
   friend CommittedGenerationSnapshot BindCommittedGenerationSnapshot(
       const DistributedBlockMps &, CollectiveTransport &);
-#if defined(SAM_STAGE2B4A_EXECUTOR_TEST_HOOKS) && \
-    SAM_STAGE2B4A_EXECUTOR_TEST_HOOKS == 1
-  friend class detail::ExecutorTestPeer;
-#endif
 
   std::string source_circuit_fingerprint_;
   std::uint64_t partition_generation_;

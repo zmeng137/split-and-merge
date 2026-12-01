@@ -293,25 +293,6 @@ class SharedWorkDirectory final {
           }
           path_ = parent_ /
                   (".sam-stage6-product-" + std::to_string(ProcessId()));
-#if defined(SAM_STAGE6_PRODUCT_TEST_HOOKS) && \
-    SAM_STAGE6_PRODUCT_TEST_HOOKS == 1
-          const char *precreate_collision =
-              std::getenv("SAM_STAGE6_TEST_PRECREATE_WORK_COLLISION");
-          if (precreate_collision != nullptr &&
-              std::string(precreate_collision) == "1") {
-            if (!fs::create_directory(path_)) {
-              throw std::runtime_error(
-                  "cannot precreate Stage 6 work collision fixture");
-            }
-            std::ofstream marker(path_ / "PREEXISTING_MARKER",
-                                 std::ios::binary | std::ios::trunc);
-            marker << "must-survive\n";
-            if (!marker) {
-              throw std::runtime_error(
-                  "cannot write Stage 6 work collision marker");
-            }
-          }
-#endif
           if (!fs::create_directory(path_)) {
             throw std::runtime_error(
                 "cannot create unique Stage 6 shared work directory");
@@ -333,16 +314,6 @@ class SharedWorkDirectory final {
       BroadcastString(&path_text, 0, world);
       bool path_succeeded = true;
       try {
-#if defined(SAM_STAGE6_PRODUCT_TEST_HOOKS) && \
-    SAM_STAGE6_PRODUCT_TEST_HOOKS == 1
-        const char *fail_work =
-            std::getenv("SAM_STAGE6_TEST_FAIL_RANK1_WORK_CONSTRUCTION");
-        if (rank_ == 1 && fail_work != nullptr &&
-            std::string(fail_work) == "1") {
-          throw std::runtime_error(
-              "injected rank-1 Stage 6 work construction failure");
-        }
-#endif
         if (rank_ != 0) path_ = fs::path(path_text);
       } catch (...) {
         path_succeeded = false;
@@ -401,16 +372,6 @@ void WriteFailureDiagnosticsNoThrow(
     diagnostics_directory += ".failure-diagnostics";
     if (!fs::create_directory(diagnostics_directory)) return;
     owns_directory = true;
-#if defined(SAM_STAGE6_PRODUCT_TEST_HOOKS) && \
-    SAM_STAGE6_PRODUCT_TEST_HOOKS == 1
-    const char *fail_diagnostics =
-        std::getenv("SAM_STAGE6_TEST_FAIL_FAILURE_DIAGNOSTICS_WRITE");
-    if (fail_diagnostics != nullptr &&
-        std::string(fail_diagnostics) == "1") {
-      throw std::runtime_error(
-          "injected Stage 6 failure diagnostics write failure");
-    }
-#endif
     WriteJson(diagnostics_directory / "timings.json", artifacts.timings);
     WriteJson(diagnostics_directory / "diagnostics.json",
               artifacts.diagnostics);
@@ -492,16 +453,6 @@ std::vector<fs::path> WriteRunnerReceipts(
   std::vector<fs::path> paths;
   paths.reserve(documents.size());
   for (const auto &[name, document] : documents) {
-#if defined(SAM_STAGE6_PRODUCT_TEST_HOOKS) && \
-    SAM_STAGE6_PRODUCT_TEST_HOOKS == 1
-    const char *fail_profile =
-        std::getenv("SAM_STAGE6_TEST_FAIL_PROFILE_WRITE");
-    if (name == "performance_profile.json" && fail_profile != nullptr &&
-        std::string(fail_profile) == "1") {
-      throw std::runtime_error(
-          "injected Stage 6 performance profile write failure");
-    }
-#endif
     const fs::path path = root / name;
     WriteJson(path, *document);
     paths.push_back(path);
@@ -700,15 +651,6 @@ SamStage6ProductResult RunAndPublishStage6Product(
       throw std::invalid_argument(
           "thread runtime preflight requires generic MPI mode");
     }
-#if defined(SAM_STAGE6_PRODUCT_TEST_HOOKS) && \
-    SAM_STAGE6_PRODUCT_TEST_HOOKS == 1
-    const char *fail_preflight =
-        std::getenv("SAM_STAGE6_TEST_FAIL_RANK1_PREFLIGHT");
-    if (rank == 1 && fail_preflight != nullptr &&
-        std::string(fail_preflight) == "1") {
-      throw std::runtime_error("injected rank-1 Stage 6 preflight failure");
-    }
-#endif
     direct.emplace(ValidateCircuitIRObject(request.circuit));
     resolved.emplace(MaterializeDirectCircuitIrV2(*direct));
     adapted.emplace(AdaptResolvedCircuitToV2(*resolved));
@@ -728,15 +670,6 @@ SamStage6ProductResult RunAndPublishStage6Product(
   try {
     circuit_path.emplace(work.path() / "circuit-ir-v2.json");
     partition_path.emplace(work.path() / "partition.json");
-#if defined(SAM_STAGE6_PRODUCT_TEST_HOOKS) && \
-    SAM_STAGE6_PRODUCT_TEST_HOOKS == 1
-    const char *fail_paths =
-        std::getenv("SAM_STAGE6_TEST_FAIL_RANK1_PATH_SETUP");
-    if (rank == 1 && fail_paths != nullptr &&
-        std::string(fail_paths) == "1") {
-      throw std::runtime_error("injected rank-1 Stage 6 path setup failure");
-    }
-#endif
   } catch (...) {
     work_paths_succeeded = false;
   }
@@ -793,16 +726,6 @@ SamStage6ProductResult RunAndPublishStage6Product(
 #endif
     runtime.emplace(std::move(runtime_options));
     command_fingerprint = SamDistributedCliCommandFingerprint(*command);
-#if defined(SAM_STAGE6_PRODUCT_TEST_HOOKS) && \
-    SAM_STAGE6_PRODUCT_TEST_HOOKS == 1
-    const char *fail_command =
-        std::getenv("SAM_STAGE6_TEST_FAIL_RANK1_COMMAND_SETUP");
-    if (rank == 1 && fail_command != nullptr &&
-        std::string(fail_command) == "1") {
-      throw std::runtime_error(
-          "injected rank-1 Stage 6 command setup failure");
-    }
-#endif
   } catch (...) {
     command_setup_succeeded = false;
   }
@@ -821,16 +744,6 @@ SamStage6ProductResult RunAndPublishStage6Product(
   bool artifact_setup_succeeded = true;
   try {
     artifact_fingerprint = ArtifactFingerprint(run);
-#if defined(SAM_STAGE6_PRODUCT_TEST_HOOKS) && \
-    SAM_STAGE6_PRODUCT_TEST_HOOKS == 1
-    const char *fail_artifact =
-        std::getenv("SAM_STAGE6_TEST_FAIL_RANK1_ARTIFACT_SETUP");
-    if (rank == 1 && fail_artifact != nullptr &&
-        std::string(fail_artifact) == "1") {
-      throw std::runtime_error(
-          "injected rank-1 Stage 6 artifact setup failure");
-    }
-#endif
   } catch (...) {
     artifact_setup_succeeded = false;
   }
@@ -863,17 +776,6 @@ SamStage6ProductResult RunAndPublishStage6Product(
       const auto receipt_paths =
           WriteRunnerReceipts(run.artifacts, work.path());
       receipts_completed = true;
-#if defined(SAM_STAGE6_PRODUCT_TEST_HOOKS) && \
-    SAM_STAGE6_PRODUCT_TEST_HOOKS == 1
-      const char *fail_publication =
-          std::getenv("SAM_STAGE6_TEST_FAIL_PUBLICATION_AFTER_RECEIPTS");
-      if (fail_publication != nullptr &&
-          std::string(fail_publication) == "1") {
-        throw Stage6BundleError(
-            Stage6BundleErrorCode::kIoFailure,
-            "injected Stage 6 publication failure after runner receipts");
-      }
-#endif
       ordered_json source_manifest = request.source_manifest;
       ordered_json run_manifest = request.run_manifest;
       run_manifest["product_runtime"] =
@@ -932,15 +834,6 @@ SamStage6ProductResult RunAndPublishStage6Product(
 
   int verified = 1;
   try {
-#if defined(SAM_STAGE6_PRODUCT_TEST_HOOKS) && \
-    SAM_STAGE6_PRODUCT_TEST_HOOKS == 1
-    const char *fail_verification =
-        std::getenv("SAM_STAGE6_TEST_FAIL_RANK1_VERIFICATION");
-    if (rank == 1 && fail_verification != nullptr &&
-        std::string(fail_verification) == "1") {
-      throw std::runtime_error("injected rank-1 Stage 6 verification failure");
-    }
-#endif
     if (rank == 0) {
       if (!verified_bundle.has_value()) {
         throw std::runtime_error("Stage 6 publisher verification receipt absent");

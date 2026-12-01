@@ -13,9 +13,6 @@
 #include <optional>
 
 namespace sam::distributed {
-#if defined(SAM_DISTRIBUTED_PLANNING_TEST_HOOKS)
-namespace test_support { void BeforeGemmPlanningAllocation(bool consuming); void BeforeGemmPlanResult(bool consuming); }
-#endif
 namespace {
 
 constexpr std::uint64_t kOffset = UINT64_C(14695981039346656037);
@@ -346,9 +343,6 @@ DistributedGemmPlan PlanDistributedGemmWithOperations(
         }
       }
     }
-#if defined(SAM_DISTRIBUTED_PLANNING_TEST_HOOKS)
-    test_support::BeforeGemmPlanningAllocation(false);
-#endif
     request = {
         left_layout.global_shape(), right_layout.global_shape(),
         output_layout.global_shape(), left_layout.process_grid(),
@@ -365,9 +359,6 @@ DistributedGemmPlan PlanDistributedGemmWithOperations(
   std::exception_ptr result_failure;
   try {
     const auto estimate = backend.functions_.estimate(request);
-  #if defined(SAM_DISTRIBUTED_PLANNING_TEST_HOOKS)
-    test_support::BeforeGemmPlanResult(false);
-  #endif
     if (backend.maximum_planned_peak_bytes_ != 0 &&
         estimate.total_peak_bytes_per_rank > backend.maximum_planned_peak_bytes_) {
       throw sam::local::ResourceLimit("GEMM estimate exceeds frozen task allowance");
@@ -435,9 +426,6 @@ DistributedGemmPlan PlanDistributedGemmConsuming(
         }
       }
     }
-#if defined(SAM_DISTRIBUTED_PLANNING_TEST_HOOKS)
-    test_support::BeforeGemmPlanningAllocation(true);
-#endif
     request = {
         left_layout.global_shape(), right_layout.global_shape(),
         output_layout.global_shape(), left_layout.process_grid(),
@@ -458,9 +446,6 @@ DistributedGemmPlan PlanDistributedGemmConsuming(
   std::exception_ptr result_failure;
   try {
     const auto estimate = estimate_function(request);
-  #if defined(SAM_DISTRIBUTED_PLANNING_TEST_HOOKS)
-    test_support::BeforeGemmPlanResult(true);
-  #endif
     if (backend.maximum_planned_peak_bytes_ != 0 &&
         estimate.total_peak_bytes_per_rank > backend.maximum_planned_peak_bytes_) {
       throw sam::local::ResourceLimit("GEMM estimate exceeds frozen task allowance");

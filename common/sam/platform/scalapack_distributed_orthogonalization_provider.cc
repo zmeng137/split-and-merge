@@ -42,12 +42,6 @@ constexpr int kOne = 1;
 constexpr int kZero = 0;
 constexpr int kWorkspaceQuery = -1;
 
-#if defined(SAM_STAGE4_SCALAPACK_ORTH_TEST_HOOKS) && \
-    SAM_STAGE4_SCALAPACK_ORTH_TEST_HOOKS == 1
-bool g_fail_provider_construction_once = false;
-bool g_fail_rank_memory_assembly_once = false;
-#endif
-
 [[noreturn]] void ThrowMpiFailure(const char *site) {
   throw sam::local::InternalFault(std::string(site) + " failed");
 }
@@ -645,12 +639,6 @@ RankMemory(const std::shared_ptr<ProviderState> &state,
   std::vector<std::uint64_t> gathered;
   int allocation_status = 0;
   try {
-#if defined(SAM_STAGE4_SCALAPACK_ORTH_TEST_HOOKS) && \
-    SAM_STAGE4_SCALAPACK_ORTH_TEST_HOOKS == 1
-    if (g_fail_rank_memory_assembly_once && state->logical_rank == 0) {
-      throw std::bad_alloc();
-    }
-#endif
     gathered.resize(sam::local::CheckedMultiply(
         {state->logical_size, words.size()}));
   } catch (const std::bad_alloc &) {
@@ -658,10 +646,6 @@ RankMemory(const std::shared_ptr<ProviderState> &state,
   } catch (...) {
     allocation_status = 2;
   }
-#if defined(SAM_STAGE4_SCALAPACK_ORTH_TEST_HOOKS) && \
-    SAM_STAGE4_SCALAPACK_ORTH_TEST_HOOKS == 1
-  g_fail_rank_memory_assembly_once = false;
-#endif
   ThrowAllocationStatus(
       GlobalStatus(state->communicator, allocation_status,
                    "MPI_Allreduce(ScaLAPACK rank-memory assembly)"),
@@ -1091,19 +1075,6 @@ ApplyMemory(
 
 }  // namespace
 
-#if defined(SAM_STAGE4_SCALAPACK_ORTH_TEST_HOOKS) && \
-    SAM_STAGE4_SCALAPACK_ORTH_TEST_HOOKS == 1
-void detail::ScalapackOrthogonalizationTestPeer::
-    FailProviderConstructionOnce() noexcept {
-  g_fail_provider_construction_once = true;
-}
-
-void detail::ScalapackOrthogonalizationTestPeer::
-    FailRankMemoryAssemblyOnce() noexcept {
-  g_fail_rank_memory_assembly_once = true;
-}
-#endif
-
 MpiProviderAssemblyHandle<
     sam::distributed::DistributedOrthogonalizationBackend>
 BuildNetlibScalapackDistributedOrthogonalizationBackendForAssembly(
@@ -1133,13 +1104,6 @@ BuildNetlibScalapackDistributedOrthogonalizationBackendForAssembly(
       candidate;
   int construction_status = 0;
   try {
-#if defined(SAM_STAGE4_SCALAPACK_ORTH_TEST_HOOKS) && \
-    SAM_STAGE4_SCALAPACK_ORTH_TEST_HOOKS == 1
-    if (g_fail_provider_construction_once && transport.logical_rank() == 0) {
-      g_fail_provider_construction_once = false;
-      throw std::bad_alloc();
-    }
-#endif
     state = std::make_shared<ProviderState>();
     state->logical_rank = transport.logical_rank();
     state->logical_size = transport.logical_size();

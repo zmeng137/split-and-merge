@@ -30,10 +30,6 @@ namespace {
 using nlohmann::ordered_json;
 constexpr std::size_t kMaximumContextBytes = 16U << 20U;
 
-#if defined(SAM_LINGSHENG_PLATFORM_CONTEXT_TEST_HOOKS)
-std::optional<std::size_t> g_observed_scheduler_allocation_limit_bytes;
-#endif
-
 void AppendExactField(std::string *identity, const std::string_view field) {
   identity->append(std::to_string(field.size()));
   identity->push_back(':');
@@ -144,21 +140,8 @@ void SyncDirectory(const std::filesystem::path &directory) {
   }
 }
 
-#if defined(SAM_LINGSHENG_PLATFORM_CONTEXT_TEST_HOOKS)
-bool InjectPublishFailure(const std::string_view phase) {
-  const char *const injected = std::getenv("SAM_TEST_LINGSHENG_PUBLISH_FAILURE");
-  return injected != nullptr && phase == injected;
-}
-
-bool InjectMaterializationFailure(const std::string_view phase) {
-  const char *const injected =
-      std::getenv("SAM_TEST_LINGSHENG_MATERIALIZATION_FAILURE");
-  return injected != nullptr && phase == injected;
-}
-#else
 bool InjectPublishFailure(std::string_view) { return false; }
 bool InjectMaterializationFailure(std::string_view) { return false; }
-#endif
 
 std::vector<std::string> GatherStrings(const MPI_Comm world,
                                        const std::string &local,
@@ -610,17 +593,6 @@ bool ThreadSelectionsMatchExternalPreflight(
 
 }  // namespace
 
-#if defined(SAM_LINGSHENG_PLATFORM_CONTEXT_TEST_HOOKS)
-void ResetPlatformContextSchedulerLimitObservationForTest() noexcept {
-  g_observed_scheduler_allocation_limit_bytes.reset();
-}
-
-std::optional<std::size_t>
-PlatformContextSchedulerLimitObservationForTest() noexcept {
-  return g_observed_scheduler_allocation_limit_bytes;
-}
-#endif
-
 CollectiveProductPlatformValidationCandidate::
     CollectiveProductPlatformValidationCandidate(
         CollectiveProductPlatformValidationCandidate &&other) noexcept
@@ -763,10 +735,6 @@ LoadCollectiveProductPlatformValidationCandidate(
     const std::optional<std::size_t> scheduler_allocation_limit_bytes,
     const std::optional<std::size_t> requested_cap_bytes_per_rank,
     const ProductPlatformLiveQualificationVerifier* live_verifier) {
-#if defined(SAM_LINGSHENG_PLATFORM_CONTEXT_TEST_HOOKS)
-  g_observed_scheduler_allocation_limit_bytes =
-      scheduler_allocation_limit_bytes;
-#endif
   if (world == MPI_COMM_NULL) {
     throw sam::local::LocalInputError(
         "platform context loading requires an MPI communicator");
@@ -878,42 +846,12 @@ LoadCollectiveProductPlatformValidationCandidate(
   if (live_verifier != nullptr || validation->kind() ==
       ProductPlatformValidationKind::kCompleteProductPlatformContext) {
     std::optional<DonauRankResourceFacts> local_facts;
-#if defined(SAM_LINGSHENG_PLATFORM_CONTEXT_TEST_HOOKS)
-    const char *const injected_text =
-        std::getenv("SAM_TEST_LINGSHENG_RANK_FACTS_JSON");
-    const int local_injected = injected_text != nullptr ? 1 : 0;
-    int minimum_injected = 0;
-    int maximum_injected = 0;
-    RequireMpi(sam::benchmark::InvokeActiveSamMpiCall(
-        sam::benchmark::NativeMpiOperation::kAllreduce,
-        sam::benchmark::ProfileSourceSite::kLingshengPlatformContextLoader,
-        [&]() noexcept { return MPI_Allreduce(&local_injected, &minimum_injected, 1, MPI_INT,
-                             MPI_MIN, world); }),
-               "MPI_Allreduce(test fact injection minimum) failed");
-    RequireMpi(sam::benchmark::InvokeActiveSamMpiCall(
-        sam::benchmark::NativeMpiOperation::kAllreduce,
-        sam::benchmark::ProfileSourceSite::kLingshengPlatformContextLoader,
-        [&]() noexcept { return MPI_Allreduce(&local_injected, &maximum_injected, 1, MPI_INT,
-                             MPI_MAX, world); }),
-               "MPI_Allreduce(test fact injection maximum) failed");
-    CollectiveRequire(world, minimum_injected == maximum_injected,
-                      "test fact injection differs across ranks");
-    if (local_injected != 0) {
-      try {
-        local_facts.emplace(ParseRankFacts(injected_text));
-      } catch (const std::exception &) {
-      }
-    } else {
-#endif
     try {
       local_facts.emplace(DiscoverDonauRankResourceFacts(
           world, scheduler_allocation_limit_bytes,
           requested_cap_bytes_per_rank));
     } catch (const std::exception &) {
     }
-#if defined(SAM_LINGSHENG_PLATFORM_CONTEXT_TEST_HOOKS)
-    }
-#endif
     CollectiveRequire(world, local_facts.has_value(),
                       "live Donau resource discovery failed");
     rank_facts = GatherRankFacts(world, *local_facts);

@@ -1481,25 +1481,6 @@ class MpiCollectiveTransport::Impl {
   std::uint64_t fingerprint = 0;
   std::size_t maximum_mpi_byte_count = 0;
   sam::benchmark::PerformanceProfileRecorder *recorder = nullptr;
-#if defined(SAM_STAGE2B4A_MPI_TEST_HOOKS) && \
-    SAM_STAGE2B4A_MPI_TEST_HOOKS == 1
-  bool corrupt_transmitted_event_once = false;
-  bool corrupt_received_digest_once = false;
-  bool omit_explicit_wait_once = false;
-  bool corrupt_batch_header_present_once = false;
-  bool corrupt_batch_header_status_once = false;
-  bool corrupt_batch_header_phase_once = false;
-  bool corrupt_batch_header_sequence_once = false;
-  bool corrupt_batch_header_digest_once = false;
-  bool corrupt_batch_header_count_once = false;
-  bool corrupt_window_bundle_identity_once = false;
-  bool corrupt_window_bundle_entry_count_once = false;
-  bool corrupt_window_bundle_decision_identity_once = false;
-  bool corrupt_batch_received_payload_nonfinite_once = false;
-  std::size_t corrupt_batch_target_sequence = 0;
-  std::size_t route_manifest_broadcast_count = 0;
-  std::size_t fallback_wait_pairs = 0;
-#endif
 };
 
 MpiCollectiveTransport::MpiCollectiveTransport(std::unique_ptr<Impl> impl) noexcept
@@ -1519,99 +1500,6 @@ MPI_Comm MpiCollectiveTransport::BorrowGroupCommunicatorForCoreConstruction()
     const noexcept {
   return impl_ == nullptr ? MPI_COMM_NULL : impl_->communicator;
 }
-
-#if defined(SAM_STAGE2B4A_MPI_TEST_HOOKS) && \
-    SAM_STAGE2B4A_MPI_TEST_HOOKS == 1
-void detail::MpiTransportTestPeer::CorruptTransmittedEvent(
-    MpiCollectiveTransport *transport) {
-  transport->impl_->corrupt_transmitted_event_once = true;
-}
-
-void detail::MpiTransportTestPeer::CorruptReceivedDigest(
-    MpiCollectiveTransport *transport) {
-  transport->impl_->corrupt_received_digest_once = true;
-}
-
-void detail::MpiTransportTestPeer::OmitExplicitWaitOnce(
-    MpiCollectiveTransport *transport) {
-  transport->impl_->omit_explicit_wait_once = true;
-}
-
-void detail::MpiTransportTestPeer::CorruptBatchHeaderPresent(
-    MpiCollectiveTransport *transport, std::size_t sequence) {
-  transport->impl_->corrupt_batch_header_present_once = true;
-  transport->impl_->corrupt_batch_target_sequence = sequence;
-}
-
-void detail::MpiTransportTestPeer::CorruptBatchHeaderStatus(
-    MpiCollectiveTransport *transport, std::size_t sequence) {
-  transport->impl_->corrupt_batch_header_status_once = true;
-  transport->impl_->corrupt_batch_target_sequence = sequence;
-}
-
-void detail::MpiTransportTestPeer::CorruptBatchHeaderPhase(
-    MpiCollectiveTransport *transport, std::size_t sequence) {
-  transport->impl_->corrupt_batch_header_phase_once = true;
-  transport->impl_->corrupt_batch_target_sequence = sequence;
-}
-
-void detail::MpiTransportTestPeer::CorruptBatchHeaderSequence(
-    MpiCollectiveTransport *transport, std::size_t sequence) {
-  transport->impl_->corrupt_batch_header_sequence_once = true;
-  transport->impl_->corrupt_batch_target_sequence = sequence;
-}
-
-void detail::MpiTransportTestPeer::CorruptBatchHeaderDigest(
-    MpiCollectiveTransport *transport, std::size_t sequence) {
-  transport->impl_->corrupt_batch_header_digest_once = true;
-  transport->impl_->corrupt_batch_target_sequence = sequence;
-}
-
-void detail::MpiTransportTestPeer::CorruptBatchHeaderCount(
-    MpiCollectiveTransport *transport, std::size_t sequence) {
-  transport->impl_->corrupt_batch_header_count_once = true;
-  transport->impl_->corrupt_batch_target_sequence = sequence;
-}
-
-void detail::MpiTransportTestPeer::CorruptWindowBundleIdentity(
-    MpiCollectiveTransport *transport, std::size_t sequence) {
-  transport->impl_->corrupt_window_bundle_identity_once = true;
-  transport->impl_->corrupt_batch_target_sequence = sequence;
-}
-
-void detail::MpiTransportTestPeer::CorruptWindowBundleEntryCount(
-    MpiCollectiveTransport *transport, std::size_t sequence) {
-  transport->impl_->corrupt_window_bundle_entry_count_once = true;
-  transport->impl_->corrupt_batch_target_sequence = sequence;
-}
-
-void detail::MpiTransportTestPeer::CorruptWindowBundleDecisionIdentity(
-    MpiCollectiveTransport *transport, std::size_t sequence) {
-  transport->impl_->corrupt_window_bundle_decision_identity_once = true;
-  transport->impl_->corrupt_batch_target_sequence = sequence;
-}
-
-void detail::MpiTransportTestPeer::CorruptBatchReceivedPayloadNonfinite(
-    MpiCollectiveTransport *transport, std::size_t sequence) {
-  transport->impl_->corrupt_batch_received_payload_nonfinite_once = true;
-  transport->impl_->corrupt_batch_target_sequence = sequence;
-}
-
-void detail::MpiTransportTestPeer::ResetRouteManifestBroadcastCount(
-    MpiCollectiveTransport *transport) {
-  transport->impl_->route_manifest_broadcast_count = 0;
-}
-
-std::size_t detail::MpiTransportTestPeer::route_manifest_broadcast_count(
-    const MpiCollectiveTransport &transport) {
-  return transport.impl_->route_manifest_broadcast_count;
-}
-
-std::size_t detail::MpiTransportTestPeer::fallback_wait_pairs(
-    const MpiCollectiveTransport &transport) {
-  return transport.impl_->fallback_wait_pairs;
-}
-#endif
 
 std::size_t MpiCollectiveTransport::logical_rank() const noexcept {
   return impl_->logical_rank;
@@ -2091,55 +1979,13 @@ MpiCollectiveTransport::ExchangePreparedFixedTranscriptImpl(
       BatchHeaderWords outbound_header = BuildBatchHeader(
           intent, phase, repeat, sequence, impl_->logical_rank, *peer, sticky,
           frame);
-#if defined(SAM_STAGE2B4A_MPI_TEST_HOOKS) && \
-    SAM_STAGE2B4A_MPI_TEST_HOOKS == 1
-      if (impl_->corrupt_batch_header_present_once &&
-          sequence == impl_->corrupt_batch_target_sequence) {
-        outbound_header[kBatchOutboundPresent] =
-            outbound_header[kBatchOutboundPresent] == 0 ? 1 : 0;
-        impl_->corrupt_batch_header_present_once = false;
-      }
-      if (impl_->corrupt_batch_header_status_once &&
-          sequence == impl_->corrupt_batch_target_sequence) {
-        outbound_header[kBatchStatus] = static_cast<std::uint64_t>(
-            DistributedFailureCode::kResource);
-        impl_->corrupt_batch_header_status_once = false;
-      }
-      if (impl_->corrupt_batch_header_phase_once &&
-          sequence == impl_->corrupt_batch_target_sequence) {
-        ++outbound_header[kBatchPhase];
-        impl_->corrupt_batch_header_phase_once = false;
-      }
-      if (impl_->corrupt_batch_header_sequence_once &&
-          sequence == impl_->corrupt_batch_target_sequence) {
-        ++outbound_header[kBatchSequence];
-        impl_->corrupt_batch_header_sequence_once = false;
-      }
-      if (impl_->corrupt_batch_header_digest_once &&
-          sequence == impl_->corrupt_batch_target_sequence) {
-        ++outbound_header[kBatchOutboundDigest];
-        impl_->corrupt_batch_header_digest_once = false;
-      }
-      if (impl_->corrupt_batch_header_count_once &&
-          sequence == impl_->corrupt_batch_target_sequence) {
-        ++outbound_header[kBatchOutboundCount];
-        impl_->corrupt_batch_header_count_once = false;
-      }
-#endif
       BatchHeaderWords inbound_header{};
       {
         sam::benchmark::ScopedPerformanceRegion metadata(
             impl_->recorder,
             sam::benchmark::PerformanceRegion::kRedistributionMetadata);
-#if defined(SAM_STAGE2B4A_MPI_TEST_HOOKS) && \
-    SAM_STAGE2B4A_MPI_TEST_HOOKS == 1
-        RequestPair requests(impl_->communicator,
-                             &impl_->omit_explicit_wait_once,
-                             &impl_->fallback_wait_pairs, impl_->recorder);
-#else
         RequestPair requests(impl_->communicator, nullptr, nullptr,
                              impl_->recorder);
-#endif
         RequireMpiSuccessOrAbort(
             impl_->communicator,
             ProfileMpiCall(
@@ -2192,15 +2038,8 @@ MpiCollectiveTransport::ExchangePreparedFixedTranscriptImpl(
         sam::benchmark::ScopedPerformanceRegion metadata(
             impl_->recorder,
             sam::benchmark::PerformanceRegion::kRedistributionMetadata);
-#if defined(SAM_STAGE2B4A_MPI_TEST_HOOKS) && \
-    SAM_STAGE2B4A_MPI_TEST_HOOKS == 1
-        RequestPair requests(impl_->communicator,
-                             &impl_->omit_explicit_wait_once,
-                             &impl_->fallback_wait_pairs, impl_->recorder);
-#else
         RequestPair requests(impl_->communicator, nullptr, nullptr,
                              impl_->recorder);
-#endif
         RequireMpiSuccessOrAbort(
             impl_->communicator,
             ProfileMpiCall(
@@ -2250,15 +2089,8 @@ MpiCollectiveTransport::ExchangePreparedFixedTranscriptImpl(
           impl_->recorder,
           sam::benchmark::PerformanceRegion::kRedistributionPayload);
       for (std::size_t ordinal = 0; ordinal < range_count; ++ordinal) {
-#if defined(SAM_STAGE2B4A_MPI_TEST_HOOKS) && \
-    SAM_STAGE2B4A_MPI_TEST_HOOKS == 1
-        RequestPair requests(impl_->communicator,
-                             &impl_->omit_explicit_wait_once,
-                             &impl_->fallback_wait_pairs, impl_->recorder);
-#else
         RequestPair requests(impl_->communicator, nullptr, nullptr,
                              impl_->recorder);
-#endif
         if (frame.inbound.has_value() && ordinal < inbound_ranges) {
           const auto range = sam::distributed::BuildTransferByteRange(
               frame.inbound->identity.element_count, sizeof(sam::Complex),
@@ -2309,16 +2141,6 @@ MpiCollectiveTransport::ExchangePreparedFixedTranscriptImpl(
             frame.inbound->identity.element_count;
         statistics.inbound_payload_bytes +=
             frame.inbound->identity.element_count * sizeof(sam::Complex);
-#if defined(SAM_STAGE2B4A_MPI_TEST_HOOKS) && \
-    SAM_STAGE2B4A_MPI_TEST_HOOKS == 1
-        if (impl_->corrupt_batch_received_payload_nonfinite_once &&
-            sequence == impl_->corrupt_batch_target_sequence &&
-            frame.inbound->identity.element_count != 0) {
-          frame.inbound->payload[0] = sam::Complex(
-              std::numeric_limits<double>::quiet_NaN(), 0.0);
-          impl_->corrupt_batch_received_payload_nonfinite_once = false;
-        }
-#endif
         if (sticky.ok() &&
             (!PayloadIsFinite(frame.inbound->payload,
                               frame.inbound->identity.element_count) ||
@@ -2443,11 +2265,6 @@ MpiCollectiveTransport::ExchangePreparedFixedTranscriptImpl(
 
   bool *omit_explicit_wait_once = nullptr;
   std::size_t *fallback_wait_batches = nullptr;
-#if defined(SAM_STAGE2B4A_MPI_TEST_HOOKS) && \
-    SAM_STAGE2B4A_MPI_TEST_HOOKS == 1
-  omit_explicit_wait_once = &impl_->omit_explicit_wait_once;
-  fallback_wait_batches = &impl_->fallback_wait_pairs;
-#endif
 
   std::size_t nonempty_index = 0;
   std::size_t next_sequence = NextLocalSequence(*transcript, impl_->logical_size,
@@ -2478,36 +2295,6 @@ MpiCollectiveTransport::ExchangePreparedFixedTranscriptImpl(
       entry.outbound_header = BuildBatchHeader(
           intent, entry.phase, entry.repeat, entry.sequence,
           impl_->logical_rank, *entry.peer, sticky, entry.frame);
-#if defined(SAM_STAGE2B4A_MPI_TEST_HOOKS) && \
-    SAM_STAGE2B4A_MPI_TEST_HOOKS == 1
-      if (impl_->corrupt_batch_header_present_once &&
-          entry.sequence == impl_->corrupt_batch_target_sequence) {
-        entry.outbound_header[kBatchOutboundPresent] =
-            entry.outbound_header[kBatchOutboundPresent] == 0 ? 1 : 0;
-        impl_->corrupt_batch_header_present_once = false;
-      }
-      if (impl_->corrupt_batch_header_status_once &&
-          entry.sequence == impl_->corrupt_batch_target_sequence) {
-        entry.outbound_header[kBatchStatus] = static_cast<std::uint64_t>(
-            DistributedFailureCode::kResource);
-        impl_->corrupt_batch_header_status_once = false;
-      }
-      if (impl_->corrupt_batch_header_phase_once &&
-          entry.sequence == impl_->corrupt_batch_target_sequence) {
-        ++entry.outbound_header[kBatchPhase];
-        impl_->corrupt_batch_header_phase_once = false;
-      }
-      if (impl_->corrupt_batch_header_sequence_once &&
-          entry.sequence == impl_->corrupt_batch_target_sequence) {
-        ++entry.outbound_header[kBatchSequence];
-        impl_->corrupt_batch_header_sequence_once = false;
-      }
-      if (impl_->corrupt_batch_header_count_once &&
-          entry.sequence == impl_->corrupt_batch_target_sequence) {
-        ++entry.outbound_header[kBatchOutboundCount];
-        impl_->corrupt_batch_header_count_once = false;
-      }
-#endif
     }
 
     std::size_t bundle_count = 0;
@@ -2528,40 +2315,6 @@ MpiCollectiveTransport::ExchangePreparedFixedTranscriptImpl(
             "fixed transcript peer-bundle packing failed");
       }
     }
-
-#if defined(SAM_STAGE2B4A_MPI_TEST_HOOKS) && \
-    SAM_STAGE2B4A_MPI_TEST_HOOKS == 1
-    for (std::size_t bundle_index = 0; bundle_index < bundle_count;
-         ++bundle_index) {
-      const auto &bundle = (*peer_bundles)[bundle_index];
-      for (std::size_t entry_index = 0; entry_index < bundle.entry_count;
-           ++entry_index) {
-        const std::size_t slot = (*ordered_window_slots)[
-            bundle.ordered_slot_begin + entry_index];
-        if ((*window_frames)[slot].sequence !=
-            impl_->corrupt_batch_target_sequence) {
-          continue;
-        }
-        if (impl_->corrupt_window_bundle_identity_once) {
-          ++(*outbound_bundle_words)[bundle.word_begin +
-                                     kWindowBundleBegin];
-          impl_->corrupt_window_bundle_identity_once = false;
-        }
-        if (impl_->corrupt_window_bundle_entry_count_once) {
-          ++(*outbound_bundle_words)[bundle.word_begin +
-                                     kWindowBundleEntryCount];
-          impl_->corrupt_window_bundle_entry_count_once = false;
-        }
-        if (impl_->corrupt_batch_header_digest_once) {
-          const std::size_t embedded_digest =
-              bundle.word_begin + kWindowBundleEnvelopeWordCount +
-              entry_index * kWindowBundleEntryWordCount + 1;
-          ++(*outbound_bundle_words)[embedded_digest];
-          impl_->corrupt_batch_header_digest_once = false;
-        }
-      }
-    }
-#endif
 
     {
       sam::benchmark::ScopedPerformanceRegion metadata(
@@ -2648,31 +2401,6 @@ MpiCollectiveTransport::ExchangePreparedFixedTranscriptImpl(
                                 impl_->logical_rank, bundle.local_accepted,
                                 sticky.code(), outbound_bundle_decisions, small_payloads);
     }
-
-#if defined(SAM_STAGE2B4A_MPI_TEST_HOOKS) && \
-    SAM_STAGE2B4A_MPI_TEST_HOOKS == 1
-    if (impl_->corrupt_window_bundle_decision_identity_once) {
-      for (std::size_t bundle_index = 0; bundle_index < bundle_count;
-           ++bundle_index) {
-        const auto &bundle = (*peer_bundles)[bundle_index];
-        bool contains_target = false;
-        for (std::size_t entry_index = 0; entry_index < bundle.entry_count;
-             ++entry_index) {
-          const std::size_t slot = (*ordered_window_slots)[
-              bundle.ordered_slot_begin + entry_index];
-          contains_target = contains_target ||
-                            (*window_frames)[slot].sequence ==
-                                impl_->corrupt_batch_target_sequence;
-        }
-        if (contains_target) {
-          ++(*outbound_bundle_decisions)[bundle.decision_word_begin +
-                                         kWindowDecisionBegin];
-          impl_->corrupt_window_bundle_decision_identity_once = false;
-          break;
-        }
-      }
-    }
-#endif
 
     {
       sam::benchmark::ScopedPerformanceRegion metadata(
@@ -2774,16 +2502,6 @@ MpiCollectiveTransport::ExchangePreparedFixedTranscriptImpl(
         return;
       }
       entry.inbound_progress_notified = true;
-#if defined(SAM_STAGE2B4A_MPI_TEST_HOOKS) && \
-    SAM_STAGE2B4A_MPI_TEST_HOOKS == 1
-      if (impl_->corrupt_batch_received_payload_nonfinite_once &&
-          entry.sequence == impl_->corrupt_batch_target_sequence &&
-          entry.frame.inbound->identity.element_count != 0) {
-        entry.frame.inbound->payload[0] = sam::Complex(
-            std::numeric_limits<double>::quiet_NaN(), 0.0);
-        impl_->corrupt_batch_received_payload_nonfinite_once = false;
-      }
-#endif
       if (sticky.ok() &&
           (!PayloadIsFinite(entry.frame.inbound->payload,
                             entry.frame.inbound->identity.element_count) ||
@@ -3264,12 +2982,7 @@ void MpiCollectiveTransport::ExchangeImpl(
   const bool route_pairing_valid = HasExactRouteManifestPairing(
       impl_->communicator, impl_->logical_rank, impl_->logical_size, outbound,
       inbound,
-#if defined(SAM_STAGE2B4A_MPI_TEST_HOOKS) && \
-    SAM_STAGE2B4A_MPI_TEST_HOOKS == 1
-      &impl_->route_manifest_broadcast_count, impl_->recorder);
-#else
       nullptr, impl_->recorder);
-#endif
   require_agreed_success(
       Agree(key, route_pairing_valid ? NoDistributedFailure() : protocol_failure()),
       "MPI frame route manifest mismatch");
@@ -3280,25 +2993,12 @@ void MpiCollectiveTransport::ExchangeImpl(
   if (outbound.has_value()) {
     outbound_words = WireWords(BuildWireHeader(key, *outbound));
   }
-#if defined(SAM_STAGE2B4A_MPI_TEST_HOOKS) && \
-    SAM_STAGE2B4A_MPI_TEST_HOOKS == 1
-  if (impl_->corrupt_transmitted_event_once && outbound.has_value()) {
-    ++outbound_words[0];
-    impl_->corrupt_transmitted_event_once = false;
-  }
-#endif
 
   if (inbound.has_value() && inbound_self) {
     received_header = BuildWireHeader(key, *outbound);
   } else {
-#if defined(SAM_STAGE2B4A_MPI_TEST_HOOKS) && \
-    SAM_STAGE2B4A_MPI_TEST_HOOKS == 1
-    RequestPair requests(impl_->communicator, &impl_->omit_explicit_wait_once,
-                         &impl_->fallback_wait_pairs, impl_->recorder);
-#else
     RequestPair requests(impl_->communicator, nullptr, nullptr,
                          impl_->recorder);
-#endif
     if (inbound.has_value()) {
       RequireMpiSuccessOrAbort(
           impl_->communicator,
@@ -3341,13 +3041,6 @@ void MpiCollectiveTransport::ExchangeImpl(
       !HeaderMatchesInbound(received_header, key, *inbound)) {
     header_status = protocol_failure();
   }
-#if defined(SAM_STAGE2B4A_MPI_TEST_HOOKS) && \
-    SAM_STAGE2B4A_MPI_TEST_HOOKS == 1
-  if (impl_->corrupt_received_digest_once && inbound.has_value()) {
-    ++received_header.payload_digest;
-    impl_->corrupt_received_digest_once = false;
-  }
-#endif
   require_agreed_success(Agree(key, header_status),
                           "MPI frame header validation failed");
 
@@ -3373,14 +3066,8 @@ void MpiCollectiveTransport::ExchangeImpl(
     const std::size_t range_count =
         std::max(outbound_range_count, inbound_range_count);
     for (std::size_t ordinal = 0; ordinal < range_count; ++ordinal) {
-#if defined(SAM_STAGE2B4A_MPI_TEST_HOOKS) && \
-    SAM_STAGE2B4A_MPI_TEST_HOOKS == 1
-      RequestPair requests(impl_->communicator, &impl_->omit_explicit_wait_once,
-                           &impl_->fallback_wait_pairs, impl_->recorder);
-#else
       RequestPair requests(impl_->communicator, nullptr, nullptr,
                            impl_->recorder);
-#endif
       if (inbound.has_value() && ordinal < inbound_range_count) {
         const auto range = sam::distributed::BuildTransferByteRange(
             inbound->identity.element_count, sizeof(sam::Complex),

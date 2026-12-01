@@ -14,13 +14,6 @@ class PerformanceProfileRecorder;
 
 namespace sam::platform {
 
-#if defined(SAM_STAGE4_SCALAPACK_ORTH_TEST_HOOKS) && \
-    SAM_STAGE4_SCALAPACK_ORTH_TEST_HOOKS == 1
-namespace detail {
-class ScalapackOrthogonalizationTestPeer;
-}
-#endif
-
 /// Immutable platform evidence and rank-local reserve for QR/LQ and apply.
 struct ScalapackOrthogonalizationOptions {
   std::string provider_version;
@@ -48,16 +41,6 @@ MpiProviderAssemblyHandle<
 BuildNetlibScalapackDistributedOrthogonalizationBackendForAssembly(
     const MpiCollectiveTransport &transport,
     ScalapackOrthogonalizationOptions options);
-
-#if defined(SAM_STAGE4_SCALAPACK_ORTH_TEST_HOOKS) && \
-    SAM_STAGE4_SCALAPACK_ORTH_TEST_HOOKS == 1
-/// Focused-test-only control for a rank-asymmetric pre-collective failure.
-class detail::ScalapackOrthogonalizationTestPeer {
- public:
-  static void FailProviderConstructionOnce() noexcept;
-  static void FailRankMemoryAssemblyOnce() noexcept;
-};
-#endif
 
 }  // namespace sam::platform
 

@@ -21,14 +21,6 @@ class PerformanceProfileRecorder;
 
 namespace sam::distributed {
 
-#if defined(SAM_CHECKPOINT_V2_TEST_HOOKS)
-/// Resets the number of logical chunk records examined while planning writes.
-void ResetCheckpointV2ChunkLookupWorkForTesting() noexcept;
-
-/// Returns the logical chunk records examined while planning writes.
-std::size_t CheckpointV2ChunkLookupWorkForTesting() noexcept;
-#endif
-
 /// Canonical bytes plus the exact semantic header committed by those bytes.
 struct EncodedCanonicalDistributedCheckpointV2 final {
   CanonicalDistributedCheckpointV2Header header;

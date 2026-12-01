@@ -69,10 +69,6 @@ class RedistributionPlan {
   friend RedistributionPlan PlanGateToFactorizationRedistribution(
       const GateLayout &, const FactorizationLayout &, std::size_t,
       std::size_t, std::uint64_t);
-#if defined(SAM_STAGE2B4A_EXECUTOR_TEST_HOOKS) && \
-    SAM_STAGE2B4A_EXECUTOR_TEST_HOOKS == 1
-  friend class detail::ExecutorTestPeer;
-#endif
 
   std::string process_group_id_;
   std::uint64_t source_layout_fingerprint_;

@@ -175,35 +175,6 @@ class Sha256 final {
 
 std::atomic<std::uint64_t> g_stage_counter{0};
 
-#if defined(SAM_STAGE6_RESULT_BUNDLE_TEST_HOOKS)
-thread_local Stage6BundleTestFault g_test_fault =
-    Stage6BundleTestFault::kNone;
-std::atomic<std::size_t> g_maximum_checkpoint_io_buffer_bytes{0};
-std::atomic<std::uintmax_t> g_checkpoint_copy_source_bytes{0};
-std::atomic<std::uintmax_t> g_checkpoint_source_rescan_bytes{0};
-std::atomic<std::uintmax_t> g_checkpoint_semantic_read_bytes{0};
-
-// Model a same-size/mtime mutation, optionally replacing the file identity.
-void MutateCheckpointForTest(const fs::path &path, bool substitute) {
-  const auto modified = fs::last_write_time(path);
-  if (substitute) {
-    const fs::path displaced = path.string() + ".displaced";
-    fs::rename(path, displaced);
-    fs::copy_file(displaced, path);
-    fs::remove(displaced);
-  }
-  std::fstream file(path, std::ios::binary | std::ios::in | std::ios::out);
-  char byte = 0;
-  file.read(&byte, 1);
-  byte ^= 1;
-  file.seekp(0);
-  file.write(&byte, 1);
-  file.close();
-  fs::last_write_time(path, modified);
-}
-
-#endif
-
 [[noreturn]] void Fail(Stage6BundleErrorCode code,
                        const std::string &message) {
   throw Stage6BundleError(code, message);
@@ -332,7 +303,6 @@ void WriteBytes(const fs::path &path, const std::string &bytes) {
   FlushFile(path);
 }
 
-
 #if defined(__linux__)
 bool SameStableSource(const struct stat &left,
                       const struct stat &right) noexcept {
@@ -427,21 +397,7 @@ FileReceipt VerifyWrittenBytes(const fs::path &root, const std::string &name,
 FileReceipt WriteVerified(const fs::path &root, const std::string &name,
                           const std::string &bytes, bool first_payload) {
   WriteBytes(root / name, bytes);
-#if defined(SAM_STAGE6_RESULT_BUNDLE_TEST_HOOKS)
-  if (first_payload &&
-      g_test_fault == Stage6BundleTestFault::kFailAfterFirstPayloadWrite) {
-    Fail(Stage6BundleErrorCode::kIoFailure,
-         "injected Stage 6 staging write failure");
-  }
-  if (first_payload && g_test_fault ==
-                           Stage6BundleTestFault::kCorruptBeforeHashVerification) {
-    std::ofstream corrupt(root / name, std::ios::binary | std::ios::app);
-    corrupt << "corrupt";
-    corrupt.close();
-  }
-#else
   static_cast<void>(first_payload);
-#endif
   return VerifyWrittenBytes(root, name, bytes);
 }
 
@@ -472,16 +428,7 @@ void RequireRegularFile(const fs::path &path, const char *label) {
 }
 
 void ObserveCheckpointIoBuffer(const std::size_t bytes) noexcept {
-#if defined(SAM_STAGE6_RESULT_BUNDLE_TEST_HOOKS)
-  auto observed = g_maximum_checkpoint_io_buffer_bytes.load(
-      std::memory_order_relaxed);
-  while (observed < bytes &&
-         !g_maximum_checkpoint_io_buffer_bytes.compare_exchange_weak(
-             observed, bytes, std::memory_order_relaxed)) {
-  }
-#else
   static_cast<void>(bytes);
-#endif
 }
 
 class Stage6PublishedCheckpointIo final
@@ -564,9 +511,6 @@ class Stage6PublishedCheckpointIo final
       }
       consumed += count;
     }
-#if defined(SAM_STAGE6_RESULT_BUNDLE_TEST_HOOKS)
-    g_checkpoint_semantic_read_bytes.fetch_add(bytes, std::memory_order_relaxed);
-#endif
     if (whole_file_digest_) HashVerifiedRead(offset, data, bytes);
   }
 
@@ -729,30 +673,13 @@ QuarantineResult QuarantinePublishedDirectory(
       moved_quarantine = quarantine;
 
       int rename_result = 0;
-#if defined(SAM_STAGE6_RESULT_BUNDLE_TEST_HOOKS)
-      if (g_test_fault ==
-          Stage6BundleTestFault::kFailAfterPublishAndQuarantine) {
-        errno = EIO;
-        rename_result = -1;
-      } else {
-        rename_result = ::rename(published.c_str(), quarantine.c_str());
-      }
-#else
       rename_result = ::rename(published.c_str(), quarantine.c_str());
-#endif
       const int rename_error = errno;
       if (rename_result == 0 ||
           (rename_error == EIO &&
            MoveCommitObserved(published, quarantine))) {
         moved = true;
         try {
-#if defined(SAM_STAGE6_RESULT_BUNDLE_TEST_HOOKS)
-          if (g_test_fault == Stage6BundleTestFault::
-                                  kFailQuarantineParentFlushAfterRename) {
-            Fail(Stage6BundleErrorCode::kIoFailure,
-                 "injected Stage 6 quarantine parent flush failure");
-          }
-#endif
           FlushDirectoryWhereSupported(parent);
         } catch (...) {
           static_cast<void>(RevokePublishedEligibility(quarantine));
@@ -841,7 +768,7 @@ bool RenameNoReplaceFallbackEligible(const int error_number) noexcept {
          error_number == EOPNOTSUPP;
 }
 
-#if !defined(__linux__) || defined(SAM_STAGE6_RESULT_BUNDLE_TEST_HOOKS)
+#if !defined(__linux__)
 void CreateFallbackPlaceholder(const fs::path &destination,
                                const int renameat2_error) {
   if (::mkdir(destination.c_str(), S_IRWXU) == 0) return;
@@ -870,34 +797,12 @@ void RemoveEmptyFallbackPlaceholder(const fs::path &destination,
 }
 #endif
 
-#if defined(SAM_STAGE6_RESULT_BUNDLE_TEST_HOOKS)
-void WriteForeignFallbackMarker(const fs::path &destination) {
-  std::ofstream marker(destination / "foreign-marker",
-                       std::ios::binary | std::ios::out);
-  marker << "foreign\n";
-  marker.close();
-  if (!marker) {
-    Fail(Stage6BundleErrorCode::kIoFailure,
-         "cannot inject foreign fallback marker");
-  }
-}
-#endif
-
 bool RenameDirectoryFallback(const fs::path &source,
                                     const fs::path &destination,
                                     const int renameat2_error,
                                     std::shared_ptr<const BundleFileIdentity>* linked_identity,
                                     const std::function<void()>& release_source_handles) {
 #if defined(__linux__)
-#if defined(SAM_STAGE6_RESULT_BUNDLE_TEST_HOOKS)
-  if (g_test_fault == Stage6BundleTestFault::kFailFallbackRenameWithForeignMarker) {
-    CreateFallbackPlaceholder(destination, renameat2_error);
-    WriteForeignFallbackMarker(destination);
-    Fail(Stage6BundleErrorCode::kIoFailure, "injected foreign fallback destination");
-  }
-  if (g_test_fault == Stage6BundleTestFault::kFailFallbackRename)
-    Fail(Stage6BundleErrorCode::kIoFailure, "injected fallback publication failure");
-#endif
   try {
     // Allocate before publication so ownership transfer cannot fail afterwards.
     auto identity = std::make_shared<BundleFileIdentity>();
@@ -918,29 +823,8 @@ bool RenameDirectoryFallback(const fs::path &source,
   static_cast<void>(release_source_handles);
   CreateFallbackPlaceholder(destination, renameat2_error);
 
-#if defined(SAM_STAGE6_RESULT_BUNDLE_TEST_HOOKS)
-  if (g_test_fault ==
-      Stage6BundleTestFault::kFailFallbackRenameWithForeignMarker) {
-    WriteForeignFallbackMarker(destination);
-  }
-  int rename_result = 0;
-  if (g_test_fault == Stage6BundleTestFault::kFailFallbackRename) {
-    errno = EIO;
-    rename_result = -1;
-  } else if (g_test_fault ==
-             Stage6BundleTestFault::kFallbackRenameCommittedThenEio) {
-    rename_result = ::rename(source.c_str(), destination.c_str());
-    if (rename_result == 0) {
-      errno = EIO;
-      rename_result = -1;
-    }
-  } else {
-    rename_result = ::rename(source.c_str(), destination.c_str());
-  }
-#else
   const int rename_result =
       ::rename(source.c_str(), destination.c_str());
-#endif
   if (rename_result == 0) return false;
 
   const int fallback_error = errno;
@@ -978,30 +862,9 @@ bool RenameDirectoryNoReplace(const fs::path &source,
 #elif defined(__linux__) && defined(SYS_renameat2)
   constexpr unsigned int kRenameNoReplace = 1U;
   int rename_result = 0;
-#if defined(SAM_STAGE6_RESULT_BUNDLE_TEST_HOOKS)
-  if (g_test_fault ==
-      Stage6BundleTestFault::kForceRenameNoReplaceIneligible) {
-    errno = EIO;
-    rename_result = -1;
-  } else if (g_test_fault ==
-                 Stage6BundleTestFault::kForceRenameNoReplaceUnsupported ||
-             g_test_fault == Stage6BundleTestFault::kFailFallbackRename ||
-             g_test_fault == Stage6BundleTestFault::
-                                 kFailFallbackRenameWithForeignMarker ||
-             g_test_fault ==
-                 Stage6BundleTestFault::kFallbackRenameCommittedThenEio) {
-    errno = EINVAL;
-    rename_result = -1;
-  } else {
-    rename_result = static_cast<int>(::syscall(
-        SYS_renameat2, AT_FDCWD, source.c_str(), AT_FDCWD,
-        destination.c_str(), kRenameNoReplace));
-  }
-#else
   rename_result = static_cast<int>(::syscall(
       SYS_renameat2, AT_FDCWD, source.c_str(), AT_FDCWD,
       destination.c_str(), kRenameNoReplace));
-#endif
   if (rename_result != 0) {
     const int rename_error = errno;
     if (rename_error == EEXIST) {
@@ -1112,7 +975,6 @@ void RejectNullReceiptFields(const ordered_json &value) {
   }
 }
 
-
 constexpr std::uintmax_t kMaximumProfileDetailBytes = 64ULL * 1024 * 1024;
 bool IsCompactDiagnosticProfile(const ordered_json& profile) {
   return profile.is_object() && profile.value("schema", std::string{}) == "sam.performance_profile.v3";
@@ -1175,7 +1037,6 @@ void ValidateRunnerReceiptDocument(const std::string &name,
   }
   RejectNullReceiptFields(document);
 }
-
 
 std::string ReadBoundedDiagnosticBytes(const fs::path& path, std::uintmax_t expected_size) {
   if (expected_size > kMaximumProfileDetailBytes)
@@ -1333,7 +1194,6 @@ void ValidateCheckpointEvidence(
 
 #if defined(__linux__)
 
-
 class ScopedSourceFd final {
  public:
   explicit ScopedSourceFd(int fd) noexcept : fd_(fd) {}
@@ -1401,10 +1261,6 @@ CopiedBundlePayload CopyStableBundlePayload(const fs::path& source,
       Fail(Stage6BundleErrorCode::kHashMismatch,"factor source exceeded its bound publication extent");
     ObserveCheckpointIoBuffer(bytes);
     copied_source_sha.Update(buffer, bytes);
-#if defined(SAM_STAGE6_RESULT_BUNDLE_TEST_HOOKS)
-    g_checkpoint_copy_source_bytes.fetch_add(bytes,
-                                             std::memory_order_relaxed);
-#endif
     output.write(reinterpret_cast<const char *>(buffer), count);
     if (!output) {
       Fail(Stage6BundleErrorCode::kIoFailure,
@@ -1434,10 +1290,6 @@ CopiedBundlePayload CopyStableBundlePayload(const fs::path& source,
     if (expected_bytes && (copied > *expected_bytes || bytes > *expected_bytes-copied))
       Fail(Stage6BundleErrorCode::kHashMismatch,"factor source exceeded its bound publication extent");
     ObserveCheckpointIoBuffer(bytes);
-#if defined(SAM_STAGE6_RESULT_BUNDLE_TEST_HOOKS)
-    g_checkpoint_copy_source_bytes.fetch_add(bytes,
-                                             std::memory_order_relaxed);
-#endif
     output.write(reinterpret_cast<const char *>(buffer), count);
     if (!output) {
       Fail(Stage6BundleErrorCode::kIoFailure,
@@ -1460,23 +1312,6 @@ CopiedBundlePayload CopyStableBundlePayload(const fs::path& source,
   }
   FlushFile(destination);
 
-#if defined(SAM_STAGE6_RESULT_BUNDLE_TEST_HOOKS)
-  if (g_test_fault ==
-      Stage6BundleTestFault::kReplaceCheckpointSourceAfterCopy) {
-    const fs::path displaced = source.string() + ".displaced";
-    std::error_code replace_error;
-    fs::rename(source, displaced, replace_error);
-    if (replace_error) {
-      Fail(Stage6BundleErrorCode::kIoFailure,
-           "cannot displace checkpoint source for replacement test");
-    }
-    fs::copy_file(displaced, source, fs::copy_options::none, replace_error);
-    if (replace_error) {
-      Fail(Stage6BundleErrorCode::kIoFailure,
-           "cannot replace checkpoint source for replacement test");
-    }
-  }
-#endif
 #if defined(__linux__)
   struct stat current_source {};
   if (::stat(source.c_str(), &current_source) != 0 ||
@@ -1488,10 +1323,6 @@ CopiedBundlePayload CopyStableBundlePayload(const fs::path& source,
   }
 #endif
 
-#if !defined(__linux__) && defined(SAM_STAGE6_RESULT_BUNDLE_TEST_HOOKS)
-  g_checkpoint_source_rescan_bytes.fetch_add(
-      fs::file_size(source), std::memory_order_relaxed);
-#endif
 #if !defined(__linux__)
   const std::string source_digest = Sha256Hex(ComputeFileSha256(source));
 #else
@@ -1559,7 +1390,6 @@ FileReceipt CopyCheckpointVerified(
   CheckBundleFileIdentity(destination, verified_identity);
   return {"FINAL.samdpc2", destination_size, destination_digest, verified_identity};
 }
-
 
 constexpr const char* kFactorRepresentation = "factor-mps-v1";
 void FactorRequire(bool condition, const char* message) {
@@ -2148,12 +1978,6 @@ VerifiedStage6BundleReceipt PublishStage6ResultBundleVerified(const Stage6Bundle
     payload_receipts.push_back(status_receipt);
     directory_identity = CaptureBundleFileIdentity(stage, true);
 
-#if defined(SAM_STAGE6_RESULT_BUNDLE_TEST_HOOKS)
-    if (g_test_fault ==
-        Stage6BundleTestFault::kSubstituteCheckpointBeforeStageVerification) {
-      MutateCheckpointForTest(stage / (factor?"FINAL.samfpc1":"FINAL.samdpc2"), true);
-    }
-#endif
     VerifyStage6ResultBundleImpl(stage, &payload_receipts,
         input.checkpoint_metadata_budget_bytes);
     FlushDirectoryWhereSupported(stage);
@@ -2177,22 +2001,7 @@ VerifiedStage6BundleReceipt PublishStage6ResultBundleVerified(const Stage6Bundle
         file.identity = std::move(identity);
       }
     }
-#if defined(SAM_STAGE6_RESULT_BUNDLE_TEST_HOOKS)
-    if (g_test_fault ==
-            Stage6BundleTestFault::kFailAfterPublishAndQuarantine ||
-        g_test_fault == Stage6BundleTestFault::
-                            kFailQuarantineParentFlushAfterRename) {
-      Fail(Stage6BundleErrorCode::kIoFailure,
-           "injected Stage 6 post-publication failure");
-    }
-#endif
     FlushDirectoryWhereSupported(parent);
-#if defined(SAM_STAGE6_RESULT_BUNDLE_TEST_HOOKS)
-    if (g_test_fault ==
-        Stage6BundleTestFault::kMutateCheckpointBeforeFinalVerification) {
-      MutateCheckpointForTest(final_directory / (factor?"FINAL.samfpc1":"FINAL.samdpc2"), false);
-    }
-#endif
     CheckBundleFileIdentity(final_directory, directory_identity, true);
     VerifyStage6ResultBundleImpl(final_directory, &payload_receipts,
         input.checkpoint_metadata_budget_bytes);
@@ -2490,34 +2299,5 @@ static void VerifyStage6ResultBundleImpl(
       CheckBundleFileIdentity(final_directory / receipt.path, receipt.identity);
   }
 }
-
-#if defined(SAM_STAGE6_RESULT_BUNDLE_TEST_HOOKS)
-void SetStage6BundleTestFault(Stage6BundleTestFault fault) noexcept {
-  g_test_fault = fault;
-}
-
-void ResetStage6BundleCheckpointIoStatistics() noexcept {
-  g_maximum_checkpoint_io_buffer_bytes.store(0, std::memory_order_relaxed);
-  g_checkpoint_copy_source_bytes.store(0, std::memory_order_relaxed);
-  g_checkpoint_source_rescan_bytes.store(0, std::memory_order_relaxed);
-  g_checkpoint_semantic_read_bytes.store(0, std::memory_order_relaxed);
-}
-
-std::size_t Stage6BundleMaximumCheckpointIoBufferBytes() noexcept {
-  return g_maximum_checkpoint_io_buffer_bytes.load(
-      std::memory_order_relaxed);
-}
-
-std::uintmax_t Stage6BundleCheckpointCopySourceBytes() noexcept {
-  return g_checkpoint_copy_source_bytes.load(std::memory_order_relaxed);
-}
-
-std::uintmax_t Stage6BundleCheckpointSourceRescanBytes() noexcept {
-  return g_checkpoint_source_rescan_bytes.load(std::memory_order_relaxed);
-}
-std::uintmax_t Stage6BundleCheckpointSemanticReadBytes() noexcept {
-  return g_checkpoint_semantic_read_bytes.load(std::memory_order_relaxed);
-}
-#endif
 
 }  // namespace sam
