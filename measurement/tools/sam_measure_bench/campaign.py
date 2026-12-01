@@ -671,7 +671,7 @@ def main():
                 time.sleep(a.interval)
         return 0
     except KeyboardInterrupt:
-        print('已停止查看，计算任务不受影响。',flush=True);return 0
+        print('Stopped watching; the compute job is unaffected.',flush=True);return 0
     except Exception as error:
         if a.action=='run' and state.is_dir() and not (state/'result.json').exists():
             write(state/'result.json',dict(status='FAILED',error=str(error)))

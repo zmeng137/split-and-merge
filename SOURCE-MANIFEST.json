@@ -2,7 +2,7 @@
   "schema": "sam.source-freeze-manifest.v1",
   "revision": "refactor-test-baseline",
   "date": "2026-12-01",
-  "parent_commit": "44616e394f2ae72f4a9ae8411c4feb784412e830",
+  "parent_commit": "d5a4dc79e350bd6aec7dfbeffc6c30b6e0e922d7",
   "scope": "LOCAL_SOURCE",
   "hash_algorithm": "SHA256",
   "self_excluded": "SOURCE-MANIFEST.json",
@@ -2148,8 +2148,8 @@
     },
     {
       "path": "circuit/tools/sam_integrated/watch.py",
-      "bytes": 7250,
-      "sha256": "2afb8e588f03a3272c918239770eb3ff746e2035c9d4ccc5ba7b165f2131cc22"
+      "bytes": 7264,
+      "sha256": "3bee4bf31ccecd7ec204852046d918edf75f379d5d5635e5834f333414d5b83f"
     },
     {
       "path": "circuit/tools/sam_large_history.json",
@@ -2178,8 +2178,8 @@
     },
     {
       "path": "circuit/tools/sam_measure_bench/campaign.py",
-      "bytes": 19845,
-      "sha256": "4e216e393a9854d379ab6c629f1626411557d4be6277720a902460cbab04796c"
+      "bytes": 19848,
+      "sha256": "60b262601d2c4b1e24f86e738a06fb4584b090e4e189bac7a1c6f55cdb6bd054"
     },
     {
       "path": "circuit/tools/sam_measure_bench/suite.py",
@@ -7088,8 +7088,8 @@
     },
     {
       "path": "measurement/tools/sam_integrated/watch.py",
-      "bytes": 5477,
-      "sha256": "68b1e4ec52fd8d078bbd4b83abb88f314823186b333c680593150f6d497208d0"
+      "bytes": 5491,
+      "sha256": "e265308509d367a9590e1cc4d6a3b16b162fcb9d661d61d5dd749481f9b7386f"
     },
     {
       "path": "measurement/tools/sam_measure_bench/README.md",
@@ -7108,8 +7108,8 @@
     },
     {
       "path": "measurement/tools/sam_measure_bench/campaign.py",
-      "bytes": 43528,
-      "sha256": "4f60ff2a544cb4684d5109bbde3f70650e3596cc477548200c7ef41973e4039e"
+      "bytes": 43531,
+      "sha256": "12d32cf2996f68679f37e5a4b51679793dabced1fded46374bb602de157f4ecb"
     },
     {
       "path": "measurement/tools/sam_measure_bench/delivery_build.py",

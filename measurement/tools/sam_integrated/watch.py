@@ -97,7 +97,7 @@ def main():
                     print('Controller stopped before all submissions; submitted job remains unaffected.',flush=True);return 1
             time.sleep(a.interval)
     except KeyboardInterrupt:
-        print('已退出监控，后台控制器与计算作业不受影响。',flush=True);return 0
+        print('Stopped monitoring; the background controller and compute job are unaffected.',flush=True);return 0
 
 
 if __name__=='__main__':raise SystemExit(main())
