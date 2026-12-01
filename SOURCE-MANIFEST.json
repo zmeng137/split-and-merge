@@ -1,8 +1,8 @@
 {
   "schema": "sam.source-freeze-manifest.v1",
-  "revision": "english-documentation",
+  "revision": "refactor-test-baseline",
   "date": "2026-12-01",
-  "parent_commit": "196b12630f28224c5159a81d7075fbe4bfcf3bac",
+  "parent_commit": "44616e394f2ae72f4a9ae8411c4feb784412e830",
   "scope": "LOCAL_SOURCE",
   "hash_algorithm": "SHA256",
   "self_excluded": "SOURCE-MANIFEST.json",
@@ -9692,13 +9692,83 @@
       "sha256": "dd030a3bcb167f41bf5bcf804c52070e2de6cb638c1fda1a8dbe29241ae96199"
     },
     {
+      "path": "tools/check.py",
+      "bytes": 8731,
+      "sha256": "de70a1079c172907c1738d2b504cc636276cdf0c7186fe1446a2687c8e66ea9a"
+    },
+    {
+      "path": "tools/golden/sam-resources.chi1024.json",
+      "bytes": 3522,
+      "sha256": "e9c887618f045fe8abe8c539ceec513108a68c8bdd89c7dcf98673dd4b282913"
+    },
+    {
+      "path": "tools/golden/sam-resources.chi128.json",
+      "bytes": 322,
+      "sha256": "e9280b143de7b6b041a3e4810f0b61df0a1ac955da16437e47eff06943b942cd"
+    },
+    {
+      "path": "tools/golden/sam-resources.chi2048.json",
+      "bytes": 3559,
+      "sha256": "6f3b7cc04502c92ce232eb4bc77e6bff4cfd65a4a10b3b910804a8e073831788"
+    },
+    {
+      "path": "tools/golden/sam-resources.chi256.json",
+      "bytes": 323,
+      "sha256": "3473e63ba492b6c77d8cbf190b9dd6105f5d98b6e037d2440bbaf02f54ec700f"
+    },
+    {
+      "path": "tools/golden/sam-resources.chi300.json",
+      "bytes": 329,
+      "sha256": "4fd769461deea55d26be9ebcefc591ae7dbc406c80c52ed2212515a6b5936943"
+    },
+    {
+      "path": "tools/golden/sam-resources.chi4096.json",
+      "bytes": 3601,
+      "sha256": "7c99353cdbf14450a2bf92ea61f7ddf4bccdc87e12a7a3d5df6733fd632ceae6"
+    },
+    {
+      "path": "tools/golden/sam-resources.chi512.json",
+      "bytes": 325,
+      "sha256": "9d93606d68eef48f1171b60c3413cd58f5b5b48be406fdb4fc30eeb82c90ee64"
+    },
+    {
+      "path": "tools/golden/sam-resources.chi64.json",
+      "bytes": 326,
+      "sha256": "bfbfe4b83544ceb8d53add34693d81c1305a9dc4790399f0a30393a05d5ff66c"
+    },
+    {
+      "path": "tools/golden/sam-resources.core16384.json",
+      "bytes": 329,
+      "sha256": "4fd769461deea55d26be9ebcefc591ae7dbc406c80c52ed2212515a6b5936943"
+    },
+    {
+      "path": "tools/golden/sam-resources.core4096.json",
+      "bytes": 326,
+      "sha256": "bfbfe4b83544ceb8d53add34693d81c1305a9dc4790399f0a30393a05d5ff66c"
+    },
+    {
+      "path": "tools/golden/sam-resources.core8192.json",
+      "bytes": 327,
+      "sha256": "554c33b71fe52d2f46cea88d7f737a8377cfcdc7df92fa7c180699472df2ce51"
+    },
+    {
+      "path": "tools/golden/zn-resource-plan.example.json",
+      "bytes": 3577,
+      "sha256": "152806d7334cbaf5492bf81a23e30bb2108039007cc7f481b0650b57aa66f461"
+    },
+    {
+      "path": "tools/source_reachability.py",
+      "bytes": 4689,
+      "sha256": "a3edac38a59cf822a9e58a5f8cdbc11d7940f0313626e6638e4121cffb9d5f04"
+    },
+    {
       "path": "tools/update_source_manifest.py",
       "bytes": 3786,
       "sha256": "9f567f2dc87ad63485735a6f9253785a4180e0feb14f3b9bcbaa0df5b53de8aa"
     }
   ],
   "publication": {
-    "scope": "english-documentation",
+    "scope": "refactor-test-baseline",
     "merge_gate": "Successful complete Gitea CI for the exact current PR head",
     "scientific_validation": "See retained records; build CI is not an HPC trajectory validation"
   }

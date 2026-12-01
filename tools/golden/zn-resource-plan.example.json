@@ -1,0 +1,165 @@
+{
+  "chi": 1024,
+  "cuts": [
+    {
+      "columns_per_sector_estimate": 18725,
+      "prefix": 2,
+      "q": 8,
+      "randomized_admitted": false,
+      "rows_per_sector_estimate": 19,
+      "width": 4
+    },
+    {
+      "columns_per_sector_estimate": 18725,
+      "prefix": 256,
+      "q": 8,
+      "randomized_admitted": true,
+      "rows_per_sector_estimate": 2341,
+      "width": 512
+    },
+    {
+      "columns_per_sector_estimate": 18725,
+      "prefix": 256,
+      "q": 8,
+      "randomized_admitted": true,
+      "rows_per_sector_estimate": 18725,
+      "width": 512
+    },
+    {
+      "columns_per_sector_estimate": 18725,
+      "prefix": 256,
+      "q": 8,
+      "randomized_admitted": true,
+      "rows_per_sector_estimate": 18725,
+      "width": 512
+    },
+    {
+      "columns_per_sector_estimate": 18725,
+      "prefix": 256,
+      "q": 8,
+      "randomized_admitted": true,
+      "rows_per_sector_estimate": 18725,
+      "width": 512
+    },
+    {
+      "columns_per_sector_estimate": 2341,
+      "prefix": 256,
+      "q": 8,
+      "randomized_admitted": true,
+      "rows_per_sector_estimate": 18725,
+      "width": 512
+    },
+    {
+      "columns_per_sector_estimate": 19,
+      "prefix": 2,
+      "q": 8,
+      "randomized_admitted": false,
+      "rows_per_sector_estimate": 18725,
+      "width": 4
+    }
+  ],
+  "effort": {
+    "compact_width": false,
+    "early_exit": false,
+    "retry_prefix": true,
+    "thin_direct": true
+  },
+  "group_grids": [
+    [
+      8,
+      8
+    ],
+    [
+      8,
+      8
+    ],
+    [
+      8,
+      8
+    ],
+    [
+      8,
+      8
+    ]
+  ],
+  "group_sizes": [
+    64,
+    64,
+    64,
+    64
+  ],
+  "hardware": {
+    "automatic_core": true,
+    "cores_per_node": 512,
+    "max_nodes": 4,
+    "memory_per_node_bytes": 472446402560,
+    "profile": "lingsheng-202611",
+    "reserve_per_node_bytes": 42949672960,
+    "rt_pairs": [
+      [
+        8,
+        64
+      ],
+      [
+        16,
+        32
+      ],
+      [
+        32,
+        16
+      ],
+      [
+        64,
+        8
+      ]
+    ],
+    "tiles": [
+      32
+    ]
+  },
+  "kernel_calibration": "analytic-extrapolation",
+  "lattice": {
+    "chi": 1024,
+    "columns": 8,
+    "height": 7,
+    "order": 7
+  },
+  "launch_requirements": [
+    "verify actual binding and math-library threads",
+    "set config tile and parent grid",
+    "match effort and preserve certificate/fallback settings from original job",
+    "remove conflicting explicit core subgroup and completion placement overrides",
+    "leave dynamic thread resizing disabled; allocation is fixed for the job"
+  ],
+  "memory_estimate_per_node_bytes": 26178617408,
+  "memory_status": "ESTIMATE_ONLY; not OS peak; retries and library workspace need live admission",
+  "nodes": 4,
+  "parent_grid": [
+    16,
+    16
+  ],
+  "peak_cut_first_attempt_seconds_estimate": 141.9067524740301,
+  "physical_tolerance": 1e-10,
+  "ranks_per_node": 64,
+  "remote_validation": "NOT_RUN",
+  "representative_core_grid": [
+    1,
+    1
+  ],
+  "runtime_environment": {
+    "SAM_ZN_PROJECTED_CORE": "auto",
+    "SAM_ZN_RESOURCE_MODEL": "lingsheng-202611",
+    "SAM_ZN_RESOURCE_RANKS_PER_NODE": "64",
+    "SAM_ZN_RESOURCE_THREADS": "8",
+    "SAM_ZN_SECTOR_GRID": "auto",
+    "SAM_ZN_SECTOR_GROUPS": "4",
+    "SAM_ZN_SECTOR_NODE_RANKS": "64"
+  },
+  "schema": "sam.zn-resource-plan.v1",
+  "scope": "single-column balanced-charge peak cut; actual runtime shapes override estimates",
+  "selection_basis": "cost-model-estimate",
+  "state_distance_tolerance": 0.001,
+  "status": "LOCAL_MODEL_RECOMMENDATION",
+  "threads": 8,
+  "tile": 32
+}

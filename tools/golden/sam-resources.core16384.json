@@ -1,0 +1,14 @@
+{
+  "status": "RECOMMENDATION_ONLY",
+  "mode": "serial_incremental_qr",
+  "reference_chi": 512,
+  "selection_scope": "conservative-neighbour",
+  "core_mpi": 32,
+  "core_threads": 16,
+  "reference": {
+    "nodes": 16,
+    "total_mpi": 128,
+    "layer_seconds": 597.321897073,
+    "evidence": "reused_historical_measurement"
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "status": "CANDIDATES_REQUIRE_INPUT",
+  "mode": "serial_incremental_qr",
+  "requested_chi": 4096,
+  "core_dimension_assumption": {
+    "value": 131072,
+    "basis": "32*chi reference-circuit guess, not the actual job shape"
+  },
+  "candidates": [
+    {
+      "core_ranks": 512,
+      "core_threads": 16,
+      "core_grid": [
+        16,
+        32
+      ],
+      "ranks_per_node": 8,
+      "core_nodes": 64,
+      "core_dimension_bound": 131072,
+      "name": "r512-t16-ppn8",
+      "historical_seed": false
+    },
+    {
+      "core_ranks": 512,
+      "core_threads": 16,
+      "core_grid": [
+        16,
+        32
+      ],
+      "ranks_per_node": 16,
+      "core_nodes": 32,
+      "core_dimension_bound": 131072,
+      "name": "r512-t16-ppn16",
+      "historical_seed": false
+    },
+    {
+      "core_ranks": 512,
+      "core_threads": 16,
+      "core_grid": [
+        16,
+        32
+      ],
+      "ranks_per_node": 32,
+      "core_nodes": 16,
+      "core_dimension_bound": 131072,
+      "name": "r512-t16-ppn32",
+      "historical_seed": false
+    },
+    {
+      "core_ranks": 1024,
+      "core_threads": 16,
+      "core_grid": [
+        32,
+        32
+      ],
+      "ranks_per_node": 8,
+      "core_nodes": 128,
+      "core_dimension_bound": 131072,
+      "name": "r1024-t16-ppn8",
+      "historical_seed": false
+    },
+    {
+      "core_ranks": 1024,
+      "core_threads": 16,
+      "core_grid": [
+        32,
+        32
+      ],
+      "ranks_per_node": 16,
+      "core_nodes": 64,
+      "core_dimension_bound": 131072,
+      "name": "r1024-t16-ppn16",
+      "historical_seed": false
+    },
+    {
+      "core_ranks": 1024,
+      "core_threads": 16,
+      "core_grid": [
+        32,
+        32
+      ],
+      "ranks_per_node": 32,
+      "core_nodes": 32,
+      "core_dimension_bound": 131072,
+      "name": "r1024-t16-ppn32",
+      "historical_seed": false
+    },
+    {
+      "core_ranks": 2048,
+      "core_threads": 16,
+      "core_grid": [
+        32,
+        64
+      ],
+      "ranks_per_node": 8,
+      "core_nodes": 256,
+      "core_dimension_bound": 131072,
+      "name": "r2048-t16-ppn8",
+      "historical_seed": false
+    },
+    {
+      "core_ranks": 2048,
+      "core_threads": 16,
+      "core_grid": [
+        32,
+        64
+      ],
+      "ranks_per_node": 16,
+      "core_nodes": 128,
+      "core_dimension_bound": 131072,
+      "name": "r2048-t16-ppn16",
+      "historical_seed": false
+    },
+    {
+      "core_ranks": 2048,
+      "core_threads": 16,
+      "core_grid": [
+        32,
+        64
+      ],
+      "ranks_per_node": 32,
+      "core_nodes": 64,
+      "core_dimension_bound": 131072,
+      "name": "r2048-t16-ppn32",
+      "historical_seed": false
+    },
+    {
+      "core_ranks": 4096,
+      "core_threads": 16,
+      "core_grid": [
+        64,
+        64
+      ],
+      "ranks_per_node": 8,
+      "core_nodes": 512,
+      "core_dimension_bound": 131072,
+      "name": "r4096-t16-ppn8",
+      "historical_seed": false
+    },
+    {
+      "core_ranks": 4096,
+      "core_threads": 16,
+      "core_grid": [
+        64,
+        64
+      ],
+      "ranks_per_node": 16,
+      "core_nodes": 256,
+      "core_dimension_bound": 131072,
+      "name": "r4096-t16-ppn16",
+      "historical_seed": false
+    },
+    {
+      "core_ranks": 4096,
+      "core_threads": 16,
+      "core_grid": [
+        64,
+        64
+      ],
+      "ranks_per_node": 32,
+      "core_nodes": 128,
+      "core_dimension_bound": 131072,
+      "name": "r4096-t16-ppn32",
+      "historical_seed": false
+    }
+  ],
+  "performance_status": "UNMEASURED; native job/deployment needed for memory admission"
+}
