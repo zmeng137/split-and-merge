@@ -1,0 +1,99 @@
+{
+  "groups": 7,
+  "force_complete": false,
+  "world_grid": [
+    28,
+    36
+  ],
+  "group_ranks": [
+    144,
+    144,
+    144,
+    144,
+    144,
+    144,
+    144
+  ],
+  "group_grids": [
+    [
+      12,
+      12
+    ],
+    [
+      12,
+      12
+    ],
+    [
+      12,
+      12
+    ],
+    [
+      12,
+      12
+    ],
+    [
+      12,
+      12
+    ],
+    [
+      12,
+      12
+    ],
+    [
+      12,
+      12
+    ]
+  ],
+  "setup_and_input_redistribution_seconds": 12.149858447000042,
+  "solver_and_global_selection_seconds": 156.58767862600007,
+  "output_redistribution_seconds": 2.6824011030000747,
+  "cleanup_seconds": 0.022818288999815195,
+  "total_seconds": 171.43200625400004,
+  "input_fingerprint_validation": "PASS",
+  "excluded_input_validation_seconds_rank0": 12.746881093999946,
+  "retained_by_sector": [
+    586,
+    585,
+    586,
+    585,
+    584,
+    585,
+    585
+  ],
+  "attempts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "complete": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "fallback": "",
+  "cutoff_band_distance_bound": 5.662047480894368e-06,
+  "kept_weight": 0.9999999999941153,
+  "total_weight": 1.0,
+  "comparison": {
+    "status": "PASS",
+    "phase_aligned_normalized_distance": 0.0,
+    "unclipped_normalized_overlap_abs": 1.0000000000000004,
+    "reference_norm_relative_error": 3.480864667162844e-15,
+    "candidate_norm_relative_error": 7.001328721076426e-15,
+    "kept_weight_relative_difference": 1.0024504556115782e-14,
+    "distance_limit": 2e-05,
+    "weight_limit": 1e-09,
+    "distance_resolution_note": "Around1e-8 may be unresolved by contraction cancellation; not an observable error bound."
+  },
+  "status": "PASS",
+  "case": "adaptive-g7",
+  "speedup_vs_same_resource_sequential": 2.198443937280855
+}

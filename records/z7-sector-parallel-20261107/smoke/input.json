@@ -1,0 +1,84 @@
+{
+  "schema": "sam.sector_parallel.v1",
+  "case": "known-spectrum2048-seven-sectors",
+  "chi": 128,
+  "ranks": 112,
+  "nodes": 7,
+  "threads": 16,
+  "distance_limit": 2e-05,
+  "cases": [],
+  "timing_scope": "Setup, input redistribution, per-sector solver, unchanged global chi/residual/cutoff rules, factor compaction, output redistribution and cleanup. Baseline cloning and numerical comparison excluded.",
+  "full_case_scope": "Forced complete-SVD path on the same captured input; isolates full-fallback work. Does not claim a naturally triggered late-step fallback.",
+  "inputs": [
+    {
+      "shape": [
+        2048,
+        2048
+      ],
+      "fingerprint": {
+        "xor": 9002107203051483925,
+        "sum": 18263970738024789379
+      }
+    },
+    {
+      "shape": [
+        2048,
+        2048
+      ],
+      "fingerprint": {
+        "xor": 17350119472672930501,
+        "sum": 5821264464819768751
+      }
+    },
+    {
+      "shape": [
+        2048,
+        2048
+      ],
+      "fingerprint": {
+        "xor": 17485207076573580900,
+        "sum": 8470178822635545124
+      }
+    },
+    {
+      "shape": [
+        2048,
+        2048
+      ],
+      "fingerprint": {
+        "xor": 13870446375963193145,
+        "sum": 5834276515040747690
+      }
+    },
+    {
+      "shape": [
+        2048,
+        2048
+      ],
+      "fingerprint": {
+        "xor": 2352989398789884092,
+        "sum": 2098041759746263382
+      }
+    },
+    {
+      "shape": [
+        2048,
+        2048
+      ],
+      "fingerprint": {
+        "xor": 3499453943368438111,
+        "sum": 15838324318826795774
+      }
+    },
+    {
+      "shape": [
+        2048,
+        2048
+      ],
+      "fingerprint": {
+        "xor": 4625968743441381148,
+        "sum": 14786948761457145173
+      }
+    }
+  ]
+}

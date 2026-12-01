@@ -1,0 +1,91 @@
+{
+  "status": "TARGET_CASE_ACCEPTED",
+  "build_job": "1945616",
+  "benchmark_job": "1945664",
+  "base_commit": "8a25282f2668ba7dd340f9e7e739cc62b478cba8",
+  "binary_sha256": "6bf4a58f17f6c529cad99ef6c06d90e7df88499a96ee6fc6c7a5150573ac8cfc",
+  "input_fusion_excluded": true,
+  "configuration": {
+    "active_qubits": 53,
+    "chi": 256,
+    "partitions": [
+      "525",
+      "4224"
+    ],
+    "physical_layer": 5,
+    "trials_each": 1,
+    "nodes": 5,
+    "mpi_ranks": 40,
+    "math_threads": 16
+  },
+  "comparison": {
+    "status": "PASS",
+    "before_seconds": 474.076368054,
+    "after_seconds": 375.923179336,
+    "speedup": 1.2610990598966785,
+    "time_change_percent": -20.704088060938698,
+    "scope": "physical layer 5; pinned main plus common serial prerequisites, same binary/binding/resources, one trial each; natural-v1 versus right-bond-panels-v1 for center contraction; center LQ and SVD both adjoint-qr-v1"
+  },
+  "kernel": {
+    "status": "PASS",
+    "representative": [
+      {
+        "kind": 8,
+        "before_seconds": 1.320777285,
+        "after_seconds": 0.6612459750000002,
+        "speedup": 1.9974069180534515,
+        "before_peak": 167907616,
+        "after_peak": 67244320
+      },
+      {
+        "kind": 9,
+        "before_seconds": 1.9109461980000004,
+        "after_seconds": 0.5624843450000001,
+        "speedup": 3.397332236864299,
+        "before_peak": 268579104,
+        "after_peak": 134357280
+      }
+    ],
+    "performance_benefit": true,
+    "scope": "one trial each; includes both baseline layout conversions and output allocation"
+  },
+  "scalar_regression": {
+    "status": "PASS",
+    "maximum_truncation_weight_difference": 6.050715484207103e-15,
+    "before_norm2": 1.0000000000000078,
+    "after_norm2": 1.000000000000008
+  },
+  "sampled_amplitude_regression": {
+    "samples": 50,
+    "relative_l2_after_global_phase": 7.86283614067073e-13,
+    "max_error_relative_to_largest_amplitude": 6.795163563942179e-13,
+    "global_phase": [
+      1.0,
+      -5.157100798197838e-14
+    ]
+  },
+  "independent_14q": {
+    "status": "PASS",
+    "exact_regressions": [
+      {
+        "status": "PASS",
+        "qubits": 14,
+        "fidelity": 1.0
+      },
+      {
+        "status": "PASS",
+        "qubits": 14,
+        "fidelity": 0.9999999999999999
+      }
+    ]
+  },
+  "post_center_layout_routes": {
+    "before": {
+      "58": 69.81013173100001
+    },
+    "after": {}
+  },
+  "boundary": "One fixed-resource case; no full-20-layer, chi2048, x86, measurement workflow, current-head Gitea CI, or statistical repeat claim",
+  "evidence_root_local": "E:\\灵晟\\hpc\\sam-center-panels-20261022",
+  "evidence_root_remote": "/home/share/zhoujingren/sam-center-panels-20261022"
+}

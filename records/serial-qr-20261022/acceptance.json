@@ -1,0 +1,247 @@
+{
+  "status": "PASS",
+  "base_commit": "8a25282f2668ba7dd340f9e7e739cc62b478cba8",
+  "source_per_file_hashes_verified": true,
+  "main_factorization_preserved": true,
+  "identical_binary": true,
+  "binary_sha256": "95b6ade132b8d8e05006804fa1e96cb6deb654cca13ddddd81d0b06b67efc054",
+  "identical_binding": true,
+  "circuit_fingerprint": "846f1afe2f427ccb",
+  "configuration_trials_each": 1,
+  "comparison": {
+    "status": "PASS",
+    "before_seconds": 728.748386927,
+    "after_seconds": 544.579668117,
+    "speedup": 1.3381850803332458,
+    "time_change_percent": -25.271921298736054,
+    "scope": "physical layer 5; pinned main plus common serial prerequisites, same binary/binding/resources, one trial each; native-lq-v1 versus adjoint-qr-v1 for all eligible wide splits"
+  },
+  "timings": {
+    "before": {
+      "layer_seconds": [
+        0.319566095,
+        11.672650127,
+        62.201729975,
+        222.038487281,
+        728.748386927,
+        0.629667925
+      ],
+      "first_five_compute_seconds": 1024.980820405,
+      "full_command": {
+        "full_command_seconds": 1075.3678103310522,
+        "math_cores": 640,
+        "math_core_hours": 191.17649961440927,
+        "nodes": 5,
+        "mpi_ranks": 40,
+        "threads_per_rank": 16,
+        "reserved_cpus": 2960,
+        "reserved_core_hours": 884.1913107166429,
+        "rank_bound_cpus": 680,
+        "planning_seconds": 0,
+        "qualification_seconds": 23.08709306200035
+      },
+      "checkpoint": {
+        "status": "PASS",
+        "verified_bytes": 3221225472,
+        "rank_files": 40
+      },
+      "layer5_split": {
+        "0": {
+          "rank_count": 16,
+          "ranks": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "max_seconds": {
+            "qr_seconds": 62.598364038,
+            "svd_seconds": 59.973183548,
+            "backtransform_seconds": 19.862547997,
+            "core_route_seconds": 1.684247221,
+            "tensor_route_seconds": 1.684360313
+          }
+        },
+        "1": {
+          "rank_count": 8,
+          "ranks": [
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ],
+          "max_seconds": {
+            "qr_seconds": 2.440510454,
+            "svd_seconds": 13.359051574,
+            "backtransform_seconds": 0.718417714,
+            "core_route_seconds": 0.562947043,
+            "tensor_route_seconds": 0.563034635
+          }
+        },
+        "2": {
+          "rank_count": 8,
+          "ranks": [
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39
+          ],
+          "max_seconds": {
+            "qr_seconds": 191.021192382,
+            "svd_seconds": 13.520167357,
+            "backtransform_seconds": 41.4512542,
+            "core_route_seconds": 0.817111924,
+            "tensor_route_seconds": 0.817196985
+          }
+        }
+      },
+      "memory": {
+        "min_mem_available_gib": 530.5368919372559,
+        "min_rank_cap_gib": 45.59999999962747,
+        "planned_peak_gib": 31.352797396481037,
+        "all_cgroup_facts_readable": false
+      }
+    },
+    "after": {
+      "layer_seconds": [
+        0.386936697,
+        11.57206688,
+        58.23234932,
+        220.455676763,
+        544.579668117,
+        0.62989318
+      ],
+      "first_five_compute_seconds": 835.226697777,
+      "full_command": {
+        "full_command_seconds": 884.3459253769834,
+        "math_cores": 640,
+        "math_core_hours": 157.2170534003526,
+        "nodes": 5,
+        "mpi_ranks": 40,
+        "threads_per_rank": 16,
+        "reserved_cpus": 2960,
+        "reserved_core_hours": 727.1288719766308,
+        "rank_bound_cpus": 680,
+        "planning_seconds": 0,
+        "qualification_seconds": 20.980204795952886
+      },
+      "checkpoint": {
+        "status": "PASS",
+        "verified_bytes": 3221225472,
+        "rank_files": 40
+      },
+      "layer5_split": {
+        "0": {
+          "rank_count": 16,
+          "ranks": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "max_seconds": {
+            "qr_seconds": 62.902313068,
+            "svd_seconds": 60.212557847,
+            "backtransform_seconds": 20.216993944,
+            "core_route_seconds": 1.863035052,
+            "tensor_route_seconds": 1.863156695
+          }
+        },
+        "1": {
+          "rank_count": 8,
+          "ranks": [
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ],
+          "max_seconds": {
+            "qr_seconds": 2.460243773,
+            "svd_seconds": 13.380110341,
+            "backtransform_seconds": 0.625130018,
+            "core_route_seconds": 0.575707943,
+            "tensor_route_seconds": 0.575800786
+          }
+        },
+        "2": {
+          "rank_count": 8,
+          "ranks": [
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39
+          ],
+          "max_seconds": {
+            "qr_seconds": 32.146466809,
+            "svd_seconds": 14.150913568,
+            "backtransform_seconds": 12.572572516,
+            "core_route_seconds": 0.990505945,
+            "tensor_route_seconds": 0.990591837
+          }
+        }
+      },
+      "memory": {
+        "min_mem_available_gib": 530.5379600524902,
+        "min_rank_cap_gib": 45.59999999962747,
+        "planned_peak_gib": 33.35280133038759,
+        "all_cgroup_facts_readable": false
+      }
+    }
+  },
+  "scalar_regression": {
+    "status": "PASS",
+    "maximum_truncation_weight_difference": 2.9976021664879227e-15,
+    "before_norm2": 1.000000000000007,
+    "after_norm2": 1.0000000000000107
+  },
+  "sparse_amplitude_regression": {
+    "samples": 50,
+    "relative_l2_after_global_phase": 6.751963762887888e-13,
+    "max_error_relative_to_largest_amplitude": 6.554208053890336e-13,
+    "global_phase": [
+      0.9999999999999999,
+      -2.5532381245880447e-14
+    ]
+  },
+  "scope": "numerical/output/profile/identity acceptance; scheduler terminal state is checked separately"
+}

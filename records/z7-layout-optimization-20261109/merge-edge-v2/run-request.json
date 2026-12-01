@@ -1,0 +1,15 @@
+{
+  "mode": "merge-edge",
+  "job_name": "sam-layout-merge-edge-v2",
+  "nodes": 1,
+  "ranks": 16,
+  "ranks_per_node": 16,
+  "grid": [
+    4,
+    4
+  ],
+  "memory_gib_per_node": 320,
+  "threads": 16,
+  "cores_per_node": 256,
+  "purpose": "One-shot old/new paired numerical and runtime comparison; unchanged scientific acceptance"
+}

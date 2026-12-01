@@ -1,0 +1,546 @@
+{
+  "schema": "sam.checked_svd_publication.v1",
+  "tested_latest": "bf21f5ea76a5039a232de70fc3dc11e1b65c96bd",
+  "tested_large": "520bf70bf770890b69ae828803ce25e8f34b86b6",
+  "runtime_unchanged_from_full_small_test": true,
+  "runtime_files": {
+    "common/sam/local/zn_prefix_truncation.h": "f60c60af983c8c1a0fb60d75c52ceead4ab6dd39f37922f5a389a05feaf6df0d",
+    "common/sam/local/zn_reconstruction_check.h": "03a48ae47c94d1bad21b743c61443bb3368c3a672f9906e5f0bb80e353227441",
+    "common/sam/platform/zn_adaptive_partial_svd.h": "c0b3ebb7fc7b32bdb7620e106bae338fe76ea37bb3480bcda1ebcea1bcb748fa",
+    "common/sam/platform/zn_checked_reconstruction.h": "edb6206c14c00556592e6f2cce250b5d49d4432af91eafc136a56512afc6057f",
+    "common/sam/platform/sector_parallel/sector_parallel_algorithm.h": "f9839c17e9c60f7048421b5a9df4117fc988cb9393e44df2ea64309edadeb412"
+  },
+  "copied_files": [
+    {
+      "path": "PROTOCOL.md",
+      "bytes": 5425,
+      "sha256": "c901784dfd08f7280206285d4b4ee3bdf7aa5f075ee0c0e6f6de4242a204330b",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\PROTOCOL.md"
+    },
+    {
+      "path": "validation-summary.json",
+      "bytes": 39654,
+      "sha256": "12e2759be17cfac9f14b8ecd24deec15d9f81b92233f84759d714ced6f3c1e6e",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\validation-summary.json"
+    },
+    {
+      "path": "existing-evidence-audit.json",
+      "bytes": 1547,
+      "sha256": "789f991709f4df1e2cc798f0c4bffa7c77de624151e791863a2eedb1e81711ac",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\existing-evidence-audit.json"
+    },
+    {
+      "path": "source-equivalence-audit.json",
+      "bytes": 12862,
+      "sha256": "660579ecf0d27f47a535b58b725031d94e3db67d57a3c78402290249ea2d3fba",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\source-equivalence-audit.json"
+    },
+    {
+      "path": "pr32-current-tree-audit.json",
+      "bytes": 542,
+      "sha256": "be58a02feb040fc3450255e5e9e38111a720ac18abc8185995b1a9eb7675a5cd",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\pr32-current-tree-audit.json"
+    },
+    {
+      "path": "stopped-baseline-cost.json",
+      "bytes": 1408,
+      "sha256": "78eddf8c2d72e616225acb04054a717d9c7316f88e86bdea92ea4c7f02a8b81d",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\stopped-baseline-cost.json"
+    },
+    {
+      "path": "trajectory-7x4-chi512-v5-relaxed.csv",
+      "bytes": 3199,
+      "sha256": "dff6dd876b8bfa547b7d51e7d784dfd862f23e6a5749cbeedd17d197e57d05cd",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v5-relaxed.csv"
+    },
+    {
+      "path": "small-trajectory-accuracy.png",
+      "bytes": 135857,
+      "sha256": "f58e307a8fd2ab1822b1fd51a0b8c139fd2a32cc021efcaea2f57d2e0b8cfb08",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\small-trajectory-accuracy.png"
+    },
+    {
+      "path": "small-trajectory-accuracy.pdf",
+      "bytes": 27127,
+      "sha256": "9276d7e3ff53993ffbe0e7ba7d088a2cd8b28f72d93d92d15f3ec409abf7c3a4",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\small-trajectory-accuracy.pdf"
+    },
+    {
+      "path": "ideal-7x4.csv",
+      "bytes": 1513,
+      "sha256": "82be964153e3c1b4f04c09bce5e5cd8d33606988149f4c60312b1ceb9169be1f",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\opt-7x4\\opt-7x4-v3-evidence\\ideal.csv"
+    },
+    {
+      "path": "harness/checked_compare.h",
+      "bytes": 5337,
+      "sha256": "4f4ddd85a9b4a244f954b61cdb25da70b70d124cb15be588d87e99b304d777d2",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\checked_compare.h"
+    },
+    {
+      "path": "harness/swap8192_bench.cc",
+      "bytes": 7796,
+      "sha256": "8f798cca02dcbf0e8e72bc4b503f23dc593ae9a7006fc4814fe16f5c6a771ec6",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\pr32-swap8192-192n-v1\\swap_bench.cc"
+    },
+    {
+      "path": "harness/prepare.py",
+      "bytes": 11947,
+      "sha256": "2b38f57cd89acf82a0b6dfe5d36a6e8eda44320b31ffd82c3526b1214887f93e",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\prepare.py"
+    },
+    {
+      "path": "harness/prepare_layout.py",
+      "bytes": 5502,
+      "sha256": "f80cc62573b6c4121cf123c5b395035e8732f9417b13c99e6b00f0021a7a5e8f",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\prepare_layout.py"
+    },
+    {
+      "path": "harness/plot_small.py",
+      "bytes": 1739,
+      "sha256": "cfe68e1d477edce899efb76715ccd288668ca2e38236fba3a02bb00cb4080e06",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\plot_small.py"
+    },
+    {
+      "path": "harness/analyze.py",
+      "bytes": 7686,
+      "sha256": "1960748369f5a9a44cc06f611724f6a5a6888d7eb731b2f1ad3fc0b2da99313e",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\analyze.py"
+    },
+    {
+      "path": "jobs/pr32-swap-build-1n-v1/run-request.json",
+      "bytes": 314,
+      "sha256": "0e8df875969cda0c8e9c67dc52bab3b3132d7eb4509e7937328009a0f1bb9fcb",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\pr32-swap-build-1n-v1\\evidence\\run-request.json"
+    },
+    {
+      "path": "jobs/pr32-swap-build-1n-v1/submission.json",
+      "bytes": 633,
+      "sha256": "de998d0c283b039f4adf9638daa73b22af7cd1c6587ab297b2e7747ed31f9f7d",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\pr32-swap-build-1n-v1\\evidence\\submission.json"
+    },
+    {
+      "path": "jobs/pr32-swap-build-1n-v1/exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\pr32-swap-build-1n-v1\\evidence\\exit-code.txt"
+    },
+    {
+      "path": "jobs/pr32-swap8192-192n-v1/run-request.json",
+      "bytes": 434,
+      "sha256": "dd33f3d77d76e18526c8b07714e6f4326d92a70e851c80989c75426cafb55d93",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\pr32-swap8192-192n-v1\\evidence\\run-request.json"
+    },
+    {
+      "path": "jobs/pr32-swap8192-192n-v1/submission.json",
+      "bytes": 4459,
+      "sha256": "3f90a880c21c8e60ac6dc2d1e88d8fb897725824e11aed3d173445ca84a6006e",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\pr32-swap8192-192n-v1\\evidence\\submission.json"
+    },
+    {
+      "path": "jobs/pr32-swap8192-192n-v1/exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\pr32-swap8192-192n-v1\\evidence\\exit-code.txt"
+    },
+    {
+      "path": "jobs/pr32-swap8192-192n-v1/binding-pass-16.json",
+      "bytes": 121,
+      "sha256": "5ddcecba5074053d2d27852723d918ff3fda5218558d2bbb81ef219ef79757a0",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\pr32-swap8192-192n-v1\\evidence\\binding-pass-16.json"
+    },
+    {
+      "path": "jobs/pr32-swap8192-192n-v1/build-receipt.json",
+      "bytes": 131991,
+      "sha256": "f5c1b84f1dd01d7c736c88d5aedc3400e4d6d9f9095a26c7e580d8120eb90b9d",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\pr32-swap8192-192n-v1\\evidence\\build-receipt.json"
+    },
+    {
+      "path": "jobs/pr32-swap8192-192n-v1/source-manifest.json",
+      "bytes": 11007,
+      "sha256": "343f4d4520d530c4e845977b11556d5c89668a447f4462769ec0f91f086d4f0e",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\pr32-swap8192-192n-v1\\evidence\\source-manifest.json"
+    },
+    {
+      "path": "jobs/pr32-swap8192-192n-v1/ldd.txt",
+      "bytes": 2924,
+      "sha256": "19a9806e02ac25b58d675a739013144861a8b110c4b67a3d8ad28d748468bed1",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\pr32-swap8192-192n-v1\\evidence\\ldd.txt"
+    },
+    {
+      "path": "jobs/pr32-swap8192-192n-v1/compiler.txt",
+      "bytes": 187,
+      "sha256": "7d2829f42b9831647b9a75a660c201d2e78883dec5774b11762a707f68bb42e8",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\pr32-swap8192-192n-v1\\evidence\\compiler.txt"
+    },
+    {
+      "path": "jobs/pr32-swap8192-192n-v1/profile-result.json",
+      "bytes": 712,
+      "sha256": "7610f78fc4f321d4da6f982e83cf381eff98374aa270b3ce192bb0d58cddae78",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\pr32-swap8192-192n-v1\\evidence\\profile-result.json"
+    },
+    {
+      "path": "jobs/pr32-swap8192-192n-v1/profile-launch.time",
+      "bytes": 1200,
+      "sha256": "788b4a94219417fafccfc0ded227fd190fa19894420806d51cc73cd31ac8f821",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\pr32-swap8192-192n-v1\\evidence\\profile-launch.time"
+    },
+    {
+      "path": "jobs/real8192-192n-v1/run-request.json",
+      "bytes": 353,
+      "sha256": "06074a1118de8d0e8ac9d2f9c320afa021a8ae696b85d50910ddfdf493f89e3d",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\real8192-192n-v1\\evidence\\run-request.json"
+    },
+    {
+      "path": "jobs/real8192-192n-v1/submission.json",
+      "bytes": 3594,
+      "sha256": "4de4beff4827fc3ee68d50acfdcc85bf6e498c3c7c72df60f1ebaebafa62f33b",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\real8192-192n-v1\\evidence\\submission.json"
+    },
+    {
+      "path": "jobs/real8192-192n-v1/exit-code.txt",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\real8192-192n-v1\\evidence\\exit-code.txt"
+    },
+    {
+      "path": "jobs/real8192-192n-v2/run-request.json",
+      "bytes": 396,
+      "sha256": "aef37b98f1e08c4d75bd57ee55ca3436a7c16b6417edf27adb405bf2738e248b",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\real8192-192n-v2\\evidence\\run-request.json"
+    },
+    {
+      "path": "jobs/real8192-192n-v2/submission.json",
+      "bytes": 4449,
+      "sha256": "e4f0b18d53a1e1afa19beed090e7442c6eefb277a6b63f0e196072a53e7757eb",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\real8192-192n-v2\\evidence\\submission.json"
+    },
+    {
+      "path": "jobs/real8192-192n-v2/exit-code.txt",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\real8192-192n-v2\\evidence\\exit-code.txt"
+    },
+    {
+      "path": "jobs/real8192-192n-v2/binding-pass-16.json",
+      "bytes": 121,
+      "sha256": "aa4cc9a897b7c00b9106b798f936b255869d120091c144fac20bf53e3ddd586f",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\real8192-192n-v2\\evidence\\binding-pass-16.json"
+    },
+    {
+      "path": "jobs/real8192-192n-v3/run-request.json",
+      "bytes": 396,
+      "sha256": "0cc44a2138fe0a886874ca6b3165d2f5465215f9b859240132b622a18f1de700",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\real8192-192n-v3\\evidence\\run-request.json"
+    },
+    {
+      "path": "jobs/real8192-192n-v3/submission.json",
+      "bytes": 4449,
+      "sha256": "6069500222d385811b81997943f389349e5f0ac70de53991d21dde0c350fa9e5",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\real8192-192n-v3\\evidence\\submission.json"
+    },
+    {
+      "path": "jobs/real8192-192n-v3/exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\real8192-192n-v3\\evidence\\exit-code.txt"
+    },
+    {
+      "path": "jobs/real8192-192n-v3/binding-pass-16.json",
+      "bytes": 121,
+      "sha256": "499ae3f24d606130b65d0c4d112e30609b00b839de0364f24b443783592d7eb6",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\real8192-192n-v3\\evidence\\binding-pass-16.json"
+    },
+    {
+      "path": "jobs/real8192-192n-v3/build-receipt.json",
+      "bytes": 137896,
+      "sha256": "da682abbb3033ee6c99ab866c23232686ce7f317366e3ed8df5ff7916ad1fea4",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\real8192-192n-v3\\evidence\\build-receipt.json"
+    },
+    {
+      "path": "jobs/real8192-192n-v3/source-manifest.json",
+      "bytes": 11624,
+      "sha256": "88f8c1df1c52a5a961d5efd710783b62b703500a75f75aa666d01283c2abd24e",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\real8192-192n-v3\\evidence\\source-manifest.json"
+    },
+    {
+      "path": "jobs/real8192-192n-v3/input.json",
+      "bytes": 1019,
+      "sha256": "98f5b6634cd8617ffa38404dd8f11fe31df5862f86b1e606f117b5d3fc310bb7",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\real8192-192n-v3\\evidence\\input.json"
+    },
+    {
+      "path": "jobs/real8192-192n-v3/config.json",
+      "bytes": 30534,
+      "sha256": "b74f7648cc7e65089553de5d0cb1e6e5732cfcff80e0f76fc3f4c9577835c122",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\real8192-192n-v3\\evidence\\config.json"
+    },
+    {
+      "path": "jobs/real8192-192n-v3/config-legacy.json",
+      "bytes": 30541,
+      "sha256": "d897fe81e9b1109648e9e8ad50e4c0c0a7eb911636b90589d9634ea7b487817b",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\real8192-192n-v3\\evidence\\config-legacy.json"
+    },
+    {
+      "path": "jobs/real8192-192n-v3/ldd.txt",
+      "bytes": 2924,
+      "sha256": "2255aa198459c78ae699c8f675eb44021ddb58eab927610e84856569797dbd53",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\real8192-192n-v3\\evidence\\ldd.txt"
+    },
+    {
+      "path": "jobs/real8192-192n-v3/compiler.txt",
+      "bytes": 187,
+      "sha256": "7d2829f42b9831647b9a75a660c201d2e78883dec5774b11762a707f68bb42e8",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\real8192-192n-v3\\evidence\\compiler.txt"
+    },
+    {
+      "path": "jobs/real8192-192n-v3/profile-result.json",
+      "bytes": 5056,
+      "sha256": "a5f9eee199d2b9cec8e04e42d39e8dbf50d848c5bd8fd79aaf11d553cfa106b0",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\real8192-192n-v3\\evidence\\profile-result.json"
+    },
+    {
+      "path": "jobs/real8192-192n-v3/profile-launch.time",
+      "bytes": 1793,
+      "sha256": "37ba36c7fe9ff04daa01e6083ab59e60ef22754bf7c4324164e9a4dac72442c3",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\real8192-192n-v3\\evidence\\profile-launch.time"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v1/run-request.json",
+      "bytes": 364,
+      "sha256": "800fab06288ed553605388ed9cbe2a0e9cbb98406c259ad32faa6a5f78f1fa4e",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v1\\evidence\\run-request.json"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v1/submission.json",
+      "bytes": 3637,
+      "sha256": "cba88015f97b897ab5284fb0153a7d04c890cf93d6e668afe9a474f0690b513e",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v1\\evidence\\submission.json"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v1/exit-code.txt",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v1\\evidence\\exit-code.txt"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v2/run-request.json",
+      "bytes": 407,
+      "sha256": "ed8110569676f7ce2ac0fa9ab5f0088f0db60fbc9246f389e3a1041de2dee118",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v2\\evidence\\run-request.json"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v2/submission.json",
+      "bytes": 3577,
+      "sha256": "fd08577bb91a8ef3b9d11c92565dc9c408043b6af59ed9e067dddab8f0a88788",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v2\\evidence\\submission.json"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v2/exit-code.txt",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v2\\evidence\\exit-code.txt"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v2/binding-pass-16.json",
+      "bytes": 118,
+      "sha256": "368d8006dada2c629fda03066d5cf8e2bac467c9ca89768654d217d1cd1feb57",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v2\\evidence\\binding-pass-16.json"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v3/run-request.json",
+      "bytes": 407,
+      "sha256": "b429ae178ce15ce08401e350823ad9e9560287517b8a10c14d01b05b0ee37a5c",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v3\\evidence\\run-request.json"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v3/submission.json",
+      "bytes": 3592,
+      "sha256": "48602a2e45d19981cf145d2cee024091509aff06b36ffd8ab158082bed3b00d4",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v3\\evidence\\submission.json"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v3/exit-code.txt",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v3\\evidence\\exit-code.txt"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v3/binding-pass-16.json",
+      "bytes": 118,
+      "sha256": "b3216027c76773bbab42515014a51d562948b9ba1698a6eb5d010a3386714874",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v3\\evidence\\binding-pass-16.json"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v4/run-request.json",
+      "bytes": 407,
+      "sha256": "cb7f5e2c52afc9baf253d6c09ba82aec7ef01f356cfd4a5bc1f37dd70a7856fc",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v4\\evidence\\run-request.json"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v4/submission.json",
+      "bytes": 723,
+      "sha256": "87e11ae5307b9015b9110f60eb167a30ab1049357e0f405f115fe69dea7b8977",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v4\\evidence\\submission.json"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v4/exit-code.txt",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v4\\evidence\\exit-code.txt"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v4/binding-pass-16.json",
+      "bytes": 118,
+      "sha256": "dbbad747daac65684231ae59152f5b493e5e6bab18b7e56cf6c5adaa5fdd6051",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v4\\evidence\\binding-pass-16.json"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v5/run-request.json",
+      "bytes": 407,
+      "sha256": "40eaf2a3a223111b4d2a13705d0ceeb9f7dda3f14b700b7f7d518a7808053701",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v5\\evidence\\run-request.json"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v5/submission.json",
+      "bytes": 755,
+      "sha256": "97bbc3388758cbb84397dab59c376cca99b7223424831a9d11c0ff8826ae2406",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v5\\evidence\\submission.json"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v5/exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v5\\evidence\\exit-code.txt"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v5/binding-pass-16.json",
+      "bytes": 118,
+      "sha256": "e2f80c1955bdf4310553684c8b3da45f914862e2aff6723ed874e252d4030e5c",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v5\\evidence\\binding-pass-16.json"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v5/build-receipt.json",
+      "bytes": 138447,
+      "sha256": "fbde694bcfde9d99f2836dd8021ae34c4cecfe152f43416f69fb1157239d6a18",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v5\\evidence\\build-receipt.json"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v5/source-manifest.json",
+      "bytes": 11624,
+      "sha256": "9f80d62a2b50e8a20be08f23a1233ba8fa416e299b1cba6269bfe383152a73e2",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v5\\evidence\\source-manifest.json"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v5/input.json",
+      "bytes": 754,
+      "sha256": "eb50c8916bcdfb256b65aa89a328d3854227b5c5b823c354264efd659ecf7a27",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v5\\evidence\\input.json"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v5/config.json",
+      "bytes": 1837,
+      "sha256": "05c48ca0317c25800142207725bc69c5faa532207a67e12d573b807a48c9fbfb",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v5\\evidence\\config.json"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v5/config-legacy.json",
+      "bytes": 1844,
+      "sha256": "fe7d67684370dd78354d236780c158375d51d3f3fc39c0ea066bac784469c4be",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v5\\evidence\\config-legacy.json"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v5/config-relaxed.json",
+      "bytes": 1845,
+      "sha256": "9cd20439cadc069b98293c76c473751ce7a2322a18e0bb4e253720528d15972e",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v5\\evidence\\config-relaxed.json"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v5/ldd.txt",
+      "bytes": 2924,
+      "sha256": "ee3163a3199ef6d1c064baa8a364f0719f131ecdeee1016d18378cca84468bbc",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v5\\evidence\\ldd.txt"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v5/compiler.txt",
+      "bytes": 187,
+      "sha256": "7d2829f42b9831647b9a75a660c201d2e78883dec5774b11762a707f68bb42e8",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v5\\evidence\\compiler.txt"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v5/profile-legacy.time",
+      "bytes": 1865,
+      "sha256": "aba4538e6d1066c928c76647a5fb08647c355824784aed9070aaed04d575fb1f",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v5\\evidence\\profile-legacy.time"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v5/profile-relaxed.time",
+      "bytes": 1865,
+      "sha256": "3bea2c53987dce8885f008a3b41fe2f8d9c664e04494968e7bae339d8e24cb6d",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v5\\evidence\\profile-relaxed.time"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v5/output-legacy/moments.jsonl",
+      "bytes": 6979,
+      "sha256": "b4564b3d3e850e57ee10626c0b614276c3f48d17e32ff3cd3c135a5b350fb3e8",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v5\\evidence\\output-legacy\\moments.jsonl"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v5/output-legacy/acceptance.json",
+      "bytes": 19789,
+      "sha256": "1f15f7ee548c167c3cb10f936de76499d664b379b4c9adfae538c74cda31cc0f",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v5\\evidence\\output-legacy\\acceptance.json"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v5/output-legacy/rank-receipt-audit.json",
+      "bytes": 32,
+      "sha256": "5b612ae7480aedd91dc9cfcaa9bafbf2ff4c2d12cac90043d979fb84dce1e1f3",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v5\\evidence\\output-legacy\\rank-receipt-audit.json"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v5/output-legacy/rank-000000/splits.jsonl",
+      "bytes": 1016683,
+      "sha256": "7eb777cf9c60d8ace3a63fe44f745fc265d074c5ed9a61d48b2d87ff83b8a9ba",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v5\\evidence\\output-legacy\\rank-000000\\splits.jsonl"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v5/output-legacy/final-state/manifest.json",
+      "bytes": 101138,
+      "sha256": "1b3c43f3ac246a5fffa5ab784739ddf28726c49e4125d6466500d164c349e47e",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v5\\evidence\\output-legacy\\final-state\\manifest.json"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v5/output-relaxed/moments.jsonl",
+      "bytes": 6972,
+      "sha256": "5bd846935ffe9217d0de6fe4db2ff051023abffc07d7f10099d6a423b36b3b78",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v5\\evidence\\output-relaxed\\moments.jsonl"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v5/output-relaxed/acceptance.json",
+      "bytes": 19788,
+      "sha256": "bc4657fedbec557ba65c7b62dab317fc92e67f5afe3fe894190d616af9158fdd",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v5\\evidence\\output-relaxed\\acceptance.json"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v5/output-relaxed/rank-receipt-audit.json",
+      "bytes": 32,
+      "sha256": "5b612ae7480aedd91dc9cfcaa9bafbf2ff4c2d12cac90043d979fb84dce1e1f3",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v5\\evidence\\output-relaxed\\rank-receipt-audit.json"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v5/output-relaxed/rank-000000/splits.jsonl",
+      "bytes": 1018509,
+      "sha256": "9fda7cb230bd74e8497d7557c4024a2af85f7156bb8f88a175321069487de580",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v5\\evidence\\output-relaxed\\rank-000000\\splits.jsonl"
+    },
+    {
+      "path": "jobs/trajectory-7x4-chi512-v5/output-relaxed/final-state/manifest.json",
+      "bytes": 101134,
+      "sha256": "bccbf6631e1d2ca1a081cae437f50ee7c69ee90c5d6635dab7aadf8b94bc62af",
+      "source": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109\\trajectory-7x4-chi512-v5\\evidence\\output-relaxed\\final-state\\manifest.json"
+    }
+  ],
+  "raw_local_root": "E:\\\u7075\u665f\\experiments\\sam-z7-tfim-20261104\\pr32-no-full-svd-validation-20261109",
+  "raw_cluster_root": "/home/share/zhoujingren/sam-z7-tfim-20261104/pr32-no-full-svd-validation-20261109",
+  "scope": "Selected original evidence plus a hash inventory of retained raw files. No binaries, private credentials or raw tensor payloads are published. Harness scripts retain their original campaign directory assumptions; verify_records.py checks the portable selected evidence."
+}

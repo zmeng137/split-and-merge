@@ -1,0 +1,1333 @@
+{
+  "schema": "sam.explicit_mpi_inventory.v1",
+  "classes": [
+    "blocking_collective",
+    "nonblocking_initiation",
+    "explicit_wait_or_barrier",
+    "communicator_management",
+    "file_io",
+    "runtime_control"
+  ],
+  "calls": [
+    {
+      "path": "sam/app/sam_collective_file_io.cc",
+      "operation": "Allreduce",
+      "occurrence_count": 5,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kCollectiveFileIo"
+    },
+    {
+      "path": "sam/app/sam_collective_file_io.cc",
+      "operation": "Bcast",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kCollectiveFileIo"
+    },
+    {
+      "path": "sam/app/sam_collective_file_io.cc",
+      "operation": "Comm_rank",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kCollectiveFileIo"
+    },
+    {
+      "path": "sam/app/sam_distributed_product_runtime.cc",
+      "operation": "Allgather",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kDistributedProductRuntime"
+    },
+    {
+      "path": "sam/app/sam_distributed_product_runtime.cc",
+      "operation": "Allreduce",
+      "occurrence_count": 12,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kDistributedProductRuntime"
+    },
+    {
+      "path": "sam/app/sam_distributed_product_runtime.cc",
+      "operation": "Bcast",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kDistributedProductRuntime"
+    },
+    {
+      "path": "sam/app/sam_distributed_product_runtime.cc",
+      "operation": "Comm_rank",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kDistributedProductRuntime"
+    },
+    {
+      "path": "sam/app/sam_distributed_product_runtime.cc",
+      "operation": "Comm_size",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kDistributedProductRuntime"
+    },
+    {
+      "path": "sam/app/sam_distributed_product_runtime.cc",
+      "operation": "Initialized",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kDistributedProductRuntime"
+    },
+    {
+      "path": "sam/app/sam_generic_mpi_qualify_main.cc",
+      "operation": "Allreduce",
+      "occurrence_count": 3,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/app/sam_generic_mpi_qualify_main.cc",
+      "operation": "Bcast",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/app/sam_generic_mpi_qualify_main.cc",
+      "operation": "Comm_rank",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/app/sam_generic_mpi_qualify_main.cc",
+      "operation": "Comm_size",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/app/sam_generic_mpi_qualify_main.cc",
+      "operation": "Finalize",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/app/sam_generic_mpi_qualify_main.cc",
+      "operation": "Init_thread",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/app/sam_job_main.cc",
+      "operation": "Allreduce",
+      "occurrence_count": 3,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kSamJobMain"
+    },
+    {
+      "path": "sam/app/sam_job_main.cc",
+      "operation": "Comm_rank",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "orchestration",
+      "source_site": "kSamJobMain"
+    },
+    {
+      "path": "sam/app/sam_job_main.cc",
+      "operation": "Comm_size",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "orchestration",
+      "source_site": "kSamJobMain"
+    },
+    {
+      "path": "sam/app/sam_job_main.cc",
+      "operation": "Finalize",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "envelope_only",
+      "source_site": "kSamJobMain"
+    },
+    {
+      "path": "sam/app/sam_job_main.cc",
+      "operation": "Init_thread",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "envelope_only",
+      "source_site": "kSamJobMain"
+    },
+    {
+      "path": "sam/app/sam_job_product_service.cc",
+      "operation": "Allreduce",
+      "occurrence_count": 3,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kSamJobProductService"
+    },
+    {
+      "path": "sam/app/sam_job_product_service.cc",
+      "operation": "Barrier",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kSamJobProductService"
+    },
+    {
+      "path": "sam/app/sam_job_product_service.cc",
+      "operation": "Bcast",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kSamJobProductService"
+    },
+    {
+      "path": "sam/app/sam_job_product_service.cc",
+      "operation": "Comm_rank",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kSamJobProductService"
+    },
+    {
+      "path": "sam/app/sam_job_product_service.cc",
+      "operation": "Comm_size",
+      "occurrence_count": 3,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kSamJobProductService"
+    },
+    {
+      "path": "sam/app/sam_measure_product_service.cc",
+      "operation": "Allgather",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMeasureProductService"
+    },
+    {
+      "path": "sam/app/sam_measure_product_service.cc",
+      "operation": "Allreduce",
+      "occurrence_count": 6,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMeasureProductService"
+    },
+    {
+      "path": "sam/app/sam_measure_product_service.cc",
+      "operation": "Bcast",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMeasureProductService"
+    },
+    {
+      "path": "sam/app/sam_measure_product_service.cc",
+      "operation": "Comm_rank",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMeasureProductService"
+    },
+    {
+      "path": "sam/app/sam_measure_product_service.cc",
+      "operation": "Comm_size",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMeasureProductService"
+    },
+    {
+      "path": "sam/app/sam_stage6_product_service.cc",
+      "operation": "Allreduce",
+      "occurrence_count": 4,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kStage6ProductService"
+    },
+    {
+      "path": "sam/app/sam_stage6_product_service.cc",
+      "operation": "Barrier",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kStage6ProductService"
+    },
+    {
+      "path": "sam/app/sam_stage6_product_service.cc",
+      "operation": "Bcast",
+      "occurrence_count": 7,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kStage6ProductService"
+    },
+    {
+      "path": "sam/app/sam_stage6_product_service.cc",
+      "operation": "Comm_rank",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kStage6ProductService"
+    },
+    {
+      "path": "sam/app/sam_stage6_product_service.cc",
+      "operation": "Comm_size",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kStage6ProductService"
+    },
+    {
+      "path": "sam/app/sam_stage6_run_main.cc",
+      "operation": "Comm_rank",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/app/sam_stage6_run_main.cc",
+      "operation": "Comm_size",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/app/sam_stage6_run_main.cc",
+      "operation": "Finalize",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/app/sam_stage6_run_main.cc",
+      "operation": "Init_thread",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_benchmark_runtime.cc",
+      "operation": "Allgather",
+      "occurrence_count": 2,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_benchmark_runtime.cc",
+      "operation": "Allreduce",
+      "occurrence_count": 6,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_mpi_benchmark_main.cc",
+      "operation": "Allgather",
+      "occurrence_count": 2,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_mpi_benchmark_main.cc",
+      "operation": "Allreduce",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_mpi_benchmark_main.cc",
+      "operation": "Comm_rank",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_mpi_benchmark_main.cc",
+      "operation": "Comm_size",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_mpi_benchmark_main.cc",
+      "operation": "Finalize",
+      "occurrence_count": 2,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_mpi_benchmark_main.cc",
+      "operation": "Init_thread",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_norm_benchmark_main.cc",
+      "operation": "Allgather",
+      "occurrence_count": 2,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_norm_benchmark_main.cc",
+      "operation": "Allreduce",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_norm_benchmark_main.cc",
+      "operation": "Comm_rank",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_norm_benchmark_main.cc",
+      "operation": "Comm_size",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_norm_benchmark_main.cc",
+      "operation": "Finalize",
+      "occurrence_count": 5,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_norm_benchmark_main.cc",
+      "operation": "Init_thread",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_pzgemm_benchmark_main.cc",
+      "operation": "Comm_rank",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_pzgemm_benchmark_main.cc",
+      "operation": "Comm_size",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_pzgemm_benchmark_main.cc",
+      "operation": "Finalize",
+      "occurrence_count": 2,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_pzgemm_benchmark_main.cc",
+      "operation": "Init_thread",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_pzgesvd_benchmark_main.cc",
+      "operation": "Allgather",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_pzgesvd_benchmark_main.cc",
+      "operation": "Comm_rank",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_pzgesvd_benchmark_main.cc",
+      "operation": "Comm_size",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_pzgesvd_benchmark_main.cc",
+      "operation": "Finalize",
+      "occurrence_count": 2,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_pzgesvd_benchmark_main.cc",
+      "operation": "Init_thread",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_ten_gate_benchmark_main.cc",
+      "operation": "Allreduce",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_ten_gate_benchmark_main.cc",
+      "operation": "Comm_rank",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_ten_gate_benchmark_main.cc",
+      "operation": "Comm_size",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_ten_gate_benchmark_main.cc",
+      "operation": "Finalize",
+      "occurrence_count": 3,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_ten_gate_benchmark_main.cc",
+      "operation": "Init_thread",
+      "occurrence_count": 1,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_ten_gate_fixture.cc",
+      "operation": "Allgather",
+      "occurrence_count": 2,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/benchmark/lingsheng_ten_gate_fixture.cc",
+      "operation": "Allreduce",
+      "occurrence_count": 5,
+      "formal_path_reachable": false,
+      "disposition": "not_reachable_formal_545454",
+      "reason": "different executable; not reached by sam-job 545454 run"
+    },
+    {
+      "path": "sam/platform/donau_resource_facts.cc",
+      "operation": "Comm_free",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kDonauResourceFacts"
+    },
+    {
+      "path": "sam/platform/donau_resource_facts.cc",
+      "operation": "Comm_rank",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kDonauResourceFacts"
+    },
+    {
+      "path": "sam/platform/donau_resource_facts.cc",
+      "operation": "Comm_size",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kDonauResourceFacts"
+    },
+    {
+      "path": "sam/platform/donau_resource_facts.cc",
+      "operation": "Comm_split_type",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kDonauResourceFacts"
+    },
+    {
+      "path": "sam/platform/donau_resource_facts.cc",
+      "operation": "Get_processor_name",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kDonauResourceFacts"
+    },
+    {
+      "path": "sam/platform/generic_fixed_partition_backend_factory.cc",
+      "operation": "Allreduce",
+      "occurrence_count": 5,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kGenericFixedPartitionBackendFactory"
+    },
+    {
+      "path": "sam/platform/generic_mpi_runtime_evidence.cc",
+      "operation": "Get_library_version",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "orchestration",
+      "source_site": "kGenericMpiRuntimeEvidence"
+    },
+    {
+      "path": "sam/platform/generic_mpi_runtime_profile.cc",
+      "operation": "Allgather",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kGenericMpiRuntimeProfile"
+    },
+    {
+      "path": "sam/platform/generic_mpi_runtime_profile.cc",
+      "operation": "Allgatherv",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kGenericMpiRuntimeProfile"
+    },
+    {
+      "path": "sam/platform/generic_mpi_runtime_profile.cc",
+      "operation": "Allreduce",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kGenericMpiRuntimeProfile"
+    },
+    {
+      "path": "sam/platform/generic_mpi_runtime_profile.cc",
+      "operation": "Comm_free",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kGenericMpiRuntimeProfile"
+    },
+    {
+      "path": "sam/platform/generic_mpi_runtime_profile.cc",
+      "operation": "Comm_rank",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kGenericMpiRuntimeProfile"
+    },
+    {
+      "path": "sam/platform/generic_mpi_runtime_profile.cc",
+      "operation": "Comm_size",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kGenericMpiRuntimeProfile"
+    },
+    {
+      "path": "sam/platform/generic_mpi_runtime_profile.cc",
+      "operation": "Comm_split_type",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kGenericMpiRuntimeProfile"
+    },
+    {
+      "path": "sam/platform/lingsheng_platform_context_loader.cc",
+      "operation": "Allgather",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kLingshengPlatformContextLoader"
+    },
+    {
+      "path": "sam/platform/lingsheng_platform_context_loader.cc",
+      "operation": "Allgatherv",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kLingshengPlatformContextLoader"
+    },
+    {
+      "path": "sam/platform/lingsheng_platform_context_loader.cc",
+      "operation": "Allreduce",
+      "occurrence_count": 5,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kLingshengPlatformContextLoader"
+    },
+    {
+      "path": "sam/platform/lingsheng_platform_context_loader.cc",
+      "operation": "Bcast",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kLingshengPlatformContextLoader"
+    },
+    {
+      "path": "sam/platform/lingsheng_platform_context_loader.cc",
+      "operation": "Comm_rank",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kLingshengPlatformContextLoader"
+    },
+    {
+      "path": "sam/platform/lingsheng_platform_context_loader.cc",
+      "operation": "Comm_size",
+      "occurrence_count": 4,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kLingshengPlatformContextLoader"
+    },
+    {
+      "path": "sam/platform/mpi_collective_transport.cc",
+      "operation": "Abort",
+      "occurrence_count": 5,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiCollectiveTransport"
+    },
+    {
+      "path": "sam/platform/mpi_collective_transport.cc",
+      "operation": "Allgather",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiCollectiveTransport"
+    },
+    {
+      "path": "sam/platform/mpi_collective_transport.cc",
+      "operation": "Allreduce",
+      "occurrence_count": 16,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiCollectiveTransport"
+    },
+    {
+      "path": "sam/platform/mpi_collective_transport.cc",
+      "operation": "Bcast",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiCollectiveTransport"
+    },
+    {
+      "path": "sam/platform/mpi_collective_transport.cc",
+      "operation": "Comm_free",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiCollectiveTransport"
+    },
+    {
+      "path": "sam/platform/mpi_collective_transport.cc",
+      "operation": "Comm_group",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiCollectiveTransport"
+    },
+    {
+      "path": "sam/platform/mpi_collective_transport.cc",
+      "operation": "Comm_rank",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiCollectiveTransport"
+    },
+    {
+      "path": "sam/platform/mpi_collective_transport.cc",
+      "operation": "Comm_set_errhandler",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "orchestration",
+      "source_site": "kMpiCollectiveTransport"
+    },
+    {
+      "path": "sam/platform/mpi_collective_transport.cc",
+      "operation": "Comm_size",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiCollectiveTransport"
+    },
+    {
+      "path": "sam/platform/mpi_collective_transport.cc",
+      "operation": "Comm_split",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiCollectiveTransport"
+    },
+    {
+      "path": "sam/platform/mpi_collective_transport.cc",
+      "operation": "Group_free",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiCollectiveTransport"
+    },
+    {
+      "path": "sam/platform/mpi_collective_transport.cc",
+      "operation": "Group_translate_ranks",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiCollectiveTransport"
+    },
+    {
+      "path": "sam/platform/mpi_collective_transport.cc",
+      "operation": "Irecv",
+      "occurrence_count": 8,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiCollectiveTransport"
+    },
+    {
+      "path": "sam/platform/mpi_collective_transport.cc",
+      "operation": "Isend",
+      "occurrence_count": 8,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiCollectiveTransport"
+    },
+    {
+      "path": "sam/platform/mpi_collective_transport.cc",
+      "operation": "Query_thread",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiCollectiveTransport"
+    },
+    {
+      "path": "sam/platform/mpi_collective_transport.cc",
+      "operation": "Waitall",
+      "occurrence_count": 3,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiCollectiveTransport"
+    },
+    {
+      "path": "sam/platform/mpi_collective_transport.cc",
+      "operation": "Waitsome",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiCollectiveTransport"
+    },
+    {
+      "path": "sam/platform/mpi_distributed_checkpoint_io.cc",
+      "operation": "Abort",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiDistributedCheckpointIo"
+    },
+    {
+      "path": "sam/platform/mpi_distributed_checkpoint_io.cc",
+      "operation": "Allreduce",
+      "occurrence_count": 4,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiDistributedCheckpointIo"
+    },
+    {
+      "path": "sam/platform/mpi_distributed_checkpoint_io.cc",
+      "operation": "Bcast",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiDistributedCheckpointIo"
+    },
+    {
+      "path": "sam/platform/mpi_distributed_checkpoint_io.cc",
+      "operation": "Comm_free",
+      "occurrence_count": 3,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiDistributedCheckpointIo"
+    },
+    {
+      "path": "sam/platform/mpi_distributed_checkpoint_io.cc",
+      "operation": "Comm_rank",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiDistributedCheckpointIo"
+    },
+    {
+      "path": "sam/platform/mpi_distributed_checkpoint_io.cc",
+      "operation": "Comm_set_errhandler",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "orchestration",
+      "source_site": "kMpiDistributedCheckpointIo"
+    },
+    {
+      "path": "sam/platform/mpi_distributed_checkpoint_io.cc",
+      "operation": "Comm_size",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiDistributedCheckpointIo"
+    },
+    {
+      "path": "sam/platform/mpi_distributed_checkpoint_io.cc",
+      "operation": "Comm_split",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiDistributedCheckpointIo"
+    },
+    {
+      "path": "sam/platform/mpi_distributed_checkpoint_io.cc",
+      "operation": "Error_string",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiDistributedCheckpointIo"
+    },
+    {
+      "path": "sam/platform/mpi_distributed_checkpoint_io.cc",
+      "operation": "File_close",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiDistributedCheckpointIo"
+    },
+    {
+      "path": "sam/platform/mpi_distributed_checkpoint_io.cc",
+      "operation": "File_open",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiDistributedCheckpointIo"
+    },
+    {
+      "path": "sam/platform/mpi_distributed_checkpoint_io.cc",
+      "operation": "File_set_errhandler",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "orchestration",
+      "source_site": "kMpiDistributedCheckpointIo"
+    },
+    {
+      "path": "sam/platform/mpi_distributed_checkpoint_io.cc",
+      "operation": "File_sync",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiDistributedCheckpointIo"
+    },
+    {
+      "path": "sam/platform/mpi_distributed_checkpoint_io.cc",
+      "operation": "File_write_at",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiDistributedCheckpointIo"
+    },
+    {
+      "path": "sam/platform/mpi_distributed_checkpoint_io.cc",
+      "operation": "Finalized",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiDistributedCheckpointIo"
+    },
+    {
+      "path": "sam/platform/mpi_distributed_checkpoint_io.cc",
+      "operation": "Get_count",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiDistributedCheckpointIo"
+    },
+    {
+      "path": "sam/platform/mpi_distributed_core_construction_provider.cc",
+      "operation": "Allreduce",
+      "occurrence_count": 6,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiDistributedCoreConstructionProvider"
+    },
+    {
+      "path": "sam/platform/mpi_distributed_core_construction_provider.cc",
+      "operation": "Comm_dup",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiDistributedCoreConstructionProvider"
+    },
+    {
+      "path": "sam/platform/mpi_distributed_core_construction_provider.cc",
+      "operation": "Comm_free",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiDistributedCoreConstructionProvider"
+    },
+    {
+      "path": "sam/platform/mpi_distributed_core_construction_provider.cc",
+      "operation": "Comm_set_errhandler",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "orchestration",
+      "source_site": "kMpiDistributedCoreConstructionProvider"
+    },
+    {
+      "path": "sam/platform/mpi_distributed_core_construction_provider.cc",
+      "operation": "Finalized",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiDistributedCoreConstructionProvider"
+    },
+    {
+      "path": "sam/platform/mpi_distributed_core_construction_provider.cc",
+      "operation": "Initialized",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kMpiDistributedCoreConstructionProvider"
+    },
+    {
+      "path": "sam/platform/runtime_memory_budget.cc",
+      "operation": "Allgather",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kRuntimeMemoryBudget"
+    },
+    {
+      "path": "sam/platform/runtime_memory_budget.cc",
+      "operation": "Allreduce",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kRuntimeMemoryBudget"
+    },
+    {
+      "path": "sam/platform/runtime_memory_budget.cc",
+      "operation": "Bcast",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kRuntimeMemoryBudget"
+    },
+    {
+      "path": "sam/platform/runtime_memory_budget.cc",
+      "operation": "Comm_free",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kRuntimeMemoryBudget"
+    },
+    {
+      "path": "sam/platform/runtime_memory_budget.cc",
+      "operation": "Comm_rank",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kRuntimeMemoryBudget"
+    },
+    {
+      "path": "sam/platform/runtime_memory_budget.cc",
+      "operation": "Comm_size",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kRuntimeMemoryBudget"
+    },
+    {
+      "path": "sam/platform/runtime_memory_budget.cc",
+      "operation": "Comm_split_type",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kRuntimeMemoryBudget"
+    },
+    {
+      "path": "sam/platform/scalapack_distributed_gemm_provider.cc",
+      "operation": "Allreduce",
+      "occurrence_count": 4,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kScalapackGemmProvider"
+    },
+    {
+      "path": "sam/platform/scalapack_distributed_gemm_provider.cc",
+      "operation": "Comm_dup",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kScalapackGemmProvider"
+    },
+    {
+      "path": "sam/platform/scalapack_distributed_gemm_provider.cc",
+      "operation": "Comm_free",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kScalapackGemmProvider"
+    },
+    {
+      "path": "sam/platform/scalapack_distributed_gemm_provider.cc",
+      "operation": "Comm_set_errhandler",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "orchestration",
+      "source_site": "kScalapackGemmProvider"
+    },
+    {
+      "path": "sam/platform/scalapack_distributed_gemm_provider.cc",
+      "operation": "Comm_split",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kScalapackGemmProvider"
+    },
+    {
+      "path": "sam/platform/scalapack_distributed_gemm_provider.cc",
+      "operation": "Finalized",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kScalapackGemmProvider"
+    },
+    {
+      "path": "sam/platform/scalapack_distributed_gemm_provider.cc",
+      "operation": "Initialized",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kScalapackGemmProvider"
+    },
+    {
+      "path": "sam/platform/scalapack_distributed_orthogonalization_provider.cc",
+      "operation": "Allgather",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kScalapackOrthogonalizationProvider"
+    },
+    {
+      "path": "sam/platform/scalapack_distributed_orthogonalization_provider.cc",
+      "operation": "Allreduce",
+      "occurrence_count": 6,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kScalapackOrthogonalizationProvider"
+    },
+    {
+      "path": "sam/platform/scalapack_distributed_orthogonalization_provider.cc",
+      "operation": "Comm_dup",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kScalapackOrthogonalizationProvider"
+    },
+    {
+      "path": "sam/platform/scalapack_distributed_orthogonalization_provider.cc",
+      "operation": "Comm_free",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kScalapackOrthogonalizationProvider"
+    },
+    {
+      "path": "sam/platform/scalapack_distributed_orthogonalization_provider.cc",
+      "operation": "Comm_set_errhandler",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "orchestration",
+      "source_site": "kScalapackOrthogonalizationProvider"
+    },
+    {
+      "path": "sam/platform/scalapack_distributed_orthogonalization_provider.cc",
+      "operation": "Comm_split",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kScalapackOrthogonalizationProvider"
+    },
+    {
+      "path": "sam/platform/scalapack_distributed_orthogonalization_provider.cc",
+      "operation": "Finalized",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kScalapackOrthogonalizationProvider"
+    },
+    {
+      "path": "sam/platform/scalapack_distributed_orthogonalization_provider.cc",
+      "operation": "Initialized",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kScalapackOrthogonalizationProvider"
+    },
+    {
+      "path": "sam/platform/scalapack_distributed_svd_provider.cc",
+      "operation": "Allreduce",
+      "occurrence_count": 16,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kScalapackSvdProvider"
+    },
+    {
+      "path": "sam/platform/scalapack_distributed_svd_provider.cc",
+      "operation": "Comm_dup",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kScalapackSvdProvider"
+    },
+    {
+      "path": "sam/platform/scalapack_distributed_svd_provider.cc",
+      "operation": "Comm_free",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kScalapackSvdProvider"
+    },
+    {
+      "path": "sam/platform/scalapack_distributed_svd_provider.cc",
+      "operation": "Comm_set_errhandler",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "orchestration",
+      "source_site": "kScalapackSvdProvider"
+    },
+    {
+      "path": "sam/platform/scalapack_distributed_svd_provider.cc",
+      "operation": "Comm_split",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kScalapackSvdProvider"
+    },
+    {
+      "path": "sam/platform/scalapack_distributed_svd_provider.cc",
+      "operation": "Finalized",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kScalapackSvdProvider"
+    },
+    {
+      "path": "sam/platform/scalapack_distributed_svd_provider.cc",
+      "operation": "Initialized",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kScalapackSvdProvider"
+    },
+    {
+      "path": "sam/platform/shared_filesystem_qualification.cc",
+      "operation": "Allreduce",
+      "occurrence_count": 3,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kSharedFilesystemQualification"
+    },
+    {
+      "path": "sam/platform/shared_filesystem_qualification.cc",
+      "operation": "Bcast",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kSharedFilesystemQualification"
+    },
+    {
+      "path": "sam/platform/shared_filesystem_qualification.cc",
+      "operation": "Comm_rank",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kSharedFilesystemQualification"
+    },
+    {
+      "path": "sam/platform/shared_filesystem_qualification.cc",
+      "operation": "Comm_size",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kSharedFilesystemQualification"
+    },
+    {
+      "path": "sam/platform/shared_filesystem_qualification.cc",
+      "operation": "Error_string",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kSharedFilesystemQualification"
+    },
+    {
+      "path": "sam/platform/thread_runtime_preflight.cc",
+      "operation": "Allreduce",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kThreadRuntimePreflight"
+    },
+    {
+      "path": "sam/platform/thread_runtime_preflight.cc",
+      "operation": "Bcast",
+      "occurrence_count": 2,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kThreadRuntimePreflight"
+    },
+    {
+      "path": "sam/platform/thread_runtime_preflight.cc",
+      "operation": "Comm_rank",
+      "occurrence_count": 1,
+      "formal_path_reachable": true,
+      "disposition": "profiled_external_call",
+      "source_site": "kThreadRuntimePreflight"
+    }
+  ]
+}

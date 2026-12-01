@@ -1,0 +1,140 @@
+{
+  "mode": "shape4096",
+  "nodes": 28,
+  "ranks": 448,
+  "threads": 16,
+  "grid": [
+    16,
+    28
+  ],
+  "timing_note": "Instrumented one-shot run; counters can be nested and must not be summed indiscriminately. Disk I/O excluded from kernel time.",
+  "merge": {
+    "seconds": 12.704682117,
+    "route": 3,
+    "factor_counters": {
+      "local_gemm": {
+        "seconds_min": 1.1811164870000002,
+        "seconds_max": 1.3323887380000001,
+        "seconds_mean": 1.255650202013393,
+        "calls_min": 7,
+        "calls_max": 7
+      },
+      "native_redistribution": {
+        "seconds_min": 10.63165129,
+        "seconds_max": 10.804468558,
+        "seconds_mean": 10.73216501100893,
+        "calls_min": 7,
+        "calls_max": 7
+      }
+    },
+    "bond_multiplicities": [
+      586,
+      585,
+      585,
+      585,
+      585,
+      585,
+      585
+    ],
+    "fusion_product_count": 343
+  },
+  "input_scope": "Deterministic synthetic Z7 tensor contraction at global chi4096 with production-size charge blocks; arithmetic profiling only, no physical-trajectory accuracy claim.",
+  "shape": [
+    74900,
+    74900
+  ],
+  "fingerprint_before": {
+    "xor": 4719736332439059999,
+    "sum": 14488430953017253071
+  },
+  "partial": {
+    "seconds": 90.761253942,
+    "factor_seconds": 89.905926324,
+    "validation_seconds": 0.8549535260000027,
+    "stages": {
+      "backtransform": 0.42017332099999294,
+      "independent_projection_bound": 0.9727401920000034,
+      "initial_qr": 1.745183142000002,
+      "initial_range_gemm": 5.096500922000001,
+      "input_norm": 2.095346552999999,
+      "projected_svd": 4.104675820000011,
+      "projection": 1.6618354830000044,
+      "subspace_iteration": 73.807693229
+    },
+    "factor_counters": {
+      "qr_lq": {
+        "seconds_min": 28.558616473,
+        "seconds_max": 28.570962969000004,
+        "seconds_mean": 28.558947275564737,
+        "calls_min": 18,
+        "calls_max": 18
+      },
+      "pzgesvd": {
+        "seconds_min": 0.0,
+        "seconds_max": 1.5598994140000002,
+        "seconds_mean": 0.003481918334821429,
+        "calls_min": 0,
+        "calls_max": 1
+      },
+      "pzgemm": {
+        "seconds_min": 55.377539337,
+        "seconds_max": 56.131372423,
+        "seconds_mean": 55.7712576013192,
+        "calls_min": 46,
+        "calls_max": 46
+      },
+      "svd_compact": {
+        "seconds_min": 0.0,
+        "seconds_max": 0.01364601,
+        "seconds_mean": 3.045984375e-05,
+        "calls_min": 0,
+        "calls_max": 2
+      },
+      "orthogonal_workspace": {
+        "seconds_min": 0.01273015,
+        "seconds_max": 0.012872248000000001,
+        "seconds_mean": 0.012802522069196428,
+        "calls_min": 18,
+        "calls_max": 18
+      },
+      "orthogonal_factor": {
+        "seconds_min": 19.326262807000003,
+        "seconds_max": 19.326681968000003,
+        "seconds_mean": 19.32639327664732,
+        "calls_min": 18,
+        "calls_max": 18
+      },
+      "orthogonal_extract": {
+        "seconds_min": 0.050531353,
+        "seconds_max": 0.050742116000000004,
+        "seconds_mean": 0.05062064579017857,
+        "calls_min": 18,
+        "calls_max": 18
+      },
+      "orthogonal_generate_q": {
+        "seconds_min": 8.673350749,
+        "seconds_max": 8.673675718,
+        "seconds_mean": 8.67346801950893,
+        "calls_min": 18,
+        "calls_max": 18
+      },
+      "orthogonal_finite": {
+        "seconds_min": 0.243461963,
+        "seconds_max": 0.24373735000000002,
+        "seconds_mean": 0.2436009649151786,
+        "calls_min": 18,
+        "calls_max": 18
+      }
+    },
+    "powers": 8,
+    "keep": 1024,
+    "oversampling": 1024,
+    "verified_prefix": 585,
+    "residual_accepted": true,
+    "relative_residual": 7.370637042044017e-15,
+    "normalized_residual": 3.979625774380258e-15,
+    "projection_residual_bound": 3.85978454565684e-07,
+    "weight": 131498.87959087998
+  },
+  "status": "PASS"
+}

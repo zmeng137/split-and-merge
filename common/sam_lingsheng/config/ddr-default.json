@@ -1,0 +1,37 @@
+{
+  "platform_id": "lingsheng-ddr-conservative-unverified-v1",
+  "profile_id": "lingsheng-ddr-shape-heuristic-v1",
+  "requires_site_configuration": true,
+  "budget": {
+    "node_cpus": 128,
+    "node_memory_bytes": 274877906944,
+    "rank_memory_bytes": 34359738368,
+    "runtime_guard_bytes": 67108864,
+    "communication_guard_bytes": 134217728,
+    "workspace_guard_bytes": 1073741824,
+    "auxiliary_threads": 0,
+    "headroom_fraction": 0.2,
+    "max_tile": 128,
+    "max_matrix_dimension": 2147483647,
+    "max_aspect_ratio": 4.0,
+    "empty_tiles_qualified": false
+  },
+  "svd_profiles": [
+    {"upper_shape_size": 2048, "nodes": 1, "ranks": 4, "threads": 4, "process_rows": 2, "process_cols": 2},
+    {"upper_shape_size": 10000, "nodes": 1, "ranks": 8, "threads": 8, "process_rows": 2, "process_cols": 4},
+    {"upper_shape_size": 20000, "nodes": 2, "ranks": 16, "threads": 16, "process_rows": 4, "process_cols": 4},
+    {"upper_shape_size": 40000, "nodes": 4, "ranks": 32, "threads": 16, "process_rows": 4, "process_cols": 8},
+    {"upper_shape_size": 80000, "nodes": 8, "ranks": 64, "threads": 16, "process_rows": 8, "process_cols": 8}
+  ],
+  "gemm_profiles": [
+    {"upper_shape_size": 2048, "nodes": 1, "ranks": 4, "threads": 4, "process_rows": 2, "process_cols": 2},
+    {"upper_shape_size": 10000, "nodes": 1, "ranks": 8, "threads": 8, "process_rows": 2, "process_cols": 4},
+    {"upper_shape_size": 20000, "nodes": 2, "ranks": 16, "threads": 16, "process_rows": 4, "process_cols": 4},
+    {"upper_shape_size": 40000, "nodes": 4, "ranks": 32, "threads": 16, "process_rows": 4, "process_cols": 8},
+    {"upper_shape_size": 80000, "nodes": 8, "ranks": 64, "threads": 16, "process_rows": 8, "process_cols": 8}
+  ],
+  "stages": [],
+  "old_blocks": [],
+  "candidate_blocks": [],
+  "retained_chi_max": 0
+}

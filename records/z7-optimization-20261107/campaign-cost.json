@@ -1,0 +1,439 @@
+{
+  "status": "ALL_43_CAMPAIGN_ALLOCATIONS_CLOSED",
+  "jobs": [
+    {
+      "stage": "all-cholqr-v9",
+      "job": "2061211",
+      "state": "SUCCEEDED",
+      "nodes": 16,
+      "allocated_wall_seconds": 369.0,
+      "node_hours": 1.64,
+      "allocated_core_hours": 970.88,
+      "configured_science_core_hours": 419.84
+    },
+    {
+      "stage": "all-full-v6",
+      "job": "2061121",
+      "state": "SUCCEEDED",
+      "nodes": 16,
+      "allocated_wall_seconds": 665.0,
+      "node_hours": 2.9555555555555557,
+      "allocated_core_hours": 1749.6888888888889,
+      "configured_science_core_hours": 756.6222222222223
+    },
+    {
+      "stage": "all-partial-v13",
+      "job": "2061592",
+      "state": "SUCCEEDED",
+      "nodes": 16,
+      "allocated_wall_seconds": 432.0,
+      "node_hours": 1.92,
+      "allocated_core_hours": 1136.64,
+      "configured_science_core_hours": 491.52
+    },
+    {
+      "stage": "all-partial-v14",
+      "job": "2061610",
+      "state": "SUCCEEDED",
+      "nodes": 16,
+      "allocated_wall_seconds": 476.0,
+      "node_hours": 2.1155555555555554,
+      "allocated_core_hours": 1252.408888888889,
+      "configured_science_core_hours": 541.5822222222222
+    },
+    {
+      "stage": "all-partial-v6",
+      "job": "2061122",
+      "state": "SUCCEEDED",
+      "nodes": 16,
+      "allocated_wall_seconds": 272.0,
+      "node_hours": 1.208888888888889,
+      "allocated_core_hours": 715.6622222222222,
+      "configured_science_core_hours": 309.47555555555556
+    },
+    {
+      "stage": "all-state-check-v7",
+      "job": "2061177",
+      "state": "SUCCEEDED",
+      "nodes": 16,
+      "allocated_wall_seconds": 214.0,
+      "node_hours": 0.9511111111111111,
+      "allocated_core_hours": 563.0577777777778,
+      "configured_science_core_hours": 243.48444444444445
+    },
+    {
+      "stage": "capture-all-v5",
+      "job": "2061081",
+      "state": "SUCCEEDED",
+      "nodes": 16,
+      "allocated_wall_seconds": 405.0,
+      "node_hours": 1.8,
+      "allocated_core_hours": 1065.6,
+      "configured_science_core_hours": 460.8
+    },
+    {
+      "stage": "capture-v1",
+      "job": "2060831",
+      "state": "FAILED",
+      "nodes": 16,
+      "allocated_wall_seconds": 545.0,
+      "node_hours": 2.422222222222222,
+      "allocated_core_hours": 1433.9555555555555,
+      "configured_science_core_hours": 620.0888888888888
+    },
+    {
+      "stage": "capture-v2",
+      "job": "2060876",
+      "state": "SUCCEEDED",
+      "nodes": 16,
+      "allocated_wall_seconds": 291.0,
+      "node_hours": 1.2933333333333332,
+      "allocated_core_hours": 765.6533333333333,
+      "configured_science_core_hours": 331.0933333333333
+    },
+    {
+      "stage": "chi4096-prefix1-96n-v15",
+      "job": "2061683",
+      "state": "FAILED",
+      "nodes": 96,
+      "allocated_wall_seconds": 222.0,
+      "node_hours": 5.92,
+      "allocated_core_hours": 3504.64,
+      "configured_science_core_hours": 1515.52
+    },
+    {
+      "stage": "chi4096-prefix1-96n-v15r2",
+      "job": "2061697",
+      "state": "FAILED",
+      "nodes": 96,
+      "allocated_wall_seconds": 1041.0,
+      "node_hours": 27.76,
+      "allocated_core_hours": 16433.92,
+      "configured_science_core_hours": 7106.56
+    },
+    {
+      "stage": "chi4096-prefix1-c384-v14",
+      "job": "2061614",
+      "state": "FAILED",
+      "nodes": 48,
+      "allocated_wall_seconds": 156.0,
+      "node_hours": 2.08,
+      "allocated_core_hours": 1231.36,
+      "configured_science_core_hours": 798.72
+    },
+    {
+      "stage": "chi4096-prefix1-c384-v15",
+      "job": "2061682",
+      "state": "FAILED",
+      "nodes": 48,
+      "allocated_wall_seconds": 1135.0,
+      "node_hours": 15.133333333333333,
+      "allocated_core_hours": 8958.933333333332,
+      "configured_science_core_hours": 5811.2
+    },
+    {
+      "stage": "chi4096-prefix1-c512-v14",
+      "job": "2061613",
+      "state": "FAILED",
+      "nodes": 48,
+      "allocated_wall_seconds": 1353.0,
+      "node_hours": 18.04,
+      "allocated_core_hours": 10679.68,
+      "configured_science_core_hours": 9236.48
+    },
+    {
+      "stage": "chi4096-prefix1-v13",
+      "job": "2061598",
+      "state": "FAILED",
+      "nodes": 48,
+      "allocated_wall_seconds": 1164.0,
+      "node_hours": 15.52,
+      "allocated_core_hours": 9187.84,
+      "configured_science_core_hours": 3973.12
+    },
+    {
+      "stage": "chi4096-prefix1-v14",
+      "job": "2061612",
+      "state": "FAILED",
+      "nodes": 48,
+      "allocated_wall_seconds": 1352.0,
+      "node_hours": 18.026666666666667,
+      "allocated_core_hours": 10671.786666666667,
+      "configured_science_core_hours": 4614.826666666667
+    },
+    {
+      "stage": "chi4096-prefix3-48n-v8",
+      "job": "2061289",
+      "state": "FAILED",
+      "nodes": 48,
+      "allocated_wall_seconds": 180.0,
+      "node_hours": 2.4,
+      "allocated_core_hours": 1420.8,
+      "configured_science_core_hours": 614.4
+    },
+    {
+      "stage": "chi4096-prefix3-48n-v8r2",
+      "job": "2061316",
+      "state": "FAILED",
+      "nodes": 48,
+      "allocated_wall_seconds": 2260.0,
+      "node_hours": 30.133333333333333,
+      "allocated_core_hours": 17838.933333333334,
+      "configured_science_core_hours": 7714.133333333333
+    },
+    {
+      "stage": "chi4096-step1-192n-v8",
+      "job": "2061351",
+      "state": "FAILED",
+      "nodes": 0,
+      "allocated_wall_seconds": 0,
+      "node_hours": 0.0,
+      "allocated_core_hours": 0.0,
+      "configured_science_core_hours": 0.0
+    },
+    {
+      "stage": "chi4096-step1-c384-v8",
+      "job": "2061342",
+      "state": "FAILED",
+      "nodes": 48,
+      "allocated_wall_seconds": 3373.0,
+      "node_hours": 44.973333333333336,
+      "allocated_core_hours": 26624.213333333333,
+      "configured_science_core_hours": 17269.76
+    },
+    {
+      "stage": "chi4096-step1-c512-v8",
+      "job": "2061345",
+      "state": "FAILED",
+      "nodes": 48,
+      "allocated_wall_seconds": 3373.0,
+      "node_hours": 44.973333333333336,
+      "allocated_core_hours": 26624.213333333333,
+      "configured_science_core_hours": 23026.346666666668
+    },
+    {
+      "stage": "chi4096-trace48-v12",
+      "job": "2061457",
+      "state": "FAILED",
+      "nodes": 48,
+      "allocated_wall_seconds": 1360.0,
+      "node_hours": 18.133333333333333,
+      "allocated_core_hours": 10734.933333333332,
+      "configured_science_core_hours": 4642.133333333333
+    },
+    {
+      "stage": "core64-v2",
+      "job": "2060898",
+      "state": "SUCCEEDED",
+      "nodes": 16,
+      "allocated_wall_seconds": 547.0,
+      "node_hours": 2.431111111111111,
+      "allocated_core_hours": 1439.2177777777779,
+      "configured_science_core_hours": 622.3644444444444
+    },
+    {
+      "stage": "krylov2-v2",
+      "job": "2060902",
+      "state": "SUCCEEDED",
+      "nodes": 16,
+      "allocated_wall_seconds": 322.0,
+      "node_hours": 1.431111111111111,
+      "allocated_core_hours": 847.2177777777778,
+      "configured_science_core_hours": 366.3644444444444
+    },
+    {
+      "stage": "product-build-trace-v12",
+      "job": "2061441",
+      "state": "SUCCEEDED",
+      "nodes": 1,
+      "allocated_wall_seconds": 142.0,
+      "node_hours": 0.03944444444444444,
+      "allocated_core_hours": 23.351111111111113,
+      "configured_science_core_hours": null
+    },
+    {
+      "stage": "product-build-v10",
+      "job": "2061334",
+      "state": "SUCCEEDED",
+      "nodes": 1,
+      "allocated_wall_seconds": 921.0,
+      "node_hours": 0.25583333333333336,
+      "allocated_core_hours": 151.45333333333335,
+      "configured_science_core_hours": null
+    },
+    {
+      "stage": "product-build-v11r2",
+      "job": "2061368",
+      "state": "SUCCEEDED",
+      "nodes": 1,
+      "allocated_wall_seconds": 136.0,
+      "node_hours": 0.03777777777777778,
+      "allocated_core_hours": 22.364444444444445,
+      "configured_science_core_hours": null
+    },
+    {
+      "stage": "product-build-v13",
+      "job": "2061549",
+      "state": "SUCCEEDED",
+      "nodes": 1,
+      "allocated_wall_seconds": 572.0,
+      "node_hours": 0.15888888888888889,
+      "allocated_core_hours": 94.06222222222222,
+      "configured_science_core_hours": null
+    },
+    {
+      "stage": "product-build-v14",
+      "job": "2061579",
+      "state": "SUCCEEDED",
+      "nodes": 1,
+      "allocated_wall_seconds": 580.0,
+      "node_hours": 0.16111111111111112,
+      "allocated_core_hours": 95.37777777777778,
+      "configured_science_core_hours": null
+    },
+    {
+      "stage": "product-build-v15",
+      "job": "2061667",
+      "state": "SUCCEEDED",
+      "nodes": 1,
+      "allocated_wall_seconds": 125.0,
+      "node_hours": 0.034722222222222224,
+      "allocated_core_hours": 20.555555555555557,
+      "configured_science_core_hours": null
+    },
+    {
+      "stage": "product-build-v8",
+      "job": "2061205",
+      "state": "SUCCEEDED",
+      "nodes": 1,
+      "allocated_wall_seconds": 729.0,
+      "node_hours": 0.2025,
+      "allocated_core_hours": 119.88,
+      "configured_science_core_hours": null
+    },
+    {
+      "stage": "reference-v2",
+      "job": "2060896",
+      "state": "SUCCEEDED",
+      "nodes": 16,
+      "allocated_wall_seconds": 323.0,
+      "node_hours": 1.4355555555555555,
+      "allocated_core_hours": 849.8488888888888,
+      "configured_science_core_hours": 367.5022222222222
+    },
+    {
+      "stage": "regression-full-v8",
+      "job": "2061269",
+      "state": "SUCCEEDED",
+      "nodes": 1,
+      "allocated_wall_seconds": 1156.0,
+      "node_hours": 0.3211111111111111,
+      "allocated_core_hours": 190.09777777777776,
+      "configured_science_core_hours": 82.20444444444445
+    },
+    {
+      "stage": "regression-partial-v13",
+      "job": "2061591",
+      "state": "SUCCEEDED",
+      "nodes": 1,
+      "allocated_wall_seconds": 501.0,
+      "node_hours": 0.13916666666666666,
+      "allocated_core_hours": 82.38666666666667,
+      "configured_science_core_hours": 35.626666666666665
+    },
+    {
+      "stage": "regression-partial-v14",
+      "job": "2061611",
+      "state": "SUCCEEDED",
+      "nodes": 1,
+      "allocated_wall_seconds": 516.0,
+      "node_hours": 0.14333333333333334,
+      "allocated_core_hours": 84.85333333333334,
+      "configured_science_core_hours": 36.693333333333335
+    },
+    {
+      "stage": "regression-partial-v15",
+      "job": "2061681",
+      "state": "SUCCEEDED",
+      "nodes": 1,
+      "allocated_wall_seconds": 418.0,
+      "node_hours": 0.11611111111111111,
+      "allocated_core_hours": 68.73777777777778,
+      "configured_science_core_hours": 29.724444444444444
+    },
+    {
+      "stage": "regression-partial-v8",
+      "job": "2061270",
+      "state": "SUCCEEDED",
+      "nodes": 1,
+      "allocated_wall_seconds": 442.0,
+      "node_hours": 0.12277777777777778,
+      "allocated_core_hours": 72.68444444444444,
+      "configured_science_core_hours": 31.43111111111111
+    },
+    {
+      "stage": "rsvd4-v2",
+      "job": "2060900",
+      "state": "SUCCEEDED",
+      "nodes": 16,
+      "allocated_wall_seconds": 341.0,
+      "node_hours": 1.5155555555555555,
+      "allocated_core_hours": 897.2088888888889,
+      "configured_science_core_hours": 387.9822222222222
+    },
+    {
+      "stage": "rsvd8-certified-v5",
+      "job": "2061084",
+      "state": "SUCCEEDED",
+      "nodes": 16,
+      "allocated_wall_seconds": 272.0,
+      "node_hours": 1.208888888888889,
+      "allocated_core_hours": 715.6622222222222,
+      "configured_science_core_hours": 309.47555555555556
+    },
+    {
+      "stage": "rsvd8-fast-v4",
+      "job": "2061013",
+      "state": "SUCCEEDED",
+      "nodes": 16,
+      "allocated_wall_seconds": 348.0,
+      "node_hours": 1.5466666666666666,
+      "allocated_core_hours": 915.6266666666667,
+      "configured_science_core_hours": 395.94666666666666
+    },
+    {
+      "stage": "rsvd8-t4-v3",
+      "job": "2060936",
+      "state": "SUCCEEDED",
+      "nodes": 16,
+      "allocated_wall_seconds": 335.0,
+      "node_hours": 1.488888888888889,
+      "allocated_core_hours": 881.4222222222222,
+      "configured_science_core_hours": 95.28888888888889
+    },
+    {
+      "stage": "rsvd8-v2",
+      "job": "2060901",
+      "state": "SUCCEEDED",
+      "nodes": 16,
+      "allocated_wall_seconds": 371.0,
+      "node_hours": 1.6488888888888888,
+      "allocated_core_hours": 976.1422222222222,
+      "configured_science_core_hours": 422.11555555555555
+    },
+    {
+      "stage": "small-exact-v8",
+      "job": "2061271",
+      "state": "SUCCEEDED",
+      "nodes": 1,
+      "allocated_wall_seconds": 46.0,
+      "node_hours": 0.012777777777777779,
+      "allocated_core_hours": 7.564444444444445,
+      "configured_science_core_hours": 3.2711111111111113
+    }
+  ],
+  "closed_job_count": 43,
+  "node_hours": 273.8522222222222,
+  "allocated_core_hours": 162120.51555555555,
+  "scope": "This optimization campaign including builds, failed/stopped trials and validation. Reused historical chi1024 production excluded and identified separately. Capacity-hours, not measured CPU utilization; exclusive nodes reserve592 schedulable cores despite fewer science threads."
+}

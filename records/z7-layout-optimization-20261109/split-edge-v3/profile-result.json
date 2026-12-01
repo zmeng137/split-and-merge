@@ -1,0 +1,93 @@
+{
+  "schema": "sam.z7.direct_split_test.v1",
+  "mode": "edge",
+  "ranks": 16,
+  "grid": [
+    4,
+    4
+  ],
+  "cases": [
+    {
+      "direct": 0,
+      "side": "left",
+      "seconds": 0.111511863,
+      "counters": {
+        "native_redistribution": {
+          "seconds_min": 0.025784609,
+          "seconds_max": 0.02587131,
+          "seconds_mean": 0.025824768187500003,
+          "calls_min": 36,
+          "calls_max": 36
+        }
+      }
+    },
+    {
+      "direct": 1,
+      "side": "left",
+      "seconds": 0.044010092,
+      "counters": {
+        "native_redistribution": {
+          "seconds_min": 0.036537907,
+          "seconds_max": 0.036547277,
+          "seconds_mean": 0.036541168250000006,
+          "calls_min": 1,
+          "calls_max": 1
+        }
+      },
+      "left": {
+        "relative_frobenius": 0.0,
+        "maximum_absolute": 0.0,
+        "maximum_reference": 0.01414213562373095,
+        "pass": true
+      },
+      "right": {
+        "relative_frobenius": 0.0,
+        "maximum_absolute": 0.0,
+        "maximum_reference": 0.01414213562373095,
+        "pass": true
+      }
+    },
+    {
+      "direct": 0,
+      "side": "right",
+      "seconds": 0.091113051,
+      "counters": {
+        "native_redistribution": {
+          "seconds_min": 0.020514108,
+          "seconds_max": 0.020589301,
+          "seconds_mean": 0.020553936187500003,
+          "calls_min": 36,
+          "calls_max": 36
+        }
+      }
+    },
+    {
+      "direct": 1,
+      "side": "right",
+      "seconds": 0.04237533399999993,
+      "counters": {
+        "native_redistribution": {
+          "seconds_min": 0.034981749,
+          "seconds_max": 0.034988139,
+          "seconds_mean": 0.034985085875,
+          "calls_min": 1,
+          "calls_max": 1
+        }
+      },
+      "left": {
+        "relative_frobenius": 0.0,
+        "maximum_absolute": 0.0,
+        "maximum_reference": 0.01414213562373095,
+        "pass": true
+      },
+      "right": {
+        "relative_frobenius": 0.0,
+        "maximum_absolute": 0.0,
+        "maximum_reference": 0.01414213562373095,
+        "pass": true
+      }
+    }
+  ],
+  "status": "PASS",
+  "input_unchanged": true
+}

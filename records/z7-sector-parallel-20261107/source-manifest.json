@@ -1,0 +1,47 @@
+{
+  "status": "TESTED_RUNTIME_SOURCES_PRESERVED",
+  "base_commit": "8e0bb6245d08c64d8c13e305a59a8cb4398db447",
+  "binary_sha256": "a5229f43f61a61afe56e7ea336dbb67b60586cdc4a2269a525b9e2dc3daadb74",
+  "base_binary_sha256": "2639df6692f8731621067f16f31ebb6853698d9868271b071b30ba30a44e218d",
+  "build_job": "2063568",
+  "build_host": "cn19469",
+  "files": [
+    {
+      "path": "common/sam/platform/sector_parallel/sector_parallel_runtime.h",
+      "sha256": "719d8a4d2f963a71ea911073c86643d22fe6200bbacb2d7db764fcce2af7e7ac",
+      "tested_source": "sector_parallel_runtime.h",
+      "byte_identical": true
+    },
+    {
+      "path": "common/sam/platform/sector_parallel/sector_parallel_algorithm.h",
+      "sha256": "2237cd3847d037f7db4e8d4f303c184e4f8ea6f93d6bdb2fa0bff3f8f4d8e7fe",
+      "tested_source": "sector_parallel_algorithm.h",
+      "byte_identical": true
+    },
+    {
+      "path": "common/sam/platform/sector_parallel/sector_parallel_support.h",
+      "sha256": "de6ea703422d86db1729a94fe4afc647f96eb06ee4766d6befb843ef38bed364",
+      "tested_source": "sector_parallel_support.h",
+      "byte_identical": true
+    },
+    {
+      "path": "common/sam/platform/sector_parallel/precision_compare.h",
+      "sha256": "7279a28de94296c5d37d7b76b1c0b37ab6c55bf82e09d1c9c835b6fdf572c1a1",
+      "tested_source": "precision_compare.h",
+      "byte_identical": true
+    },
+    {
+      "path": "common/sam/platform/sector_parallel/scaling_matrix_io.h",
+      "sha256": "1972e2ce74531c67c1afb7516d1664055a5ba863a49fc9d1f382f1d83593f937",
+      "tested_source": "scaling_matrix_io.h",
+      "byte_identical": true
+    },
+    {
+      "path": "common/sam/platform/scalapack_zn_partial_factorization.cc",
+      "sha256": "1489bb56a1fa7b76861458bea5d70578de16173d5639ffbb1026e0ee9abfcd69",
+      "tested_sha256": "8e98d0707795340aa55330106a01df8e7456545051518db5c8d281c3f2431132",
+      "normalization": "Only include path relocated into platform/sector_parallel; remaining bytes identical"
+    }
+  ],
+  "build_note": "Same accepted compute-node incremental build used by paired full7x4 trajectories. Runtime headers are byte-identical; sole adapter difference is relocated include path. Existing compiler banner describes frozen base; overlay hashes identify this implementation."
+}

@@ -1,0 +1,104 @@
+{
+  "repository": "C:\\Users\\\u8717\u725b\u72d7\u72d7\\OneDrive\\Desktop\\\u71b5\u51fd\u6570\u9879\u76ee\\sam-gitea-publish-20260922",
+  "baseline": "1f39e8e7fc1692bfad3f30b70d4d47102dddaf8b",
+  "commit": "fed877e04ad81a378586a60f6c3cec6048ff89ca",
+  "commands": [
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "fed877e04ad81a378586a60f6c3cec6048ff89ca\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "branch",
+        "--show-current"
+      ],
+      "exit_code": 0,
+      "stdout": "feature/torus-submit\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "status",
+        "--short"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "1f39e8e7fc1692bfad3f30b70d4d47102dddaf8b",
+        "HEAD",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "1f39e8e7fc1692bfad3f30b70d4d47102dddaf8b",
+        "HEAD",
+        "--name-only"
+      ],
+      "exit_code": 0,
+      "stdout": "circuit/tools/sam_auto/torus.py\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "1f39e8e7fc1692bfad3f30b70d4d47102dddaf8b",
+        "HEAD",
+        "--",
+        "circuit/tools/sam_auto/torus.py"
+      ],
+      "exit_code": 0,
+      "stdout": "diff --git a/circuit/tools/sam_auto/torus.py b/circuit/tools/sam_auto/torus.py\nindex 2673296..bf9e5b4 100644\n--- a/circuit/tools/sam_auto/torus.py\n+++ b/circuit/tools/sam_auto/torus.py\n@@ -172,6 +172,7 @@ def _checkpoint(output, plan, manifest, final, resources):\n             state['consumed_compiled_entries']==len(scientific['layers'])==final['compiled_entries_consumed'] and\n             state['generation']==reference['generation']==final['generation'], 'ring final state mismatch')\n     _uint(state['generation'],1);_decimal(state['log_amplitude_scale'])\n+    require(state['log_amplitude_scale']==final['log_amplitude_scale'], 'ring final amplitude scale mismatch')\n     partition=state['partition'];sites=partition['sites'];blocks=len(sites)\n     require(blocks>=2 and sorted(s for group in sites for s in group)==list(range(math.prod(state['grid']))),\n             'ring physical site coverage mismatch')\n@@ -296,7 +297,8 @@ def profiling(ab,attempt,receipt,resources,replica):\n     if not all(path.is_file() and not path.is_symlink() for path in expected):\n         return dict(profiler_status='NOT_VERIFIED',profiler_scope='generic rank/profile or IO receipts missing; native per-step moments remain available',\n                     memory_status='NOT_VERIFIED')\n-    observations=ab.native.collect(attempt,resources,receipt['source_commit'],sha256(ab.ROOT/ab.campaign.BINARIES[0]))\n+    physical=scheduler_resources(read_json(attempt/'plan.json'),resources)\n+    observations=ab.native.collect(attempt,physical,receipt['source_commit'],sha256(ab.ROOT/ab.campaign.BINARIES[0]))\n     from .io import write_json\n     write_json(attempt/'observations.json',observations)\n     require(all(0<peak<=replica for peak in observations['per_rank_process_peak_rss_bytes']), 'observed RSS exceeds frozen request')\n",
+      "stderr": ""
+    }
+  ],
+  "baseline_torus_sha256": "5053832ad0bb18c61c12772830b1a905ecff3bf7d64fcc48f3b104a7e1825b2d",
+  "source_sha256": {
+    "circuit/tools/sam_auto/torus.py": "4ada9ab4bba8bbf05cddf90a862ff590d4e30adb7013f15653d1d9bcaced89b6",
+    "circuit/tools/sam_auto/runtime.py": "1c925c9d42e33131bef7b475f895ba5b1906de86911893b08ca17803b50b4a77",
+    "common/sam_lingsheng/validation/observations.py": "2db33af764ccc276320dfcea356b2e7d146bd5fca0272898f3efd93086d64f4d",
+    "common/sam/app/sam_torus_product_service.cc": "32dff2c204c045bb5d6ba87a1fba398318cd828533428fd703f482e19e2b0ab8",
+    "common/sam/distributed/ring_checkpoint.cc": "9790226dae69c81315e8c148f364567391c7bb6971f273fa75d259f1faa3ecae"
+  },
+  "evidence_sha256": {
+    "fix-red.log": "e16c8c66e83c263c94f2e57c6f70b65b80d370797b2a39b60e352a7adb811b91",
+    "fix-red.json": "744cfa878087a2351c3997cd47160ec69211f2a06d33ab5c513f612df0d92f27",
+    "fix-green.log": "11c99765c1580fa225e3c3efc6e6b268fcba6cf4fde4d363d7b725968decc9e9",
+    "fix-green.json": "a0fa66fbb12bb519c6307da678dc0917c70e2bc2f1a9c8d1c7c15b83a3648a13",
+    "fix-final-frontend.log": "524ec3042924a4c5f5bec844bfd17578e7d9f2031e8ffa7cf5694c39f3208814",
+    "fix-final-frontend.json": "34e7706a3042106a452d6ed08f89ea1d42f4863879f875063a33f6c8913eaa84",
+    "test_frontend.py": "d84079fc4806c5b66c62acd3531dabb3c0bb926d7d6b6cdd9741ed6f0d37317e",
+    "review_reproducer.py": "e7ef994a2c055e4517e56b7405bfca7465c5429d8145694e9aa6a962cfea7c36",
+    "plan.json": "f5c42a51643404f7db6aaa018f047b7cf26171ddd357d1d5d102a489e03e337d"
+  },
+  "syntax_compiled_without_bytecode": [
+    "C:\\Users\\\u8717\u725b\u72d7\u72d7\\OneDrive\\Desktop\\\u71b5\u51fd\u6570\u9879\u76ee\\sam-gitea-publish-20260922\\circuit\\tools\\sam_auto\\torus.py",
+    "C:\\Users\\\u8717\u725b\u72d7\u72d7\\OneDrive\\Desktop\\peps\\local-validation\\sam-torus-submit\\test_frontend.py",
+    "C:\\Users\\\u8717\u725b\u72d7\u72d7\\OneDrive\\Desktop\\peps\\local-validation\\sam-torus-submit\\run_fix_validation.py",
+    "C:\\Users\\\u8717\u725b\u72d7\u72d7\\OneDrive\\Desktop\\peps\\local-validation\\sam-torus-submit\\apply_fix.py",
+    "C:\\Users\\\u8717\u725b\u72d7\u72d7\\OneDrive\\Desktop\\peps\\local-validation\\sam-torus-submit\\verify_fix.py"
+  ],
+  "lf_verified": true,
+  "numerical_compilation": "not_run",
+  "native_planner_rerun": "not_run",
+  "target_execution": "NOT_VERIFIED"
+}

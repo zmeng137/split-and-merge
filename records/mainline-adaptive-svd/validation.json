@@ -1,0 +1,68 @@
+{
+  "status": "LOCAL_RELEASE_CHECKS_PASS",
+  "date": "2026-11-16",
+  "production_files_verified": 710,
+  "canonical_and_assembled_production_identical": true,
+  "host_platform": "Windows, GCC16.2, long double64 mantissa bits",
+  "strict_flags": [
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-Werror",
+    "-fno-fast-math",
+    "-ffp-contract=off"
+  ],
+  "checks": {
+    "canonical": {
+      "status": "PASS",
+      "portable_controls": 24,
+      "result_sha256": "4193719bdbe2509ccd73f3512c19927045a8abbe1fee1f953d2636b98d7f6e81",
+      "log_sha256": "c1f5a246aa992cf5f38b6b0ea709c70bf24d1205f9a69006d20df3ff78784e25"
+    },
+    "assembled": {
+      "status": "PASS",
+      "portable_controls": 24,
+      "result_sha256": "b77bc7e5c7e146db3388993836ca8e75d725b1cf008a921f8716aae3abf81847",
+      "log_sha256": "b937c3091e756cce08fef2e26616fec9d67ae80f22170e16c16c2d05331674a5"
+    },
+    "effort_policy_test": {
+      "status": "PASS",
+      "result_sha256": "c756061a828f8cb3376b9cf278cbaf311d01b4de040f220d39aeca541c9ce3ae"
+    },
+    "reconstruction_check_test": {
+      "status": "PASS",
+      "result_sha256": "fce1ccb14d1098bb37e9d43638a1ab68eac3aced98ea6580b692b85dd786308f"
+    },
+    "tolerance_policy_test": {
+      "status": "PASS",
+      "result_sha256": "6d2604d0b0d7031b9c0734800253ecbd2c6cd1eefe05d55c78cab2a1d5ddd11e"
+    },
+    "resource-controls": {
+      "status": "PASS",
+      "result_sha256": "07d36a74edeed838b93879d294caf91dc7bca8575f0191c8372ada358f5c3391",
+      "test_count": 25
+    },
+    "frontend-progress": {
+      "status": "PASS_WITH_SKIPS",
+      "result_sha256": "0772e44d656fb3b63501dd2bd28c825448bd570f7f80e34f56bb06eb3811a42b",
+      "test_count": 20,
+      "skipped": 2,
+      "skip_details": [
+        "test_json_schema_examples_and_response (__main__.FrontendTests.test_json_schema_examples_and_response) ... skipped 'JSON Schema validator is installed by Linux CI'",
+        "test_symlink_escape_rejected (__main__.FrontendTests.test_symlink_escape_rejected) ... skipped 'OS does not permit creating symlinks'"
+      ]
+    }
+  },
+  "independent_review": "PASS; no unresolved Critical or Important findings",
+  "review_sha256": "5dfb83c6d6fa3e37386e1e4eaae284090fd4f88fca03efda77ca19122aa946c5",
+  "historical_qualification_jobs": [
+    2131400,
+    2131369,
+    2131421
+  ],
+  "historical_hpc_rerun": false,
+  "current_head_linux_mpi_ci": "NOT_VERIFIED",
+  "native_control_changes": "Published cluster/gap fixtures and 100% retry expectations synchronized; not re-executed on MPI during this sync",
+  "hpc_submission_or_product_switch": false,
+  "memory_status": "NOT_VERIFIED"
+}

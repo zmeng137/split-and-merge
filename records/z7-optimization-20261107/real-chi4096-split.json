@@ -1,0 +1,415 @@
+{
+  "status": "REAL_LARGE_SPLIT_RUNTIME_IDENTITY_RESIDUAL_PASS",
+  "job": "2061682",
+  "nodes": 48,
+  "ranks": 768,
+  "threads": 24,
+  "cores_per_node": 384,
+  "operation": 42,
+  "source_binary_sha256": "2639df6692f8731621067f16f31ebb6853698d9868271b071b30ba30a44e218d",
+  "program_sha256": "9caa40e387b15ed38f89eef680214127984a0cb32bc24b37370b8a935d400f95",
+  "operation_seconds": 476.10330014000004,
+  "adaptive_seconds": 474.508572844,
+  "retained_by_charge": [
+    585,
+    585,
+    585,
+    585,
+    585,
+    585,
+    586
+  ],
+  "split": {
+    "schema": "sam.zn_split_rank.v2",
+    "operation": 42,
+    "rank": 0,
+    "partial_svd_used": true,
+    "partial_solver_seconds": 474.508572844,
+    "partial_fallback_reason": "",
+    "partial_cutoff_band_weight": "8.0132447601463764336696656365272229e-12",
+    "partial_cutoff_band_distance_bound": 5.661535042815748e-06,
+    "sectors": [
+      {
+        "charge": 0,
+        "full_rank": 74876,
+        "retained_rank": 585,
+        "statistics": {
+          "core_shape": [
+            0,
+            0
+          ],
+          "core_ranks": 0,
+          "core_grid": [
+            0,
+            0
+          ],
+          "core_tile": 0,
+          "factor_shape": [
+            0,
+            0
+          ],
+          "core_wire_bytes": 0,
+          "core_received_wire_bytes": 0,
+          "core_sent_values": 0,
+          "core_received_values": 0,
+          "core_route_calls": 0,
+          "core_route_frames": 0,
+          "core_route_nanoseconds": 0,
+          "core_svd_nanoseconds": 0,
+          "qr_lq_nanoseconds": 0,
+          "backtransform_nanoseconds": 0,
+          "input_adjoint_nanoseconds": 0,
+          "output_adjoint_nanoseconds": 0,
+          "used_wide_adjoint_qr": false,
+          "counter_overflow": false
+        },
+        "statistics_available": false,
+        "spectrum_complete": false,
+        "input_frobenius_weight_long_double": "0.956722741585733259323592465454088387",
+        "partial_svd": {
+          "attempts": 1,
+          "subspace": 2048,
+          "power_steps": 8,
+          "verified_prefix": 1024,
+          "projection_residual_upper": 1.0638816641899095e-09,
+          "missing_after_prefix_upper": 3.2048623491743265e-09,
+          "projection_bound_failure_probability": 1e-12,
+          "maximum_retained_relative_residual": 6.040327129836229e-10,
+          "retained_absolute_residual_frobenius": 5.140328987073032e-15,
+          "retained_normalized_residual_frobenius": 5.2553042796950296e-15,
+          "bound_semantics": "Gaussian-probe model; floating-point diagnostic, not an interval or fidelity bound"
+        }
+      },
+      {
+        "charge": 1,
+        "full_rank": 74822,
+        "retained_rank": 585,
+        "statistics": {
+          "core_shape": [
+            0,
+            0
+          ],
+          "core_ranks": 0,
+          "core_grid": [
+            0,
+            0
+          ],
+          "core_tile": 0,
+          "factor_shape": [
+            0,
+            0
+          ],
+          "core_wire_bytes": 0,
+          "core_received_wire_bytes": 0,
+          "core_sent_values": 0,
+          "core_received_values": 0,
+          "core_route_calls": 0,
+          "core_route_frames": 0,
+          "core_route_nanoseconds": 0,
+          "core_svd_nanoseconds": 0,
+          "qr_lq_nanoseconds": 0,
+          "backtransform_nanoseconds": 0,
+          "input_adjoint_nanoseconds": 0,
+          "output_adjoint_nanoseconds": 0,
+          "used_wide_adjoint_qr": false,
+          "counter_overflow": false
+        },
+        "statistics_available": false,
+        "spectrum_complete": false,
+        "input_frobenius_weight_long_double": "0.0072128764023785330242298918622507402",
+        "partial_svd": {
+          "attempts": 1,
+          "subspace": 2048,
+          "power_steps": 8,
+          "verified_prefix": 1024,
+          "projection_residual_upper": 1.0757514657392987e-10,
+          "missing_after_prefix_upper": 3.0250352840814967e-09,
+          "projection_bound_failure_probability": 1e-12,
+          "maximum_retained_relative_residual": 1.1026019263088476e-09,
+          "retained_absolute_residual_frobenius": 5.574836393128304e-16,
+          "retained_normalized_residual_frobenius": 6.564140698694998e-15,
+          "bound_semantics": "Gaussian-probe model; floating-point diagnostic, not an interval or fidelity bound"
+        }
+      },
+      {
+        "charge": 2,
+        "full_rank": 74836,
+        "retained_rank": 585,
+        "statistics": {
+          "core_shape": [
+            0,
+            0
+          ],
+          "core_ranks": 0,
+          "core_grid": [
+            0,
+            0
+          ],
+          "core_tile": 0,
+          "factor_shape": [
+            0,
+            0
+          ],
+          "core_wire_bytes": 0,
+          "core_received_wire_bytes": 0,
+          "core_sent_values": 0,
+          "core_received_values": 0,
+          "core_route_calls": 0,
+          "core_route_frames": 0,
+          "core_route_nanoseconds": 0,
+          "core_svd_nanoseconds": 0,
+          "qr_lq_nanoseconds": 0,
+          "backtransform_nanoseconds": 0,
+          "input_adjoint_nanoseconds": 0,
+          "output_adjoint_nanoseconds": 0,
+          "used_wide_adjoint_qr": false,
+          "counter_overflow": false
+        },
+        "statistics_available": false,
+        "spectrum_complete": false,
+        "input_frobenius_weight_long_double": "0.00721287640237487375427594418707481112",
+        "partial_svd": {
+          "attempts": 1,
+          "subspace": 2048,
+          "power_steps": 8,
+          "verified_prefix": 1024,
+          "projection_residual_upper": 1.0760394954751535e-10,
+          "missing_after_prefix_upper": 3.0250369366146415e-09,
+          "projection_bound_failure_probability": 1e-12,
+          "maximum_retained_relative_residual": 9.934067118996927e-10,
+          "retained_absolute_residual_frobenius": 4.625922383067538e-16,
+          "retained_normalized_residual_frobenius": 5.4468334570561505e-15,
+          "bound_semantics": "Gaussian-probe model; floating-point diagnostic, not an interval or fidelity bound"
+        }
+      },
+      {
+        "charge": 3,
+        "full_rank": 74832,
+        "retained_rank": 585,
+        "statistics": {
+          "core_shape": [
+            0,
+            0
+          ],
+          "core_ranks": 0,
+          "core_grid": [
+            0,
+            0
+          ],
+          "core_tile": 0,
+          "factor_shape": [
+            0,
+            0
+          ],
+          "core_wire_bytes": 0,
+          "core_received_wire_bytes": 0,
+          "core_sent_values": 0,
+          "core_received_values": 0,
+          "core_route_calls": 0,
+          "core_route_frames": 0,
+          "core_route_nanoseconds": 0,
+          "core_svd_nanoseconds": 0,
+          "qr_lq_nanoseconds": 0,
+          "backtransform_nanoseconds": 0,
+          "input_adjoint_nanoseconds": 0,
+          "output_adjoint_nanoseconds": 0,
+          "used_wide_adjoint_qr": false,
+          "counter_overflow": false
+        },
+        "statistics_available": false,
+        "spectrum_complete": false,
+        "input_frobenius_weight_long_double": "0.00721287640238231383047540172256573113",
+        "partial_svd": {
+          "attempts": 1,
+          "subspace": 2048,
+          "power_steps": 8,
+          "verified_prefix": 1024,
+          "projection_residual_upper": 1.074349535419248e-10,
+          "missing_after_prefix_upper": 3.025031283648417e-09,
+          "projection_bound_failure_probability": 1e-12,
+          "maximum_retained_relative_residual": 9.03293814787325e-10,
+          "retained_absolute_residual_frobenius": 4.907399116745437e-16,
+          "retained_normalized_residual_frobenius": 5.778260740829384e-15,
+          "bound_semantics": "Gaussian-probe model; floating-point diagnostic, not an interval or fidelity bound"
+        }
+      },
+      {
+        "charge": 4,
+        "full_rank": 74828,
+        "retained_rank": 585,
+        "statistics": {
+          "core_shape": [
+            0,
+            0
+          ],
+          "core_ranks": 0,
+          "core_grid": [
+            0,
+            0
+          ],
+          "core_tile": 0,
+          "factor_shape": [
+            0,
+            0
+          ],
+          "core_wire_bytes": 0,
+          "core_received_wire_bytes": 0,
+          "core_sent_values": 0,
+          "core_received_values": 0,
+          "core_route_calls": 0,
+          "core_route_frames": 0,
+          "core_route_nanoseconds": 0,
+          "core_svd_nanoseconds": 0,
+          "qr_lq_nanoseconds": 0,
+          "backtransform_nanoseconds": 0,
+          "input_adjoint_nanoseconds": 0,
+          "output_adjoint_nanoseconds": 0,
+          "used_wide_adjoint_qr": false,
+          "counter_overflow": false
+        },
+        "statistics_available": false,
+        "spectrum_complete": false,
+        "input_frobenius_weight_long_double": "0.00721287640237475065588771361674627771",
+        "partial_svd": {
+          "attempts": 1,
+          "subspace": 2048,
+          "power_steps": 8,
+          "verified_prefix": 1024,
+          "projection_residual_upper": 1.0743939555203709e-10,
+          "missing_after_prefix_upper": 3.0250328499416258e-09,
+          "projection_bound_failure_probability": 1e-12,
+          "maximum_retained_relative_residual": 9.302344553084877e-10,
+          "retained_absolute_residual_frobenius": 5.322227131720353e-16,
+          "retained_normalized_residual_frobenius": 6.266703676918009e-15,
+          "bound_semantics": "Gaussian-probe model; floating-point diagnostic, not an interval or fidelity bound"
+        }
+      },
+      {
+        "charge": 5,
+        "full_rank": 74838,
+        "retained_rank": 585,
+        "statistics": {
+          "core_shape": [
+            0,
+            0
+          ],
+          "core_ranks": 0,
+          "core_grid": [
+            0,
+            0
+          ],
+          "core_tile": 0,
+          "factor_shape": [
+            0,
+            0
+          ],
+          "core_wire_bytes": 0,
+          "core_received_wire_bytes": 0,
+          "core_sent_values": 0,
+          "core_received_values": 0,
+          "core_route_calls": 0,
+          "core_route_frames": 0,
+          "core_route_nanoseconds": 0,
+          "core_svd_nanoseconds": 0,
+          "qr_lq_nanoseconds": 0,
+          "backtransform_nanoseconds": 0,
+          "input_adjoint_nanoseconds": 0,
+          "output_adjoint_nanoseconds": 0,
+          "used_wide_adjoint_qr": false,
+          "counter_overflow": false
+        },
+        "statistics_available": false,
+        "spectrum_complete": false,
+        "input_frobenius_weight_long_double": "0.00721287640237700081384855313436251119",
+        "partial_svd": {
+          "attempts": 1,
+          "subspace": 2048,
+          "power_steps": 8,
+          "verified_prefix": 1024,
+          "projection_residual_upper": 1.0746992824330431e-10,
+          "missing_after_prefix_upper": 3.025031920795074e-09,
+          "projection_bound_failure_probability": 1e-12,
+          "maximum_retained_relative_residual": 8.066190454110626e-10,
+          "retained_absolute_residual_frobenius": 7.139137984394786e-16,
+          "retained_normalized_residual_frobenius": 8.406041521637106e-15,
+          "bound_semantics": "Gaussian-probe model; floating-point diagnostic, not an interval or fidelity bound"
+        }
+      },
+      {
+        "charge": 6,
+        "full_rank": 74836,
+        "retained_rank": 586,
+        "statistics": {
+          "core_shape": [
+            0,
+            0
+          ],
+          "core_ranks": 0,
+          "core_grid": [
+            0,
+            0
+          ],
+          "core_tile": 0,
+          "factor_shape": [
+            0,
+            0
+          ],
+          "core_wire_bytes": 0,
+          "core_received_wire_bytes": 0,
+          "core_sent_values": 0,
+          "core_received_values": 0,
+          "core_route_calls": 0,
+          "core_route_frames": 0,
+          "core_route_nanoseconds": 0,
+          "core_svd_nanoseconds": 0,
+          "qr_lq_nanoseconds": 0,
+          "backtransform_nanoseconds": 0,
+          "input_adjoint_nanoseconds": 0,
+          "output_adjoint_nanoseconds": 0,
+          "used_wide_adjoint_qr": false,
+          "counter_overflow": false
+        },
+        "statistics_available": false,
+        "spectrum_complete": false,
+        "input_frobenius_weight_long_double": "0.0072128764023787567953012143884869968",
+        "partial_svd": {
+          "attempts": 1,
+          "subspace": 2048,
+          "power_steps": 8,
+          "verified_prefix": 1024,
+          "projection_residual_upper": 1.0733527620622658e-10,
+          "missing_after_prefix_upper": 3.025028877660828e-09,
+          "projection_bound_failure_probability": 1e-12,
+          "maximum_retained_relative_residual": 1.2783348181946022e-09,
+          "retained_absolute_residual_frobenius": 7.927743281070703e-16,
+          "retained_normalized_residual_frobenius": 9.33459184277151e-15,
+          "bound_semantics": "Gaussian-probe model; floating-point diagnostic, not an interval or fidelity bound"
+        }
+      }
+    ],
+    "retained_by_charge": [
+      585,
+      585,
+      585,
+      585,
+      585,
+      585,
+      586
+    ],
+    "full_rank": 523868,
+    "retained_rank": 4096,
+    "total_weight_long_double": "0.999999999999999488197611184365575499",
+    "kept_weight_long_double": "0.999999999994123305594992332163337893",
+    "discarded_weight_long_double": "5.87618260261885220223760545781922125e-12",
+    "relative_discarded_weight": 5.8761826026188554e-12,
+    "tolerance_satisfied": false,
+    "rank_cap_prevented_next_group": true,
+    "lambda_normalized": true,
+    "log_total_norm": "-2.55901194407817277735951219152404181e-16",
+    "log_kept_norm": "-2.93834720251246780261354919140170845e-12",
+    "log_applied_scale": "2.93831625696862245106342245959092987e-12",
+    "log_retained_weight_product": "-1.17768856801100025555121729267713751e-11",
+    "retention_semantics": "diagnostic_not_fidelity"
+  },
+  "scope": "One completed physical split of actual7x8 chi4096 circuit. Full first step and final export are not required or claimed. Residual and cutoff-band diagnostics are not a physical fidelity certificate."
+}

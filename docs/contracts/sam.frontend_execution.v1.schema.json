@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sam.frontend_execution.v1.schema.json",
+  "title": "SAM circuit frontend execution extension; native job contract remains authoritative",
+  "type": "object",
+  "required": ["schema"],
+  "properties": {
+    "schema": {"const": "sam.job.v2"},
+    "execution": {
+      "type": "object",
+      "properties": {
+        "regroup_mode": {"type": "string", "enum": ["parallel", "serial_incremental_qr"], "default": "parallel"},
+        "retention": {"type": "object"},
+        "performance_profile": {"type": "object", "required": ["enabled"], "additionalProperties": false,
+          "properties": {"enabled": {"type": "boolean"},
+            "interval_capacity": {"type": "integer", "minimum": 1, "maximum": 8000000}},
+          "if": {"required": ["interval_capacity"]},
+          "then": {"properties": {"enabled": {"const": true}}}}
+      },
+      "allOf": [{
+        "if": {"required": ["regroup_mode", "retention"], "properties": {"regroup_mode": {"const": "serial_incremental_qr"}}},
+        "then": {"properties": {"retention": {"required": ["kind", "maximum_bond_dimension"], "properties": {
+          "kind": {"const": "bond-dimension"}, "maximum_bond_dimension": {"type": "integer", "minimum": 1}
+        }}}}
+      }]
+    }
+  }
+}

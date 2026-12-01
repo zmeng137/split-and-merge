@@ -1,0 +1,19 @@
+{
+  "head": "1f39e8e7fc1692bfad3f30b70d4d47102dddaf8b",
+  "files": {
+    "common/tools/sam_auto/__init__.py": "6cd6eea0336ea637e3de2b13f2bca6ec84a3e52b8033a71e30e9c7b34a566799",
+    "common/tools/sam_auto/factor_publication.py": "8eb61e8495d80f932fa1170db1104bd46f6d48d56c4d7d9c73d4c60e5990f141",
+    "common/tools/sam_auto/io.py": "038322a82cfcced34d87bd1afd62456d6df547656db2aaf76191b9fb17eeac9e",
+    "common/tools/sam_auto/native_publication.py": "b80ffb020e6d8f4298debdb37757bda41a8531c4e81f1bacfb96389f97e7d579",
+    "common/tools/sam_auto/problem.py": "0d018e52b22633818819dbe874794386d7332f3a92d818a5f052be59a4eda93a",
+    "common/tools/sam_auto/representation.py": "5fff0c16ede42411dac4b6f5a27bbae15f248fa7f35838b3ce96acb14996a823",
+    "circuit/tools/sam_auto/__main__.py": "46ee65b8809763265e5a0a261bf61c43278c846f3d555918808ce48390bca8ba",
+    "circuit/tools/sam_auto/controller.py": "60bc8297d6969ad7661577e6d4e5b00dd0bf7ea413b061b879ad67a8390a77a9",
+    "circuit/tools/sam_auto/discovery.py": "6824ec1caf67ab9e1b7986cbd6b8f1981a58e05193ee4da4d41e5244806c9414",
+    "circuit/tools/sam_auto/grid_policy.py": "2bf1155d764267efb1f242d5c11c9cfc5537806c35cae37287647c446d589d41",
+    "circuit/tools/sam_auto/planning.py": "08015d4793dfe03a994a51e67d1ee848cb3c903ab4a337fc138e305f199ce369",
+    "circuit/tools/sam_auto/resource_policy.py": "aaa7b3803656e02a3eada01f683861b883a8b3fc5606dec4d8b404cdb884ee86",
+    "circuit/tools/sam_auto/runtime.py": "1c925c9d42e33131bef7b475f895ba5b1906de86911893b08ca17803b50b4a77",
+    "circuit/tools/sam_auto/torus.py": "5053832ad0bb18c61c12772830b1a905ecff3bf7d64fcc48f3b104a7e1825b2d"
+  }
+}

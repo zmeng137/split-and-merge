@@ -1,0 +1,189 @@
+{
+  "schema": "sam.resource-calibration.v1",
+  "scope": "Serial incremental QR only; LingSheng normal 608-CPU nodes, KML complex128, 8 owner MPI ranks/node, original Sycamore53 P=[5,2,5], Q=[4,2,2,4], physical layer 5; fixed chi128/256/512",
+  "criterion": "candidate best: increase resources only for >=10% full-layer speed gain; one trial per candidate; no global optimum claim",
+  "reference_input_signature": "383a50b6e446d7eddf76d5753c4f13bc1e8b0ede4d15071afd63389bb7723582",
+  "recommendations": [
+    {
+      "status": "ACCEPTED",
+      "mode": "serial_incremental_qr",
+      "reference_chi": 128,
+      "reference_core_dimension": 4096,
+      "core_ranks": 1,
+      "core_threads": 16,
+      "core_grid": [
+        1,
+        1
+      ],
+      "selected_case": "serial-chi128-r1-t16",
+      "reference_nodes": 4,
+      "reference_total_mpi": 32,
+      "target_layer_seconds": 127.427938466,
+      "evidence_kind": "reused_historical_measurement",
+      "candidates": [
+        {
+          "name": "serial-chi128-r1-t16",
+          "mode": "serial_incremental_qr",
+          "chi": 128,
+          "job_id": "1950382",
+          "core": "1x16",
+          "nodes": 4,
+          "total_mpi": 32,
+          "world_threads": 16,
+          "layer5_seconds": 127.427938466,
+          "largest_core_shape": [
+            4096,
+            4096
+          ],
+          "largest_core_svd_seconds": 10.927870092,
+          "layer5_node_seconds": 509.711753864,
+          "full_solver_command_seconds": 354.60870092199184,
+          "individual_output_acceptance": "PASS"
+        },
+        {
+          "name": "serial-chi128-r1-t32",
+          "mode": "serial_incremental_qr",
+          "chi": 128,
+          "job_id": "1950383",
+          "core": "1x32",
+          "nodes": 4,
+          "total_mpi": 32,
+          "world_threads": 32,
+          "layer5_seconds": 125.699343569,
+          "largest_core_shape": [
+            4096,
+            4096
+          ],
+          "largest_core_svd_seconds": 10.236206747,
+          "layer5_node_seconds": 502.797374276,
+          "full_solver_command_seconds": 350.5919431950897,
+          "individual_output_acceptance": "PASS"
+        }
+      ],
+      "source_job_id": "1950382",
+      "binary_sha256": "ff1b19c9bfe7f155d69779abbe0bcb335f45a08dab67addb04f1e94d03046ff9",
+      "source_note": "Prior frozen serial benchmark build; reused resource-selection evidence, not a new timing of the current PR head."
+    },
+    {
+      "status": "ACCEPTED",
+      "mode": "serial_incremental_qr",
+      "reference_chi": 256,
+      "reference_core_dimension": 8192,
+      "core_ranks": 16,
+      "core_threads": 16,
+      "core_grid": [
+        4,
+        4
+      ],
+      "selected_case": "serial-chi256-r16-t16",
+      "reference_nodes": 8,
+      "reference_total_mpi": 64,
+      "target_layer_seconds": 271.081028584,
+      "evidence_kind": "reused_historical_measurement",
+      "candidates": [
+        {
+          "name": "serial-chi256-r1-t32",
+          "mode": "serial_incremental_qr",
+          "chi": 256,
+          "job_id": "1950586",
+          "core": "1x32",
+          "nodes": 5,
+          "total_mpi": 40,
+          "world_threads": 32,
+          "layer5_seconds": 345.550171071,
+          "largest_core_shape": [
+            8192,
+            8192
+          ],
+          "largest_core_svd_seconds": 52.92552703,
+          "layer5_node_seconds": 1727.750855355,
+          "full_solver_command_seconds": 644.273843721021,
+          "individual_output_acceptance": "PASS"
+        },
+        {
+          "name": "serial-chi256-r16-t16",
+          "mode": "serial_incremental_qr",
+          "chi": 256,
+          "job_id": "1950707",
+          "core": "16x16",
+          "nodes": 8,
+          "total_mpi": 64,
+          "world_threads": 16,
+          "layer5_seconds": 271.081028584,
+          "largest_core_shape": [
+            8192,
+            8192
+          ],
+          "largest_core_svd_seconds": 44.519407287,
+          "layer5_node_seconds": 2168.648228672,
+          "full_solver_command_seconds": 545.7606454420602,
+          "individual_output_acceptance": "PASS"
+        }
+      ],
+      "source_job_id": "1950707",
+      "binary_sha256": "ff1b19c9bfe7f155d69779abbe0bcb335f45a08dab67addb04f1e94d03046ff9",
+      "source_note": "Prior frozen serial benchmark build; reused resource-selection evidence, not a new timing of the current PR head."
+    },
+    {
+      "status": "ACCEPTED",
+      "mode": "serial_incremental_qr",
+      "reference_chi": 512,
+      "reference_core_dimension": 16384,
+      "core_ranks": 32,
+      "core_threads": 16,
+      "core_grid": [
+        4,
+        8
+      ],
+      "selected_case": "serial-chi512-r32-t16",
+      "reference_nodes": 16,
+      "reference_total_mpi": 128,
+      "target_layer_seconds": 597.321897073,
+      "evidence_kind": "reused_historical_measurement",
+      "candidates": [
+        {
+          "name": "serial-chi512-r16-t16",
+          "mode": "serial_incremental_qr",
+          "chi": 512,
+          "job_id": "1951365",
+          "core": "16x16",
+          "nodes": 10,
+          "total_mpi": 80,
+          "world_threads": 16,
+          "layer5_seconds": 786.534342554,
+          "largest_core_shape": [
+            16384,
+            16384
+          ],
+          "largest_core_svd_seconds": 206.534250051,
+          "layer5_node_seconds": 7865.34342554,
+          "full_solver_command_seconds": 1170.7690459860023,
+          "individual_output_acceptance": "PASS"
+        },
+        {
+          "name": "serial-chi512-r32-t16",
+          "mode": "serial_incremental_qr",
+          "chi": 512,
+          "job_id": "1952376",
+          "core": "32x16",
+          "nodes": 16,
+          "total_mpi": 128,
+          "world_threads": 16,
+          "layer5_seconds": 597.321897073,
+          "largest_core_shape": [
+            16384,
+            16384
+          ],
+          "largest_core_svd_seconds": 139.691289429,
+          "layer5_node_seconds": 9557.150353168,
+          "full_solver_command_seconds": 941.7518771489849,
+          "individual_output_acceptance": "PASS"
+        }
+      ],
+      "source_job_id": "1952376",
+      "binary_sha256": "ff1b19c9bfe7f155d69779abbe0bcb335f45a08dab67addb04f1e94d03046ff9",
+      "source_note": "Prior frozen serial benchmark build; reused resource-selection evidence, not a new timing of the current PR head."
+    }
+  ],
+  "reuse_boundary": "Five historical mode/scale comparisons reused. Only parallel chi128 was rebuilt, accepted and timed after the null-padding fix."
+}

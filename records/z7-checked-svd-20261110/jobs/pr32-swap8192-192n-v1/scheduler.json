@@ -1,0 +1,13 @@
+{
+  "jobId": "2078374",
+  "jobName": "sam-pr32-swap8192-192n-v1",
+  "state": "SUCCEEDED",
+  "queue": "q_hpcapp",
+  "exclusive": true,
+  "startTime": "2026-11-10T04:42:47Z",
+  "endTime": "2026-11-10T04:49:27Z",
+  "exitCode": 0,
+  "jobExitCode": 0,
+  "exitMessage": "Job execution succeeded",
+  "taskExecNodesCount": 192
+}

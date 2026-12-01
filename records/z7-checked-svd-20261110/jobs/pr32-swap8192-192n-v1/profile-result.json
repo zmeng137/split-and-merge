@@ -1,0 +1,47 @@
+{
+  "schema": "sam.z7.fused_swap_transfer.v1",
+  "ranks": 3072,
+  "grid": [
+    48,
+    64
+  ],
+  "cases": [],
+  "sector_shapes": [
+    [
+      150130,
+      149796
+    ],
+    [
+      149730,
+      149794
+    ],
+    [
+      149732,
+      149798
+    ],
+    [
+      149776,
+      149796
+    ],
+    [
+      149736,
+      149800
+    ],
+    [
+      149740,
+      149796
+    ],
+    [
+      149732,
+      149796
+    ]
+  ],
+  "baseline_frame_elements": 16384,
+  "fused_frame_elements": 4096,
+  "data_kind": "synthetic values with actual operation42 shapes",
+  "baseline_seconds": 167.425525788,
+  "fused_seconds": 44.27928570500001,
+  "speedup": 3.7811252625760927,
+  "maximum_absolute_error": 0.0,
+  "status": "PASS"
+}

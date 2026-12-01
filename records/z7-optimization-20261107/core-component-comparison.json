@@ -1,0 +1,74 @@
+{
+  "status": "FACTOR_COMPONENT_TIMINGS_ONLY",
+  "rows": [
+    {
+      "job": "2061612",
+      "first_pass_factor_seconds": 444.6205206,
+      "sectors": [
+        {
+          "charge": 0,
+          "seconds": 66.4237608
+        },
+        {
+          "charge": 1,
+          "seconds": 62.6542093
+        },
+        {
+          "charge": 2,
+          "seconds": 63.9634701
+        },
+        {
+          "charge": 3,
+          "seconds": 62.2406096
+        },
+        {
+          "charge": 4,
+          "seconds": 63.6428399
+        },
+        {
+          "charge": 5,
+          "seconds": 62.3818112
+        },
+        {
+          "charge": 6,
+          "seconds": 63.3138197
+        }
+      ]
+    },
+    {
+      "job": "2061613",
+      "first_pass_factor_seconds": 466.1525241,
+      "sectors": [
+        {
+          "charge": 0,
+          "seconds": 68.5018326
+        },
+        {
+          "charge": 1,
+          "seconds": 65.8805802
+        },
+        {
+          "charge": 2,
+          "seconds": 66.8434125
+        },
+        {
+          "charge": 3,
+          "seconds": 65.4943465
+        },
+        {
+          "charge": 4,
+          "seconds": 66.7159347
+        },
+        {
+          "charge": 5,
+          "seconds": 66.0923659
+        },
+        {
+          "charge": 6,
+          "seconds": 66.6240517
+        }
+      ]
+    }
+  ],
+  "scope": "Matched48-node768-rank actual7x8 chi4096 operation42; seven partial factor timers include bound probes, exclude retained-vector validation and final selection/compaction. Both trials stopped after stricter1e-12 weight budget caused full fallback."
+}

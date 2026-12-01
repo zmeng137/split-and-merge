@@ -1,0 +1,154 @@
+{
+  "schema": "sam.qasm_import.v1",
+  "source": {
+    "source_format": "openqasm2",
+    "source_schema": "sam.qasm.v1",
+    "text_sha256": "f39fde601bcdfba1171f345314720f78b35747337a93d5c5b1bba44c4d5126cc",
+    "topology": {
+      "tall_height": 3,
+      "width": 3,
+      "trim_rightmost_bottom": 0
+    },
+    "site_order": [
+      1,
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "initial_state": "all-zero",
+    "measurement_policy": "defer-terminal",
+    "u_convention": "qiskit",
+    "terminal_measurements": [
+      {
+        "source_line": 8,
+        "source_site": 0,
+        "sam_site": 1,
+        "classical_register": "c",
+        "classical_index": 1
+      },
+      {
+        "source_line": 9,
+        "source_site": 1,
+        "sam_site": 0,
+        "classical_register": "c",
+        "classical_index": 0
+      }
+    ],
+    "state_semantics": "before_terminal_measurements",
+    "source_operations": [
+      {
+        "source_format": "openqasm2",
+        "source_line": 6,
+        "token": "h",
+        "source_sites": [
+          0
+        ],
+        "sam_sites": [
+          1
+        ]
+      },
+      {
+        "source_format": "openqasm2",
+        "source_line": 7,
+        "token": "cx",
+        "source_sites": [
+          0,
+          1
+        ],
+        "sam_sites": [
+          1,
+          0
+        ]
+      }
+    ]
+  },
+  "resolved_fingerprint": "120d700496df4b3d",
+  "lowering": {
+    "schema": "sam.circuit_ir_v2_lowering_receipt.v1",
+    "source_resolved_fingerprint": "120d700496df4b3d",
+    "transport_circuit_fingerprint": "67c6f5361da93a75",
+    "physical_accumulation_order": "U_acc=U_new*U_acc",
+    "input_major_storage_composition": "stored_acc=stored_acc*stored_new",
+    "layers": [
+      {
+        "transport_layer_index": 0,
+        "logical_entangling_layer_id": "qasm/layer/1/two",
+        "synthetic_terminal": false,
+        "one_site_sources": [
+          {
+            "site": 0,
+            "source_gate_ids": [
+              "qasm/layer/0/one/0"
+            ]
+          },
+          {
+            "site": 1,
+            "source_gate_ids": [
+              "qasm/layer/0/one/1"
+            ]
+          },
+          {
+            "site": 2,
+            "source_gate_ids": [
+              "qasm/layer/0/one/2"
+            ]
+          },
+          {
+            "site": 3,
+            "source_gate_ids": [
+              "qasm/layer/0/one/3"
+            ]
+          },
+          {
+            "site": 4,
+            "source_gate_ids": [
+              "qasm/layer/0/one/4"
+            ]
+          },
+          {
+            "site": 5,
+            "source_gate_ids": [
+              "qasm/layer/0/one/5"
+            ]
+          },
+          {
+            "site": 6,
+            "source_gate_ids": [
+              "qasm/layer/0/one/6"
+            ]
+          },
+          {
+            "site": 7,
+            "source_gate_ids": [
+              "qasm/layer/0/one/7"
+            ]
+          }
+        ],
+        "two_site_sources": [
+          {
+            "sites": [
+              0,
+              1
+            ],
+            "source_gate_id": "qasm/layer/1/two/0:1",
+            "source_name": "explicit_4x4",
+            "synthetic_identity": false
+          },
+          {
+            "sites": [
+              3,
+              4
+            ],
+            "source_gate_id": "qasm/layer/1/two/3:4",
+            "source_name": "I4",
+            "synthetic_identity": false
+          }
+        ]
+      }
+    ]
+  }
+}

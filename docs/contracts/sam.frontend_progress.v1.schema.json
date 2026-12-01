@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sam.frontend_progress.v1.schema.json",
+  "type": "object",
+  "required": ["schema", "identity", "regroup_mode", "current", "ranks", "events", "cursor", "incomplete_history", "phase_percent"],
+  "properties": {
+    "schema": {"const": "sam.frontend_progress.v1"},
+    "identity": {"$ref": "#/$defs/identity"},
+    "regroup_mode": {"enum": ["parallel", "serial_incremental_qr", null]},
+    "current": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/event"}]},
+    "ranks": {"type": "array", "items": {"type": "object", "required": ["rank", "last", "sampled"], "properties": {
+      "rank": {"type": "integer", "minimum": 0}, "last": {"$ref": "#/$defs/event"}, "sampled": {"type": "boolean"}
+    }}},
+    "events": {"type": "array", "items": {"$ref": "#/$defs/event"}},
+    "cursor": {"type": "object", "required": ["identity", "ranks"], "properties": {"identity": {"$ref": "#/$defs/identity"}, "ranks": {"type": "object"}}},
+    "incomplete_history": {"type": "boolean"},
+    "phase_percent": {"type": "null"}
+  },
+  "$defs": {
+    "identity": {"type": "object", "required": ["attempt_id", "attempt_binding", "job_id"], "properties": {
+      "attempt_id": {"type": "string"}, "attempt_binding": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "job_id": {"type": ["string", "null"]}
+    }},
+    "event": {"type": "object", "required": ["schema", "rank", "sequence", "monotonic_ns", "operation", "phase", "global_completion"], "properties": {
+      "schema": {"const": "sam.frontend_event.v1"}, "rank": {"type": "integer", "minimum": 0},
+      "sequence": {"type": "string", "pattern": "^[0-9]+$"}, "monotonic_ns": {"type": "string", "pattern": "^[0-9]+$"},
+      "global_completion": {"const": false}, "operation": {"type": "object", "properties": {
+        "layer_ordinal": {"type": ["integer", "null"], "minimum": 0, "description": "Zero-based circuit execution layer; null or absent when unknown. Legacy layer is not normalized."}
+      }},
+      "phase": {"type": "object", "required": ["kind", "status", "percent"], "properties": {
+        "kind": {"enum": ["qr", "svd", "back_transform", "operation"]},
+        "status": {"enum": ["running", "completed", "failed"]}, "percent": {"type": "null"}
+      }}
+    }}
+  }
+}

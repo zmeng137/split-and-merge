@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SAM OpenQASM 2.0 circuit source",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "text",
+    "topology"
+  ],
+  "properties": {
+    "schema": {
+      "const": "sam.qasm.v1",
+      "description": "线路来源版本，不是 SAM 程序冻结版本。"
+    },
+    "text": {
+      "type": "string",
+      "maxLength": 16777216,
+      "description": "UTF-8 原文；16 MiB 字节限制另由后端检查。maxLength 只计 Unicode 字符。"
+    },
+    "topology": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tall_height",
+        "width",
+        "trim_rightmost_bottom"
+      ],
+      "properties": {
+        "tall_height": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 1000000
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "trim_rightmost_bottom": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        }
+      },
+      "description": "长短列交替，先长列；三个整数都必填。几何关系与总站点数由后端核验。"
+    },
+    "site_order": {
+      "type": "array",
+      "maxItems": 1000000,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 999999
+      },
+      "description": "源比特到 SAM site ID 的映射；省略为恒等映射，不是自动识别编号。",
+      "minItems": 1
+    },
+    "measurement_policy": {
+      "enum": [
+        "reject",
+        "defer-terminal"
+      ],
+      "default": "reject",
+      "description": "reject 拒绝 measure；defer-terminal 只保留末端测量映射，输出仍是测量前 MPS。"
+    },
+    "u_convention": {
+      "enum": [
+        "qiskit",
+        "paper-su2"
+      ],
+      "default": "qiskit",
+      "description": "U 原语相位约定；qiskit 使用 U3，paper-su2 再乘 exp[-i(phi+lambda)/2]。"
+    }
+  },
+  "$comment": "Structural schema only. Defaults are annotations, not mutation. JSON Schema integer may accept 3.0; SAM requires integer JSON tokens. UTF-8 byte bounds, strict JSON, geometry, source/site counts, bijection, QASM syntax, physical edges and P/Q eligibility require backend validation.",
+  "description": "sam.job.v2 的独立 OpenQASM 2.0 来源；输入字段严格封闭，语义由 SAM 后端校验。"
+}

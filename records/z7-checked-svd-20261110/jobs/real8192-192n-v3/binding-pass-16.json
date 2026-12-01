@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "job_id": "2078163",
+  "nodes": 192,
+  "ranks": 3072,
+  "threads": 16,
+  "cores_per_node": 256
+}

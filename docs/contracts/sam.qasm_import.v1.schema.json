@@ -1,0 +1,222 @@
+{
+  "type": "object",
+  "required": [
+    "schema",
+    "resolved_fingerprint",
+    "source",
+    "lowering"
+  ],
+  "properties": {
+    "schema": {
+      "const": "sam.qasm_import.v1"
+    },
+    "resolved_fingerprint": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "source_format",
+        "source_schema",
+        "text_sha256",
+        "topology",
+        "site_order",
+        "initial_state",
+        "measurement_policy",
+        "u_convention",
+        "state_semantics",
+        "terminal_measurements",
+        "source_operations"
+      ],
+      "properties": {
+        "source_format": {
+          "const": "openqasm2"
+        },
+        "source_schema": {
+          "const": "sam.qasm.v1"
+        },
+        "text_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "topology": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tall_height",
+            "width",
+            "trim_rightmost_bottom"
+          ],
+          "properties": {
+            "tall_height": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 1000000
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            },
+            "trim_rightmost_bottom": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            }
+          },
+          "description": "长短列交替，先长列；三个整数都必填。几何关系与总站点数由后端核验。"
+        },
+        "site_order": {
+          "type": "array",
+          "maxItems": 1000000,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999
+          },
+          "description": "源比特到 SAM site ID 的映射；省略为恒等映射，不是自动识别编号。",
+          "minItems": 1
+        },
+        "initial_state": {
+          "const": "all-zero"
+        },
+        "measurement_policy": {
+          "enum": [
+            "reject",
+            "defer-terminal"
+          ]
+        },
+        "u_convention": {
+          "enum": [
+            "qiskit",
+            "paper-su2"
+          ]
+        },
+        "state_semantics": {
+          "const": "before_terminal_measurements"
+        },
+        "terminal_measurements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "source_line",
+              "source_site",
+              "sam_site",
+              "classical_register",
+              "classical_index"
+            ],
+            "properties": {
+              "source_line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "source_site": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999999
+              },
+              "sam_site": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999999
+              },
+              "classical_register": {
+                "type": "string",
+                "minLength": 1
+              },
+              "classical_index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "source_operations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "source_format",
+              "source_line",
+              "token",
+              "source_sites",
+              "sam_sites"
+            ],
+            "properties": {
+              "source_format": {
+                "const": "openqasm2"
+              },
+              "source_line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "token": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_sites": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999999
+                }
+              },
+              "sam_sites": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999999
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "lowering": {
+      "type": "object",
+      "required": [
+        "schema",
+        "source_resolved_fingerprint",
+        "transport_circuit_fingerprint",
+        "physical_accumulation_order",
+        "input_major_storage_composition",
+        "layers"
+      ],
+      "properties": {
+        "schema": {
+          "const": "sam.circuit_ir_v2_lowering_receipt.v1"
+        },
+        "source_resolved_fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        },
+        "transport_circuit_fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        },
+        "physical_accumulation_order": {
+          "const": "U_acc=U_new*U_acc"
+        },
+        "input_major_storage_composition": {
+          "const": "stored_acc=stored_acc*stored_new"
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SAM QASM import receipt (consumer fields)",
+  "description": "后端生成的 qasm_import 对象；非输入字段。消费者保留并忽略未知附加字段。",
+  "$comment": "Required consumer fields only, not full lowering validation. Fingerprint/hash consistency must be checked by SAM. Fingerprints in this receipt are hex strings; the outer source manifest job_fingerprint is a separate uint64 field."
+}

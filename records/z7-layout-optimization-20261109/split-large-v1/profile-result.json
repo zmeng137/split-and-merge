@@ -1,0 +1,93 @@
+{
+  "schema": "sam.z7.direct_split_test.v1",
+  "mode": "large",
+  "ranks": 448,
+  "grid": [
+    16,
+    28
+  ],
+  "cases": [
+    {
+      "direct": 0,
+      "side": "left",
+      "seconds": 114.951764176,
+      "counters": {
+        "native_redistribution": {
+          "seconds_min": 86.037572955,
+          "seconds_max": 86.057888465,
+          "seconds_mean": 86.05384475750225,
+          "calls_min": 49,
+          "calls_max": 49
+        }
+      }
+    },
+    {
+      "direct": 1,
+      "side": "left",
+      "seconds": 8.940349918999999,
+      "counters": {
+        "native_redistribution": {
+          "seconds_min": 8.568390892,
+          "seconds_max": 8.570397398,
+          "seconds_mean": 8.57001419867634,
+          "calls_min": 1,
+          "calls_max": 1
+        }
+      },
+      "left": {
+        "relative_frobenius": 0.0,
+        "maximum_absolute": 0.0,
+        "maximum_reference": 0.01414213562373095,
+        "pass": true
+      },
+      "right": {
+        "relative_frobenius": 0.0,
+        "maximum_absolute": 0.0,
+        "maximum_reference": 0.01414213562373095,
+        "pass": true
+      }
+    },
+    {
+      "direct": 0,
+      "side": "right",
+      "seconds": 7.000870497999998,
+      "counters": {
+        "native_redistribution": {
+          "seconds_min": 3.7068057100000003,
+          "seconds_max": 3.708266666,
+          "seconds_mean": 3.7077289309709824,
+          "calls_min": 49,
+          "calls_max": 49
+        }
+      }
+    },
+    {
+      "direct": 1,
+      "side": "right",
+      "seconds": 8.813758072000013,
+      "counters": {
+        "native_redistribution": {
+          "seconds_min": 8.448949191,
+          "seconds_max": 8.450461984,
+          "seconds_mean": 8.450124080973215,
+          "calls_min": 1,
+          "calls_max": 1
+        }
+      },
+      "left": {
+        "relative_frobenius": 0.0,
+        "maximum_absolute": 0.0,
+        "maximum_reference": 0.01414213562373095,
+        "pass": true
+      },
+      "right": {
+        "relative_frobenius": 0.0,
+        "maximum_absolute": 0.0,
+        "maximum_reference": 0.01414213562373095,
+        "pass": true
+      }
+    }
+  ],
+  "status": "PASS",
+  "input_unchanged": true
+}

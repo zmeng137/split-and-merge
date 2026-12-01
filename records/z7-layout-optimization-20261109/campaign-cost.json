@@ -1,0 +1,116 @@
+{
+  "jobs": [
+    {
+      "name": "merge-edge-v1",
+      "job_id": "2075623",
+      "state": "FAILED",
+      "nodes": 1,
+      "scheduler_wall_seconds": 174.0,
+      "node_hours": 0.04833333333333333,
+      "reserved_core_hours": 28.613333333333333,
+      "configured_active_core_hours": 12.373333333333333,
+      "scope": "Allocation includes startup, compilation, checks, numerical comparison and shutdown; configured cores are not measured utilization."
+    },
+    {
+      "name": "merge-edge-v2",
+      "job_id": "2075658",
+      "state": "SUCCEEDED",
+      "nodes": 1,
+      "scheduler_wall_seconds": 254.0,
+      "node_hours": 0.07055555555555555,
+      "reserved_core_hours": 41.76888888888889,
+      "configured_active_core_hours": 18.06222222222222,
+      "scope": "Allocation includes startup, compilation, checks, numerical comparison and shutdown; configured cores are not measured utilization."
+    },
+    {
+      "name": "split-edge-v1",
+      "job_id": "2075622",
+      "state": "FAILED",
+      "nodes": 1,
+      "scheduler_wall_seconds": 219.0,
+      "node_hours": 0.060833333333333336,
+      "reserved_core_hours": 36.013333333333335,
+      "configured_active_core_hours": 15.573333333333334,
+      "scope": "Allocation includes startup, compilation, checks, numerical comparison and shutdown; configured cores are not measured utilization."
+    },
+    {
+      "name": "split-edge-v2",
+      "job_id": "2075657",
+      "state": "FAILED",
+      "nodes": 1,
+      "scheduler_wall_seconds": 250.0,
+      "node_hours": 0.06944444444444445,
+      "reserved_core_hours": 41.111111111111114,
+      "configured_active_core_hours": 17.77777777777778,
+      "scope": "Allocation includes startup, compilation, checks, numerical comparison and shutdown; configured cores are not measured utilization."
+    },
+    {
+      "name": "split-edge-v3",
+      "job_id": "2075703",
+      "state": "SUCCEEDED",
+      "nodes": 1,
+      "scheduler_wall_seconds": 217.0,
+      "node_hours": 0.06027777777777778,
+      "reserved_core_hours": 35.684444444444445,
+      "configured_active_core_hours": 15.431111111111111,
+      "scope": "Allocation includes startup, compilation, checks, numerical comparison and shutdown; configured cores are not measured utilization."
+    },
+    {
+      "name": "split-large-v1",
+      "job_id": "2075736",
+      "state": "SUCCEEDED",
+      "nodes": 28,
+      "scheduler_wall_seconds": 556.0,
+      "node_hours": 4.3244444444444445,
+      "reserved_core_hours": 2560.071111111111,
+      "configured_active_core_hours": 1107.0577777777778,
+      "scope": "Allocation includes startup, compilation, checks, numerical comparison and shutdown; configured cores are not measured utilization."
+    },
+    {
+      "name": "split-production-frame-v1",
+      "job_id": "2075803",
+      "state": "FAILED",
+      "nodes": 28,
+      "scheduler_wall_seconds": 0,
+      "node_hours": 0.0,
+      "reserved_core_hours": 0.0,
+      "configured_active_core_hours": 0.0,
+      "scope": "Allocation includes startup, compilation, checks, numerical comparison and shutdown; configured cores are not measured utilization."
+    },
+    {
+      "name": "swap-7n-v1",
+      "job_id": "2075693",
+      "state": "SUCCEEDED",
+      "nodes": 7,
+      "scheduler_wall_seconds": 455.0,
+      "node_hours": 0.8847222222222222,
+      "reserved_core_hours": 523.7555555555556,
+      "configured_active_core_hours": 226.48888888888888,
+      "scope": "Allocation includes startup, compilation, checks, numerical comparison and shutdown; configured cores are not measured utilization."
+    },
+    {
+      "name": "trajectory-boundary-v1",
+      "job_id": "2075705",
+      "state": "SUCCEEDED",
+      "nodes": 7,
+      "scheduler_wall_seconds": 513.0,
+      "node_hours": 0.9975,
+      "reserved_core_hours": 590.52,
+      "configured_active_core_hours": 255.36,
+      "scope": "Allocation includes startup, compilation, checks, numerical comparison and shutdown; configured cores are not measured utilization."
+    },
+    {
+      "name": "trajectory-layout-v1",
+      "job_id": "2075704",
+      "state": "SUCCEEDED",
+      "nodes": 7,
+      "scheduler_wall_seconds": 756.0,
+      "node_hours": 1.47,
+      "reserved_core_hours": 870.24,
+      "configured_active_core_hours": 376.32,
+      "scope": "Allocation includes startup, compilation, checks, numerical comparison and shutdown; configured cores are not measured utilization."
+    }
+  ],
+  "node_hours": 7.986111111111112,
+  "reserved_core_hours": 4727.777777777777
+}

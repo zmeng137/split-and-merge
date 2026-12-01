@@ -1,0 +1,90 @@
+{
+  "status": "PASS",
+  "native_binary": "/home/share/zhoujingren/sam-parallel-nullspace-repair-20261023/bin/sam.out",
+  "science_runs": 0,
+  "new_scheduler_jobs": 0,
+  "cases": [
+    {
+      "name": "calibrated-serial-chi128-r1-t16",
+      "chi": 128,
+      "mode": "serial_incremental_qr",
+      "status": "PLANNED_AWAITING_ALLOCATION_ADMISSION",
+      "returncode": 0
+    },
+    {
+      "name": "calibrated-serial-chi256-r16-t16",
+      "chi": 256,
+      "mode": "serial_incremental_qr",
+      "status": "PLANNED_AWAITING_ALLOCATION_ADMISSION",
+      "returncode": 0
+    },
+    {
+      "name": "calibrated-serial-chi512-r32-t16",
+      "chi": 512,
+      "mode": "serial_incremental_qr",
+      "status": "PLANNED_AWAITING_ALLOCATION_ADMISSION",
+      "returncode": 0
+    },
+    {
+      "name": "serial-chi1024-budget32",
+      "chi": 1024,
+      "mode": "serial_incremental_qr",
+      "status": "PLANNED_ESTIMATE_AWAITING_ALLOCATION_ADMISSION",
+      "returncode": 0,
+      "core_ranks": 64,
+      "threads": 16,
+      "ranks_per_node": 8,
+      "nodes": 32,
+      "world_ranks": 256,
+      "maximum_rank_peak_bytes": 43099784872,
+      "attempts": 12,
+      "feasible": 2
+    },
+    {
+      "name": "serial-chi2048-budget32",
+      "chi": 2048,
+      "mode": "serial_incremental_qr",
+      "status": "NO_FEASIBLE_CONFIGURATION",
+      "returncode": 1,
+      "attempts": 9,
+      "feasible": 0
+    },
+    {
+      "name": "serial-chi4096-budget32",
+      "chi": 4096,
+      "mode": "serial_incremental_qr",
+      "status": "NO_FEASIBLE_CONFIGURATION",
+      "returncode": 1,
+      "attempts": 9,
+      "feasible": 0
+    },
+    {
+      "name": "serial-chi2048-explicit-budget64",
+      "chi": 2048,
+      "mode": "serial_incremental_qr",
+      "status": "PLANNED_ESTIMATE_AWAITING_ALLOCATION_ADMISSION",
+      "returncode": 0,
+      "core_ranks": 128,
+      "threads": 16,
+      "ranks_per_node": 8,
+      "nodes": 56,
+      "world_ranks": 448,
+      "maximum_rank_peak_bytes": 46570130088,
+      "attempts": 11,
+      "feasible": 1
+    },
+    {
+      "name": "serial-chi4096-explicit-budget128",
+      "chi": 4096,
+      "mode": "serial_incremental_qr",
+      "status": "NO_FEASIBLE_CONFIGURATION",
+      "returncode": 1,
+      "attempts": 9,
+      "feasible": 0
+    }
+  ],
+  "scope": "Retained serial subset of the 2026-10-24 metadata-only checks; not a new execution of the current PR head",
+  "original_validation_source_commit": "be79b1e3e75a85072c4320aff533484528b95284",
+  "current_head_native_validation": "NOT_RERUN; shared planner and opt-in local SVD code retained; null-padding algorithm removed",
+  "retained_case_count": 8
+}

@@ -1,0 +1,15 @@
+# Torus stored-layout memory bound repair
+
+Baseline: 93381d91a892c90bdd53da1ef285fefd64f18a94. Only resource bounds change; numerical kernels and SVD/QR/LQ route thresholds are unchanged. This source update does not include cluster submission or target-platform performance qualification.
+
+The old 56-site chi1000 plan was reproduced rejecting a 500-node cap. A development regression also exposed missing legal intermediate MPS cuts in the generic bound. The repair removes torus's arbitrary same-side-connector descriptors and adds a common enumeration of opposite-side connector layouts, including independently shrinking bonds at LP64 boundaries. Both circuit and measurement memory estimators consume the same helper. Legacy storage-only policy, explicit arbitrary NEXT descriptors, temporary gate/merge factor bounds, workspace and safety reserves remain in force.
+
+Strict GCC full circuit build/link and eight GCC/Clang checks of the affected translation units in both components passed. The focused suite made 376328 assertions covering runtime split/factor/window layouts against the linked ScaLAPACK NUMROC routine, asymmetric/shrinking connectors, tile3/tile64 tails and empty ranks, LP64 boundaries, explicit generic NEXT protection and direct/QR/LQ aspect thresholds. The historical OBC case replay still gives N80 and the original world rank count. These checks do not allocate the large matrices or measure their execution.
+
+Two rectangular regression orientations hold the SVD core at 1024×1024. Increasing the original matrix from 262144×1024 to 134217728×1024 (and each transpose) grows the parent from N1/R4 to N32/R128, while the core stays N1/R4/T16. These are synthetic admission checks, not measured QR/LQ scaling.
+
+The real 56-site chi1000 torus plan, re-verification and unmodified automatic queue-planning entry point pass: total N128/R1024/T32, each owner/core N32/R256/T32, grid16×16; maximum estimated rank16.001378 GiB/node128.011027 GiB under the unchanged 440 GiB/node and 592 CPU/node assumptions. Runtime memory status remains NOT_VERIFIED; local planning is not target-platform qualification. BiSheng/KML execution and cluster cgroup peaks were not tested.
+
+Detailed command logs, input/plan JSON, tested-source hashes and cleanup provenance are retained outside the source archive in `../../reports/torus-memory-fix-20261008/`. Disposable regression code and generated build products were removed after verification at the user's request. Initial development harness failures (ownership receipt, component include path and Clang standard-library discovery) were resolved without weakening compiler diagnostics or changing numerical code.
+
+Independent read-only review found no blocking issue in the formal-layout invariant, smaller-bond/LP64 bounds, padded allocations or separate temporary-factor accounting. It inspected source and retained successful logs; it did not independently rerun the tests. Existing frozen torus plans whose derived resources change must be regenerated: the existing reconstruct-and-compare verifier rejects inconsistent old plans instead of silently accepting new resource semantics.

@@ -1,0 +1,1 @@
+[sam.zn_reconstruction_check] accepted=1 normalized_residual=2.2244460322735846e-11 distance_bound=8.8977841292922646e-11 limit=1e-5 seconds=0.081907591

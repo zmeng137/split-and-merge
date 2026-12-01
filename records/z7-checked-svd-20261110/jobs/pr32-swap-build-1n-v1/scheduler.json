@@ -1,0 +1,13 @@
+{
+  "jobId": "2078341",
+  "jobName": "sam-pr32-swap-build-1n-v1",
+  "state": "SUCCEEDED",
+  "queue": "q_hpcapp",
+  "exclusive": true,
+  "startTime": "2026-11-10T02:29:00Z",
+  "endTime": "2026-11-10T02:32:49Z",
+  "exitCode": 0,
+  "jobExitCode": 0,
+  "exitMessage": "Job execution succeeded",
+  "taskExecNodesCount": 1
+}

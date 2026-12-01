@@ -1,0 +1,14 @@
+{
+  "schema": "sam.z7.fused_swap_transfer.v1",
+  "ranks": 112,
+  "grid": [
+    8,
+    14
+  ],
+  "cases": [],
+  "baseline_seconds": 22.182329088,
+  "fused_seconds": 10.941812584000001,
+  "speedup": 2.027299308748606,
+  "maximum_absolute_error": 0.0,
+  "status": "PASS"
+}

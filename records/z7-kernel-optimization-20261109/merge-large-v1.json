@@ -1,0 +1,72 @@
+{
+  "schema": "sam.z7.merge_optimization.v1",
+  "mode": "large",
+  "nodes": 28,
+  "ranks": 448,
+  "threads": 16,
+  "grid": [
+    16,
+    28
+  ],
+  "reversed_rank_order": false,
+  "cases": [
+    {
+      "name": "baseline",
+      "seconds": 220.258293451,
+      "route": 2,
+      "counters": {
+        "pzgemm": {
+          "seconds_min": 148.692312697,
+          "seconds_max": 149.55484076500002,
+          "seconds_mean": 149.1186982860536,
+          "calls_min": 2499,
+          "calls_max": 2499
+        },
+        "native_redistribution": {
+          "seconds_min": 69.637846932,
+          "seconds_max": 69.665400367,
+          "seconds_mean": 69.66092036464731,
+          "calls_min": 49,
+          "calls_max": 49
+        }
+      },
+      "comparison": {
+        "relative_frobenius": 0.0,
+        "maximum_absolute": 0.0,
+        "maximum_reference": 0.02459674775249769,
+        "pass": true
+      },
+      "speedup": 1.0
+    },
+    {
+      "name": "panels",
+      "seconds": 3.7840473239999994,
+      "route": 3,
+      "counters": {
+        "local_gemm": {
+          "seconds_min": 1.1726548270000001,
+          "seconds_max": 1.459173493,
+          "seconds_mean": 1.2196719529888393,
+          "calls_min": 7,
+          "calls_max": 7
+        },
+        "native_redistribution": {
+          "seconds_min": 1.5971160850000001,
+          "seconds_max": 1.6980501010000002,
+          "seconds_mean": 1.6344976889486609,
+          "calls_min": 7,
+          "calls_max": 7
+        }
+      },
+      "comparison": {
+        "relative_frobenius": 4.951941065416143e-16,
+        "maximum_absolute": 4.5177808171930545e-17,
+        "maximum_reference": 0.02459674775249769,
+        "pass": true
+      },
+      "speedup": 58.207066294871744
+    }
+  ],
+  "status": "PASS",
+  "input_unchanged": true
+}

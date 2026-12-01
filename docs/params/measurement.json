@@ -1,0 +1,65 @@
+{
+  "schema": "sam.measurement.job.v1",
+  "source_attempt": "/home/share/fangtianyao/REPLACE-completed-circuit-attempt",
+  "deployment": {
+    "state": "/home/share/fangtianyao/REPLACE-new-measurement-state",
+    "legacy_package": "/home/share/fangtianyao/REPLACE-verified-helper-package",
+    "queue": "q_hpcapp",
+    "account": "common",
+    "min_available_gib": 420,
+    "memory_poll_seconds": 60
+  },
+  "request": {
+    "schema": "sam.saved_mps_benchmark.request.v1",
+    "site_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "shots": 100,
+    "seed": 1234,
+    "repeats": 1,
+    "modes": [
+      "parallel"
+    ],
+    "batch_size": 0,
+    "result_storage": "shared-rank0",
+    "queries": [
+      {
+        "kind": "expectation",
+        "operators": [],
+        "label": "NORM"
+      },
+      {
+        "kind": "expectation",
+        "operators": [
+          [
+            0,
+            "Sz"
+          ]
+        ],
+        "label": "Sz(0)"
+      },
+      {
+        "kind": "expectation",
+        "operators": [
+          [
+            0,
+            "Sx"
+          ],
+          [
+            8,
+            "Sy"
+          ]
+        ],
+        "label": "Sx(0)Sy(8)"
+      }
+    ]
+  }
+}

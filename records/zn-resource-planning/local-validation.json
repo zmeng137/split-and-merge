@@ -1,0 +1,40 @@
+{
+  "status": "PASS_LOCAL",
+  "portable_controls": 34,
+  "launch_unit_cases": 6,
+  "cli_rejections": [
+    "memory",
+    "negative_chi",
+    "disk_not_ram",
+    "duplicate_json"
+  ],
+  "cli_to_launch_projection": {
+    "status": "PASS",
+    "recommended_nodes": 168,
+    "fixed_nodes": 245,
+    "scope": "metadata and executable planner; native MPI not rerun"
+  },
+  "strict_cxx_callers": [
+    "sam/platform/scalapack_native_factorization.cc",
+    "sam/platform/scalapack_zn_partial_factorization.cc",
+    "sam/platform/scalapack_zn_swap_runtime.cc",
+    "sam_lingsheng/zn_swap_run.cc"
+  ],
+  "compiler": "GCC16.2 C++17 -Werror -fno-fast-math -ffp-contract=off; production syntax includes -fopenmp",
+  "assembly": [
+    "circuit",
+    "measurement"
+  ],
+  "new_mpi_run": "NOT_RUN",
+  "new_bisheng_build": "NOT_RUN",
+  "performance": "existing qualified native runs only",
+  "self_review": {
+    "issues_fixed": [
+      "single-group actual parent grid parity",
+      "regular/orientation grid selection parity",
+      "whole-node completion environment conflict"
+    ],
+    "unresolved_critical_or_important": 0
+  },
+  "test_driver_correction": "initial native syntax check omitted required OpenMP flag; repeated with -fopenmp and passed; no warning suppression"
+}

@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "tests": [
+    {
+      "test": "zn_column_basis_test",
+      "stdout": "{\"rows\":3,\"dimension\":8,\"charge_sizes\":[4,2,2],\"basis_gram_max\":2.4825341532472731e-16,\"translation_max\":7.947987303456224e-16,\"reflection_max\":8.0491169285323849e-16,\"horizontal_l2_max\":1.3350476392662254e-16,\"horizontal_leakage_l2_max\":3.6500133222147897e-16}\n{\"rows\":4,\"dimension\":16,\"charge_sizes\":[6,3,4,3],\"basis_gram_max\":2.2204460492503131e-16,\"translation_max\":3.6739403974420594e-16,\"reflection_max\":3.6739403974420594e-16,\"horizontal_l2_max\":1.4975601456705486e-16,\"horizontal_leakage_l2_max\":1.7750518143060157e-16}\n{\"rows\":7,\"dimension\":128,\"charge_sizes\":[20,18,18,18,18,18,18],\"basis_gram_max\":9.2159378550138398e-16,\"translation_max\":1.8048061710173014e-15,\"reflection_max\":1.8881953058541512e-15,\"horizontal_l2_max\":2.3118593024593829e-16,\"horizontal_leakage_l2_max\":1.4691474056458539e-15}\n{\"status\":\"passed\",\"checks\":763,\"max_error\":6.8833827526759706e-15,\"scope\":\"column_basis_and_complete_physical_gate_groups_only\"}\n",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "test": "zn_tensor_layout_test",
+      "stdout": "{\"order\":3,\"left_elements\":16,\"right_elements\":17,\"merged_elements\":36,\"merge_tiles\":6}\n{\"order\":4,\"left_elements\":0,\"right_elements\":0,\"merged_elements\":25,\"merge_tiles\":0}\n{\"order\":3,\"left_elements\":0,\"right_elements\":6,\"merged_elements\":0,\"merge_tiles\":0}\n{\"order\":1,\"left_elements\":4,\"right_elements\":12,\"merged_elements\":12,\"merge_tiles\":1}\n{\"order\":7,\"left_elements\":224,\"right_elements\":148,\"merged_elements\":14048,\"merge_tiles\":12}\n{\"status\":\"passed\",\"checks\":73780,\"max_error\":7.10629e-15,\"scope\":\"block_layout_fusion_merge_split_and_column_observables\"}\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  ],
+  "compiler": "MSYS2 UCRT64 g++ 16.2.0",
+  "flags": "-std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror",
+  "scope": "Portable independent basis/gate and block-layout checks only; full-run evidence reused by frozen source identity."
+}

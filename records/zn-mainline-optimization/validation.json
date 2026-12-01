@@ -1,0 +1,179 @@
+{
+  "schema": "sam.zn-mainline-optimization.validation.v1",
+  "base_commit": "b355ec2744de77826344cffdcf6daf200c681c89",
+  "source": {
+    "revision": "v18",
+    "deployment_revision": "v18.2",
+    "deployment_sha256": "62526670a019b159e2342696bcae8e70b684c03f9ed3b42f00261fce0ac41ec2",
+    "manifest_sha256": "ee8841ef901fa828ccced658f2863738f321cd87705160508011ac0ec8b17c85",
+    "archive_sha256": "a86fa249df221fb54dd693153145d3bd45ff235edfbfa0afbe94833f1ab45bad",
+    "developer_archive_sha256": "5343a7f248e29697e18534e8ba81f21562833b04c7671c4c8491ba8ca0c92f4d",
+    "developer_manifest_sha256": "2b5f6d52006fab1e07433df7d4c4f7b598faab58a7bb8369e32ab3e12ebbe4d7",
+    "archive_members_exact": 704,
+    "frozen_developer_members_exact": 12,
+    "frozen_developer_members_omitted": {
+      "tools/sam_zn_validation/portable-checks.mk": "target campaign no-op fragment; no sources or targets"
+    },
+    "changed_files": {
+      "common/benchmark/benchmark.mk": "d23ac4ec9897fd48ad03b3263044442954aa0c4ccee05d1d0bdedba03fb929ca",
+      "common/benchmark/zn_matched_resume.cc": "4cfb15281751d024915252e83903e5934589a5d4129d33e4bb5a78a2a85613cd",
+      "common/benchmark/zn_matched_resume.h": "b78a829ded20b4fe58840622f167e3a6190581d70234b324db964f0c0c25dd0a",
+      "common/benchmark/zn_resume_program.h": "3ebc864f0358128c25e5c1e1564da0dc84f3c10abae5bd02bffa4063bba57c21",
+      "common/sam/local/zn_boundary_certificate.h": "5b503491454ee1895087090cb732cd51ec3e772e4d0e9792ea4078188e6605e0",
+      "common/sam/platform/local_threaded_scan.h": "40b6e780aa2bb8db8736ca361ff97620011935ac265fce3b89b1706f67efe951",
+      "common/sam/platform/mpi_native_tensor_runtime.h": "b05b51f546dceec04df442ea8451ad381155f7dc123c0e42979ffba6711df54e",
+      "common/sam/platform/scalapack_native_factorization.cc": "df3c1ad0e23bba99412d8d155d2e00bd68cdb0d3c53c081b64faaa38e0590b8f",
+      "common/sam/platform/scalapack_native_factorization.h": "a543c05a6d066b8d238a01c39dff8041eef93c2df89b94a709a5447c796bf39e",
+      "common/sam/platform/scalapack_zn_columns.cc": "78aaeac93369a6780ac21b1a3cb1119c2e1194b68002f86130b1ac225ae5a0bc",
+      "common/sam/platform/scalapack_zn_columns.h": "5a3312d847854b13e5cb93ac958fd7c81623c58c85194b7ec6eda1aced19e089",
+      "common/sam/platform/scalapack_zn_factorization.cc": "01f7979e90350b5a7064d35186b09dfa99b94cb628fcf6ecfc406a098098c39e",
+      "common/sam/platform/scalapack_zn_factorization.h": "d3cc68f7091fcda26b5b6e5a85b30babb71def70fa21792ba2cc9714f55d78c9",
+      "common/sam/platform/scalapack_zn_partial_factorization.cc": "0a4e41b14a2e670b5cba1c05aef13fac0a6b11bad04d037e3c0146626daf7b73",
+      "common/sam/platform/scalapack_zn_swap_runtime.cc": "19a33fe6bbf32a1a87b2dd7de80df02902c31a291d401034dee713e70ce0e8a6",
+      "common/sam/platform/scalapack_zn_swap_runtime.h": "c40297a6778b572e52fa9e3d315b18fa5fb1282f8b02179ae4382de89e29fbdf",
+      "common/sam/platform/sector_parallel/sector_completion_plan.h": "16bb2528119221a4e6c5687e3e8536a5f71ac97c188d0589c40ef4e880ecfa99",
+      "common/sam/platform/sector_parallel/sector_completion_policy.h": "d9e157ba083ccf12e440bed648edfe403483234b299a7b0e9c577cda3e91e18f",
+      "common/sam/platform/sector_parallel/sector_completion_runtime.h": "665d6524e4af1fad6eb5b0a75c0f6eb4063c1c3026512cde4c0bf4f7dbd377f5",
+      "common/sam/platform/sector_parallel/sector_grid_plan.h": "436061f994d7beb183257e553fd28250aa876ecd7219ef711c84a55c04e87788",
+      "common/sam/platform/sector_parallel/sector_group_plan.h": "7ff59aa852b1f7350cb25b4fd7bfedca823af1279f5c6a3f7ab86495577e7755",
+      "common/sam/platform/sector_parallel/sector_group_runtime_policy.h": "4cf66aeb692fb8e884bfa5868ebc4a997392d9fde313309a62e48a60b334b816",
+      "common/sam/platform/sector_parallel/sector_parallel_algorithm.h": "74c93bc822f33a647edfba9f105d763eee56fec89b50d587719070bda6536e93",
+      "common/sam/platform/sector_parallel/sector_parallel_runtime.h": "51d31279c0959cc86407f616a16dbc673f18465bbeb950c814db8f68a98dbe87",
+      "common/sam/platform/sector_parallel/sector_parallel_support.h": "9ab902a6cf51a77ab042926197e2ceec12568ff57b7e4d450aed68f9c250cb96",
+      "common/sam/platform/zn_adaptive_partial_svd.h": "3628d6eb491c1f29b221e494ad6cc57840643b613e60c3fdc44b576a33baff68",
+      "common/sam/platform/zn_boundary_certification.h": "023b3f67ba6f23275af106b270bbca7002ceed0108bb24756c5df75d82deb70c",
+      "common/sam/platform/zn_bounded_retry.h": "744a0e60b5ea24a3cfdde3fadf6b7b5fd90aa44c396900b295b83147ba062d35",
+      "common/sam/platform/zn_center_parallel.inc": "74d8277c07edca35034fd94a7e0f5722567d7a2b3db1d2e5920ade709b8e4743",
+      "common/sam/platform/zn_column_recut.h": "44f4c897b1b4a63576290755d936cd21703051c4f4ca7ee83a5ec049ff02b14f",
+      "common/sam/platform/zn_merge_cut_handoff.h": "7c19ebb50bcaaed37ce7c25ed110cb91c3c12c7a6b1e007b29a87542b998e14d",
+      "common/sam/platform/zn_randomized_svd.h": "4ff72b0629e6d11173a0f7b73437ee936f423ee2a5e9b74b2f2c0424fcc07f72",
+      "common/sam/platform/zn_split_route.inc": "39f261b314f119ff9882d2071465466bc0e597caa0db61345a458a14d94ca602",
+      "common/sam/platform/zn_svd_orientation.h": "66d2c06ce02c2ff36d3c49892033d2e4b08059c3be5961b6ee07c3c9eb1c13b8",
+      "common/sam/platform/zn_svd_row_cache.cc": "0b657643e3b4350a156b14fb6db753a0c612ba7ea4d9c30381f77fd0f265dafb",
+      "common/sam/platform/zn_svd_row_cache.h": "be5c199b8584b031a6840d9bc9b8028f0f84049e9ca9270602686d68f64e07be",
+      "common/sam/platform/zn_svd_row_cache_layout.h": "4925a283439a1548c2d0ae68abf2a7ad77ca6b88638de4dd930a349650d00f91",
+      "common/sam_lingsheng/zn_swap_run.cc": "2f97fc5d5c237528cd3ce095b74daf9a59d1db21d174ea8d9dea28ddb38d4b56",
+      "common/tools/zn/read_native_zn_state.py": "b59efe44d4bfd6200ef7230e6006826f888a051a880fad953d42ca16b37bba51"
+    },
+    "independent_upstream_files_outside_frozen_archive": 158,
+    "scope": "Frozen LingSheng qualification source closure, not every file in the canonical circuit/measurement views"
+  },
+  "qualification": {
+    "job": 2117461,
+    "status": "PASS",
+    "native_cases": [
+      "gemm",
+      "center",
+      "svd",
+      "chain",
+      "retry",
+      "orientation",
+      "orientation-retry"
+    ],
+    "cli_cases": [
+      "auto-off",
+      "auto-on",
+      "single-off",
+      "single-on"
+    ],
+    "max_independent_state_l2": 9.464577578951527e-15,
+    "max_on_off_state_l2": 1.4827190536722782e-15,
+    "max_independent_moment_error": 5.062616992290714e-14,
+    "tolerance": 1e-10,
+    "memory_status": "NOT_VERIFIED",
+    "binary_sha256": "ebb236034fb047ddccb6345000e132014f476ec8fb3faa689d1561a710320349",
+    "source_sha256": "ee8841ef901fa828ccced658f2863738f321cd87705160508011ac0ec8b17c85",
+    "scope": "Tiny qualification inputs; not56site accuracy or performance proof",
+    "scheduler_status": "SUCCEEDED",
+    "scheduler_ended_utc": "2026-11-13T10:43:00Z",
+    "ranks": 8,
+    "threads_per_rank": 4,
+    "nodes": 2,
+    "queue": "q_hpcapp",
+    "promotion_sha256": "2362e71e3337f9d8343ed6ec5b54ac31af5d32f491f05de5b9a98e1410e1e3ba",
+    "audit_sha256": "5dcf1289a4d8de2bc189bff22a40b7ba4ce0db957998adb6224a3ef6da1198db",
+    "qualification_receipt_sha256": "a44b492a96419039193e859e50755f64feb6780c25678f78a2d3b393b52d07e0",
+    "independent_state_result_sha256": "8ec95296a997902bed1b8b9695e1bb08903b0f3b1e35502aac1e08ca106c0f2f"
+  },
+  "one_row_lq": {
+    "job": 2117359,
+    "baseline": "EXPECTED_NUMERICAL_FAILURE",
+    "candidate_cases_passed": 20,
+    "max_absolute_error": 4.1114349748568005e-14,
+    "tolerance": 1e-10,
+    "qualification_alone": false,
+    "summary_sha256": "6b60d1fe7d66db101a11667f4ae15376b0548fac5af3d4650db5a3bb4e9cf80e"
+  },
+  "phase_controls": [
+    {
+      "phase": "rank-local threading",
+      "jobs": [
+        2113023,
+        2113171,
+        2113316
+      ],
+      "scope": "Independent dyadic norm/coordinate controls, native routing, useful CPU service and explicit singleton thread placement on small matrices"
+    },
+    {
+      "phase": "completion planner",
+      "jobs": [
+        2114168
+      ],
+      "scope": "Two-node synthetic Z5 full and Z3 mixed spectra, reconstruction, orthogonality, shared node accounting and rejection"
+    },
+    {
+      "phase": "layout handoff",
+      "jobs": [
+        2114819
+      ],
+      "scope": "Native boundary and independent saved-state controls; small inputs"
+    }
+  ],
+  "formal_startup_observation": {
+    "observed_at_utc": "2026-11-13T11:03:19.983180+00:00",
+    "status": "STARTUP_CHECK_COMPLETE",
+    "active_monitoring": false,
+    "quick_failure": false,
+    "observation_sha256": "4c1bcc2c1e10df2ef2b85375df82ad3d5cbd5dc2256c1bc887bdca8ef3ccaa22",
+    "queue": "q_hpcapp",
+    "nodes_per_case": 16,
+    "steps": 20,
+    "tile": 32,
+    "scheduler_cpus_per_node": 592,
+    "memory_gib_per_node": 360,
+    "compute_cores_per_case": 4096,
+    "truncation_tolerance": 1e-10,
+    "cases": [
+      {
+        "job": 2117617,
+        "observed_state": "RUNNING",
+        "route": "double columns",
+        "chi": 256,
+        "ranks": 1024,
+        "threads": 4,
+        "parent_grid": [
+          512,
+          2
+        ],
+        "child_grid": "cols:1",
+        "full_team_status": "NOT_VERIFIED"
+      },
+      {
+        "job": 2117618,
+        "observed_state": "RUNNING",
+        "route": "single columns",
+        "chi": 1024,
+        "ranks": 512,
+        "threads": 8,
+        "parent_grid": [
+          256,
+          2
+        ],
+        "child_grid": "cols:2",
+        "full_team_status": "NOT_VERIFIED"
+      }
+    ],
+    "completed_performance_result": false,
+    "physical_memory_peak": "NOT_VERIFIED"
+  }
+}

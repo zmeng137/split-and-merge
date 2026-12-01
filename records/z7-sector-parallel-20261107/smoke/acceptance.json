@@ -1,0 +1,580 @@
+{
+  "schema": "sam.sector_parallel.v1",
+  "case": "known-spectrum2048-seven-sectors",
+  "chi": 128,
+  "ranks": 112,
+  "nodes": 7,
+  "threads": 16,
+  "distance_limit": 2e-05,
+  "cases": [
+    {
+      "groups": 1,
+      "force_complete": false,
+      "world_grid": [
+        8,
+        14
+      ],
+      "group_ranks": [
+        112
+      ],
+      "group_grids": [
+        [
+          8,
+          14
+        ]
+      ],
+      "setup_and_input_redistribution_seconds": 2.2090999999946348e-05,
+      "solver_and_global_selection_seconds": 2.4478512509999995,
+      "output_redistribution_seconds": 1.620000000812638e-06,
+      "cleanup_seconds": 1.4869999999334027e-05,
+      "total_seconds": 2.447870171,
+      "input_fingerprint_validation": "PASS",
+      "excluded_input_validation_seconds_rank0": 0.014110836000000404,
+      "retained_by_sector": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        19,
+        19
+      ],
+      "attempts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "complete": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "fallback": "",
+      "cutoff_band_distance_bound": 0.0,
+      "kept_weight": 34.99674371439852,
+      "total_weight": 35.437517933672154,
+      "comparison": {
+        "status": "PASS",
+        "phase_aligned_normalized_distance": 0.0,
+        "unclipped_normalized_overlap_abs": 1.0,
+        "reference_norm_relative_error": 1.1485819146441778e-16,
+        "candidate_norm_relative_error": 1.1485819146441778e-16,
+        "kept_weight_relative_difference": 0.0,
+        "distance_limit": 2e-05,
+        "weight_limit": 1e-09,
+        "distance_resolution_note": "Around1e-8 may be unresolved by contraction cancellation; not an observable error bound."
+      },
+      "status": "PASS",
+      "case": "adaptive-g1",
+      "speedup_vs_same_resource_sequential": 1.0
+    },
+    {
+      "groups": 3,
+      "force_complete": false,
+      "world_grid": [
+        8,
+        14
+      ],
+      "group_ranks": [
+        48,
+        32,
+        32
+      ],
+      "group_grids": [
+        [
+          6,
+          8
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          4,
+          8
+        ]
+      ],
+      "setup_and_input_redistribution_seconds": 0.08887307999999905,
+      "solver_and_global_selection_seconds": 1.039476208,
+      "output_redistribution_seconds": 0.015355659000000799,
+      "cleanup_seconds": 0.00014189200000025437,
+      "total_seconds": 1.143730153,
+      "input_fingerprint_validation": "PASS",
+      "excluded_input_validation_seconds_rank0": 0.031035117999998363,
+      "retained_by_sector": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        19,
+        19
+      ],
+      "attempts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "complete": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "fallback": "",
+      "cutoff_band_distance_bound": 0.0,
+      "kept_weight": 34.99674371439852,
+      "total_weight": 35.437517933672154,
+      "comparison": {
+        "status": "PASS",
+        "phase_aligned_normalized_distance": 0.0,
+        "unclipped_normalized_overlap_abs": 1.0,
+        "reference_norm_relative_error": 1.1485819146441778e-16,
+        "candidate_norm_relative_error": 1.1212779451083074e-16,
+        "kept_weight_relative_difference": 1.5089812022157004e-16,
+        "distance_limit": 2e-05,
+        "weight_limit": 1e-09,
+        "distance_resolution_note": "Around1e-8 may be unresolved by contraction cancellation; not an observable error bound."
+      },
+      "status": "PASS",
+      "case": "adaptive-g3",
+      "speedup_vs_same_resource_sequential": 2.1402514960187466
+    },
+    {
+      "groups": 7,
+      "force_complete": false,
+      "world_grid": [
+        8,
+        14
+      ],
+      "group_ranks": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+      ],
+      "group_grids": [
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "setup_and_input_redistribution_seconds": 0.1965806170000004,
+      "solver_and_global_selection_seconds": 0.4903729950000013,
+      "output_redistribution_seconds": 0.016475355999999053,
+      "cleanup_seconds": 0.00014206300000019212,
+      "total_seconds": 0.7035390180000007,
+      "input_fingerprint_validation": "PASS",
+      "excluded_input_validation_seconds_rank0": 0.06845365699999917,
+      "retained_by_sector": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        19,
+        19
+      ],
+      "attempts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "complete": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "fallback": "",
+      "cutoff_band_distance_bound": 0.0,
+      "kept_weight": 34.99674371439853,
+      "total_weight": 35.437517933672154,
+      "comparison": {
+        "status": "PASS",
+        "phase_aligned_normalized_distance": 0.0,
+        "unclipped_normalized_overlap_abs": 1.0,
+        "reference_norm_relative_error": 1.1485819146441778e-16,
+        "candidate_norm_relative_error": 1.7591851940818165e-17,
+        "kept_weight_relative_difference": 9.46338291463899e-17,
+        "distance_limit": 2e-05,
+        "weight_limit": 1e-09,
+        "distance_resolution_note": "Around1e-8 may be unresolved by contraction cancellation; not an observable error bound."
+      },
+      "status": "PASS",
+      "case": "adaptive-g7",
+      "speedup_vs_same_resource_sequential": 3.479366614176895
+    },
+    {
+      "groups": 1,
+      "force_complete": true,
+      "world_grid": [
+        8,
+        14
+      ],
+      "group_ranks": [
+        112
+      ],
+      "group_grids": [
+        [
+          8,
+          14
+        ]
+      ],
+      "setup_and_input_redistribution_seconds": 2.1860000000373248e-05,
+      "solver_and_global_selection_seconds": 9.890612460000002,
+      "output_redistribution_seconds": 1.810000000546097e-06,
+      "cleanup_seconds": 1.4079999999694337e-05,
+      "total_seconds": 9.890640908000002,
+      "input_fingerprint_validation": "PASS",
+      "excluded_input_validation_seconds_rank0": 0.014107015000000445,
+      "retained_by_sector": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        19,
+        19
+      ],
+      "attempts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "complete": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "fallback": "",
+      "cutoff_band_distance_bound": 0.0,
+      "kept_weight": 34.9967437143985,
+      "total_weight": 35.437517933672154,
+      "comparison": {
+        "status": "PASS",
+        "phase_aligned_normalized_distance": 0.0,
+        "unclipped_normalized_overlap_abs": 1.0,
+        "reference_norm_relative_error": 6.797582521291057e-16,
+        "candidate_norm_relative_error": 6.797582521291057e-16,
+        "kept_weight_relative_difference": 0.0,
+        "distance_limit": 2e-05,
+        "weight_limit": 1e-09,
+        "distance_resolution_note": "Around1e-8 may be unresolved by contraction cancellation; not an observable error bound."
+      },
+      "status": "PASS",
+      "case": "complete-g1",
+      "speedup_vs_same_resource_sequential": 1.0
+    },
+    {
+      "groups": 3,
+      "force_complete": true,
+      "world_grid": [
+        8,
+        14
+      ],
+      "group_ranks": [
+        48,
+        32,
+        32
+      ],
+      "group_grids": [
+        [
+          6,
+          8
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          4,
+          8
+        ]
+      ],
+      "setup_and_input_redistribution_seconds": 0.07893859400000025,
+      "solver_and_global_selection_seconds": 4.441834164000003,
+      "output_redistribution_seconds": 0.014322023000001849,
+      "cleanup_seconds": 0.0019259890000000723,
+      "total_seconds": 4.536974618999999,
+      "input_fingerprint_validation": "PASS",
+      "excluded_input_validation_seconds_rank0": 0.031074011000001178,
+      "retained_by_sector": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        19,
+        19
+      ],
+      "attempts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "complete": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "fallback": "",
+      "cutoff_band_distance_bound": 0.0,
+      "kept_weight": 34.996743714398505,
+      "total_weight": 35.437517933672154,
+      "comparison": {
+        "status": "PASS",
+        "phase_aligned_normalized_distance": 4.736809840529236e-09,
+        "unclipped_normalized_overlap_abs": 1.0,
+        "reference_norm_relative_error": 6.797582521291057e-16,
+        "candidate_norm_relative_error": 5.101863428242689e-16,
+        "kept_weight_relative_difference": 4.827144828014903e-17,
+        "distance_limit": 2e-05,
+        "weight_limit": 1e-09,
+        "distance_resolution_note": "Around1e-8 may be unresolved by contraction cancellation; not an observable error bound."
+      },
+      "status": "PASS",
+      "case": "complete-g3",
+      "speedup_vs_same_resource_sequential": 2.1800079873887444
+    },
+    {
+      "groups": 7,
+      "force_complete": true,
+      "world_grid": [
+        8,
+        14
+      ],
+      "group_ranks": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+      ],
+      "group_grids": [
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "setup_and_input_redistribution_seconds": 0.23953530300000025,
+      "solver_and_global_selection_seconds": 2.1867721010000025,
+      "output_redistribution_seconds": 0.015512671999999839,
+      "cleanup_seconds": 0.0021080809999958205,
+      "total_seconds": 2.443886865999996,
+      "input_fingerprint_validation": "PASS",
+      "excluded_input_validation_seconds_rank0": 0.06793470899999932,
+      "retained_by_sector": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        19,
+        19
+      ],
+      "attempts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "complete": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "fallback": "",
+      "cutoff_band_distance_bound": 0.0,
+      "kept_weight": 34.9967437143985,
+      "total_weight": 35.437517933672154,
+      "comparison": {
+        "status": "PASS",
+        "phase_aligned_normalized_distance": 0.0,
+        "unclipped_normalized_overlap_abs": 1.0,
+        "reference_norm_relative_error": 6.797582521291057e-16,
+        "candidate_norm_relative_error": 1.843648350656093e-16,
+        "kept_weight_relative_difference": 7.553647121262808e-17,
+        "distance_limit": 2e-05,
+        "weight_limit": 1e-09,
+        "distance_resolution_note": "Around1e-8 may be unresolved by contraction cancellation; not an observable error bound."
+      },
+      "status": "PASS",
+      "case": "complete-g7",
+      "speedup_vs_same_resource_sequential": 4.0470944238873034
+    }
+  ],
+  "timing_scope": "Setup, input redistribution, per-sector solver, unchanged global chi/residual/cutoff rules, factor compaction, output redistribution and cleanup. Baseline cloning and numerical comparison excluded.",
+  "full_case_scope": "Forced complete-SVD path on the same captured input; isolates full-fallback work. Does not claim a naturally triggered late-step fallback.",
+  "inputs": [
+    {
+      "shape": [
+        2048,
+        2048
+      ],
+      "fingerprint": {
+        "xor": 9002107203051483925,
+        "sum": 18263970738024789379
+      }
+    },
+    {
+      "shape": [
+        2048,
+        2048
+      ],
+      "fingerprint": {
+        "xor": 17350119472672930501,
+        "sum": 5821264464819768751
+      }
+    },
+    {
+      "shape": [
+        2048,
+        2048
+      ],
+      "fingerprint": {
+        "xor": 17485207076573580900,
+        "sum": 8470178822635545124
+      }
+    },
+    {
+      "shape": [
+        2048,
+        2048
+      ],
+      "fingerprint": {
+        "xor": 13870446375963193145,
+        "sum": 5834276515040747690
+      }
+    },
+    {
+      "shape": [
+        2048,
+        2048
+      ],
+      "fingerprint": {
+        "xor": 2352989398789884092,
+        "sum": 2098041759746263382
+      }
+    },
+    {
+      "shape": [
+        2048,
+        2048
+      ],
+      "fingerprint": {
+        "xor": 3499453943368438111,
+        "sum": 15838324318826795774
+      }
+    },
+    {
+      "shape": [
+        2048,
+        2048
+      ],
+      "fingerprint": {
+        "xor": 4625968743441381148,
+        "sum": 14786948761457145173
+      }
+    }
+  ],
+  "status": "PASS"
+}

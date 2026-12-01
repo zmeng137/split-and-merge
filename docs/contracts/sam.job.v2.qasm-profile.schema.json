@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SAM sam.job.v2 QASM source profile",
+  "description": "QASM 接入增量约束；非完整 sam.job.v2 Schema。通用 execution、measurement、output 仍需原后端契约校验。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "job_id",
+    "qasm",
+    "partition_program",
+    "execution"
+  ],
+  "properties": {
+    "schema": {
+      "const": "sam.job.v2"
+    },
+    "job_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "qasm": {
+      "$ref": "sam.qasm.v1.schema.json"
+    },
+    "partition_program": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "unit",
+        "selection",
+        "candidate_layouts"
+      ],
+      "properties": {
+        "schema": {
+          "const": "sam.partition_program.v1"
+        },
+        "unit": {
+          "const": "columns"
+        },
+        "selection": {
+          "const": "min-regroup-count"
+        },
+        "candidate_layouts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "layout_id",
+              "group_sizes"
+            ],
+            "properties": {
+              "layout_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "group_sizes": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "required": [
+        "retention"
+      ],
+      "properties": {
+        "retention": {
+          "type": "object"
+        }
+      }
+    },
+    "measurement": {
+      "type": "object"
+    },
+    "output": {
+      "type": "object"
+    }
+  },
+  "$comment": "Other circuit-source keys are excluded by this profile. Relative $ref resolves against this file URI; load the sibling schema locally. Additional constraints remain in sam.job.v2 and the SAM compiler. This is not a capability or deployment check."
+}

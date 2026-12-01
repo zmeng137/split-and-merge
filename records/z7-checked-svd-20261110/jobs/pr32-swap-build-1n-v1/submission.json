@@ -1,0 +1,25 @@
+{
+  "queue": "q_hpcapp",
+  "cpu_per_node": 592,
+  "mem_mib_per_node": 451584,
+  "candidates": [
+    "cn19703",
+    "cn19697",
+    "cn19696"
+  ],
+  "idle_count": 3,
+  "required_nodes": 1,
+  "eligible_counts": {
+    "q_hpcapp": 257,
+    "q_shanghanshu": 24
+  },
+  "idle_counts": {
+    "q_hpcapp": 3,
+    "q_shanghanshu": 0
+  },
+  "job_id": "2078341",
+  "mode": "pr32-build",
+  "root": "/home/share/zhoujingren/sam-z7-tfim-20261104/pr32-no-full-svd-validation-20261109/pr32-swap-build-1n-v1",
+  "script_sha256": "4541f740ad84e0196c8ba550f1c51c1ea761717b47979adc6d7e8e188a9df7df",
+  "submitted_utc": "2026-11-10T02:28:57.435196+00:00"
+}

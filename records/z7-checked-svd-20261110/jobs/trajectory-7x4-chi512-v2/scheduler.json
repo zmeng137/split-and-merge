@@ -1,0 +1,13 @@
+{
+  "jobId": "2078119",
+  "jobName": "sam-checked-trajectory-7x4-chi512-v2",
+  "state": "FAILED",
+  "queue": "q_hpcapp",
+  "exclusive": true,
+  "startTime": "2026-11-10T01:53:52Z",
+  "endTime": "2026-11-10T01:54:56Z",
+  "exitCode": 10001,
+  "jobExitCode": 1,
+  "exitMessage": "Job command execution failed, errCode: 1",
+  "taskExecNodesCount": 7
+}

@@ -1,0 +1,139 @@
+name: SAM source and production build
+on:
+  push:
+    branches: [main, 'feature/**', 'fix/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  source-and-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '2'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify source manifest and parse production Python and JSON
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import ast, hashlib, json, pathlib, subprocess
+          root = pathlib.Path('.')
+          manifest = json.loads((root/'SOURCE-MANIFEST.json').read_text())
+          listed = {entry['path'] for entry in manifest['files']}
+          tracked = set(subprocess.check_output(['git','ls-files','-z']).decode().split('\0')) - {''}
+          assert listed == tracked - {'SOURCE-MANIFEST.json'}, 'Manifest coverage differs from tracked tree'
+          for entry in manifest['files']:
+              data = (root/entry['path']).read_bytes()
+              assert len(data) == entry['bytes'], entry['path']
+              assert hashlib.sha256(data).hexdigest() == entry['sha256'], entry['path']
+              if entry['path'].endswith('.py'):
+                  ast.parse(data.decode('utf-8-sig'), filename=entry['path'])
+              elif entry['path'].endswith('.json'):
+                  json.loads(data)
+          for entry in manifest['external_evidence']:
+              data = (root/manifest['external_evidence_root']/entry['path']).read_bytes()
+              assert hashlib.sha256(data).hexdigest() == entry['sha256'], entry['path']
+          print('PASS: source inventory, file hashes, Python AST, JSON, retained evidence')
+          PY
+      - name: Check serial calibrated and large-chi resource policies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s circuit/tools -p 'test_sam*resources.py' -v
+      - name: Check PP physical steps and moment coverage
+        shell: bash
+        run: python3 -B -m unittest discover -s pauli_propagation/tests -p test_matched_steps.py -v
+      - name: Install Ubuntu build dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$(id -u)" -eq 0 ]; then SUDO=(); else SUDO=(sudo); fi
+          "${SUDO[@]}" apt-get update
+          "${SUDO[@]}" apt-get install -y --no-install-recommends build-essential clang libomp-dev python3 python3-jsonschema libopenmpi-dev openmpi-bin libscalapack-openmpi-dev libopenblas-dev liblapacke-dev libssl-dev
+      - name: Check portable ZN retry, cache, tolerance and center controls
+        shell: bash
+        run: python3 -B circuit/tools/sam_zn_validation/portable.py --jobs 2
+      - name: Check calibrated resource plan and native launch contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C common zn-resource-plan
+          common/build/zn-resource/zn-resource-plan < common/tools/zn_resource_request.example.json > /tmp/zn-plan.json
+          python3 -B -m unittest discover -s circuit/tools/sam_zn_validation -p test_resource_launch.py -v
+      - name: Assemble both selected production source views
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 source_tree.py circuit
+          python3 source_tree.py measurement
+          PYTHONPATH=build/circuit-source/tools python3 build/circuit-source/tools/test_frontend_progress.py -v
+          g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -Ibuild/circuit-source -Ibuild/circuit-source/sam -isystem build/circuit-source/third_party circuit/tools/frontend_factor_stage_test.cc -o build/frontend-factor-stage-test
+          build/frontend-factor-stage-test
+          g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -Ibuild/circuit-source/sam circuit/tools/sam_z7_kernel_bench/effort_policy_test.cc -o build/zn-effort-policy-test
+          build/zn-effort-policy-test
+          g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -Ibuild/circuit-source/sam circuit/tools/sam_z7_kernel_bench/reconstruction_check_test.cc -o build/zn-reconstruction-check-test
+          build/zn-reconstruction-check-test
+          g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -Ibuild/circuit-source/sam circuit/tools/sam_z7_kernel_bench/tolerance_policy_test.cc -o build/zn-tolerance-policy-test
+          build/zn-tolerance-policy-test
+          python3 records/z7-checked-svd-20261110/verify_records.py
+          PYTHONPATH=build/circuit-source/tools python3 -m sam_auto --help
+          find build/circuit-source build/measurement-source -type f -name '*.sh' -print0 | xargs -0 -r -n1 bash -n
+      - name: Build and link production circuit executable with strict GCC warnings
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C build/circuit-source -f Makefile \
+            -f sam_lingsheng/validation/site.mk -f sam_lingsheng/validation/telemetry.mk \
+            -j2 sam-lingsheng-validation-binaries \
+            SAM_LINGSHENG_SOURCE_COMMIT="$(git rev-parse HEAD)" \
+            SAM_LINGSHENG_PRODUCT_FLAGS='-std=c++17 -O0 -fno-fast-math -ffp-contract=off -I. -Isam -isystem third_party -DSAM_LOCAL_MATH_BACKEND_SYSTEM=1 -DOMPI_SKIP_MPICXX=1 -DSAM_JOB_ENTRY_NO_MAIN=1 -DSAM_PRODUCT_RUNTIME_DISABLE_DENSE_VALIDATION=1 -DSAM_PRODUCT_DISABLE_FACTOR_ARTIFACTS=1 -DSAM_CHECKPOINT_OPENSSL=1 -DSAM_MEASUREMENT_SCALAPACK_ENABLED=1 -Wall -Wextra -Wpedantic -Werror -fopenmp' \
+            SAM_PRODUCT_LOCAL_MATH_LDLIBS='-llapacke -lopenblas' \
+            SAM_GENERIC_MPI_PRODUCT_LDLIBS='-lscalapack-openmpi -lopenblas'
+          build/circuit-source/sam.out build-identity
+          build/circuit-source/sam.out --help
+      - name: Build and link standalone production measurement executable
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -C build/measurement-source -f tools/sam_measure_bench/build.mk -j2 all \
+            FLAGS='-std=c++17 -O0 -fno-fast-math -ffp-contract=off -fopenmp -pthread -I. -Isam -isystem third_party -Wall -Wextra -Wpedantic -Werror -ffunction-sections -fdata-sections -DOMPI_SKIP_MPICXX -DSAM_CHECKPOINT_OPENSSL=1 -DSAM_LOCAL_MATH_BACKEND_SYSTEM=1'
+      - name: Build x86 circuit, measurement and separate installation qualifier
+        shell: bash
+        run: |
+          set -euo pipefail
+          SAM_X86_BUILD_JOBS=2 sh build_x86.sh
+          PYTHONPATH=build/x86-measurement-source/tools python3 -B -m sam_x86 --help
+      - name: Strict Clang check of changed native translation units
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --diff-filter=ACMR --name-only 0b31b01755476eb49d08cfda8563f27e204ea98f HEAD -- common | \
+            awk '/\.cc$/ {sub(/^common\//, ""); print}' > build/changed-native.txt
+          cd build/circuit-source
+          read -r -a MPI_COMPILE_FLAGS <<< "$(mpicxx --showme:compile)"
+          while IFS= read -r source; do
+            clang++ "${MPI_COMPILE_FLAGS[@]}" -std=c++17 -fsyntax-only -fopenmp \
+              -I. -Isam -isystem third_party -Wall -Wextra -Wpedantic -Werror \
+              -DOMPI_SKIP_MPICXX=1 -DSAM_LOCAL_MATH_BACKEND_SYSTEM=1 \
+              -DSAM_JOB_ENTRY_NO_MAIN=1 -DSAM_PRODUCT_RUNTIME_DISABLE_DENSE_VALIDATION=1 \
+              -DSAM_PRODUCT_DISABLE_FACTOR_ARTIFACTS=1 -DSAM_CHECKPOINT_OPENSSL=1 \
+              -DSAM_MEASUREMENT_SCALAPACK_ENABLED=1 -DSAM_SOURCE_COMMIT=\"$(git rev-parse HEAD)\" "$source"
+          done < ../changed-native.txt
+          for component in circuit measurement; do
+            (
+              cd "../$component-source"
+              clang++ "${MPI_COMPILE_FLAGS[@]}" -std=c++17 -fsyntax-only -fopenmp \
+                -I. -Isam -isystem third_party -Wall -Wextra -Wpedantic -Werror \
+                -DOMPI_SKIP_MPICXX=1 -DSAM_LOCAL_MATH_BACKEND_SYSTEM=1 \
+                -DSAM_CHECKPOINT_OPENSSL=1 -DSAM_MEASUREMENT_SCALAPACK_ENABLED=1 \
+                sam/platform/mpi_measurement_backend.cc
+            )
+          done

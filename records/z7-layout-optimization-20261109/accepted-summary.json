@@ -1,0 +1,2304 @@
+{
+  "schema": "sam.z7.layout_acceptance.v1",
+  "kernels": {
+    "merge-edge-v2": {
+      "schema": "sam.z7.merge_optimization.v1",
+      "mode": "edge",
+      "nodes": 1,
+      "ranks": 16,
+      "threads": 16,
+      "grid": [
+        4,
+        4
+      ],
+      "reversed_rank_order": true,
+      "cases": [
+        {
+          "name": "baseline",
+          "seconds": 0.555254087,
+          "route": 2,
+          "counters": {
+            "pzgemm": {
+              "seconds_min": 0.287699444,
+              "seconds_max": 0.31244482900000004,
+              "seconds_mean": 0.301045893,
+              "calls_min": 216,
+              "calls_max": 216
+            },
+            "native_redistribution": {
+              "seconds_min": 0.070675008,
+              "seconds_max": 0.07095152,
+              "seconds_mean": 0.0707998315,
+              "calls_min": 36,
+              "calls_max": 36
+            }
+          },
+          "comparison": {
+            "relative_frobenius": 0.0,
+            "maximum_absolute": 0.0,
+            "maximum_reference": 0.006276941930590088,
+            "pass": true
+          },
+          "speedup": 1.0
+        },
+        {
+          "name": "panels",
+          "seconds": 0.1361436600000001,
+          "route": 3,
+          "counters": {
+            "local_gemm": {
+              "seconds_min": 0.032978714,
+              "seconds_max": 0.035110963,
+              "seconds_mean": 0.0341199915625,
+              "calls_min": 6,
+              "calls_max": 6
+            },
+            "native_redistribution": {
+              "seconds_min": 0.024655448,
+              "seconds_max": 0.030293249,
+              "seconds_mean": 0.0282152889375,
+              "calls_min": 6,
+              "calls_max": 6
+            }
+          },
+          "comparison": {
+            "relative_frobenius": 1.359687131093931e-16,
+            "maximum_absolute": 5.204452764587509e-18,
+            "maximum_reference": 0.006276941930590088,
+            "pass": true
+          },
+          "speedup": 4.078442484945678
+        },
+        {
+          "name": "streamed",
+          "seconds": 0.4515234450000003,
+          "route": 3,
+          "counters": {
+            "local_gemm": {
+              "seconds_min": 0.290845636,
+              "seconds_max": 0.308244073,
+              "seconds_mean": 0.30061392106250007,
+              "calls_min": 35,
+              "calls_max": 35
+            },
+            "native_redistribution": {
+              "seconds_min": 0.040740335,
+              "seconds_max": 0.045703640000000004,
+              "seconds_mean": 0.043699594312500006,
+              "calls_min": 35,
+              "calls_max": 35
+            }
+          },
+          "comparison": {
+            "relative_frobenius": 1.7251972353271267e-16,
+            "maximum_absolute": 2.6379777400251014e-18,
+            "maximum_reference": 0.006276941930590088,
+            "pass": true
+          },
+          "speedup": 1.2297347859755092
+        },
+        {
+          "name": "budget_fallback",
+          "seconds": 0.4952438250000011,
+          "route": 2,
+          "counters": {
+            "pzgemm": {
+              "seconds_min": 0.27397134500000003,
+              "seconds_max": 0.298114673,
+              "seconds_mean": 0.28734131106250005,
+              "calls_min": 216,
+              "calls_max": 216
+            },
+            "native_redistribution": {
+              "seconds_min": 0.050812613000000006,
+              "seconds_max": 0.050967025000000006,
+              "seconds_mean": 0.050877342625,
+              "calls_min": 36,
+              "calls_max": 36
+            }
+          },
+          "comparison": {
+            "relative_frobenius": 0.0,
+            "maximum_absolute": 0.0,
+            "maximum_reference": 0.006276941930590088,
+            "pass": true
+          },
+          "speedup": 1.1211731655614259
+        }
+      ],
+      "status": "PASS",
+      "input_unchanged": true
+    },
+    "split-edge-v3": {
+      "schema": "sam.z7.direct_split_test.v1",
+      "mode": "edge",
+      "ranks": 16,
+      "grid": [
+        4,
+        4
+      ],
+      "cases": [
+        {
+          "direct": 0,
+          "side": "left",
+          "seconds": 0.111511863,
+          "counters": {
+            "native_redistribution": {
+              "seconds_min": 0.025784609,
+              "seconds_max": 0.02587131,
+              "seconds_mean": 0.025824768187500003,
+              "calls_min": 36,
+              "calls_max": 36
+            }
+          }
+        },
+        {
+          "direct": 1,
+          "side": "left",
+          "seconds": 0.044010092,
+          "counters": {
+            "native_redistribution": {
+              "seconds_min": 0.036537907,
+              "seconds_max": 0.036547277,
+              "seconds_mean": 0.036541168250000006,
+              "calls_min": 1,
+              "calls_max": 1
+            }
+          },
+          "left": {
+            "relative_frobenius": 0.0,
+            "maximum_absolute": 0.0,
+            "maximum_reference": 0.01414213562373095,
+            "pass": true
+          },
+          "right": {
+            "relative_frobenius": 0.0,
+            "maximum_absolute": 0.0,
+            "maximum_reference": 0.01414213562373095,
+            "pass": true
+          },
+          "speedup": 2.5337793658781718
+        },
+        {
+          "direct": 0,
+          "side": "right",
+          "seconds": 0.091113051,
+          "counters": {
+            "native_redistribution": {
+              "seconds_min": 0.020514108,
+              "seconds_max": 0.020589301,
+              "seconds_mean": 0.020553936187500003,
+              "calls_min": 36,
+              "calls_max": 36
+            }
+          }
+        },
+        {
+          "direct": 1,
+          "side": "right",
+          "seconds": 0.04237533399999993,
+          "counters": {
+            "native_redistribution": {
+              "seconds_min": 0.034981749,
+              "seconds_max": 0.034988139,
+              "seconds_mean": 0.034985085875,
+              "calls_min": 1,
+              "calls_max": 1
+            }
+          },
+          "left": {
+            "relative_frobenius": 0.0,
+            "maximum_absolute": 0.0,
+            "maximum_reference": 0.01414213562373095,
+            "pass": true
+          },
+          "right": {
+            "relative_frobenius": 0.0,
+            "maximum_absolute": 0.0,
+            "maximum_reference": 0.01414213562373095,
+            "pass": true
+          },
+          "speedup": 2.1501435481310933
+        }
+      ],
+      "status": "PASS",
+      "input_unchanged": true
+    },
+    "split-large-v1": {
+      "schema": "sam.z7.direct_split_test.v1",
+      "mode": "large",
+      "ranks": 448,
+      "grid": [
+        16,
+        28
+      ],
+      "cases": [
+        {
+          "direct": 0,
+          "side": "left",
+          "seconds": 114.951764176,
+          "counters": {
+            "native_redistribution": {
+              "seconds_min": 86.037572955,
+              "seconds_max": 86.057888465,
+              "seconds_mean": 86.05384475750225,
+              "calls_min": 49,
+              "calls_max": 49
+            }
+          }
+        },
+        {
+          "direct": 1,
+          "side": "left",
+          "seconds": 8.940349918999999,
+          "counters": {
+            "native_redistribution": {
+              "seconds_min": 8.568390892,
+              "seconds_max": 8.570397398,
+              "seconds_mean": 8.57001419867634,
+              "calls_min": 1,
+              "calls_max": 1
+            }
+          },
+          "left": {
+            "relative_frobenius": 0.0,
+            "maximum_absolute": 0.0,
+            "maximum_reference": 0.01414213562373095,
+            "pass": true
+          },
+          "right": {
+            "relative_frobenius": 0.0,
+            "maximum_absolute": 0.0,
+            "maximum_reference": 0.01414213562373095,
+            "pass": true
+          },
+          "speedup": 12.8576359110626
+        },
+        {
+          "direct": 0,
+          "side": "right",
+          "seconds": 7.000870497999998,
+          "counters": {
+            "native_redistribution": {
+              "seconds_min": 3.7068057100000003,
+              "seconds_max": 3.708266666,
+              "seconds_mean": 3.7077289309709824,
+              "calls_min": 49,
+              "calls_max": 49
+            }
+          }
+        },
+        {
+          "direct": 1,
+          "side": "right",
+          "seconds": 8.813758072000013,
+          "counters": {
+            "native_redistribution": {
+              "seconds_min": 8.448949191,
+              "seconds_max": 8.450461984,
+              "seconds_mean": 8.450124080973215,
+              "calls_min": 1,
+              "calls_max": 1
+            }
+          },
+          "left": {
+            "relative_frobenius": 0.0,
+            "maximum_absolute": 0.0,
+            "maximum_reference": 0.01414213562373095,
+            "pass": true
+          },
+          "right": {
+            "relative_frobenius": 0.0,
+            "maximum_absolute": 0.0,
+            "maximum_reference": 0.01414213562373095,
+            "pass": true
+          },
+          "speedup": 0.7943116251671024
+        }
+      ],
+      "status": "PASS",
+      "input_unchanged": true
+    },
+    "swap-7n-v1": {
+      "schema": "sam.z7.fused_swap_transfer.v1",
+      "ranks": 112,
+      "grid": [
+        8,
+        14
+      ],
+      "cases": [],
+      "baseline_seconds": 22.182329088,
+      "fused_seconds": 10.941812584000001,
+      "speedup": 2.027299308748606,
+      "maximum_absolute_error": 0.0,
+      "status": "PASS"
+    }
+  },
+  "trajectories": {
+    "layout": {
+      "numerical_status": "PASS",
+      "timing_scope": "same allocation and binary",
+      "maximum_extra_mz2_relative_to_exact": 0.0003167677802405501,
+      "worst_step": 18,
+      "speedup": 1.1956307218121007,
+      "legacy": {
+        "moments": [
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 0,
+            "norm2": 1.0,
+            "mz": 0.9848077530122087,
+            "mz2": 0.9709232278789209,
+            "imaginary_relative_residual": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "log_retained_weight_product": "0",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 1,
+            "norm2": 0.999999999999999,
+            "mz": 0.724632738030536,
+            "mz2": 0.5504829300997516,
+            "imaginary_relative_residual": [
+              9.780565767297667e-18,
+              3.362025248670561e-17,
+              2.79196603567857e-17
+            ],
+            "log_retained_weight_product": "-1.97685694731736666481381240004570397e-05",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 2,
+            "norm2": 0.9999999999999971,
+            "mz": 0.29326536587968477,
+            "mz2": 0.1786636171754124,
+            "imaginary_relative_residual": [
+              2.2171556148172905e-18,
+              8.604630701613538e-18,
+              1.4782109668240157e-18
+            ],
+            "log_retained_weight_product": "-0.0102865216648984271470605324098390877",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 3,
+            "norm2": 0.9999999999999971,
+            "mz": 0.03599677304009642,
+            "mz2": 0.18534251830245888,
+            "imaginary_relative_residual": [
+              6.606753146045094e-18,
+              2.4072440332690825e-19,
+              4.34437958725527e-18
+            ],
+            "log_retained_weight_product": "-0.070423217142144682679784469898574173",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 4,
+            "norm2": 0.9999999999999984,
+            "mz": -0.07658267657619465,
+            "mz2": 0.26830029558148494,
+            "imaginary_relative_residual": [
+              2.289962261872613e-17,
+              1.97183757248891e-17,
+              4.541015499993881e-18
+            ],
+            "log_retained_weight_product": "-0.127618987976693575451679171814700082",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 5,
+            "norm2": 1.0,
+            "mz": -0.06861447610060689,
+            "mz2": 0.3139438137909671,
+            "imaginary_relative_residual": [
+              1.9006824595188346e-17,
+              3.030734534725275e-17,
+              1.3264852948552341e-17
+            ],
+            "log_retained_weight_product": "-0.210259488520393131770416992611436551",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 6,
+            "norm2": 0.9999999999999978,
+            "mz": -0.007731870118479249,
+            "mz2": 0.318732989471213,
+            "imaginary_relative_residual": [
+              8.531343696249902e-18,
+              1.0628422059080711e-17,
+              7.955008368302659e-18
+            ],
+            "log_retained_weight_product": "-0.270528774324489885483649238065034061",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 7,
+            "norm2": 0.9999999999999983,
+            "mz": 0.039349461456542154,
+            "mz2": 0.3133216265429921,
+            "imaginary_relative_residual": [
+              3.090556931879831e-17,
+              3.783781293530904e-18,
+              4.114959296774559e-18
+            ],
+            "log_retained_weight_product": "-0.343820704734126412070913714851015912",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 8,
+            "norm2": 0.9999999999999998,
+            "mz": 0.0534675084949277,
+            "mz2": 0.31987579392959736,
+            "imaginary_relative_residual": [
+              3.2960516481144454e-18,
+              1.423778388182139e-17,
+              1.6038938872143624e-17
+            ],
+            "log_retained_weight_product": "-0.392726802210663486204457316856926463",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 9,
+            "norm2": 0.9999999999999976,
+            "mz": 0.0510826384442141,
+            "mz2": 0.3604501902403797,
+            "imaginary_relative_residual": [
+              7.37577112557607e-19,
+              3.5901004196168175e-18,
+              1.0578151917963139e-17
+            ],
+            "log_retained_weight_product": "-0.451541286943909052501284955016019519",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 10,
+            "norm2": 0.9999999999999986,
+            "mz": 0.05671396440155009,
+            "mz2": 0.41893391856329765,
+            "imaginary_relative_residual": [
+              7.409802236763949e-18,
+              3.843027623969409e-17,
+              5.49247188507435e-18
+            ],
+            "log_retained_weight_product": "-0.491644506286905884386054490592437927",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 11,
+            "norm2": 0.9999999999999973,
+            "mz": 0.08606537459683142,
+            "mz2": 0.46829982698552464,
+            "imaginary_relative_residual": [
+              9.849573596934826e-18,
+              4.132563567031929e-17,
+              6.718619592107055e-17
+            ],
+            "log_retained_weight_product": "-0.540438200678118755338247946376623352",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 12,
+            "norm2": 0.9999999999999989,
+            "mz": 0.1188983237101808,
+            "mz2": 0.44099058239787187,
+            "imaginary_relative_residual": [
+              2.3219012473949875e-17,
+              4.984478570817604e-17,
+              5.0030365600895546e-17
+            ],
+            "log_retained_weight_product": "-0.575171054461486470097699827128320902",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 13,
+            "norm2": 0.9999999999999973,
+            "mz": 0.13622858682371092,
+            "mz2": 0.3643613825808258,
+            "imaginary_relative_residual": [
+              2.7570201613396992e-17,
+              9.474590430662637e-18,
+              2.1026669768250254e-17
+            ],
+            "log_retained_weight_product": "-0.616686255298539472194999750613564912",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 14,
+            "norm2": 0.9999999999999976,
+            "mz": 0.1527096427271258,
+            "mz2": 0.31682750695793044,
+            "imaginary_relative_residual": [
+              4.711378934364129e-18,
+              3.6059068544205855e-18,
+              6.1086163428430785e-18
+            ],
+            "log_retained_weight_product": "-0.646837748507353272808119454772700234",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 15,
+            "norm2": 0.9999999999999969,
+            "mz": 0.1963830006602338,
+            "mz2": 0.3141379034661208,
+            "imaginary_relative_residual": [
+              2.887015975635097e-17,
+              1.6958775145223747e-17,
+              6.199397285260754e-18
+            ],
+            "log_retained_weight_product": "-0.682530341488352250273736179874454005",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 16,
+            "norm2": 0.9999999999999974,
+            "mz": 0.2715922540023508,
+            "mz2": 0.374759772624139,
+            "imaginary_relative_residual": [
+              7.719981173287216e-18,
+              1.945134010299231e-17,
+              8.250381854045223e-18
+            ],
+            "log_retained_weight_product": "-0.708547534740642608769338715699662376",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 17,
+            "norm2": 0.9999999999999999,
+            "mz": 0.3706663502210007,
+            "mz2": 0.5241960386990374,
+            "imaginary_relative_residual": [
+              1.0564163859853916e-17,
+              5.749762516103807e-17,
+              7.489212623872916e-17
+            ],
+            "log_retained_weight_product": "-0.7398265317028700559272797998398344",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 18,
+            "norm2": 0.9999999999999993,
+            "mz": 0.42309278039014153,
+            "mz2": 0.595992105660159,
+            "imaginary_relative_residual": [
+              1.799397571866381e-17,
+              1.0560385251931573e-17,
+              1.307700659113248e-17
+            ],
+            "log_retained_weight_product": "-0.76183565102638858164855589378072166",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 19,
+            "norm2": 0.9999999999999981,
+            "mz": 0.40354603685895823,
+            "mz2": 0.5005056051279434,
+            "imaginary_relative_residual": [
+              2.037371687727527e-17,
+              7.244716221866987e-17,
+              3.9883950825000335e-17
+            ],
+            "log_retained_weight_product": "-0.786771922472808232552864814925775514",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 20,
+            "norm2": 0.9999999999999979,
+            "mz": 0.3662935072008263,
+            "mz2": 0.38767374196426074,
+            "imaginary_relative_residual": [
+              2.0132298827419295e-17,
+              2.4295684901926337e-18,
+              1.3230656638520523e-17
+            ],
+            "log_retained_weight_product": "-0.805730162109491228751756841100322063",
+            "retention_semantics": "diagnostic_not_fidelity"
+          }
+        ],
+        "seconds": 226.927336722,
+        "timing": {
+          "initialize": 0.06123743100000002,
+          "measurement": 61.557093969000015,
+          "rx": 3.7084202189999655,
+          "merge": 6.659519829999999,
+          "zz": 11.55961067200011,
+          "split": 119.38629834599992,
+          "center": 13.909855865999962,
+          "permute": 9.65174830400004
+        },
+        "refinement_events": 0,
+        "fused_permutations": 0,
+        "fallback_splits": 1,
+        "binary_sha256": "5f86beed7cac9553fcd7d35128649d44ee44a1a40d9e0412fbabbbc718ecc05a",
+        "attempts": 473
+      },
+      "candidate": {
+        "moments": [
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 0,
+            "norm2": 1.0,
+            "mz": 0.9848077530122087,
+            "mz2": 0.9709232278789209,
+            "imaginary_relative_residual": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "log_retained_weight_product": "0",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 1,
+            "norm2": 0.9999999999999983,
+            "mz": 0.7246327336581454,
+            "mz2": 0.5504828955981402,
+            "imaginary_relative_residual": [
+              5.98174292361351e-18,
+              2.693328738906926e-17,
+              2.683428417005494e-17
+            ],
+            "log_retained_weight_product": "-1.97553669264364792558508074392216513e-05",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 2,
+            "norm2": 0.9999999999999963,
+            "mz": 0.2932660167953427,
+            "mz2": 0.17866435866751298,
+            "imaginary_relative_residual": [
+              2.3024526075297158e-17,
+              8.170511284685089e-18,
+              3.5541267841108885e-18
+            ],
+            "log_retained_weight_product": "-0.0102876633172661343726501819326418887",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 3,
+            "norm2": 0.9999999999999989,
+            "mz": 0.03599827901482428,
+            "mz2": 0.18534391486198973,
+            "imaginary_relative_residual": [
+              2.5744761822019836e-18,
+              6.055904261368053e-18,
+              7.211489876498785e-18
+            ],
+            "log_retained_weight_product": "-0.0704268044258148725251696909061985513",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 4,
+            "norm2": 0.9999999999999984,
+            "mz": -0.07658343564049658,
+            "mz2": 0.26830017449869803,
+            "imaginary_relative_residual": [
+              8.988110827235225e-18,
+              4.30875705974456e-18,
+              1.4342175272127355e-17
+            ],
+            "log_retained_weight_product": "-0.12762083037572830149200013402207835",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 5,
+            "norm2": 0.9999999999999998,
+            "mz": -0.06861203146847314,
+            "mz2": 0.3139375509645591,
+            "imaginary_relative_residual": [
+              3.299645451040423e-18,
+              2.045507251509132e-18,
+              2.9455143905432807e-18
+            ],
+            "log_retained_weight_product": "-0.210278006781465302991634163428583685",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 6,
+            "norm2": 0.9999999999999983,
+            "mz": -0.007750502403645622,
+            "mz2": 0.3187572423322601,
+            "imaginary_relative_residual": [
+              7.217419694670172e-18,
+              2.3354058898670165e-17,
+              5.275036360100615e-18
+            ],
+            "log_retained_weight_product": "-0.27062583100998056069444412289654548",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 7,
+            "norm2": 0.9999999999999998,
+            "mz": 0.03929470111697837,
+            "mz2": 0.3133921823177365,
+            "imaginary_relative_residual": [
+              1.8050188901156644e-17,
+              1.4733547308243522e-17,
+              9.400861022437792e-18
+            ],
+            "log_retained_weight_product": "-0.343922516804009689872289663662435578",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 8,
+            "norm2": 0.9999999999999984,
+            "mz": 0.05339470755707261,
+            "mz2": 0.3199003487635558,
+            "imaginary_relative_residual": [
+              3.3651837588932275e-18,
+              2.8163973331526685e-17,
+              1.1433124843520723e-17
+            ],
+            "log_retained_weight_product": "-0.392815654806710705157338282713598414",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 9,
+            "norm2": 0.9999999999999968,
+            "mz": 0.05105611627730934,
+            "mz2": 0.3604250847382787,
+            "imaginary_relative_residual": [
+              1.2058802640625385e-17,
+              4.633672893535622e-18,
+              9.89346462932488e-18
+            ],
+            "log_retained_weight_product": "-0.451637676034953290681488147215156115",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 10,
+            "norm2": 0.9999999999999997,
+            "mz": 0.056748503638686554,
+            "mz2": 0.41888608755084317,
+            "imaginary_relative_residual": [
+              2.1622378447603765e-17,
+              3.844513155966893e-18,
+              6.47166654964593e-18
+            ],
+            "log_retained_weight_product": "-0.491751275127237062949054645755993178",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 11,
+            "norm2": 0.9999999999999983,
+            "mz": 0.08611855510749421,
+            "mz2": 0.4683131828703903,
+            "imaginary_relative_residual": [
+              4.207948630137932e-17,
+              1.8811775378343497e-17,
+              3.14651094532917e-17
+            ],
+            "log_retained_weight_product": "-0.540531842137417284556084207326442731",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 12,
+            "norm2": 0.9999999999999982,
+            "mz": 0.11892289349089184,
+            "mz2": 0.4410042604073856,
+            "imaginary_relative_residual": [
+              2.264667740505896e-17,
+              6.5641230626247775e-18,
+              1.5106076130360777e-17
+            ],
+            "log_retained_weight_product": "-0.57519208335862552954569799356664482",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 13,
+            "norm2": 0.9999999999999971,
+            "mz": 0.13617967753664684,
+            "mz2": 0.36436436643432424,
+            "imaginary_relative_residual": [
+              2.4347348423689172e-17,
+              4.040549158368427e-17,
+              3.0144613770283484e-17
+            ],
+            "log_retained_weight_product": "-0.616674738456736409790033737972212902",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 14,
+            "norm2": 1.0000000000000002,
+            "mz": 0.15258725531650094,
+            "mz2": 0.31681529476737874,
+            "imaginary_relative_residual": [
+              2.310355140598503e-17,
+              1.150351480739719e-18,
+              1.1581959275739198e-17
+            ],
+            "log_retained_weight_product": "-0.64683064624524890682813049623338956",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 15,
+            "norm2": 0.9999999999999991,
+            "mz": 0.19618578279537421,
+            "mz2": 0.31414918753701426,
+            "imaginary_relative_residual": [
+              2.9483793691957354e-17,
+              4.007237970818882e-17,
+              2.878866601059258e-17
+            ],
+            "log_retained_weight_product": "-0.682535184448172200718664890107401878",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 16,
+            "norm2": 0.9999999999999993,
+            "mz": 0.2713526343780605,
+            "mz2": 0.37478331053774994,
+            "imaginary_relative_residual": [
+              4.5600685480329206e-17,
+              1.175287311763994e-17,
+              2.6459575304711982e-17
+            ],
+            "log_retained_weight_product": "-0.708553117471117904241639679338095001",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 17,
+            "norm2": 0.9999999999999999,
+            "mz": 0.3703700095370392,
+            "mz2": 0.5241277093044573,
+            "imaginary_relative_residual": [
+              3.417078004055359e-17,
+              9.226157049940278e-18,
+              3.165851921692207e-17
+            ],
+            "log_retained_weight_product": "-0.739774652144474706539625102310803484",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 18,
+            "norm2": 0.9999999999999973,
+            "mz": 0.42275956154331834,
+            "mz2": 0.5958679063932601,
+            "imaginary_relative_residual": [
+              1.1668646933333829e-18,
+              2.664523336193231e-18,
+              6.401785219697912e-17
+            ],
+            "log_retained_weight_product": "-0.761739432726337921594871744458051119",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 19,
+            "norm2": 0.9999999999999977,
+            "mz": 0.4032650224373779,
+            "mz2": 0.5004115070381273,
+            "imaginary_relative_residual": [
+              3.3591451649782854e-17,
+              1.4487697605418688e-17,
+              3.2450587028048513e-19
+            ],
+            "log_retained_weight_product": "-0.786687690675342088036072868568653909",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 20,
+            "norm2": 0.9999999999999988,
+            "mz": 0.366105048347985,
+            "mz2": 0.3876332036376765,
+            "imaginary_relative_residual": [
+              3.1633066392634803e-18,
+              1.6619483941530208e-17,
+              2.4980085075408358e-17
+            ],
+            "log_retained_weight_product": "-0.805653433265227586540118896117661493",
+            "retention_semantics": "diagnostic_not_fidelity"
+          }
+        ],
+        "seconds": 189.797177826,
+        "timing": {
+          "initialize": 0.0035989310000000135,
+          "measurement": 61.80874826000002,
+          "rx": 3.584389086000029,
+          "merge": 5.71790687100009,
+          "zz": 12.518750250000165,
+          "split": 90.80729830100015,
+          "center": 13.786803025000067,
+          "permute": 1.1734331089999746
+        },
+        "refinement_events": 0,
+        "fused_permutations": 40,
+        "fallback_splits": 1,
+        "binary_sha256": "5f86beed7cac9553fcd7d35128649d44ee44a1a40d9e0412fbabbbc718ecc05a",
+        "attempts": 475
+      },
+      "rows": [
+        {
+          "step": 0,
+          "exact_mz2": 0.9709232278789455,
+          "legacy_mz2": 0.9709232278789209,
+          "candidate_mz2": 0.9709232278789209,
+          "difference_relative_to_exact": 0.0,
+          "legacy_relative_error": 2.5270719805330575e-14,
+          "candidate_relative_error": 2.5270719805330575e-14,
+          "mz_absolute_difference": 0.0
+        },
+        {
+          "step": 1,
+          "exact_mz2": 0.550476659992899,
+          "legacy_mz2": 0.5504829300997516,
+          "candidate_mz2": 0.5504828955981402,
+          "difference_relative_to_exact": 6.26758841076131e-08,
+          "legacy_relative_error": 1.1390322802593735e-05,
+          "candidate_relative_error": 1.1327646918486121e-05,
+          "mz_absolute_difference": 4.372390560725137e-09
+        },
+        {
+          "step": 2,
+          "exact_mz2": 0.17792154053727255,
+          "legacy_mz2": 0.1786636171754124,
+          "candidate_mz2": 0.17866435866751298,
+          "difference_relative_to_exact": 4.167522933659174e-06,
+          "legacy_relative_error": 0.004170808300664405,
+          "candidate_relative_error": 0.004174975823598064,
+          "mz_absolute_difference": 6.509156579292963e-07
+        },
+        {
+          "step": 3,
+          "exact_mz2": 0.18269237883701137,
+          "legacy_mz2": 0.18534251830245888,
+          "candidate_mz2": 0.18534391486198973,
+          "difference_relative_to_exact": 7.64432287620971e-06,
+          "legacy_relative_error": 0.014506020898725207,
+          "candidate_relative_error": 0.014513665221601416,
+          "mz_absolute_difference": 1.5059747278597935e-06
+        },
+        {
+          "step": 4,
+          "exact_mz2": 0.2553226175610079,
+          "legacy_mz2": 0.26830029558148494,
+          "candidate_mz2": 0.26830017449869803,
+          "difference_relative_to_exact": 4.7423447270236946e-07,
+          "legacy_relative_error": 0.050828548384970695,
+          "candidate_relative_error": 0.05082807415049799,
+          "mz_absolute_difference": 7.590643019278476e-07
+        },
+        {
+          "step": 5,
+          "exact_mz2": 0.2836254393807783,
+          "legacy_mz2": 0.3139438137909671,
+          "candidate_mz2": 0.3139375509645591,
+          "difference_relative_to_exact": 2.208132818286662e-05,
+          "legacy_relative_error": 0.10689582174427309,
+          "candidate_relative_error": 0.10687374041609023,
+          "mz_absolute_difference": 2.4446321337523447e-06
+        },
+        {
+          "step": 6,
+          "exact_mz2": 0.27898151782205854,
+          "legacy_mz2": 0.318732989471213,
+          "candidate_mz2": 0.3187572423322601,
+          "difference_relative_to_exact": 8.693357623279533e-05,
+          "legacy_relative_error": 0.142487832023729,
+          "candidate_relative_error": 0.1425747655999618,
+          "mz_absolute_difference": 1.863228516637335e-05
+        },
+        {
+          "step": 7,
+          "exact_mz2": 0.26622387623911314,
+          "legacy_mz2": 0.3133216265429921,
+          "candidate_mz2": 0.3133921823177365,
+          "difference_relative_to_exact": 0.00026502421849284723,
+          "legacy_relative_error": 0.1769103168702171,
+          "candidate_relative_error": 0.17717534108870997,
+          "mz_absolute_difference": 5.476033956378079e-05
+        },
+        {
+          "step": 8,
+          "exact_mz2": 0.26902885313436853,
+          "legacy_mz2": 0.31987579392959736,
+          "candidate_mz2": 0.3199003487635558,
+          "difference_relative_to_exact": 9.127212071245083e-05,
+          "legacy_relative_error": 0.18900181226967852,
+          "candidate_relative_error": 0.18909308439039096,
+          "mz_absolute_difference": 7.280093785509006e-05
+        },
+        {
+          "step": 9,
+          "exact_mz2": 0.29778241558261104,
+          "legacy_mz2": 0.3604501902403797,
+          "candidate_mz2": 0.3604250847382787,
+          "difference_relative_to_exact": 8.430820890440513e-05,
+          "legacy_relative_error": 0.21044820438829215,
+          "candidate_relative_error": 0.21036389617938775,
+          "mz_absolute_difference": 2.652216690476189e-05
+        },
+        {
+          "step": 10,
+          "exact_mz2": 0.33989373728094474,
+          "legacy_mz2": 0.41893391856329765,
+          "candidate_mz2": 0.41888608755084317,
+          "difference_relative_to_exact": 0.0001407234297316416,
+          "legacy_relative_error": 0.2325438000554301,
+          "candidate_relative_error": 0.23240307662569848,
+          "mz_absolute_difference": 3.453923713646334e-05
+        },
+        {
+          "step": 11,
+          "exact_mz2": 0.36524620911443967,
+          "legacy_mz2": 0.46829982698552464,
+          "candidate_mz2": 0.4683131828703903,
+          "difference_relative_to_exact": 3.656679941471676e-05,
+          "legacy_relative_error": 0.28214835718882436,
+          "candidate_relative_error": 0.2821849239882391,
+          "mz_absolute_difference": 5.3180510662789726e-05
+        },
+        {
+          "step": 12,
+          "exact_mz2": 0.3348636680266867,
+          "legacy_mz2": 0.44099058239787187,
+          "candidate_mz2": 0.4410042604073856,
+          "difference_relative_to_exact": 4.084650208349876e-05,
+          "legacy_relative_error": 0.3169257357675705,
+          "candidate_relative_error": 0.31696658226965396,
+          "mz_absolute_difference": 2.4569780711039546e-05
+        },
+        {
+          "step": 13,
+          "exact_mz2": 0.2764550690599635,
+          "legacy_mz2": 0.3643613825808258,
+          "candidate_mz2": 0.36436436643432424,
+          "difference_relative_to_exact": 1.0793267450644349e-05,
+          "legacy_relative_error": 0.3179768554064578,
+          "candidate_relative_error": 0.31798764867390844,
+          "mz_absolute_difference": 4.89092870640806e-05
+        },
+        {
+          "step": 14,
+          "exact_mz2": 0.24588580660341433,
+          "legacy_mz2": 0.31682750695793044,
+          "candidate_mz2": 0.31681529476737874,
+          "difference_relative_to_exact": 4.966610606928542e-05,
+          "legacy_relative_error": 0.28851482456218774,
+          "candidate_relative_error": 0.2884651584561184,
+          "mz_absolute_difference": 0.00012238741062486902
+        },
+        {
+          "step": 15,
+          "exact_mz2": 0.24265139518393453,
+          "legacy_mz2": 0.3141379034661208,
+          "candidate_mz2": 0.31414918753701426,
+          "difference_relative_to_exact": 4.650321868087557e-05,
+          "legacy_relative_error": 0.2946057995174439,
+          "candidate_relative_error": 0.2946523027361248,
+          "mz_absolute_difference": 0.00019721786485957238
+        },
+        {
+          "step": 16,
+          "exact_mz2": 0.2730080673926969,
+          "legacy_mz2": 0.374759772624139,
+          "candidate_mz2": 0.37478331053774994,
+          "difference_relative_to_exact": 8.621691598977527e-05,
+          "legacy_relative_error": 0.3727058551902852,
+          "candidate_relative_error": 0.37279207210627496,
+          "mz_absolute_difference": 0.00023961962429031036
+        },
+        {
+          "step": 17,
+          "exact_mz2": 0.35252668511229673,
+          "legacy_mz2": 0.5241960386990374,
+          "candidate_mz2": 0.5241277093044573,
+          "difference_relative_to_exact": 0.0001938275809059908,
+          "legacy_relative_error": 0.4869683937034603,
+          "candidate_relative_error": 0.48677456612255426,
+          "mz_absolute_difference": 0.0002963406839615046
+        },
+        {
+          "step": 18,
+          "exact_mz2": 0.3920830167909368,
+          "legacy_mz2": 0.595992105660159,
+          "candidate_mz2": 0.5958679063932601,
+          "difference_relative_to_exact": 0.0003167677802405501,
+          "legacy_relative_error": 0.5200661088004964,
+          "candidate_relative_error": 0.5197493410202558,
+          "mz_absolute_difference": 0.00033321884682319114
+        },
+        {
+          "step": 19,
+          "exact_mz2": 0.33824020237914293,
+          "legacy_mz2": 0.5005056051279434,
+          "candidate_mz2": 0.5004115070381273,
+          "difference_relative_to_exact": 0.00027819901109983586,
+          "legacy_relative_error": 0.4797342291290159,
+          "candidate_relative_error": 0.4794560301179161,
+          "mz_absolute_difference": 0.00028101442158035006
+        },
+        {
+          "step": 20,
+          "exact_mz2": 0.2822793078212086,
+          "legacy_mz2": 0.38767374196426074,
+          "candidate_mz2": 0.3876332036376765,
+          "difference_relative_to_exact": 0.00014361069147128156,
+          "legacy_relative_error": 0.3733693233009038,
+          "candidate_relative_error": 0.3732257126094325,
+          "mz_absolute_difference": 0.00018845885284130004
+        }
+      ]
+    },
+    "boundary": {
+      "numerical_status": "PASS",
+      "timing_scope": "separate allocation; runtime ratio not controlled scaling",
+      "maximum_extra_mz2_relative_to_exact": 0.0003140743022242152,
+      "worst_step": 18,
+      "speedup": 1.2409329188920646,
+      "legacy": {
+        "moments": [
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 0,
+            "norm2": 1.0,
+            "mz": 0.9848077530122087,
+            "mz2": 0.9709232278789209,
+            "imaginary_relative_residual": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "log_retained_weight_product": "0",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 1,
+            "norm2": 0.999999999999999,
+            "mz": 0.724632738030536,
+            "mz2": 0.5504829300997516,
+            "imaginary_relative_residual": [
+              9.780565767297667e-18,
+              3.362025248670561e-17,
+              2.79196603567857e-17
+            ],
+            "log_retained_weight_product": "-1.97685694731736666481381240004570397e-05",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 2,
+            "norm2": 0.9999999999999971,
+            "mz": 0.29326536587968477,
+            "mz2": 0.1786636171754124,
+            "imaginary_relative_residual": [
+              2.2171556148172905e-18,
+              8.604630701613538e-18,
+              1.4782109668240157e-18
+            ],
+            "log_retained_weight_product": "-0.0102865216648984271470605324098390877",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 3,
+            "norm2": 0.9999999999999971,
+            "mz": 0.03599677304009642,
+            "mz2": 0.18534251830245888,
+            "imaginary_relative_residual": [
+              6.606753146045094e-18,
+              2.4072440332690825e-19,
+              4.34437958725527e-18
+            ],
+            "log_retained_weight_product": "-0.070423217142144682679784469898574173",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 4,
+            "norm2": 0.9999999999999984,
+            "mz": -0.07658267657619465,
+            "mz2": 0.26830029558148494,
+            "imaginary_relative_residual": [
+              2.289962261872613e-17,
+              1.97183757248891e-17,
+              4.541015499993881e-18
+            ],
+            "log_retained_weight_product": "-0.127618987976693575451679171814700082",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 5,
+            "norm2": 1.0,
+            "mz": -0.06861447610060689,
+            "mz2": 0.3139438137909671,
+            "imaginary_relative_residual": [
+              1.9006824595188346e-17,
+              3.030734534725275e-17,
+              1.3264852948552341e-17
+            ],
+            "log_retained_weight_product": "-0.210259488520393131770416992611436551",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 6,
+            "norm2": 0.9999999999999978,
+            "mz": -0.007731870118479249,
+            "mz2": 0.318732989471213,
+            "imaginary_relative_residual": [
+              8.531343696249902e-18,
+              1.0628422059080711e-17,
+              7.955008368302659e-18
+            ],
+            "log_retained_weight_product": "-0.270528774324489885483649238065034061",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 7,
+            "norm2": 0.9999999999999983,
+            "mz": 0.039349461456542154,
+            "mz2": 0.3133216265429921,
+            "imaginary_relative_residual": [
+              3.090556931879831e-17,
+              3.783781293530904e-18,
+              4.114959296774559e-18
+            ],
+            "log_retained_weight_product": "-0.343820704734126412070913714851015912",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 8,
+            "norm2": 0.9999999999999998,
+            "mz": 0.0534675084949277,
+            "mz2": 0.31987579392959736,
+            "imaginary_relative_residual": [
+              3.2960516481144454e-18,
+              1.423778388182139e-17,
+              1.6038938872143624e-17
+            ],
+            "log_retained_weight_product": "-0.392726802210663486204457316856926463",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 9,
+            "norm2": 0.9999999999999976,
+            "mz": 0.0510826384442141,
+            "mz2": 0.3604501902403797,
+            "imaginary_relative_residual": [
+              7.37577112557607e-19,
+              3.5901004196168175e-18,
+              1.0578151917963139e-17
+            ],
+            "log_retained_weight_product": "-0.451541286943909052501284955016019519",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 10,
+            "norm2": 0.9999999999999986,
+            "mz": 0.05671396440155009,
+            "mz2": 0.41893391856329765,
+            "imaginary_relative_residual": [
+              7.409802236763949e-18,
+              3.843027623969409e-17,
+              5.49247188507435e-18
+            ],
+            "log_retained_weight_product": "-0.491644506286905884386054490592437927",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 11,
+            "norm2": 0.9999999999999973,
+            "mz": 0.08606537459683142,
+            "mz2": 0.46829982698552464,
+            "imaginary_relative_residual": [
+              9.849573596934826e-18,
+              4.132563567031929e-17,
+              6.718619592107055e-17
+            ],
+            "log_retained_weight_product": "-0.540438200678118755338247946376623352",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 12,
+            "norm2": 0.9999999999999989,
+            "mz": 0.1188983237101808,
+            "mz2": 0.44099058239787187,
+            "imaginary_relative_residual": [
+              2.3219012473949875e-17,
+              4.984478570817604e-17,
+              5.0030365600895546e-17
+            ],
+            "log_retained_weight_product": "-0.575171054461486470097699827128320902",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 13,
+            "norm2": 0.9999999999999973,
+            "mz": 0.13622858682371092,
+            "mz2": 0.3643613825808258,
+            "imaginary_relative_residual": [
+              2.7570201613396992e-17,
+              9.474590430662637e-18,
+              2.1026669768250254e-17
+            ],
+            "log_retained_weight_product": "-0.616686255298539472194999750613564912",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 14,
+            "norm2": 0.9999999999999976,
+            "mz": 0.1527096427271258,
+            "mz2": 0.31682750695793044,
+            "imaginary_relative_residual": [
+              4.711378934364129e-18,
+              3.6059068544205855e-18,
+              6.1086163428430785e-18
+            ],
+            "log_retained_weight_product": "-0.646837748507353272808119454772700234",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 15,
+            "norm2": 0.9999999999999969,
+            "mz": 0.1963830006602338,
+            "mz2": 0.3141379034661208,
+            "imaginary_relative_residual": [
+              2.887015975635097e-17,
+              1.6958775145223747e-17,
+              6.199397285260754e-18
+            ],
+            "log_retained_weight_product": "-0.682530341488352250273736179874454005",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 16,
+            "norm2": 0.9999999999999974,
+            "mz": 0.2715922540023508,
+            "mz2": 0.374759772624139,
+            "imaginary_relative_residual": [
+              7.719981173287216e-18,
+              1.945134010299231e-17,
+              8.250381854045223e-18
+            ],
+            "log_retained_weight_product": "-0.708547534740642608769338715699662376",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 17,
+            "norm2": 0.9999999999999999,
+            "mz": 0.3706663502210007,
+            "mz2": 0.5241960386990374,
+            "imaginary_relative_residual": [
+              1.0564163859853916e-17,
+              5.749762516103807e-17,
+              7.489212623872916e-17
+            ],
+            "log_retained_weight_product": "-0.7398265317028700559272797998398344",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 18,
+            "norm2": 0.9999999999999993,
+            "mz": 0.42309278039014153,
+            "mz2": 0.595992105660159,
+            "imaginary_relative_residual": [
+              1.799397571866381e-17,
+              1.0560385251931573e-17,
+              1.307700659113248e-17
+            ],
+            "log_retained_weight_product": "-0.76183565102638858164855589378072166",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 19,
+            "norm2": 0.9999999999999981,
+            "mz": 0.40354603685895823,
+            "mz2": 0.5005056051279434,
+            "imaginary_relative_residual": [
+              2.037371687727527e-17,
+              7.244716221866987e-17,
+              3.9883950825000335e-17
+            ],
+            "log_retained_weight_product": "-0.786771922472808232552864814925775514",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 20,
+            "norm2": 0.9999999999999979,
+            "mz": 0.3662935072008263,
+            "mz2": 0.38767374196426074,
+            "imaginary_relative_residual": [
+              2.0132298827419295e-17,
+              2.4295684901926337e-18,
+              1.3230656638520523e-17
+            ],
+            "log_retained_weight_product": "-0.805730162109491228751756841100322063",
+            "retention_semantics": "diagnostic_not_fidelity"
+          }
+        ],
+        "seconds": 226.927336722,
+        "timing": {
+          "initialize": 0.06123743100000002,
+          "measurement": 61.557093969000015,
+          "rx": 3.7084202189999655,
+          "merge": 6.659519829999999,
+          "zz": 11.55961067200011,
+          "split": 119.38629834599992,
+          "center": 13.909855865999962,
+          "permute": 9.65174830400004
+        },
+        "refinement_events": 0,
+        "fused_permutations": 0,
+        "fallback_splits": 1,
+        "binary_sha256": "5f86beed7cac9553fcd7d35128649d44ee44a1a40d9e0412fbabbbc718ecc05a",
+        "attempts": 473
+      },
+      "candidate": {
+        "moments": [
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 0,
+            "norm2": 1.0,
+            "mz": 0.9848077530122087,
+            "mz2": 0.9709232278789209,
+            "imaginary_relative_residual": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "log_retained_weight_product": "0",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 1,
+            "norm2": 0.9999999999999968,
+            "mz": 0.7246327376743459,
+            "mz2": 0.5504828582550341,
+            "imaginary_relative_residual": [
+              2.369189558032707e-17,
+              9.284132285036178e-18,
+              2.537568073754131e-17
+            ],
+            "log_retained_weight_product": "-1.97684179034973300751203426100245507e-05",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 2,
+            "norm2": 0.9999999999999996,
+            "mz": 0.29326556510256496,
+            "mz2": 0.17866322058005799,
+            "imaginary_relative_residual": [
+              2.2625167751719248e-18,
+              1.242803875429275e-17,
+              1.4657041826685e-17
+            ],
+            "log_retained_weight_product": "-0.0102875592047257441952696936349965363",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 3,
+            "norm2": 1.0000000000000004,
+            "mz": 0.035996184143831995,
+            "mz2": 0.18534076630838645,
+            "imaginary_relative_residual": [
+              1.1248126287457434e-17,
+              1.0864564400168982e-18,
+              7.881843134642328e-21
+            ],
+            "log_retained_weight_product": "-0.0704231556803967181279484325807424401",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 4,
+            "norm2": 0.9999999999999979,
+            "mz": -0.07658633733533321,
+            "mz2": 0.2682974678428252,
+            "imaginary_relative_residual": [
+              3.718582290111562e-18,
+              5.811566107098618e-18,
+              1.0421416831709411e-17
+            ],
+            "log_retained_weight_product": "-0.127615653795108825555978316773401102",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 5,
+            "norm2": 0.9999999999999974,
+            "mz": -0.06861643459965357,
+            "mz2": 0.3139389780897874,
+            "imaginary_relative_residual": [
+              8.302800383173471e-18,
+              4.4594369603269947e-17,
+              2.5479574577158875e-17
+            ],
+            "log_retained_weight_product": "-0.21027510169791249959622387670230339",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 6,
+            "norm2": 1.0000000000000004,
+            "mz": -0.007754258002489812,
+            "mz2": 0.3187604659137254,
+            "imaginary_relative_residual": [
+              6.005515931545919e-18,
+              2.1224398725228803e-17,
+              9.873021414199705e-18
+            ],
+            "log_retained_weight_product": "-0.270622244882331868381971065774656205",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 7,
+            "norm2": 1.0,
+            "mz": 0.03929264824890374,
+            "mz2": 0.31339206503562217,
+            "imaginary_relative_residual": [
+              2.5932760759860233e-17,
+              9.764724859790022e-18,
+              4.1926781832918375e-18
+            ],
+            "log_retained_weight_product": "-0.3439195398622497508292643826053051",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 8,
+            "norm2": 0.999999999999998,
+            "mz": 0.05339211620979863,
+            "mz2": 0.3198964493364861,
+            "imaginary_relative_residual": [
+              2.0256000664317102e-17,
+              5.873554476345628e-18,
+              9.988755911021758e-18
+            ],
+            "log_retained_weight_product": "-0.392813256425118844746534776279094144",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 9,
+            "norm2": 0.9999999999999976,
+            "mz": 0.051054073494790686,
+            "mz2": 0.36042242705921484,
+            "imaginary_relative_residual": [
+              4.4778200173982206e-18,
+              1.8457390129412182e-17,
+              1.112346675790054e-17
+            ],
+            "log_retained_weight_product": "-0.451636343015507836234083343315612234",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 10,
+            "norm2": 0.9999999999999998,
+            "mz": 0.0567474252939682,
+            "mz2": 0.4188849454768647,
+            "imaginary_relative_residual": [
+              9.32176845738416e-18,
+              9.09521840112048e-18,
+              1.562011637408453e-18
+            ],
+            "log_retained_weight_product": "-0.491750019939319311177172873012480517",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 11,
+            "norm2": 0.9999999999999991,
+            "mz": 0.08611674611775903,
+            "mz2": 0.468313480331839,
+            "imaginary_relative_residual": [
+              1.757642343061977e-17,
+              4.279743656502177e-17,
+              5.793571114814082e-17
+            ],
+            "log_retained_weight_product": "-0.540530193986422057987789781718073934",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 12,
+            "norm2": 0.9999999999999974,
+            "mz": 0.11892297779821427,
+            "mz2": 0.4410068602043088,
+            "imaginary_relative_residual": [
+              3.281137205798549e-18,
+              2.4314197584209688e-17,
+              2.7884155481798006e-17
+            ],
+            "log_retained_weight_product": "-0.575190272837745261964336473465525409",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 13,
+            "norm2": 1.0000000000000007,
+            "mz": 0.1361826767531452,
+            "mz2": 0.3643674658455818,
+            "imaginary_relative_residual": [
+              2.6494001463904895e-17,
+              4.660326119201724e-18,
+              1.8545439590182813e-18
+            ],
+            "log_retained_weight_product": "-0.616673201508311058556710783188279464",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 14,
+            "norm2": 0.9999999999999992,
+            "mz": 0.1525907777039915,
+            "mz2": 0.3168150436442132,
+            "imaginary_relative_residual": [
+              6.5989049971450525e-18,
+              1.5987137571994272e-17,
+              1.3796638519147075e-17
+            ],
+            "log_retained_weight_product": "-0.646828792847658263392647755690116856",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 15,
+            "norm2": 0.9999999999999993,
+            "mz": 0.1961884180924352,
+            "mz2": 0.3141469247658921,
+            "imaginary_relative_residual": [
+              1.0989060071216439e-17,
+              3.723321048486836e-18,
+              2.442762297223216e-17
+            ],
+            "log_retained_weight_product": "-0.682533882082281081429536434262156109",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 16,
+            "norm2": 0.9999999999999982,
+            "mz": 0.2713532518764439,
+            "mz2": 0.37478159685327783,
+            "imaginary_relative_residual": [
+              6.720809941237075e-18,
+              3.490325572296608e-17,
+              2.9137324845928025e-17
+            ],
+            "log_retained_weight_product": "-0.708551853661589149351195673838365329",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 17,
+            "norm2": 0.9999999999999998,
+            "mz": 0.3703671690213304,
+            "mz2": 0.5241282931761376,
+            "imaginary_relative_residual": [
+              3.0192933549964805e-17,
+              7.059715811770294e-17,
+              2.368344353731891e-17
+            ],
+            "log_retained_weight_product": "-0.739774469570668459926359331452619048",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 18,
+            "norm2": 0.9999999999999987,
+            "mz": 0.4227542932467671,
+            "mz2": 0.5958689624602465,
+            "imaginary_relative_residual": [
+              2.0799897335005502e-17,
+              8.585448783114829e-17,
+              4.1218294215568025e-17
+            ],
+            "log_retained_weight_product": "-0.761738949871287860160827276832402679",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 19,
+            "norm2": 0.999999999999998,
+            "mz": 0.4032596977135116,
+            "mz2": 0.5004118422422245,
+            "imaginary_relative_residual": [
+              3.91552811215765e-18,
+              6.285692502569226e-17,
+              2.6111825877455385e-17
+            ],
+            "log_retained_weight_product": "-0.786687073697056344697697794193107821",
+            "retention_semantics": "diagnostic_not_fidelity"
+          },
+          {
+            "schema": "sam.zn_moments.v1",
+            "step": 20,
+            "norm2": 0.9999999999999983,
+            "mz": 0.3660991431630993,
+            "mz2": 0.3876291892271159,
+            "imaginary_relative_residual": [
+              1.1724009807361476e-17,
+              1.2654341522922284e-17,
+              3.949514798159903e-18
+            ],
+            "log_retained_weight_product": "-0.805652355674289107800150351389665236",
+            "retention_semantics": "diagnostic_not_fidelity"
+          }
+        ],
+        "seconds": 182.868334998,
+        "timing": {
+          "initialize": 0.07354133200000003,
+          "measurement": 59.880933297,
+          "rx": 3.1957316640000153,
+          "merge": 5.3507589809999105,
+          "zz": 10.792484516999968,
+          "split": 89.05837489399988,
+          "center": 13.201885194000027,
+          "permute": 0.9830140160000926
+        },
+        "refinement_events": 14,
+        "fused_permutations": 40,
+        "fallback_splits": 1,
+        "binary_sha256": "dc8b7c88434434720c96ead27ae040235188608c961ab67405731567f47b5ac7",
+        "attempts": 488
+      },
+      "rows": [
+        {
+          "step": 0,
+          "exact_mz2": 0.9709232278789455,
+          "legacy_mz2": 0.9709232278789209,
+          "candidate_mz2": 0.9709232278789209,
+          "difference_relative_to_exact": 0.0,
+          "legacy_relative_error": 2.5270719805330575e-14,
+          "candidate_relative_error": 2.5270719805330575e-14,
+          "mz_absolute_difference": 0.0
+        },
+        {
+          "step": 1,
+          "exact_mz2": 0.550476659992899,
+          "legacy_mz2": 0.5504829300997516,
+          "candidate_mz2": 0.5504828582550341,
+          "difference_relative_to_exact": 1.305136488610924e-07,
+          "legacy_relative_error": 1.1390322802593735e-05,
+          "candidate_relative_error": 1.1259809153732643e-05,
+          "mz_absolute_difference": 3.561900774329274e-10
+        },
+        {
+          "step": 2,
+          "exact_mz2": 0.17792154053727255,
+          "legacy_mz2": 0.1786636171754124,
+          "candidate_mz2": 0.17866322058005799,
+          "difference_relative_to_exact": 2.2290463156999806e-06,
+          "legacy_relative_error": 0.004170808300664405,
+          "candidate_relative_error": 0.004168579254348705,
+          "mz_absolute_difference": 1.9922288019280643e-07
+        },
+        {
+          "step": 3,
+          "exact_mz2": 0.18269237883701137,
+          "legacy_mz2": 0.18534251830245888,
+          "candidate_mz2": 0.18534076630838645,
+          "difference_relative_to_exact": 9.589858556676858e-06,
+          "legacy_relative_error": 0.014506020898725207,
+          "candidate_relative_error": 0.01449643104016853,
+          "mz_absolute_difference": 5.888962644265416e-07
+        },
+        {
+          "step": 4,
+          "exact_mz2": 0.2553226175610079,
+          "legacy_mz2": 0.26830029558148494,
+          "candidate_mz2": 0.2682974678428252,
+          "difference_relative_to_exact": 1.1075159289606794e-05,
+          "legacy_relative_error": 0.050828548384970695,
+          "candidate_relative_error": 0.05081747322568109,
+          "mz_absolute_difference": 3.6607591385601213e-06
+        },
+        {
+          "step": 5,
+          "exact_mz2": 0.2836254393807783,
+          "legacy_mz2": 0.3139438137909671,
+          "candidate_mz2": 0.3139389780897874,
+          "difference_relative_to_exact": 1.704960313244011e-05,
+          "legacy_relative_error": 0.10689582174427309,
+          "candidate_relative_error": 0.10687877214114065,
+          "mz_absolute_difference": 1.9584990466753327e-06
+        },
+        {
+          "step": 6,
+          "exact_mz2": 0.27898151782205854,
+          "legacy_mz2": 0.318732989471213,
+          "candidate_mz2": 0.3187604659137254,
+          "difference_relative_to_exact": 9.848839710581482e-05,
+          "legacy_relative_error": 0.142487832023729,
+          "candidate_relative_error": 0.1425863204208348,
+          "mz_absolute_difference": 2.2387884010563117e-05
+        },
+        {
+          "step": 7,
+          "exact_mz2": 0.26622387623911314,
+          "legacy_mz2": 0.3133216265429921,
+          "candidate_mz2": 0.31339206503562217,
+          "difference_relative_to_exact": 0.0002645836790641138,
+          "legacy_relative_error": 0.1769103168702171,
+          "candidate_relative_error": 0.17717490054928123,
+          "mz_absolute_difference": 5.6813207638416185e-05
+        },
+        {
+          "step": 8,
+          "exact_mz2": 0.26902885313436853,
+          "legacy_mz2": 0.31987579392959736,
+          "candidate_mz2": 0.3198964493364861,
+          "difference_relative_to_exact": 7.677766398687716e-05,
+          "legacy_relative_error": 0.18900181226967852,
+          "candidate_relative_error": 0.1890785899336654,
+          "mz_absolute_difference": 7.53922851290667e-05
+        },
+        {
+          "step": 9,
+          "exact_mz2": 0.29778241558261104,
+          "legacy_mz2": 0.3604501902403797,
+          "candidate_mz2": 0.36042242705921484,
+          "difference_relative_to_exact": 9.323311153399109e-05,
+          "legacy_relative_error": 0.21044820438829215,
+          "candidate_relative_error": 0.21035497127675817,
+          "mz_absolute_difference": 2.856494942341664e-05
+        },
+        {
+          "step": 10,
+          "exact_mz2": 0.33989373728094474,
+          "legacy_mz2": 0.41893391856329765,
+          "candidate_mz2": 0.4188849454768647,
+          "difference_relative_to_exact": 0.00014408352099893083,
+          "legacy_relative_error": 0.2325438000554301,
+          "candidate_relative_error": 0.23239971653443117,
+          "mz_absolute_difference": 3.346089241811068e-05
+        },
+        {
+          "step": 11,
+          "exact_mz2": 0.36524620911443967,
+          "legacy_mz2": 0.46829982698552464,
+          "candidate_mz2": 0.468313480331839,
+          "difference_relative_to_exact": 3.738121292886721e-05,
+          "legacy_relative_error": 0.28214835718882436,
+          "candidate_relative_error": 0.28218573840175326,
+          "mz_absolute_difference": 5.137152092761499e-05
+        },
+        {
+          "step": 12,
+          "exact_mz2": 0.3348636680266867,
+          "legacy_mz2": 0.44099058239787187,
+          "candidate_mz2": 0.4410068602043088,
+          "difference_relative_to_exact": 4.8610249457187976e-05,
+          "legacy_relative_error": 0.3169257357675705,
+          "candidate_relative_error": 0.3169743460170277,
+          "mz_absolute_difference": 2.4654088033468358e-05
+        },
+        {
+          "step": 13,
+          "exact_mz2": 0.2764550690599635,
+          "legacy_mz2": 0.3643613825808258,
+          "candidate_mz2": 0.3643674658455818,
+          "difference_relative_to_exact": 2.2004533238149835e-05,
+          "legacy_relative_error": 0.3179768554064578,
+          "candidate_relative_error": 0.31799885993969595,
+          "mz_absolute_difference": 4.5910070565730043e-05
+        },
+        {
+          "step": 14,
+          "exact_mz2": 0.24588580660341433,
+          "legacy_mz2": 0.31682750695793044,
+          "candidate_mz2": 0.3168150436442132,
+          "difference_relative_to_exact": 5.068740603372389e-05,
+          "legacy_relative_error": 0.28851482456218774,
+          "candidate_relative_error": 0.288464137156154,
+          "mz_absolute_difference": 0.00011886502313432357
+        },
+        {
+          "step": 15,
+          "exact_mz2": 0.24265139518393453,
+          "legacy_mz2": 0.3141379034661208,
+          "candidate_mz2": 0.3141469247658921,
+          "difference_relative_to_exact": 3.717802555587411e-05,
+          "legacy_relative_error": 0.2946057995174439,
+          "candidate_relative_error": 0.29464297754299984,
+          "mz_absolute_difference": 0.00019458256779858463
+        },
+        {
+          "step": 16,
+          "exact_mz2": 0.2730080673926969,
+          "legacy_mz2": 0.374759772624139,
+          "candidate_mz2": 0.37478159685327783,
+          "difference_relative_to_exact": 7.993986898354366e-05,
+          "legacy_relative_error": 0.3727058551902852,
+          "candidate_relative_error": 0.37278579505926873,
+          "mz_absolute_difference": 0.0002390021259069397
+        },
+        {
+          "step": 17,
+          "exact_mz2": 0.35252668511229673,
+          "legacy_mz2": 0.5241960386990374,
+          "candidate_mz2": 0.5241282931761376,
+          "difference_relative_to_exact": 0.0001921713327267885,
+          "legacy_relative_error": 0.4869683937034603,
+          "candidate_relative_error": 0.4867762223707335,
+          "mz_absolute_difference": 0.00029918119967031753
+        },
+        {
+          "step": 18,
+          "exact_mz2": 0.3920830167909368,
+          "legacy_mz2": 0.595992105660159,
+          "candidate_mz2": 0.5958689624602465,
+          "difference_relative_to_exact": 0.0003140743022242152,
+          "legacy_relative_error": 0.5200661088004964,
+          "candidate_relative_error": 0.5197520344982722,
+          "mz_absolute_difference": 0.00033848714337442187
+        },
+        {
+          "step": 19,
+          "exact_mz2": 0.33824020237914293,
+          "legacy_mz2": 0.5005056051279434,
+          "candidate_mz2": 0.5004118422422245,
+          "difference_relative_to_exact": 0.000277207987280703,
+          "legacy_relative_error": 0.4797342291290159,
+          "candidate_relative_error": 0.4794570211417352,
+          "mz_absolute_difference": 0.00028633914544662353
+        },
+        {
+          "step": 20,
+          "exact_mz2": 0.2822793078212086,
+          "legacy_mz2": 0.38767374196426074,
+          "candidate_mz2": 0.3876291892271159,
+          "difference_relative_to_exact": 0.00015783210426830043,
+          "legacy_relative_error": 0.3733693233009038,
+          "candidate_relative_error": 0.3732114911966355,
+          "mz_absolute_difference": 0.00019436403772699062
+        }
+      ]
+    }
+  },
+  "ideal_sha256": "82be964153e3c1b4f04c09bce5e5cd8d33606988149f4c60312b1ceb9169be1f",
+  "campaign_cost": {
+    "jobs": [
+      {
+        "name": "merge-edge-v1",
+        "job_id": "2075623",
+        "state": "FAILED",
+        "nodes": 1,
+        "scheduler_wall_seconds": 174.0,
+        "node_hours": 0.04833333333333333,
+        "reserved_core_hours": 28.613333333333333,
+        "configured_active_core_hours": 12.373333333333333,
+        "scope": "Allocation includes startup, compilation, checks, numerical comparison and shutdown; configured cores are not measured utilization."
+      },
+      {
+        "name": "merge-edge-v2",
+        "job_id": "2075658",
+        "state": "SUCCEEDED",
+        "nodes": 1,
+        "scheduler_wall_seconds": 254.0,
+        "node_hours": 0.07055555555555555,
+        "reserved_core_hours": 41.76888888888889,
+        "configured_active_core_hours": 18.06222222222222,
+        "scope": "Allocation includes startup, compilation, checks, numerical comparison and shutdown; configured cores are not measured utilization."
+      },
+      {
+        "name": "split-edge-v1",
+        "job_id": "2075622",
+        "state": "FAILED",
+        "nodes": 1,
+        "scheduler_wall_seconds": 219.0,
+        "node_hours": 0.060833333333333336,
+        "reserved_core_hours": 36.013333333333335,
+        "configured_active_core_hours": 15.573333333333334,
+        "scope": "Allocation includes startup, compilation, checks, numerical comparison and shutdown; configured cores are not measured utilization."
+      },
+      {
+        "name": "split-edge-v2",
+        "job_id": "2075657",
+        "state": "FAILED",
+        "nodes": 1,
+        "scheduler_wall_seconds": 250.0,
+        "node_hours": 0.06944444444444445,
+        "reserved_core_hours": 41.111111111111114,
+        "configured_active_core_hours": 17.77777777777778,
+        "scope": "Allocation includes startup, compilation, checks, numerical comparison and shutdown; configured cores are not measured utilization."
+      },
+      {
+        "name": "split-edge-v3",
+        "job_id": "2075703",
+        "state": "SUCCEEDED",
+        "nodes": 1,
+        "scheduler_wall_seconds": 217.0,
+        "node_hours": 0.06027777777777778,
+        "reserved_core_hours": 35.684444444444445,
+        "configured_active_core_hours": 15.431111111111111,
+        "scope": "Allocation includes startup, compilation, checks, numerical comparison and shutdown; configured cores are not measured utilization."
+      },
+      {
+        "name": "split-large-v1",
+        "job_id": "2075736",
+        "state": "SUCCEEDED",
+        "nodes": 28,
+        "scheduler_wall_seconds": 556.0,
+        "node_hours": 4.3244444444444445,
+        "reserved_core_hours": 2560.071111111111,
+        "configured_active_core_hours": 1107.0577777777778,
+        "scope": "Allocation includes startup, compilation, checks, numerical comparison and shutdown; configured cores are not measured utilization."
+      },
+      {
+        "name": "split-production-frame-v1",
+        "job_id": "2075803",
+        "state": "FAILED",
+        "nodes": 28,
+        "scheduler_wall_seconds": 0,
+        "node_hours": 0.0,
+        "reserved_core_hours": 0.0,
+        "configured_active_core_hours": 0.0,
+        "scope": "Allocation includes startup, compilation, checks, numerical comparison and shutdown; configured cores are not measured utilization."
+      },
+      {
+        "name": "swap-7n-v1",
+        "job_id": "2075693",
+        "state": "SUCCEEDED",
+        "nodes": 7,
+        "scheduler_wall_seconds": 455.0,
+        "node_hours": 0.8847222222222222,
+        "reserved_core_hours": 523.7555555555556,
+        "configured_active_core_hours": 226.48888888888888,
+        "scope": "Allocation includes startup, compilation, checks, numerical comparison and shutdown; configured cores are not measured utilization."
+      },
+      {
+        "name": "trajectory-boundary-v1",
+        "job_id": "2075705",
+        "state": "SUCCEEDED",
+        "nodes": 7,
+        "scheduler_wall_seconds": 513.0,
+        "node_hours": 0.9975,
+        "reserved_core_hours": 590.52,
+        "configured_active_core_hours": 255.36,
+        "scope": "Allocation includes startup, compilation, checks, numerical comparison and shutdown; configured cores are not measured utilization."
+      },
+      {
+        "name": "trajectory-layout-v1",
+        "job_id": "2075704",
+        "state": "SUCCEEDED",
+        "nodes": 7,
+        "scheduler_wall_seconds": 756.0,
+        "node_hours": 1.47,
+        "reserved_core_hours": 870.24,
+        "configured_active_core_hours": 376.32,
+        "scope": "Allocation includes startup, compilation, checks, numerical comparison and shutdown; configured cores are not measured utilization."
+      }
+    ],
+    "node_hours": 7.986111111111112,
+    "reserved_core_hours": 4727.777777777777
+  },
+  "deferred_probe": {
+    "job_id": "2075803",
+    "state": "FAILED",
+    "scientific_run_started": false,
+    "reason": "No idle admitted nodes in either queue; avoid delayed resource consumption; leave large direct split opt-in"
+  },
+  "evidence_hashes": {
+    "merge-edge-v1\\evidence\\allocation-approved.json": "381c2fa57740058901fc466cfffa672a4c48787feb520a970de6d9479377068a",
+    "merge-edge-v1\\evidence\\run-request.json": "e66397a56ca6f92f38cbf6fc554467cc2c35353be08a38590ecb3a4d5e60108f",
+    "merge-edge-v1\\evidence\\scheduler-latest.json": "fa180f7776115e0dafdcfb3ebd3d235cd37de128d288bd9aeb71f6071e459cfa",
+    "merge-edge-v1\\evidence\\submission.json": "741ffb58ca26fb7e293eafd522cd06604310d40b00c72b51a2330d40be8a87da",
+    "merge-edge-v2\\evidence\\allocation-approved.json": "f0bc7f6f201988102671ce2b9bcda0ffcab93b135193fc3c683723c53f2ca456",
+    "merge-edge-v2\\evidence\\binding-pass-16.json": "b26aa8ad332682f6ee7c5fd6dd3a9845d7462928cc4c90edf45660ec3c3fadfd",
+    "merge-edge-v2\\evidence\\build-receipt.json": "88f08d3eccde13cbe0d881530b4df31337e99fabcd3771787ee06c9f79262a42",
+    "merge-edge-v2\\evidence\\library-check.json": "c00ba832a7537989100742e8ed409602632ff15596500124a2867b04be831fb7",
+    "merge-edge-v2\\evidence\\profile-result.json": "7580c1e5448565e3670b6e15e0f55040240bd7d0bc1ebd81d1f28ad12218908c",
+    "merge-edge-v2\\evidence\\run-request.json": "a527331bbda1b221d712169e6ea67480ac8fae44154029cd41ebe1c5a8cd0039",
+    "merge-edge-v2\\evidence\\scheduler-latest.json": "b81e76bf92d0546ae010ab6990133131239fb9662ede9858ee046dbc6b8f7b75",
+    "merge-edge-v2\\evidence\\submission.json": "5dbfac9f9c9baa8f998a918d10c770292981e707b8935ae6daa12a416b887db0",
+    "split-edge-v1\\evidence\\allocation-approved.json": "e5a8f2ae5f47ef8905a451226d74e9af0b028da3a7c5258dc10a2c504bcbcc20",
+    "split-edge-v1\\evidence\\run-request.json": "f145c917645284156ebf2bfc51189723b3e988885b018ab43468cc8418a85703",
+    "split-edge-v1\\evidence\\scheduler-latest.json": "5ae27247860d1650d60af982dbd0a7f8214e5c53b6774156b19dfeac24ac0f0b",
+    "split-edge-v1\\evidence\\submission.json": "d6d58a73c2e4943920bd79ee2fc10ed8380a8a193528655498cb0316c1e65d00",
+    "split-edge-v2\\evidence\\allocation-approved.json": "9ee697fe8f35d33853b0bc834180e11621e59481fd6e67fee7a092895f1b1148",
+    "split-edge-v2\\evidence\\binding-pass-16.json": "315b7cc980df7338db77df455d510c566e6401bdd2eeb8e333ca648e7bbc31b3",
+    "split-edge-v2\\evidence\\build-receipt.json": "ca8806b9e13935b593884201f58bb7555e8f62c4f1232054d09f71db2db9bb05",
+    "split-edge-v2\\evidence\\library-check.json": "c00ba832a7537989100742e8ed409602632ff15596500124a2867b04be831fb7",
+    "split-edge-v2\\evidence\\profile-result.json": "1747a2b51c888ab58025a097ad379464c8c454471fd0ed09b16779d2e0feb513",
+    "split-edge-v2\\evidence\\run-request.json": "0ad7405d5e76dfd10579191eabb1d19e06ad0eea4e54e4d6820a8d31a2fa76a5",
+    "split-edge-v2\\evidence\\scheduler-latest.json": "d5a169b6a3b8241766a0891c3440aa0ed94ae4cc874923b11e267939f48c0bc1",
+    "split-edge-v2\\evidence\\submission.json": "a9d8e211bd6a044416f7ef6c0bbaa54f72bc116730cceae73ca010c76409851a",
+    "split-edge-v3\\evidence\\allocation-approved.json": "67ef52d1cf0d163aebd58681cb9b5fe0357d70bbdccf94b486be60201dd2d42c",
+    "split-edge-v3\\evidence\\binding-pass-16.json": "9a4ec469f18f261c6c5112fc7fc93688bc95aa95ef5f812a60d79fa72c6aaa10",
+    "split-edge-v3\\evidence\\build-receipt.json": "26044125b0636dce4c0ab0a4471cfb523f172db9a5378e7040b202b721ddbc4d",
+    "split-edge-v3\\evidence\\library-check.json": "c00ba832a7537989100742e8ed409602632ff15596500124a2867b04be831fb7",
+    "split-edge-v3\\evidence\\profile-result.json": "9a98b9967da34cf384a6049984d9323f984398646fb852f1d6012438075fcf42",
+    "split-edge-v3\\evidence\\run-request.json": "33c7ef8a049463037bc2a822e5e55096212c08cd50a1b626bcc15e269d20bfee",
+    "split-edge-v3\\evidence\\scheduler-latest.json": "ee0e205ec7ab3dadd7e6883627d8cff4189a388c8fa64c8daeaaa654488233f6",
+    "split-edge-v3\\evidence\\submission.json": "859775ad81f0d9d373036d8b04de4d0c55b063c537bbe5e581879ff94788258d",
+    "split-large-v1\\evidence\\allocation-approved.json": "77a3d970900f32e5c6b046e574ad0c3c5b783da8ab1e852b46f315bda2687fd4",
+    "split-large-v1\\evidence\\binding-16.json": "93db42fdcb46d359f9a3ce0f73565bdbd98a3ccc4d3d3d5ad0b5c0b6c08406e1",
+    "split-large-v1\\evidence\\binding-pass-16.json": "8d2a14159a8756727c2f98d01e048c85c40ed207e49de653d6ffe7613ad66439",
+    "split-large-v1\\evidence\\build-receipt.json": "d49a3bfd3c1a745dd4591f93a298e958b7af460d6bb57a52fde44e2df37376ab",
+    "split-large-v1\\evidence\\jobs-before.json": "f5590dff1ea5f73ffbe76cdebacccfeb6f26316244a66934c9bc351a43cdf107",
+    "split-large-v1\\evidence\\library-check.json": "c00ba832a7537989100742e8ed409602632ff15596500124a2867b04be831fb7",
+    "split-large-v1\\evidence\\memory-admission-cn19479.json": "42220ebaebf9a047bfd99dd65e1238c06125c9ae9bebe40a98f4a658c099cb1d",
+    "split-large-v1\\evidence\\memory-admission-cn19481.json": "fedec1592268227773d6f3d32ec73998b0a43602adc77cb6d3a3c27e7d5fd589",
+    "split-large-v1\\evidence\\memory-admission-cn19490.json": "58e36d00cf7689b301e94a34af44f87c1ca70f557c87a0d76dde9cb11560164a",
+    "split-large-v1\\evidence\\memory-admission-cn19496.json": "e5a32877ed3b856f488c0f86b8e33ae0ccf095634f06f0581115e9afe8be693e",
+    "split-large-v1\\evidence\\memory-admission-cn19498.json": "ffec805ed18a2aa2c87f02592989fdb8e004b81e7510e1a196c4a111022ae3e4",
+    "split-large-v1\\evidence\\memory-admission-cn19499.json": "2f2453dfd0303e04bceed56dba99d6f56af88a0ce76207e062054c2d4639d46d",
+    "split-large-v1\\evidence\\memory-admission-cn19501.json": "5d267062e2f3792f0a8cac8b37b212e37167af63883df23885c3a49ccb3fb05a",
+    "split-large-v1\\evidence\\memory-admission-cn19502.json": "d31b5c92a854e2d687f9e5d99aa696409f3d963821072f92fb3ba1a05578e034",
+    "split-large-v1\\evidence\\memory-admission-cn19504.json": "d9692d340daa6c1fe6cbde6a0743a995fb0b4ef226146cbc7ae8b6ab160b5330",
+    "split-large-v1\\evidence\\memory-admission-cn19516.json": "276cd8f5b7b794b8ba4ee172d1f63e04a7642e00a14cd17454c3bdcacd451ef1",
+    "split-large-v1\\evidence\\memory-admission-cn19517.json": "1a64453f572392b392f7c41c397bcd6751065b5a1e2107006ac5217228357681",
+    "split-large-v1\\evidence\\memory-admission-cn19518.json": "18b5b7048823b65961e689d8b16df550c9982ef1153725f45e8f4e216b8f2b12",
+    "split-large-v1\\evidence\\memory-admission-cn19519.json": "12dbebd9c21cc7a583ea79f7a58dee58e2bd259a9e60f398d6e20fa79a299a08",
+    "split-large-v1\\evidence\\memory-admission-cn19520.json": "03ad74bd497684a25503486f4843d4a17b25083a020e02329f8cad8b2992f93c",
+    "split-large-v1\\evidence\\memory-admission-cn19521.json": "64d291b6b18ae92fa26705e42c84c42bb7f870223ca3406cd0d901fb3d562d85",
+    "split-large-v1\\evidence\\memory-admission-cn19522.json": "c5bac0bb56565fb11b68b29f3372fdda30223cbecd4b297e02b56bb97368640f",
+    "split-large-v1\\evidence\\memory-admission-cn19523.json": "0e612e9f5f3292f72f01181b802f427878fca572678130cddfcaa62cd7a571c8",
+    "split-large-v1\\evidence\\memory-admission-cn19524.json": "632c2cf32f54f7dcf1c2a7dfceca704f381847cf99b1935bcda2c36c7bbaf340",
+    "split-large-v1\\evidence\\memory-admission-cn19526.json": "5f6be980cb23cea7eca3448815b6af7b0dd5fe13980732fc7bba46a6c5abc893",
+    "split-large-v1\\evidence\\memory-admission-cn19527.json": "67bfe4948ce65523857c144954e3f577c9030783f2d491880efc928be179d092",
+    "split-large-v1\\evidence\\memory-admission-cn19528.json": "2e96c85154f44e320dd46bb5a604bfd7898dc5a4fd4770bdd7c15dc6d07095f3",
+    "split-large-v1\\evidence\\memory-admission-cn19529.json": "1680ed37a9122f96a938a73a5ffcc6e3d7f40df151453697e3d42adccebec308",
+    "split-large-v1\\evidence\\memory-admission-cn19530.json": "aef6e417658e0ee9bb7dd5f4a15eed5b52ecc1fedddb104c5a96fc33da5e43e8",
+    "split-large-v1\\evidence\\memory-admission-cn19531.json": "deef71b9bf2ca843842a7bcff097b7c1476c8b699bb441cba5f0bc710889c0d1",
+    "split-large-v1\\evidence\\memory-admission-cn19532.json": "6ef2410d57a132a3ed60104ab84c9697fe3dcbcdc9e6a3353c2ad088d91c84bd",
+    "split-large-v1\\evidence\\memory-admission-cn19533.json": "2f867db5b8ce482eca881744a18a07ce98725ed41eac3e92bc63971e4295ce96",
+    "split-large-v1\\evidence\\memory-admission-cn19534.json": "cadee664fc8fcb588d940efe03a8f945443d7b0fd5efca6660b9f94a8f82e092",
+    "split-large-v1\\evidence\\memory-admission-cn19535.json": "b350d461b2161ffa2d53cbaf07a39bf02a8b5c74cee7361680312607e7af0781",
+    "split-large-v1\\evidence\\pools-before.json": "799970e10b87e4753fece91c96682d4c6fd088f1d07ea01728b9ee46fae45626",
+    "split-large-v1\\evidence\\profile-result.json": "4bf7280412220369181f8efd6b6c751c9f5850d300fee0d186f9f794bbf74113",
+    "split-large-v1\\evidence\\run-request.json": "cf89cf04edf1965145a1ba04ad9312b594aa10454e1eb32e21ddc66ccbbfe393",
+    "split-large-v1\\evidence\\scheduler-latest.json": "e617bd8de9b05cfd09fff694566dc73dc82edfb15a8a18b69eb5ff698a53857a",
+    "split-large-v1\\evidence\\scheduler-startup.json": "a71b09eb99cc349eff78aceeee657a499237fc1161ed032fb59bc465a4083859",
+    "split-large-v1\\evidence\\selected-pool.json": "10968f9ceac2897b0d1be96eef0070de023e60fac5c668eeb70674bc9d6373a0",
+    "split-large-v1\\evidence\\startup-guardian.json": "c55a7d45e499e885513c0a824c7fb03a3e75e02c00c8ad91ec5de827d88fb747",
+    "split-large-v1\\evidence\\submission.json": "8a030c5b6126c598653c1ccdf9827af66e99d243740559652d8bb3d073ff01bd",
+    "split-production-frame-v1\\evidence\\cancel-before.json": "34ac1c36b4f1c5c5be71460e5642b1e360dd327927766d09fa151b8071437f03",
+    "split-production-frame-v1\\evidence\\deferred-probe.json": "3a90d3087590f6aeed2248c1bea45e16a3ac9726959f77ec788a777e9d4bc841",
+    "split-production-frame-v1\\evidence\\jobs-before.json": "9f790850510157029ff7639afc5a18adaaf190b8749441316264bd463265f674",
+    "split-production-frame-v1\\evidence\\pools-before.json": "f1995acb7fc2581ab207b4782df2079e9d81cd346ecd558967d60d44d57e48a3",
+    "split-production-frame-v1\\evidence\\resource-review-now.json": "aba0e6a802f88642c9b7fe39cbda95cda3f7052c7b8bf5e4aad9963a2c6cd363",
+    "split-production-frame-v1\\evidence\\run-request.json": "f61ee7031766308e30cd181039ad2661be504c270c7af2b7be75c87d8d57125d",
+    "split-production-frame-v1\\evidence\\scheduler-latest.json": "d03a166181d63bbaef53141019ef62ae1969b30c4bdf955a0ec488bd8d1c19a5",
+    "split-production-frame-v1\\evidence\\selected-pool.json": "47fe833f655d99a963346b4d530db3f4abbef4d76da8c429bc8df99cb6517436",
+    "split-production-frame-v1\\evidence\\startup-guardian.json": "c0e417fcc61807705564f054a0bb55d64f920b744c7499e11fda460390bf26fe",
+    "split-production-frame-v1\\evidence\\submission.json": "f1146f5ed7e25befbf9f761ab4b0919fc5e2507a0ed70f4b185ce15f859c6efa",
+    "swap-7n-v1\\evidence\\allocation-approved.json": "3bbcd034ac4c01d6147e76ab0ad7489135a1604368acec0d3feedd61d76fc585",
+    "swap-7n-v1\\evidence\\binding-pass-16.json": "0a10516b8f28fd7ec8465297678ddf6f99b457a3bc7e6db9e8c536c4e13f7bf9",
+    "swap-7n-v1\\evidence\\build-receipt.json": "c0a073b55e2ce682abf1dfdf639d523b55cb6ad2180a32a1f6a121dcb385f16e",
+    "swap-7n-v1\\evidence\\library-check.json": "c00ba832a7537989100742e8ed409602632ff15596500124a2867b04be831fb7",
+    "swap-7n-v1\\evidence\\profile-result.json": "820d5f89b180d4b897b08dea826e8cc6b0388a844efe3fadf6bfe03bca7bf810",
+    "swap-7n-v1\\evidence\\run-request.json": "c51e998df250ff8b1ea4bd0c184e23f2a81196ec1c3aff12146f4e057ac649b4",
+    "swap-7n-v1\\evidence\\scheduler-latest.json": "8f1688971e053f8753b7505191b3d01b820619d8282215ef2fd8cccd58a75a43",
+    "swap-7n-v1\\evidence\\submission.json": "7b6f1a9db159c923323d9e6c68f069f24bd8f69d2bd92bd526f05b1028a3107a",
+    "trajectory-boundary-v1\\evidence\\allocation-approved.json": "9510dcfd61b32913c5e5ec3b68c97072c1c58cd252fd37d424c450f42285058b",
+    "trajectory-boundary-v1\\evidence\\binding-16.json": "3334caf1dd9e48e66eeaaeb159f1d95681a46038cb9d1401546f25ed06bb3cd2",
+    "trajectory-boundary-v1\\evidence\\binding-pass-16.json": "7fba31118289c22351da309834f6c56315e63a82c646b21774c0bfa340e0e818",
+    "trajectory-boundary-v1\\evidence\\build-receipt.json": "c11664734ac5d3af4b56f17c8e6d4a3f7f4ffddaee1e42d4e879d5ab0491189c",
+    "trajectory-boundary-v1\\evidence\\config-boundary.json": "48e64d5677ac2a9306e7ada5853a1f4ef483b2fa87fcbe1887b384e172f3affc",
+    "trajectory-boundary-v1\\evidence\\config-layout.json": "6ece188af148f88b3dea566e816e923a7555865e3a769b0cb42d40bd986e43db",
+    "trajectory-boundary-v1\\evidence\\config-legacy.json": "2dba562d25fb8e95fbc9c39bc31d8d3438c093a511f71da9652971e38a25b728",
+    "trajectory-boundary-v1\\evidence\\config-template.json": "67d81b1a517fc8a0f1fdc51d47bda7eda9f9cdbd986178fe96d217698288b362",
+    "trajectory-boundary-v1\\evidence\\config.json": "0aa7aeb3eb153b5c5f80266d44006414401169da87836fea783ffc7b58d6c535",
+    "trajectory-boundary-v1\\evidence\\input.json": "77fe288897edf41a12913c6b9da060c9e0ff67d3f51513e4820418d30ec204f8",
+    "trajectory-boundary-v1\\evidence\\jobs-before.json": "c4e7c6270308e6a67763e699114e552bd0c0d7d0de9529d492cfb9a15bb6be8f",
+    "trajectory-boundary-v1\\evidence\\library-check.json": "c00ba832a7537989100742e8ed409602632ff15596500124a2867b04be831fb7",
+    "trajectory-boundary-v1\\evidence\\memory-admission-cn19509.json": "e7253ce768b66e062360f2338c12a94a3a32bdb0a306f77d89ed38d36ebff1c9",
+    "trajectory-boundary-v1\\evidence\\memory-admission-cn19510.json": "b437fcfe7f1c556d0af56381526c0f130ebcd85b629d5973d5fb8ba21e8466b3",
+    "trajectory-boundary-v1\\evidence\\memory-admission-cn19511.json": "d99f0a3bcc95b575cf27aeede668793a522f5941de99b924806b2bd10181060b",
+    "trajectory-boundary-v1\\evidence\\memory-admission-cn19512.json": "ed0076d57c66071e1c9a2d0a5c6b260f1d1d39b8c9860bed31393d39f8478025",
+    "trajectory-boundary-v1\\evidence\\memory-admission-cn19513.json": "faff76242ed2b17bc147cd2cdf3f8528ea9900822e5ba044c538aa41f4ffe3a1",
+    "trajectory-boundary-v1\\evidence\\memory-admission-cn19514.json": "c1479ddeecc416e015c69a395726c23e1cd081cfd4ac31340ab843415a59c683",
+    "trajectory-boundary-v1\\evidence\\memory-admission-cn19515.json": "00117a114cb038d26b6dcea504351e9e299af846525945b1b63de945e7bb19f3",
+    "trajectory-boundary-v1\\evidence\\pools-before.json": "bc3d97b4d559c100b5250f5494840fa1be83968834ae43ff63a46c238c32954a",
+    "trajectory-boundary-v1\\evidence\\program.json": "b31d17c5ee2df698c8a7235b55cf959d2c28253c3703c630eb9962d3dc02c878",
+    "trajectory-boundary-v1\\evidence\\run-request.json": "39393be1a4cf2b8f04f061d7c298c48b5399d5e40e32fa3811a1a0d253da9e5a",
+    "trajectory-boundary-v1\\evidence\\scheduler-latest.json": "39644a98310df11f2a990edc2061700c0b793c446c03557ae29c79efd6ff997f",
+    "trajectory-boundary-v1\\evidence\\scheduler-startup.json": "adb3f713ce07b4a80e4a0e216c1d30d5d3a9cc2160effb5ca95a054da088fdf9",
+    "trajectory-boundary-v1\\evidence\\selected-pool.json": "6bea43b52c2ad7e613158407d6dbf8b6c19487cab60b6be3b3b96b51c4ada55c",
+    "trajectory-boundary-v1\\evidence\\startup-guardian.json": "2fb56484520c8f2a85e6317e5e2bfe0d05a7a46d29c094b8ceea037c8359fb4c",
+    "trajectory-boundary-v1\\evidence\\submission.json": "a961373a3c905442db48804db1e14db6b6ab9475aa8c14e566506e6ddf071f76",
+    "trajectory-layout-v1\\evidence\\allocation-approved.json": "6d00033ff19c92688c338594473e0e0be5043d221f6d2db5a051596c59aa788e",
+    "trajectory-layout-v1\\evidence\\binding-16.json": "3957f981c3366c17299eb79191f0b10e4b725017b5995e787a68ce3ba25a3099",
+    "trajectory-layout-v1\\evidence\\binding-pass-16.json": "a677e07107ad33c80e4dad4eaed860bb9ed7ec1e4a26afb80a25829f47fb0e99",
+    "trajectory-layout-v1\\evidence\\build-receipt.json": "1e4887274f56607beabd4c7c5972fe7e71409076218fa77f76dbe4287e86ccee",
+    "trajectory-layout-v1\\evidence\\config-boundary.json": "06d5d64cb7f46b0d8fa4e840a7916517e61984a84f5709aac0d422417620aa76",
+    "trajectory-layout-v1\\evidence\\config-layout.json": "f1e09fecd2791c4dab62c7662b050c5b73e5288f6b52c2ca97312fbfdb88d712",
+    "trajectory-layout-v1\\evidence\\config-legacy.json": "1492e0927697fcafe7584264acd2aac1edec6f9f6fb20748ca29152f1e7c9edd",
+    "trajectory-layout-v1\\evidence\\config-template.json": "ae51be32b5de398dbc42f77d8c2d53d00c17a083e34d1974775c7ff6e6902f83",
+    "trajectory-layout-v1\\evidence\\config.json": "57f4f80c03ec66c6b67f2d6ba5864da2b27da33a8d32dd4d3ed9ce0450d476f7",
+    "trajectory-layout-v1\\evidence\\input.json": "77fe288897edf41a12913c6b9da060c9e0ff67d3f51513e4820418d30ec204f8",
+    "trajectory-layout-v1\\evidence\\jobs-before.json": "9b0a963fe5b10e374d3dee3769b639cea3dc531f1773a07fa4347220153b7532",
+    "trajectory-layout-v1\\evidence\\library-check.json": "c00ba832a7537989100742e8ed409602632ff15596500124a2867b04be831fb7",
+    "trajectory-layout-v1\\evidence\\memory-admission-cn19486.json": "21243d96339cb1391f213da93c3f241fad356be3914f602188585429d0fa62ea",
+    "trajectory-layout-v1\\evidence\\memory-admission-cn19492.json": "e591517f7df42eb1744f3918216a78ab4e514e6f65e0b886723819de60fc924d",
+    "trajectory-layout-v1\\evidence\\memory-admission-cn19497.json": "6b91b0bcb0d3cca918751a7dea7099efc5b758e6b00b6e4dbed7111c6bee7ce6",
+    "trajectory-layout-v1\\evidence\\memory-admission-cn19505.json": "894f42c8878c81850d5ce21637d5863bb52155bb7484cbba2a3e64941b880621",
+    "trajectory-layout-v1\\evidence\\memory-admission-cn19506.json": "9ed9cbf7abf456c2f55357401ef46e93b1c9730e76ef4f166afb5140abb48e03",
+    "trajectory-layout-v1\\evidence\\memory-admission-cn19507.json": "5ede0e76af97b1b61660c23c078fcd720aca4b26a20aaac052bc8d6618130344",
+    "trajectory-layout-v1\\evidence\\memory-admission-cn19508.json": "0cf0df22840dba79787bb6cd1f51bf66e0a4b4bd4888b60c5e62e4f678552155",
+    "trajectory-layout-v1\\evidence\\pools-before.json": "66c7f718cd93cac566a8599a20b730b0b90ba49c96abfb294500058e4cc5a715",
+    "trajectory-layout-v1\\evidence\\program.json": "b31d17c5ee2df698c8a7235b55cf959d2c28253c3703c630eb9962d3dc02c878",
+    "trajectory-layout-v1\\evidence\\run-request.json": "590062550fe8b68c8d2348ace08877b2013ef45113d4e26c48f68f84304dc975",
+    "trajectory-layout-v1\\evidence\\scheduler-latest.json": "43c6e2e087ef1868e951762f1ed17ac8dece3132c16c51ffa4f230de453db82f",
+    "trajectory-layout-v1\\evidence\\scheduler-startup.json": "c07dd83e64337fd4bd3a6a2ba0994d098064ea4ca9dccaac32fa225ac345f4d9",
+    "trajectory-layout-v1\\evidence\\selected-pool.json": "ce648cfb77605f27a2a54a9d299f08aa1aaa504495e1a4337b2030a25e743fe4",
+    "trajectory-layout-v1\\evidence\\startup-guardian.json": "5febd8df2f187b06034c1acb10a8421b73af7bf1b07910774738b7d01e5b4813",
+    "trajectory-layout-v1\\evidence\\submission.json": "8f2c4c9717727a62f943f77fcd0c901dbcb77b1a1a69a354d975180e91b62d0c"
+  }
+}

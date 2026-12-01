@@ -1,0 +1,52 @@
+{
+  "schema": "sam.job.v2",
+  "job_id": "qasm-terminal-demo",
+  "qasm": {
+    "schema": "sam.qasm.v1",
+    "topology": {
+      "tall_height": 3,
+      "width": 3,
+      "trim_rightmost_bottom": 0
+    },
+    "u_convention": "qiskit",
+    "measurement_policy": "defer-terminal",
+    "text": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg a[2];\nqreg b[6];\ncreg c[2];\nh a[0];\ncx a[0],a[1];\nmeasure a[0] -> c[1];\nmeasure a[1] -> c[0];\n",
+    "site_order": [
+      1,
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "partition_program": {
+    "schema": "sam.partition_program.v1",
+    "unit": "columns",
+    "selection": "min-regroup-count",
+    "candidate_layouts": [
+      {
+        "layout_id": "small-all",
+        "group_sizes": [
+          3
+        ]
+      }
+    ]
+  },
+  "execution": {
+    "retention": {
+      "kind": "tolerance-with-cap",
+      "maximum_bond_dimension": 16,
+      "truncation_tolerance": 1e-10
+    },
+    "mps_output": "final",
+    "performance_profile": {
+      "enabled": true
+    }
+  },
+  "measurement": {
+    "enabled": false
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "base_commit": "1a60f06a62f1666e16ba098a2667ba34d939e8ab",
+  "checks": {
+    "diff_check": "PASS",
+    "assemble_circuit": "PASS",
+    "assemble_measurement": "PASS",
+    "external_memory_policy_7_tests": "PASS",
+    "accepted_numerical_sources": "MATCH; only upstream planner aspect-ratio removal differs",
+    "input_fusion_excluded": "PASS"
+  },
+  "status": "PASS",
+  "current_head_native_build": "PENDING_EXISTING_PR_CI",
+  "target_science": "Historical frozen kernel/14q/53q runs; no duplicate performance run"
+}

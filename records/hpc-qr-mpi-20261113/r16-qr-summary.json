@@ -1,0 +1,3459 @@
+{
+  "schema": "sam.qr_mpi_breakdown.v1",
+  "case": "/home/share/zhanglei/mzn/runs/SAM-qr-mpi-20261113/7x6-r16-on",
+  "ranks": 16,
+  "runtime_seconds": 761.390105508,
+  "chosen_rank": {
+    "rank": 9,
+    "subspace_seconds": 40.137581211,
+    "qr_seconds": 13.50287529700022,
+    "regions": {
+      "sam_wrapper": {
+        "seconds": 1.5580841640017713,
+        "calls": 672,
+        "mpi": {
+          "Allreduce": {
+            "seconds": 0.773032407999569,
+            "calls": 8064,
+            "declared_payload_bytes": 413952
+          }
+        },
+        "communication_seconds": 0.773032407999569,
+        "pack_unpack_seconds": 0,
+        "remaining_seconds": 0.7850517560022023
+      },
+      "pzgeqrf": {
+        "seconds": 8.335898525999431,
+        "calls": 672,
+        "mpi": {
+          "Allreduce": {
+            "seconds": 0.24160839099946863,
+            "calls": 25720,
+            "declared_payload_bytes": 3897856
+          },
+          "Bcast": {
+            "seconds": 0.6085673520076398,
+            "calls": 56356,
+            "declared_payload_bytes": 26566144
+          },
+          "Ibcast": {
+            "seconds": 0.02048163699829253,
+            "calls": 2660,
+            "declared_payload_bytes": 304686784
+          },
+          "Isend": {
+            "seconds": 0.029697877995015887,
+            "calls": 25088,
+            "declared_payload_bytes": 401408
+          },
+          "Pack": {
+            "seconds": 0.00755249800748814,
+            "calls": 25088,
+            "declared_payload_bytes": 401408
+          },
+          "Recv": {
+            "seconds": 4.602839282999769,
+            "calls": 31940,
+            "declared_payload_bytes": 737974272
+          },
+          "Reduce": {
+            "seconds": 0.09514680099743522,
+            "calls": 5824,
+            "declared_payload_bytes": 29118464
+          },
+          "Send": {
+            "seconds": 0.18784949199850942,
+            "calls": 4612,
+            "declared_payload_bytes": 734160896
+          },
+          "Testall": {
+            "seconds": 0.006416746995082434,
+            "calls": 26432,
+            "declared_payload_bytes": 0
+          },
+          "Wait": {
+            "seconds": 0.5878365580003972,
+            "calls": 2660,
+            "declared_payload_bytes": 0
+          }
+        },
+        "communication_seconds": 6.38044413899161,
+        "pack_unpack_seconds": 0.00755249800748814,
+        "remaining_seconds": 1.9479018890003328
+      },
+      "pzungqr": {
+        "seconds": 3.110469268998287,
+        "calls": 672,
+        "mpi": {
+          "Allreduce": {
+            "seconds": 0.26152330299376914,
+            "calls": 24192,
+            "declared_payload_bytes": 3013248
+          },
+          "Bcast": {
+            "seconds": 0.3359763099989106,
+            "calls": 6272,
+            "declared_payload_bytes": 26642560
+          },
+          "Recv": {
+            "seconds": 0.7932718290003677,
+            "calls": 6944,
+            "declared_payload_bytes": 755961856
+          },
+          "Reduce": {
+            "seconds": 0.09791698699906703,
+            "calls": 5824,
+            "declared_payload_bytes": 29618176
+          },
+          "Send": {
+            "seconds": 0.24902253400130192,
+            "calls": 6272,
+            "declared_payload_bytes": 755961856
+          },
+          "Testall": {
+            "seconds": 0.00041400700100524546,
+            "calls": 1344,
+            "declared_payload_bytes": 0
+          }
+        },
+        "communication_seconds": 1.7381249699944217,
+        "pack_unpack_seconds": 0,
+        "remaining_seconds": 1.3723442990038652
+      },
+      "pzgemr2d": {
+        "seconds": 0.42256363699991084,
+        "calls": 672,
+        "mpi": {
+          "Sendrecv": {
+            "seconds": 0.015349630001074033,
+            "calls": 2688,
+            "declared_payload_bytes": 1677312
+          }
+        },
+        "communication_seconds": 0.015349630001074033,
+        "pack_unpack_seconds": 0,
+        "remaining_seconds": 0.4072140069988368
+      },
+      "pzgeqrf_query": {
+        "seconds": 0.05406768900081005,
+        "calls": 672,
+        "mpi": {
+          "Allreduce": {
+            "seconds": 0.020102211997953034,
+            "calls": 1344,
+            "declared_payload_bytes": 5376
+          },
+          "Bcast": {
+            "seconds": 0.01296898099928967,
+            "calls": 672,
+            "declared_payload_bytes": 32256
+          }
+        },
+        "communication_seconds": 0.033071192997242704,
+        "pack_unpack_seconds": 0,
+        "remaining_seconds": 0.020996496003567344
+      },
+      "pzungqr_query": {
+        "seconds": 0.021792012000009464,
+        "calls": 672,
+        "mpi": {
+          "Allreduce": {
+            "seconds": 0.010658002000198508,
+            "calls": 672,
+            "declared_payload_bytes": 2688
+          },
+          "Bcast": {
+            "seconds": 0.00540980999990559,
+            "calls": 672,
+            "declared_payload_bytes": 34944
+          }
+        },
+        "communication_seconds": 0.016067812000104098,
+        "pack_unpack_seconds": 0,
+        "remaining_seconds": 0.005724199999905366
+      }
+    },
+    "invocations": 42,
+    "profile_sha256": "f01b326f563302957e51d609b5a20e60b740349028844c21dfc7702e7745bf3a"
+  },
+  "per_rank": [
+    {
+      "rank": 0,
+      "subspace_seconds": 40.13412897000009,
+      "qr_seconds": 13.501897649999105,
+      "regions": {
+        "sam_wrapper": {
+          "seconds": 1.6201487899994031,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.8223015739961852,
+              "calls": 8064,
+              "declared_payload_bytes": 413952
+            }
+          },
+          "communication_seconds": 0.8223015739961852,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.797847216003218
+        },
+        "pzgeqrf": {
+          "seconds": 8.331199669001583,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.23721897299088113,
+              "calls": 24248,
+              "declared_payload_bytes": 3344384
+            },
+            "Bcast": {
+              "seconds": 0.5434227979922106,
+              "calls": 53412,
+              "declared_payload_bytes": 20473344
+            },
+            "Ibcast": {
+              "seconds": 0.03270358300263254,
+              "calls": 4980,
+              "declared_payload_bytes": 312954080
+            },
+            "Recv": {
+              "seconds": 4.895975659999593,
+              "calls": 53280,
+              "declared_payload_bytes": 751601664
+            },
+            "Reduce": {
+              "seconds": 0.09504200800325968,
+              "calls": 5640,
+              "declared_payload_bytes": 25271808
+            },
+            "Send": {
+              "seconds": 0.18429012799799516,
+              "calls": 6760,
+              "declared_payload_bytes": 741868032
+            },
+            "Testall": {
+              "seconds": 0.000846463999272018,
+              "calls": 2016,
+              "declared_payload_bytes": 0
+            },
+            "Wait": {
+              "seconds": 0.2935562130007199,
+              "calls": 4980,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 6.283055826986564,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 2.048143842015019
+        },
+        "pzungqr": {
+          "seconds": 3.0527107689985655,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.16359170799839795,
+              "calls": 24192,
+              "declared_payload_bytes": 3013248
+            },
+            "Bcast": {
+              "seconds": 0.35294616599993667,
+              "calls": 6272,
+              "declared_payload_bytes": 20220032
+            },
+            "Recv": {
+              "seconds": 0.6702733389960756,
+              "calls": 6048,
+              "declared_payload_bytes": 750845952
+            },
+            "Reduce": {
+              "seconds": 0.09108704799966816,
+              "calls": 5152,
+              "declared_payload_bytes": 23195648
+            },
+            "Send": {
+              "seconds": 0.48579327399901295,
+              "calls": 7616,
+              "declared_payload_bytes": 889655296
+            },
+            "Testall": {
+              "seconds": 0.0005957769995372786,
+              "calls": 2016,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 1.7642873119926286,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 1.288423457005937
+        },
+        "pzgemr2d": {
+          "seconds": 0.42183522799981965,
+          "calls": 672,
+          "mpi": {
+            "Sendrecv": {
+              "seconds": 0.017928790998219313,
+              "calls": 2688,
+              "declared_payload_bytes": 1677312
+            }
+          },
+          "communication_seconds": 0.017928790998219313,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.40390643700160034
+        },
+        "pzgeqrf_query": {
+          "seconds": 0.05426969400040704,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.020736928998092097,
+              "calls": 1344,
+              "declared_payload_bytes": 5376
+            },
+            "Bcast": {
+              "seconds": 0.01115607499959026,
+              "calls": 672,
+              "declared_payload_bytes": 32256
+            },
+            "Testall": {
+              "seconds": 0.00042280099998848186,
+              "calls": 336,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 0.03231580499767084,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.021953889002736204
+        },
+        "pzungqr_query": {
+          "seconds": 0.02173349999932661,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.0126227579994449,
+              "calls": 672,
+              "declared_payload_bytes": 2688
+            },
+            "Bcast": {
+              "seconds": 0.003760629000176152,
+              "calls": 672,
+              "declared_payload_bytes": 34944
+            }
+          },
+          "communication_seconds": 0.016383386999621052,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.0053501129997055585
+        }
+      },
+      "invocations": 42,
+      "profile_sha256": "a13e7fc2b76811652ef3947b0181c33ab623edff41e6802e81dd7f704c03f008"
+    },
+    {
+      "rank": 1,
+      "subspace_seconds": 40.13754126800008,
+      "qr_seconds": 13.502697971001137,
+      "regions": {
+        "sam_wrapper": {
+          "seconds": 1.5520273620022422,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.7554882520021451,
+              "calls": 8064,
+              "declared_payload_bytes": 413952
+            }
+          },
+          "communication_seconds": 0.7554882520021451,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.7965391100000971
+        },
+        "pzgeqrf": {
+          "seconds": 8.335888721999396,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.2659278910011711,
+              "calls": 25720,
+              "declared_payload_bytes": 3897856
+            },
+            "Bcast": {
+              "seconds": 0.6346185820037107,
+              "calls": 56356,
+              "declared_payload_bytes": 26566144
+            },
+            "Ibcast": {
+              "seconds": 0.02121863100312993,
+              "calls": 2660,
+              "declared_payload_bytes": 308049600
+            },
+            "Recv": {
+              "seconds": 4.636998391998434,
+              "calls": 56264,
+              "declared_payload_bytes": 742670848
+            },
+            "Reduce": {
+              "seconds": 0.07378831899931626,
+              "calls": 5824,
+              "declared_payload_bytes": 29118464
+            },
+            "Send": {
+              "seconds": 0.17769087299572917,
+              "calls": 6760,
+              "declared_payload_bytes": 741868032
+            },
+            "Testall": {
+              "seconds": 0.000809340000399672,
+              "calls": 1344,
+              "declared_payload_bytes": 0
+            },
+            "Wait": {
+              "seconds": 0.5897690270021574,
+              "calls": 2660,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 6.400821055004048,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 1.935067666995348
+        },
+        "pzungqr": {
+          "seconds": 3.1163973679993155,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.27348530399681437,
+              "calls": 24192,
+              "declared_payload_bytes": 3013248
+            },
+            "Bcast": {
+              "seconds": 0.3956885420001566,
+              "calls": 6272,
+              "declared_payload_bytes": 26642560
+            },
+            "Recv": {
+              "seconds": 0.7427146239991025,
+              "calls": 6272,
+              "declared_payload_bytes": 760680448
+            },
+            "Reduce": {
+              "seconds": 0.07707160799922086,
+              "calls": 5824,
+              "declared_payload_bytes": 29618176
+            },
+            "Send": {
+              "seconds": 0.2333954520008774,
+              "calls": 5376,
+              "declared_payload_bytes": 750845952
+            },
+            "Testall": {
+              "seconds": 0.0006618009984222795,
+              "calls": 1344,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 1.723017330994594,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 1.3933800370047216
+        },
+        "pzgemr2d": {
+          "seconds": 0.4222944499998569,
+          "calls": 672,
+          "mpi": {
+            "Sendrecv": {
+              "seconds": 0.016798172999973104,
+              "calls": 2688,
+              "declared_payload_bytes": 1677312
+            }
+          },
+          "communication_seconds": 0.016798172999973104,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.4054962769998838
+        },
+        "pzgeqrf_query": {
+          "seconds": 0.05428650999902729,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.020196213000854613,
+              "calls": 1344,
+              "declared_payload_bytes": 5376
+            },
+            "Bcast": {
+              "seconds": 0.01145280700066742,
+              "calls": 672,
+              "declared_payload_bytes": 32256
+            },
+            "Testall": {
+              "seconds": 0.0004080289993506625,
+              "calls": 336,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 0.032057049000872695,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.022229460998154593
+        },
+        "pzungqr_query": {
+          "seconds": 0.021803559001298822,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.011969884000867737,
+              "calls": 672,
+              "declared_payload_bytes": 2688
+            },
+            "Bcast": {
+              "seconds": 0.004336712000240439,
+              "calls": 672,
+              "declared_payload_bytes": 34944
+            }
+          },
+          "communication_seconds": 0.016306596001108176,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.005496963000190647
+        }
+      },
+      "invocations": 42,
+      "profile_sha256": "53a2e1a717c541ea48863b70828c24982fb59a93e9e04df3448f2487a3a82494"
+    },
+    {
+      "rank": 2,
+      "subspace_seconds": 40.13758034199998,
+      "qr_seconds": 13.502541955000627,
+      "regions": {
+        "sam_wrapper": {
+          "seconds": 1.6281266520007769,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.8310984150011489,
+              "calls": 8064,
+              "declared_payload_bytes": 413952
+            }
+          },
+          "communication_seconds": 0.8310984150011489,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.797028236999628
+        },
+        "pzgeqrf": {
+          "seconds": 8.258230203999625,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.27767761900052434,
+              "calls": 25628,
+              "declared_payload_bytes": 3897856
+            },
+            "Bcast": {
+              "seconds": 0.615950632995748,
+              "calls": 56356,
+              "declared_payload_bytes": 32988672
+            },
+            "Ibcast": {
+              "seconds": 0.0167676039990301,
+              "calls": 2292,
+              "declared_payload_bytes": 307271648
+            },
+            "Recv": {
+              "seconds": 4.334899579989013,
+              "calls": 56264,
+              "declared_payload_bytes": 742670848
+            },
+            "Reduce": {
+              "seconds": 0.08030869600144719,
+              "calls": 6404,
+              "declared_payload_bytes": 35164160
+            },
+            "Send": {
+              "seconds": 0.2149812860029261,
+              "calls": 6760,
+              "declared_payload_bytes": 870842880
+            },
+            "Testall": {
+              "seconds": 0.0004733700004564412,
+              "calls": 672,
+              "declared_payload_bytes": 0
+            },
+            "Wait": {
+              "seconds": 0.6097782310012381,
+              "calls": 2292,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 6.150837018990384,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 2.1073931850092418
+        },
+        "pzungqr": {
+          "seconds": 3.1168244479997007,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.28257436099874056,
+              "calls": 24192,
+              "declared_payload_bytes": 3013248
+            },
+            "Bcast": {
+              "seconds": 0.3744791520056676,
+              "calls": 6272,
+              "declared_payload_bytes": 33065088
+            },
+            "Recv": {
+              "seconds": 0.5697065739981362,
+              "calls": 6272,
+              "declared_payload_bytes": 760680448
+            },
+            "Reduce": {
+              "seconds": 0.08622232500142601,
+              "calls": 6496,
+              "declared_payload_bytes": 36040704
+            },
+            "Send": {
+              "seconds": 0.20258678400010766,
+              "calls": 6272,
+              "declared_payload_bytes": 760680448
+            },
+            "Testall": {
+              "seconds": 0.00041941400073675084,
+              "calls": 672,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 1.5159886100048148,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 1.600835837994886
+        },
+        "pzgemr2d": {
+          "seconds": 0.42332729800043367,
+          "calls": 672,
+          "mpi": {
+            "Sendrecv": {
+              "seconds": 0.01646389999992337,
+              "calls": 2688,
+              "declared_payload_bytes": 1677312
+            }
+          },
+          "communication_seconds": 0.01646389999992337,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.4068633980005103
+        },
+        "pzgeqrf_query": {
+          "seconds": 0.05437135900016088,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.0202334569982483,
+              "calls": 1344,
+              "declared_payload_bytes": 5376
+            },
+            "Bcast": {
+              "seconds": 0.011492017999747972,
+              "calls": 672,
+              "declared_payload_bytes": 32256
+            },
+            "Testall": {
+              "seconds": 0.00039281699992876895,
+              "calls": 336,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 0.03211829199792504,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.022253067002235838
+        },
+        "pzungqr_query": {
+          "seconds": 0.021661993999929408,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.011793418999424432,
+              "calls": 672,
+              "declared_payload_bytes": 2688
+            },
+            "Bcast": {
+              "seconds": 0.004452517000256506,
+              "calls": 672,
+              "declared_payload_bytes": 34944
+            }
+          },
+          "communication_seconds": 0.01624593599968094,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.005416058000248469
+        }
+      },
+      "invocations": 42,
+      "profile_sha256": "1e734d5e02688bff29f43323be4630de7c08b70b01246e3a0be67186b9a69d14"
+    },
+    {
+      "rank": 3,
+      "subspace_seconds": 40.13754367000015,
+      "qr_seconds": 13.502212447000334,
+      "regions": {
+        "sam_wrapper": {
+          "seconds": 0.9621422929981485,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.16571814399854112,
+              "calls": 8064,
+              "declared_payload_bytes": 413952
+            }
+          },
+          "communication_seconds": 0.16571814399854112,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.7964241489996073
+        },
+        "pzgeqrf": {
+          "seconds": 8.957495138999775,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.2579364069973735,
+              "calls": 25628,
+              "declared_payload_bytes": 3897856
+            },
+            "Bcast": {
+              "seconds": 0.648855651005098,
+              "calls": 56356,
+              "declared_payload_bytes": 39411200
+            },
+            "Ibcast": {
+              "seconds": 0.01684779199875841,
+              "calls": 2292,
+              "declared_payload_bytes": 307271648
+            },
+            "Recv": {
+              "seconds": 4.8401285330006445,
+              "calls": 56264,
+              "declared_payload_bytes": 871645696
+            },
+            "Reduce": {
+              "seconds": 0.10382558100064898,
+              "calls": 6404,
+              "declared_payload_bytes": 40296448
+            },
+            "Send": {
+              "seconds": 0.18915476299781453,
+              "calls": 4032,
+              "declared_payload_bytes": 750845952
+            },
+            "Wait": {
+              "seconds": 0.6120444769989906,
+              "calls": 2292,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 6.6687932039993285,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 2.2887019350004465
+        },
+        "pzungqr": {
+          "seconds": 3.0837186850008074,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.25783437499796946,
+              "calls": 24192,
+              "declared_payload_bytes": 3013248
+            },
+            "Bcast": {
+              "seconds": 0.3807998479986452,
+              "calls": 6272,
+              "declared_payload_bytes": 39487616
+            },
+            "Recv": {
+              "seconds": 0.29058378300063836,
+              "calls": 6272,
+              "declared_payload_bytes": 889655296
+            },
+            "Reduce": {
+              "seconds": 0.1073736950012325,
+              "calls": 6496,
+              "declared_payload_bytes": 41172992
+            },
+            "Send": {
+              "seconds": 0.22637427700140478,
+              "calls": 5600,
+              "declared_payload_bytes": 760680448
+            }
+          },
+          "communication_seconds": 1.2629659779998903,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 1.820752707000917
+        },
+        "pzgemr2d": {
+          "seconds": 0.4227166890006995,
+          "calls": 672,
+          "mpi": {
+            "Sendrecv": {
+              "seconds": 0.015356344000670319,
+              "calls": 2688,
+              "declared_payload_bytes": 1677312
+            }
+          },
+          "communication_seconds": 0.015356344000670319,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.40736034500002916
+        },
+        "pzgeqrf_query": {
+          "seconds": 0.05443713200023481,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.02031205500195732,
+              "calls": 1344,
+              "declared_payload_bytes": 5376
+            },
+            "Bcast": {
+              "seconds": 0.011558383999883404,
+              "calls": 672,
+              "declared_payload_bytes": 32256
+            },
+            "Testall": {
+              "seconds": 0.0002259729996065829,
+              "calls": 168,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 0.032096412001447305,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.022340719998787506
+        },
+        "pzungqr_query": {
+          "seconds": 0.021702509000668613,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.011360445999814672,
+              "calls": 672,
+              "declared_payload_bytes": 2688
+            },
+            "Bcast": {
+              "seconds": 0.004485896999515404,
+              "calls": 672,
+              "declared_payload_bytes": 34944
+            }
+          },
+          "communication_seconds": 0.015846342999330076,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.005856166001338536
+        }
+      },
+      "invocations": 42,
+      "profile_sha256": "1d372117469445ede21575507716157992b441fadd95d1c549e4a72ccaf492e9"
+    },
+    {
+      "rank": 4,
+      "subspace_seconds": 40.13752711899991,
+      "qr_seconds": 13.50188409500023,
+      "regions": {
+        "sam_wrapper": {
+          "seconds": 1.6195193149988754,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.8255104359979324,
+              "calls": 8064,
+              "declared_payload_bytes": 413952
+            }
+          },
+          "communication_seconds": 0.8255104359979324,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.794008879000943
+        },
+        "pzgeqrf": {
+          "seconds": 8.332982115999727,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.21766071699526002,
+              "calls": 24248,
+              "declared_payload_bytes": 3344384
+            },
+            "Bcast": {
+              "seconds": 0.7339266049956414,
+              "calls": 53412,
+              "declared_payload_bytes": 20473344
+            },
+            "Ibcast": {
+              "seconds": 0.02804886800010742,
+              "calls": 4980,
+              "declared_payload_bytes": 312462560
+            },
+            "Isend": {
+              "seconds": 0.03290258998719686,
+              "calls": 23616,
+              "declared_payload_bytes": 377856
+            },
+            "Pack": {
+              "seconds": 0.007819508996993463,
+              "calls": 23616,
+              "declared_payload_bytes": 377856
+            },
+            "Recv": {
+              "seconds": 4.789134577001448,
+              "calls": 6944,
+              "declared_payload_bytes": 758059008
+            },
+            "Reduce": {
+              "seconds": 0.08730091799891326,
+              "calls": 5640,
+              "declared_payload_bytes": 25271808
+            },
+            "Send": {
+              "seconds": 0.1707319670000924,
+              "calls": 5284,
+              "declared_payload_bytes": 736133120
+            },
+            "Testall": {
+              "seconds": 0.006315455001807635,
+              "calls": 25632,
+              "declared_payload_bytes": 0
+            },
+            "Wait": {
+              "seconds": 0.515884230997619,
+              "calls": 4980,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 6.581905927978086,
+          "pack_unpack_seconds": 0.007819508996993463,
+          "remaining_seconds": 1.7432566790246469
+        },
+        "pzungqr": {
+          "seconds": 3.0522491039997472,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.24573736499508136,
+              "calls": 24192,
+              "declared_payload_bytes": 3013248
+            },
+            "Bcast": {
+              "seconds": 0.34743420500094935,
+              "calls": 6272,
+              "declared_payload_bytes": 20220032
+            },
+            "Recv": {
+              "seconds": 0.7055008810006207,
+              "calls": 6944,
+              "declared_payload_bytes": 758059008
+            },
+            "Reduce": {
+              "seconds": 0.08208361399798214,
+              "calls": 5152,
+              "declared_payload_bytes": 23195648
+            },
+            "Send": {
+              "seconds": 0.4672425990034572,
+              "calls": 7616,
+              "declared_payload_bytes": 892932096
+            },
+            "Testall": {
+              "seconds": 0.00040425100078422815,
+              "calls": 2016,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 1.848402914998875,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 1.2038461890008723
+        },
+        "pzgemr2d": {
+          "seconds": 0.4212446099998548,
+          "calls": 672,
+          "mpi": {
+            "Sendrecv": {
+              "seconds": 0.018231994997137235,
+              "calls": 2688,
+              "declared_payload_bytes": 1677312
+            }
+          },
+          "communication_seconds": 0.018231994997137235,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.40301261500271757
+        },
+        "pzgeqrf_query": {
+          "seconds": 0.054144331002065726,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.02013558799955817,
+              "calls": 1344,
+              "declared_payload_bytes": 5376
+            },
+            "Bcast": {
+              "seconds": 0.012652016000346933,
+              "calls": 672,
+              "declared_payload_bytes": 32256
+            }
+          },
+          "communication_seconds": 0.0327876039999051,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.021356727002160625
+        },
+        "pzungqr_query": {
+          "seconds": 0.021744618999960608,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.010997804999078653,
+              "calls": 672,
+              "declared_payload_bytes": 2688
+            },
+            "Bcast": {
+              "seconds": 0.005084766999981838,
+              "calls": 672,
+              "declared_payload_bytes": 34944
+            }
+          },
+          "communication_seconds": 0.01608257199906049,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.005662047000900117
+        }
+      },
+      "invocations": 42,
+      "profile_sha256": "53d33abd5a39302c0634d600a119eb18ea23fd942b2f0d13206e36127c039cde"
+    },
+    {
+      "rank": 5,
+      "subspace_seconds": 40.13757111800011,
+      "qr_seconds": 13.502744358000692,
+      "regions": {
+        "sam_wrapper": {
+          "seconds": 1.5520561210009305,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.7590159680021049,
+              "calls": 8064,
+              "declared_payload_bytes": 413952
+            }
+          },
+          "communication_seconds": 0.7590159680021049,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.7930401529988256
+        },
+        "pzgeqrf": {
+          "seconds": 8.338121855000237,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.2425738069964467,
+              "calls": 25720,
+              "declared_payload_bytes": 3897856
+            },
+            "Bcast": {
+              "seconds": 0.7374820129979955,
+              "calls": 56356,
+              "declared_payload_bytes": 26566144
+            },
+            "Ibcast": {
+              "seconds": 0.021736330001058235,
+              "calls": 2660,
+              "declared_payload_bytes": 307558080
+            },
+            "Isend": {
+              "seconds": 0.03439548499870604,
+              "calls": 25088,
+              "declared_payload_bytes": 401408
+            },
+            "Pack": {
+              "seconds": 0.008809155992876683,
+              "calls": 25088,
+              "declared_payload_bytes": 401408
+            },
+            "Recv": {
+              "seconds": 4.475087161999891,
+              "calls": 5284,
+              "declared_payload_bytes": 736133120
+            },
+            "Reduce": {
+              "seconds": 0.09797548100005571,
+              "calls": 5824,
+              "declared_payload_bytes": 29118464
+            },
+            "Send": {
+              "seconds": 0.19543153000076785,
+              "calls": 6180,
+              "declared_payload_bytes": 745967616
+            },
+            "Testall": {
+              "seconds": 0.007024084999025959,
+              "calls": 26432,
+              "declared_payload_bytes": 0
+            },
+            "Wait": {
+              "seconds": 0.5841208469997135,
+              "calls": 2660,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 6.395826739993661,
+          "pack_unpack_seconds": 0.008809155992876683,
+          "remaining_seconds": 1.9334859590136997
+        },
+        "pzungqr": {
+          "seconds": 3.114052554999578,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.16041819899731635,
+              "calls": 24192,
+              "declared_payload_bytes": 3013248
+            },
+            "Bcast": {
+              "seconds": 0.37256288099947277,
+              "calls": 6272,
+              "declared_payload_bytes": 26642560
+            },
+            "Recv": {
+              "seconds": 0.738204420001173,
+              "calls": 5376,
+              "declared_payload_bytes": 754647040
+            },
+            "Reduce": {
+              "seconds": 0.10508121900299017,
+              "calls": 5824,
+              "declared_payload_bytes": 29618176
+            },
+            "Send": {
+              "seconds": 0.24436526699966876,
+              "calls": 6272,
+              "declared_payload_bytes": 758059008
+            },
+            "Testall": {
+              "seconds": 0.0003912330006219378,
+              "calls": 1344,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 1.621023219001243,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 1.4930293359983349
+        },
+        "pzgemr2d": {
+          "seconds": 0.4227419880000909,
+          "calls": 672,
+          "mpi": {
+            "Sendrecv": {
+              "seconds": 0.016184545000657025,
+              "calls": 2688,
+              "declared_payload_bytes": 1677312
+            }
+          },
+          "communication_seconds": 0.016184545000657025,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.40655744299943386
+        },
+        "pzgeqrf_query": {
+          "seconds": 0.05404649200145428,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.020185008997501086,
+              "calls": 1344,
+              "declared_payload_bytes": 5376
+            },
+            "Bcast": {
+              "seconds": 0.012785706000503438,
+              "calls": 672,
+              "declared_payload_bytes": 32256
+            }
+          },
+          "communication_seconds": 0.032970714998004524,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.021075777003449758
+        },
+        "pzungqr_query": {
+          "seconds": 0.021725346998401562,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.010740754000524433,
+              "calls": 672,
+              "declared_payload_bytes": 2688
+            },
+            "Bcast": {
+              "seconds": 0.0052537050001948415,
+              "calls": 672,
+              "declared_payload_bytes": 34944
+            }
+          },
+          "communication_seconds": 0.015994459000719274,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.005730887997682288
+        }
+      },
+      "invocations": 42,
+      "profile_sha256": "393cac5c59471b4f8a19279bc37a5deb430be8742db27f2817ae299a047384ca"
+    },
+    {
+      "rank": 6,
+      "subspace_seconds": 40.137572008999705,
+      "qr_seconds": 13.50254214600002,
+      "regions": {
+        "sam_wrapper": {
+          "seconds": 1.6355506510015978,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.8421991459951244,
+              "calls": 8064,
+              "declared_payload_bytes": 413952
+            }
+          },
+          "communication_seconds": 0.8421991459951244,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.7933515050064734
+        },
+        "pzgeqrf": {
+          "seconds": 8.259560674000243,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.25634971700340614,
+              "calls": 25628,
+              "declared_payload_bytes": 3897856
+            },
+            "Bcast": {
+              "seconds": 0.7301075370083527,
+              "calls": 56356,
+              "declared_payload_bytes": 32988672
+            },
+            "Ibcast": {
+              "seconds": 0.0168396050015005,
+              "calls": 2292,
+              "declared_payload_bytes": 306780128
+            },
+            "Isend": {
+              "seconds": 0.034276755995758634,
+              "calls": 25088,
+              "declared_payload_bytes": 401408
+            },
+            "Pack": {
+              "seconds": 0.00806519799563965,
+              "calls": 25088,
+              "declared_payload_bytes": 401408
+            },
+            "Recv": {
+              "seconds": 4.197445136000676,
+              "calls": 5508,
+              "declared_payload_bytes": 745967616
+            },
+            "Reduce": {
+              "seconds": 0.08935928499908918,
+              "calls": 6404,
+              "declared_payload_bytes": 35164160
+            },
+            "Send": {
+              "seconds": 0.22263324699898313,
+              "calls": 6852,
+              "declared_payload_bytes": 874418176
+            },
+            "Testall": {
+              "seconds": 0.006848631004658046,
+              "calls": 25760,
+              "declared_payload_bytes": 0
+            },
+            "Wait": {
+              "seconds": 0.6131846860033825,
+              "calls": 2292,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 6.167044600015807,
+          "pack_unpack_seconds": 0.00806519799563965,
+          "remaining_seconds": 2.0844508759887965
+        },
+        "pzungqr": {
+          "seconds": 3.1088765889999586,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.2788470820003468,
+              "calls": 24192,
+              "declared_payload_bytes": 3013248
+            },
+            "Bcast": {
+              "seconds": 0.3763940059963353,
+              "calls": 6272,
+              "declared_payload_bytes": 33065088
+            },
+            "Recv": {
+              "seconds": 0.559198702000403,
+              "calls": 5600,
+              "declared_payload_bytes": 764481536
+            },
+            "Reduce": {
+              "seconds": 0.09726592399727885,
+              "calls": 6496,
+              "declared_payload_bytes": 36040704
+            },
+            "Send": {
+              "seconds": 0.19945866999894868,
+              "calls": 4704,
+              "declared_payload_bytes": 754647040
+            },
+            "Testall": {
+              "seconds": 0.0004106520006175174,
+              "calls": 672,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 1.5115750359939302,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 1.5973015530060284
+        },
+        "pzgemr2d": {
+          "seconds": 0.4229558939997595,
+          "calls": 672,
+          "mpi": {
+            "Sendrecv": {
+              "seconds": 0.01650831600002256,
+              "calls": 2688,
+              "declared_payload_bytes": 1677312
+            }
+          },
+          "communication_seconds": 0.01650831600002256,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.40644757799973696
+        },
+        "pzgeqrf_query": {
+          "seconds": 0.054001119999597336,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.02011260899929468,
+              "calls": 1344,
+              "declared_payload_bytes": 5376
+            },
+            "Bcast": {
+              "seconds": 0.013019403999278367,
+              "calls": 672,
+              "declared_payload_bytes": 32256
+            }
+          },
+          "communication_seconds": 0.033132012998573046,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.02086910700102429
+        },
+        "pzungqr_query": {
+          "seconds": 0.021597217998863272,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.01065671900082954,
+              "calls": 672,
+              "declared_payload_bytes": 2688
+            },
+            "Bcast": {
+              "seconds": 0.00545493900129479,
+              "calls": 672,
+              "declared_payload_bytes": 34944
+            }
+          },
+          "communication_seconds": 0.01611165800212433,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.005485559996738942
+        }
+      },
+      "invocations": 42,
+      "profile_sha256": "a19448984ec4320795e46a516e10cbafa28c7bdbda15a90fb5bc3dc6638f4014"
+    },
+    {
+      "rank": 7,
+      "subspace_seconds": 40.137564828999515,
+      "qr_seconds": 13.502182195000255,
+      "regions": {
+        "sam_wrapper": {
+          "seconds": 0.9742839839963846,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.18149374199540702,
+              "calls": 8064,
+              "declared_payload_bytes": 413952
+            }
+          },
+          "communication_seconds": 0.18149374199540702,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.7927902420009776
+        },
+        "pzgeqrf": {
+          "seconds": 8.958125799000186,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.24535020699796384,
+              "calls": 25628,
+              "declared_payload_bytes": 3897856
+            },
+            "Bcast": {
+              "seconds": 0.746998343999735,
+              "calls": 56356,
+              "declared_payload_bytes": 39411200
+            },
+            "Ibcast": {
+              "seconds": 0.016930943999701853,
+              "calls": 2292,
+              "declared_payload_bytes": 306780128
+            },
+            "Isend": {
+              "seconds": 0.03303614399820454,
+              "calls": 25088,
+              "declared_payload_bytes": 401408
+            },
+            "Pack": {
+              "seconds": 0.008340116005179254,
+              "calls": 25088,
+              "declared_payload_bytes": 401408
+            },
+            "Recv": {
+              "seconds": 4.788084373003748,
+              "calls": 6180,
+              "declared_payload_bytes": 874418176
+            },
+            "Reduce": {
+              "seconds": 0.09306379599939696,
+              "calls": 6404,
+              "declared_payload_bytes": 40296448
+            },
+            "Send": {
+              "seconds": 0.21006639599871413,
+              "calls": 5600,
+              "declared_payload_bytes": 758059008
+            },
+            "Testall": {
+              "seconds": 0.006691184006974993,
+              "calls": 25088,
+              "declared_payload_bytes": 0
+            },
+            "Wait": {
+              "seconds": 0.6050409050015908,
+              "calls": 2292,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 6.74526229300603,
+          "pack_unpack_seconds": 0.008340116005179254,
+          "remaining_seconds": 2.2045233899889762
+        },
+        "pzungqr": {
+          "seconds": 3.0714736720007405,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.27697315700364733,
+              "calls": 24192,
+              "declared_payload_bytes": 3013248
+            },
+            "Bcast": {
+              "seconds": 0.3875238449987197,
+              "calls": 6272,
+              "declared_payload_bytes": 39487616
+            },
+            "Recv": {
+              "seconds": 0.30440454100199865,
+              "calls": 6272,
+              "declared_payload_bytes": 892932096
+            },
+            "Reduce": {
+              "seconds": 0.11719934399812892,
+              "calls": 6496,
+              "declared_payload_bytes": 41172992
+            },
+            "Send": {
+              "seconds": 0.24066873199741146,
+              "calls": 5600,
+              "declared_payload_bytes": 764481536
+            }
+          },
+          "communication_seconds": 1.326769618999906,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 1.7447040530008344
+        },
+        "pzgemr2d": {
+          "seconds": 0.42229809500176785,
+          "calls": 672,
+          "mpi": {
+            "Sendrecv": {
+              "seconds": 0.015140630999445293,
+              "calls": 2688,
+              "declared_payload_bytes": 1677312
+            }
+          },
+          "communication_seconds": 0.015140630999445293,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.40715746400232256
+        },
+        "pzgeqrf_query": {
+          "seconds": 0.05430700300056657,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.01929044399809321,
+              "calls": 1344,
+              "declared_payload_bytes": 5376
+            },
+            "Bcast": {
+              "seconds": 0.013527924998825824,
+              "calls": 672,
+              "declared_payload_bytes": 32256
+            }
+          },
+          "communication_seconds": 0.032818368996919034,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.021488634003647533
+        },
+        "pzungqr_query": {
+          "seconds": 0.02169364200060997,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.010345375000069268,
+              "calls": 672,
+              "declared_payload_bytes": 2688
+            },
+            "Bcast": {
+              "seconds": 0.005770912001173301,
+              "calls": 672,
+              "declared_payload_bytes": 34944
+            }
+          },
+          "communication_seconds": 0.01611628700124257,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.005577354999367401
+        }
+      },
+      "invocations": 42,
+      "profile_sha256": "81aa3e4c2217a3699e44832c2c09597bd8679715ed91d1f0b97ae8c8771f5c13"
+    },
+    {
+      "rank": 8,
+      "subspace_seconds": 40.13753478899996,
+      "qr_seconds": 13.502018948001249,
+      "regions": {
+        "sam_wrapper": {
+          "seconds": 1.618162390001073,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.8323379530019448,
+              "calls": 8064,
+              "declared_payload_bytes": 413952
+            }
+          },
+          "communication_seconds": 0.8323379530019448,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.7858244369991283
+        },
+        "pzgeqrf": {
+          "seconds": 8.333196708999827,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.20726346200172507,
+              "calls": 24248,
+              "declared_payload_bytes": 3344384
+            },
+            "Bcast": {
+              "seconds": 0.574976553005877,
+              "calls": 53412,
+              "declared_payload_bytes": 20473344
+            },
+            "Ibcast": {
+              "seconds": 0.028078629001983657,
+              "calls": 4980,
+              "declared_payload_bytes": 309591264
+            },
+            "Isend": {
+              "seconds": 0.027563840998174882,
+              "calls": 23616,
+              "declared_payload_bytes": 377856
+            },
+            "Pack": {
+              "seconds": 0.006931271000679473,
+              "calls": 23616,
+              "declared_payload_bytes": 377856
+            },
+            "Recv": {
+              "seconds": 4.893034244996288,
+              "calls": 31232,
+              "declared_payload_bytes": 756339712
+            },
+            "Reduce": {
+              "seconds": 0.07499948000069878,
+              "calls": 5640,
+              "declared_payload_bytes": 25271808
+            },
+            "Send": {
+              "seconds": 0.18590252400296592,
+              "calls": 6852,
+              "declared_payload_bytes": 737572864
+            },
+            "Testall": {
+              "seconds": 0.006220777999590865,
+              "calls": 25632,
+              "declared_payload_bytes": 0
+            },
+            "Wait": {
+              "seconds": 0.5190628739974699,
+              "calls": 4980,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 6.517102386004774,
+          "pack_unpack_seconds": 0.006931271000679473,
+          "remaining_seconds": 1.809163051994373
+        },
+        "pzungqr": {
+          "seconds": 3.0529919419988847,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.24701386899802102,
+              "calls": 24192,
+              "declared_payload_bytes": 3013248
+            },
+            "Bcast": {
+              "seconds": 0.3373707420029657,
+              "calls": 6272,
+              "declared_payload_bytes": 20220032
+            },
+            "Recv": {
+              "seconds": 0.7282768729991513,
+              "calls": 7616,
+              "declared_payload_bytes": 755961856
+            },
+            "Reduce": {
+              "seconds": 0.06522457699792028,
+              "calls": 5152,
+              "declared_payload_bytes": 23195648
+            },
+            "Send": {
+              "seconds": 0.45353828499822235,
+              "calls": 7616,
+              "declared_payload_bytes": 889524224
+            },
+            "Testall": {
+              "seconds": 0.000549154999204049,
+              "calls": 2016,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 1.8319735009954847,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 1.2210184410034
+        },
+        "pzgemr2d": {
+          "seconds": 0.42171006900050223,
+          "calls": 672,
+          "mpi": {
+            "Sendrecv": {
+              "seconds": 0.016513886002856637,
+              "calls": 2688,
+              "declared_payload_bytes": 1677312
+            }
+          },
+          "communication_seconds": 0.016513886002856637,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.4051961829976456
+        },
+        "pzgeqrf_query": {
+          "seconds": 0.05420861799996857,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.020011938001085028,
+              "calls": 1344,
+              "declared_payload_bytes": 5376
+            },
+            "Bcast": {
+              "seconds": 0.012717292999937513,
+              "calls": 672,
+              "declared_payload_bytes": 32256
+            }
+          },
+          "communication_seconds": 0.03272923100102254,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.021479386998946026
+        },
+        "pzungqr_query": {
+          "seconds": 0.02174922000099322,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.010762923000941171,
+              "calls": 672,
+              "declared_payload_bytes": 2688
+            },
+            "Bcast": {
+              "seconds": 0.005065613001452363,
+              "calls": 672,
+              "declared_payload_bytes": 34944
+            }
+          },
+          "communication_seconds": 0.015828536002393534,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.005920683998599685
+        }
+      },
+      "invocations": 42,
+      "profile_sha256": "01e443d95d4240f257d40ff7cd9a5451921093181eba3c6c6cd2723f8b0a648d"
+    },
+    {
+      "rank": 9,
+      "subspace_seconds": 40.137581211,
+      "qr_seconds": 13.50287529700022,
+      "regions": {
+        "sam_wrapper": {
+          "seconds": 1.5580841640017713,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.773032407999569,
+              "calls": 8064,
+              "declared_payload_bytes": 413952
+            }
+          },
+          "communication_seconds": 0.773032407999569,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.7850517560022023
+        },
+        "pzgeqrf": {
+          "seconds": 8.335898525999431,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.24160839099946863,
+              "calls": 25720,
+              "declared_payload_bytes": 3897856
+            },
+            "Bcast": {
+              "seconds": 0.6085673520076398,
+              "calls": 56356,
+              "declared_payload_bytes": 26566144
+            },
+            "Ibcast": {
+              "seconds": 0.02048163699829253,
+              "calls": 2660,
+              "declared_payload_bytes": 304686784
+            },
+            "Isend": {
+              "seconds": 0.029697877995015887,
+              "calls": 25088,
+              "declared_payload_bytes": 401408
+            },
+            "Pack": {
+              "seconds": 0.00755249800748814,
+              "calls": 25088,
+              "declared_payload_bytes": 401408
+            },
+            "Recv": {
+              "seconds": 4.602839282999769,
+              "calls": 31940,
+              "declared_payload_bytes": 737974272
+            },
+            "Reduce": {
+              "seconds": 0.09514680099743522,
+              "calls": 5824,
+              "declared_payload_bytes": 29118464
+            },
+            "Send": {
+              "seconds": 0.18784949199850942,
+              "calls": 4612,
+              "declared_payload_bytes": 734160896
+            },
+            "Testall": {
+              "seconds": 0.006416746995082434,
+              "calls": 26432,
+              "declared_payload_bytes": 0
+            },
+            "Wait": {
+              "seconds": 0.5878365580003972,
+              "calls": 2660,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 6.38044413899161,
+          "pack_unpack_seconds": 0.00755249800748814,
+          "remaining_seconds": 1.9479018890003328
+        },
+        "pzungqr": {
+          "seconds": 3.110469268998287,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.26152330299376914,
+              "calls": 24192,
+              "declared_payload_bytes": 3013248
+            },
+            "Bcast": {
+              "seconds": 0.3359763099989106,
+              "calls": 6272,
+              "declared_payload_bytes": 26642560
+            },
+            "Recv": {
+              "seconds": 0.7932718290003677,
+              "calls": 6944,
+              "declared_payload_bytes": 755961856
+            },
+            "Reduce": {
+              "seconds": 0.09791698699906703,
+              "calls": 5824,
+              "declared_payload_bytes": 29618176
+            },
+            "Send": {
+              "seconds": 0.24902253400130192,
+              "calls": 6272,
+              "declared_payload_bytes": 755961856
+            },
+            "Testall": {
+              "seconds": 0.00041400700100524546,
+              "calls": 1344,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 1.7381249699944217,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 1.3723442990038652
+        },
+        "pzgemr2d": {
+          "seconds": 0.42256363699991084,
+          "calls": 672,
+          "mpi": {
+            "Sendrecv": {
+              "seconds": 0.015349630001074033,
+              "calls": 2688,
+              "declared_payload_bytes": 1677312
+            }
+          },
+          "communication_seconds": 0.015349630001074033,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.4072140069988368
+        },
+        "pzgeqrf_query": {
+          "seconds": 0.05406768900081005,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.020102211997953034,
+              "calls": 1344,
+              "declared_payload_bytes": 5376
+            },
+            "Bcast": {
+              "seconds": 0.01296898099928967,
+              "calls": 672,
+              "declared_payload_bytes": 32256
+            }
+          },
+          "communication_seconds": 0.033071192997242704,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.020996496003567344
+        },
+        "pzungqr_query": {
+          "seconds": 0.021792012000009464,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.010658002000198508,
+              "calls": 672,
+              "declared_payload_bytes": 2688
+            },
+            "Bcast": {
+              "seconds": 0.00540980999990559,
+              "calls": 672,
+              "declared_payload_bytes": 34944
+            }
+          },
+          "communication_seconds": 0.016067812000104098,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.005724199999905366
+        }
+      },
+      "invocations": 42,
+      "profile_sha256": "f01b326f563302957e51d609b5a20e60b740349028844c21dfc7702e7745bf3a"
+    },
+    {
+      "rank": 10,
+      "subspace_seconds": 40.137567240999964,
+      "qr_seconds": 13.502762799999507,
+      "regions": {
+        "sam_wrapper": {
+          "seconds": 1.6342771409999504,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.84752701099832,
+              "calls": 8064,
+              "declared_payload_bytes": 413952
+            }
+          },
+          "communication_seconds": 0.84752701099832,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.7867501300016304
+        },
+        "pzgeqrf": {
+          "seconds": 8.259712614999364,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.23810032300318795,
+              "calls": 25628,
+              "declared_payload_bytes": 3897856
+            },
+            "Bcast": {
+              "seconds": 0.5570156089868821,
+              "calls": 56356,
+              "declared_payload_bytes": 32988672
+            },
+            "Ibcast": {
+              "seconds": 0.016782164001067912,
+              "calls": 2292,
+              "declared_payload_bytes": 303908832
+            },
+            "Isend": {
+              "seconds": 0.028744864003284576,
+              "calls": 25088,
+              "declared_payload_bytes": 401408
+            },
+            "Pack": {
+              "seconds": 0.00784465199513562,
+              "calls": 25088,
+              "declared_payload_bytes": 401408
+            },
+            "Recv": {
+              "seconds": 4.273406742006321,
+              "calls": 30372,
+              "declared_payload_bytes": 734562304
+            },
+            "Reduce": {
+              "seconds": 0.11570985700052283,
+              "calls": 6404,
+              "declared_payload_bytes": 35164160
+            },
+            "Send": {
+              "seconds": 0.24460577299995556,
+              "calls": 6180,
+              "declared_payload_bytes": 871135232
+            },
+            "Testall": {
+              "seconds": 0.006490837996942389,
+              "calls": 25760,
+              "declared_payload_bytes": 0
+            },
+            "Wait": {
+              "seconds": 0.6101736239998079,
+              "calls": 2292,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 6.091029793997972,
+          "pack_unpack_seconds": 0.00784465199513562,
+          "remaining_seconds": 2.160838169006256
+        },
+        "pzungqr": {
+          "seconds": 3.1101567870008022,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.15987500400459886,
+              "calls": 24192,
+              "declared_payload_bytes": 3013248
+            },
+            "Bcast": {
+              "seconds": 0.3450177680018669,
+              "calls": 6272,
+              "declared_payload_bytes": 33065088
+            },
+            "Recv": {
+              "seconds": 0.5459193540028089,
+              "calls": 5376,
+              "declared_payload_bytes": 752549888
+            },
+            "Reduce": {
+              "seconds": 0.12742953899669018,
+              "calls": 6496,
+              "declared_payload_bytes": 36040704
+            },
+            "Send": {
+              "seconds": 0.22188672000014442,
+              "calls": 5600,
+              "declared_payload_bytes": 755961856
+            },
+            "Testall": {
+              "seconds": 0.00028992700032759444,
+              "calls": 672,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 1.4004183120064368,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 1.7097384749943654
+        },
+        "pzgemr2d": {
+          "seconds": 0.4228954640006375,
+          "calls": 672,
+          "mpi": {
+            "Sendrecv": {
+              "seconds": 0.015268972999162855,
+              "calls": 2688,
+              "declared_payload_bytes": 1677312
+            }
+          },
+          "communication_seconds": 0.015268972999162855,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.40762649100147463
+        },
+        "pzgeqrf_query": {
+          "seconds": 0.054065399999670305,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.019702483999809672,
+              "calls": 1344,
+              "declared_payload_bytes": 5376
+            },
+            "Bcast": {
+              "seconds": 0.013092999000477334,
+              "calls": 672,
+              "declared_payload_bytes": 32256
+            }
+          },
+          "communication_seconds": 0.03279548300028701,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.021269916999383298
+        },
+        "pzungqr_query": {
+          "seconds": 0.021655392999083034,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.010336156000652963,
+              "calls": 672,
+              "declared_payload_bytes": 2688
+            },
+            "Bcast": {
+              "seconds": 0.0053786729995444205,
+              "calls": 672,
+              "declared_payload_bytes": 34944
+            }
+          },
+          "communication_seconds": 0.015714829000197383,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.005940563998885651
+        }
+      },
+      "invocations": 42,
+      "profile_sha256": "59b2fe7618479f8ec13604cb7c0d0ac11bff20bd334afc1f8846e5bc982b55f2"
+    },
+    {
+      "rank": 11,
+      "subspace_seconds": 40.13757300100001,
+      "qr_seconds": 13.50222541599853,
+      "regions": {
+        "sam_wrapper": {
+          "seconds": 0.973642149997076,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.1873893439997989,
+              "calls": 8064,
+              "declared_payload_bytes": 413952
+            }
+          },
+          "communication_seconds": 0.1873893439997989,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.7862528059972771
+        },
+        "pzgeqrf": {
+          "seconds": 8.95745422300047,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.23938051099268876,
+              "calls": 25628,
+              "declared_payload_bytes": 3897856
+            },
+            "Bcast": {
+              "seconds": 0.6177846170020711,
+              "calls": 56356,
+              "declared_payload_bytes": 39411200
+            },
+            "Ibcast": {
+              "seconds": 0.016969255999365274,
+              "calls": 2292,
+              "declared_payload_bytes": 303908832
+            },
+            "Isend": {
+              "seconds": 0.02900005500307934,
+              "calls": 25088,
+              "declared_payload_bytes": 401408
+            },
+            "Pack": {
+              "seconds": 0.007278344996274555,
+              "calls": 25088,
+              "declared_payload_bytes": 401408
+            },
+            "Recv": {
+              "seconds": 4.863117089996903,
+              "calls": 31268,
+              "declared_payload_bytes": 871536640
+            },
+            "Reduce": {
+              "seconds": 0.1100396909989847,
+              "calls": 6404,
+              "declared_payload_bytes": 40296448
+            },
+            "Send": {
+              "seconds": 0.20753806499987526,
+              "calls": 5600,
+              "declared_payload_bytes": 755961856
+            },
+            "Testall": {
+              "seconds": 0.006310315994538129,
+              "calls": 25088,
+              "declared_payload_bytes": 0
+            },
+            "Wait": {
+              "seconds": 0.6066716430003947,
+              "calls": 2292,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 6.6968112439879,
+          "pack_unpack_seconds": 0.007278344996274555,
+          "remaining_seconds": 2.253364634016295
+        },
+        "pzungqr": {
+          "seconds": 3.0723946600002012,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.27600035899918396,
+              "calls": 24192,
+              "declared_payload_bytes": 3013248
+            },
+            "Bcast": {
+              "seconds": 0.37884657400168464,
+              "calls": 6272,
+              "declared_payload_bytes": 39487616
+            },
+            "Recv": {
+              "seconds": 0.3122534859981929,
+              "calls": 6272,
+              "declared_payload_bytes": 889524224
+            },
+            "Reduce": {
+              "seconds": 0.1345778900008323,
+              "calls": 6496,
+              "declared_payload_bytes": 41172992
+            },
+            "Send": {
+              "seconds": 0.226341776001318,
+              "calls": 4032,
+              "declared_payload_bytes": 752549888
+            }
+          },
+          "communication_seconds": 1.3280200850012118,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 1.7443745749989894
+        },
+        "pzgemr2d": {
+          "seconds": 0.42272350400131664,
+          "calls": 672,
+          "mpi": {
+            "Sendrecv": {
+              "seconds": 0.01478615700032826,
+              "calls": 2688,
+              "declared_payload_bytes": 1677312
+            }
+          },
+          "communication_seconds": 0.01478615700032826,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.4079373470009884
+        },
+        "pzgeqrf_query": {
+          "seconds": 0.054288256999143414,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.019101555000105463,
+              "calls": 1344,
+              "declared_payload_bytes": 5376
+            },
+            "Bcast": {
+              "seconds": 0.013500352998555343,
+              "calls": 672,
+              "declared_payload_bytes": 32256
+            }
+          },
+          "communication_seconds": 0.032601907998660806,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.021686349000482608
+        },
+        "pzungqr_query": {
+          "seconds": 0.02172262200032371,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.01025025099995247,
+              "calls": 672,
+              "declared_payload_bytes": 2688
+            },
+            "Bcast": {
+              "seconds": 0.0058930730010882115,
+              "calls": 672,
+              "declared_payload_bytes": 34944
+            }
+          },
+          "communication_seconds": 0.016143324001040682,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.005579297999283028
+        }
+      },
+      "invocations": 42,
+      "profile_sha256": "5b2bf3fb9dfa132a11814b06b138c45a67566d4192115987a87cd4d0e0c73696"
+    },
+    {
+      "rank": 12,
+      "subspace_seconds": 40.13754545099971,
+      "qr_seconds": 13.502132629001135,
+      "regions": {
+        "sam_wrapper": {
+          "seconds": 1.6209586770017363,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.8372093199969637,
+              "calls": 8064,
+              "declared_payload_bytes": 413952
+            }
+          },
+          "communication_seconds": 0.8372093199969637,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.7837493570047727
+        },
+        "pzgeqrf": {
+          "seconds": 8.332726479000389,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.21726469199982112,
+              "calls": 24248,
+              "declared_payload_bytes": 3344384
+            },
+            "Bcast": {
+              "seconds": 0.722969033994838,
+              "calls": 53412,
+              "declared_payload_bytes": 20473344
+            },
+            "Ibcast": {
+              "seconds": 0.027975356002452045,
+              "calls": 4980,
+              "declared_payload_bytes": 308292832
+            },
+            "Isend": {
+              "seconds": 0.03181487700745578,
+              "calls": 23616,
+              "declared_payload_bytes": 377856
+            },
+            "Pack": {
+              "seconds": 0.007484699003420303,
+              "calls": 23616,
+              "declared_payload_bytes": 377856
+            },
+            "Recv": {
+              "seconds": 4.835217122998797,
+              "calls": 5600,
+              "declared_payload_bytes": 754761728
+            },
+            "Reduce": {
+              "seconds": 0.06578711500281642,
+              "calls": 5640,
+              "declared_payload_bytes": 25271808
+            },
+            "Send": {
+              "seconds": 0.1909353859994667,
+              "calls": 6852,
+              "declared_payload_bytes": 736497664
+            },
+            "Testall": {
+              "seconds": 0.006422722003394554,
+              "calls": 25632,
+              "declared_payload_bytes": 0
+            },
+            "Wait": {
+              "seconds": 0.5255550380017855,
+              "calls": 4980,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 6.623941343010827,
+          "pack_unpack_seconds": 0.007484699003420303,
+          "remaining_seconds": 1.7013004369861413
+        },
+        "pzungqr": {
+          "seconds": 3.0518412459994853,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.26771289499897577,
+              "calls": 24192,
+              "declared_payload_bytes": 3013248
+            },
+            "Bcast": {
+              "seconds": 0.35326342499834595,
+              "calls": 6272,
+              "declared_payload_bytes": 20220032
+            },
+            "Recv": {
+              "seconds": 0.7577981669997236,
+              "calls": 5600,
+              "declared_payload_bytes": 754761728
+            },
+            "Reduce": {
+              "seconds": 0.0664904619969775,
+              "calls": 5152,
+              "declared_payload_bytes": 23195648
+            },
+            "Send": {
+              "seconds": 0.4477286190017562,
+              "calls": 6720,
+              "declared_payload_bytes": 882180096
+            },
+            "Testall": {
+              "seconds": 0.000557861999618936,
+              "calls": 2016,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 1.893551429995398,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 1.1582898160040873
+        },
+        "pzgemr2d": {
+          "seconds": 0.4209318249992471,
+          "calls": 672,
+          "mpi": {
+            "Sendrecv": {
+              "seconds": 0.01590936899947515,
+              "calls": 2688,
+              "declared_payload_bytes": 1677312
+            }
+          },
+          "communication_seconds": 0.01590936899947515,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.40502245599977194
+        },
+        "pzgeqrf_query": {
+          "seconds": 0.05405966400023132,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.019852198000824828,
+              "calls": 1344,
+              "declared_payload_bytes": 5376
+            },
+            "Bcast": {
+              "seconds": 0.012978585999489312,
+              "calls": 672,
+              "declared_payload_bytes": 32256
+            }
+          },
+          "communication_seconds": 0.03283078400031414,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.021228879999917183
+        },
+        "pzungqr_query": {
+          "seconds": 0.02161473800004643,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.01068814900004078,
+              "calls": 672,
+              "declared_payload_bytes": 2688
+            },
+            "Bcast": {
+              "seconds": 0.005256678000655768,
+              "calls": 672,
+              "declared_payload_bytes": 34944
+            }
+          },
+          "communication_seconds": 0.01594482700069655,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.005669910999349881
+        }
+      },
+      "invocations": 42,
+      "profile_sha256": "998b78841db490c27f72c180f0594928993f19c840e551f6eb778e31bcdf25b8"
+    },
+    {
+      "rank": 13,
+      "subspace_seconds": 40.1375556310001,
+      "qr_seconds": 13.502832269000168,
+      "regions": {
+        "sam_wrapper": {
+          "seconds": 1.5601385700010013,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.7773920890013137,
+              "calls": 8064,
+              "declared_payload_bytes": 413952
+            }
+          },
+          "communication_seconds": 0.7773920890013137,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.7827464809996876
+        },
+        "pzgeqrf": {
+          "seconds": 8.33753084999957,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.24241159199990925,
+              "calls": 25720,
+              "declared_payload_bytes": 3897856
+            },
+            "Bcast": {
+              "seconds": 0.7157572580025562,
+              "calls": 56356,
+              "declared_payload_bytes": 26566144
+            },
+            "Ibcast": {
+              "seconds": 0.020333733000658327,
+              "calls": 2660,
+              "declared_payload_bytes": 303388352
+            },
+            "Isend": {
+              "seconds": 0.03482060500522621,
+              "calls": 25088,
+              "declared_payload_bytes": 401408
+            },
+            "Pack": {
+              "seconds": 0.008553727999480287,
+              "calls": 25088,
+              "declared_payload_bytes": 401408
+            },
+            "Recv": {
+              "seconds": 4.563245550001598,
+              "calls": 5508,
+              "declared_payload_bytes": 736497664
+            },
+            "Reduce": {
+              "seconds": 0.07100464399753292,
+              "calls": 5824,
+              "declared_payload_bytes": 29118464
+            },
+            "Send": {
+              "seconds": 0.19967383200177835,
+              "calls": 6180,
+              "declared_payload_bytes": 736497664
+            },
+            "Testall": {
+              "seconds": 0.006938163001647624,
+              "calls": 26432,
+              "declared_payload_bytes": 0
+            },
+            "Wait": {
+              "seconds": 0.5879874279986606,
+              "calls": 2660,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 6.442172805009568,
+          "pack_unpack_seconds": 0.008553727999480287,
+          "remaining_seconds": 1.8868043169905224
+        },
+        "pzungqr": {
+          "seconds": 3.1074865340006532,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.2693075610074924,
+              "calls": 24192,
+              "declared_payload_bytes": 3013248
+            },
+            "Bcast": {
+              "seconds": 0.3462599749979205,
+              "calls": 6272,
+              "declared_payload_bytes": 26642560
+            },
+            "Recv": {
+              "seconds": 0.797731266001378,
+              "calls": 5600,
+              "declared_payload_bytes": 754761728
+            },
+            "Reduce": {
+              "seconds": 0.06963094599901254,
+              "calls": 5824,
+              "declared_payload_bytes": 29618176
+            },
+            "Send": {
+              "seconds": 0.2638091339981887,
+              "calls": 6272,
+              "declared_payload_bytes": 754761728
+            },
+            "Testall": {
+              "seconds": 0.00040876099857101167,
+              "calls": 1344,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 1.7471476430025632,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 1.36033889099809
+        },
+        "pzgemr2d": {
+          "seconds": 0.4218330459984223,
+          "calls": 672,
+          "mpi": {
+            "Sendrecv": {
+              "seconds": 0.014553371001561288,
+              "calls": 2688,
+              "declared_payload_bytes": 1677312
+            }
+          },
+          "communication_seconds": 0.014553371001561288,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.407279674996861
+        },
+        "pzgeqrf_query": {
+          "seconds": 0.05408958000069575,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.019728568999274998,
+              "calls": 1344,
+              "declared_payload_bytes": 5376
+            },
+            "Bcast": {
+              "seconds": 0.0131192310011361,
+              "calls": 672,
+              "declared_payload_bytes": 32256
+            }
+          },
+          "communication_seconds": 0.0328478000004111,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.02124178000028465
+        },
+        "pzungqr_query": {
+          "seconds": 0.02175368899982466,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.010332052000439518,
+              "calls": 672,
+              "declared_payload_bytes": 2688
+            },
+            "Bcast": {
+              "seconds": 0.005447635999729528,
+              "calls": 672,
+              "declared_payload_bytes": 34944
+            }
+          },
+          "communication_seconds": 0.015779688000169045,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.005974000999655615
+        }
+      },
+      "invocations": 42,
+      "profile_sha256": "81bd05af33a2846b64c5313a5528f7f176f51f88463fefd47a378c50d3adb6da"
+    },
+    {
+      "rank": 14,
+      "subspace_seconds": 40.13757717199994,
+      "qr_seconds": 13.502711750998918,
+      "regions": {
+        "sam_wrapper": {
+          "seconds": 1.6413448579987673,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.8583101899983419,
+              "calls": 8064,
+              "declared_payload_bytes": 413952
+            }
+          },
+          "communication_seconds": 0.8583101899983419,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.7830346680004254
+        },
+        "pzgeqrf": {
+          "seconds": 8.258877612999365,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.24483770901243318,
+              "calls": 25628,
+              "declared_payload_bytes": 3897856
+            },
+            "Bcast": {
+              "seconds": 0.7544053149989267,
+              "calls": 56356,
+              "declared_payload_bytes": 32988672
+            },
+            "Ibcast": {
+              "seconds": 0.01708547200143329,
+              "calls": 2292,
+              "declared_payload_bytes": 302610400
+            },
+            "Isend": {
+              "seconds": 0.03462604700355776,
+              "calls": 25088,
+              "declared_payload_bytes": 401408
+            },
+            "Pack": {
+              "seconds": 0.008638890002240274,
+              "calls": 25088,
+              "declared_payload_bytes": 401408
+            },
+            "Recv": {
+              "seconds": 4.213197409001426,
+              "calls": 4836,
+              "declared_payload_bytes": 736497664
+            },
+            "Reduce": {
+              "seconds": 0.10070728100135362,
+              "calls": 6404,
+              "declared_payload_bytes": 35164160
+            },
+            "Send": {
+              "seconds": 0.23503019900251942,
+              "calls": 5284,
+              "declared_payload_bytes": 863916032
+            },
+            "Testall": {
+              "seconds": 0.006688483002749379,
+              "calls": 25760,
+              "declared_payload_bytes": 0
+            },
+            "Wait": {
+              "seconds": 0.6124568830002826,
+              "calls": 2292,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 6.219034798024682,
+          "pack_unpack_seconds": 0.008638890002240274,
+          "remaining_seconds": 2.031203924972443
+        },
+        "pzungqr": {
+          "seconds": 3.104062856000656,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.27132193500203705,
+              "calls": 24192,
+              "declared_payload_bytes": 3013248
+            },
+            "Bcast": {
+              "seconds": 0.3619834659978558,
+              "calls": 6272,
+              "declared_payload_bytes": 33065088
+            },
+            "Recv": {
+              "seconds": 0.5975262939998007,
+              "calls": 4928,
+              "declared_payload_bytes": 754761728
+            },
+            "Reduce": {
+              "seconds": 0.11253016300067209,
+              "calls": 6496,
+              "declared_payload_bytes": 36040704
+            },
+            "Send": {
+              "seconds": 0.22204219999961694,
+              "calls": 5600,
+              "declared_payload_bytes": 754761728
+            },
+            "Testall": {
+              "seconds": 0.0003769139994282966,
+              "calls": 672,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 1.565780971999411,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 1.538281884001245
+        },
+        "pzgemr2d": {
+          "seconds": 0.4226919569996621,
+          "calls": 672,
+          "mpi": {
+            "Sendrecv": {
+              "seconds": 0.01488027800000502,
+              "calls": 2688,
+              "declared_payload_bytes": 1677312
+            }
+          },
+          "communication_seconds": 0.01488027800000502,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.4078116789996571
+        },
+        "pzgeqrf_query": {
+          "seconds": 0.054167592000043285,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.019603946999692923,
+              "calls": 1344,
+              "declared_payload_bytes": 5376
+            },
+            "Bcast": {
+              "seconds": 0.013256399999947988,
+              "calls": 672,
+              "declared_payload_bytes": 32256
+            }
+          },
+          "communication_seconds": 0.03286034699964091,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.021307245000402375
+        },
+        "pzungqr_query": {
+          "seconds": 0.02156687500042409,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.010263198000609819,
+              "calls": 672,
+              "declared_payload_bytes": 2688
+            },
+            "Bcast": {
+              "seconds": 0.005697799000952131,
+              "calls": 672,
+              "declared_payload_bytes": 34944
+            }
+          },
+          "communication_seconds": 0.01596099700156195,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.005605877998862141
+        }
+      },
+      "invocations": 42,
+      "profile_sha256": "0e523195415cfcbd554c8b7fa602ce1f1feefde65a264d75e8bfc8c08a415270"
+    },
+    {
+      "rank": 15,
+      "subspace_seconds": 40.13756560800014,
+      "qr_seconds": 13.502413554000881,
+      "regions": {
+        "sam_wrapper": {
+          "seconds": 0.977786384000547,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.19417664999909157,
+              "calls": 8064,
+              "declared_payload_bytes": 413952
+            }
+          },
+          "communication_seconds": 0.19417664999909157,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.7836097340014554
+        },
+        "pzgeqrf": {
+          "seconds": 8.957736173001093,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.2309268580006396,
+              "calls": 25628,
+              "declared_payload_bytes": 3897856
+            },
+            "Bcast": {
+              "seconds": 0.7545573750016352,
+              "calls": 56356,
+              "declared_payload_bytes": 39411200
+            },
+            "Ibcast": {
+              "seconds": 0.01734155500198753,
+              "calls": 2292,
+              "declared_payload_bytes": 302610400
+            },
+            "Isend": {
+              "seconds": 0.031367991000699647,
+              "calls": 25088,
+              "declared_payload_bytes": 401408
+            },
+            "Pack": {
+              "seconds": 0.008513475001514337,
+              "calls": 25088,
+              "declared_payload_bytes": 401408
+            },
+            "Recv": {
+              "seconds": 4.76894666500017,
+              "calls": 4612,
+              "declared_payload_bytes": 863916032
+            },
+            "Reduce": {
+              "seconds": 0.11248327700099381,
+              "calls": 6404,
+              "declared_payload_bytes": 40296448
+            },
+            "Send": {
+              "seconds": 0.23498051100168738,
+              "calls": 4928,
+              "declared_payload_bytes": 754761728
+            },
+            "Testall": {
+              "seconds": 0.006753003004490665,
+              "calls": 25088,
+              "declared_payload_bytes": 0
+            },
+            "Wait": {
+              "seconds": 0.6044157700000667,
+              "calls": 2292,
+              "declared_payload_bytes": 0
+            }
+          },
+          "communication_seconds": 6.761773005012371,
+          "pack_unpack_seconds": 0.008513475001514337,
+          "remaining_seconds": 2.187449692987208
+        },
+        "pzungqr": {
+          "seconds": 3.0688801360004945,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.17538885999262632,
+              "calls": 24192,
+              "declared_payload_bytes": 3013248
+            },
+            "Bcast": {
+              "seconds": 0.38269773599848733,
+              "calls": 6272,
+              "declared_payload_bytes": 39487616
+            },
+            "Recv": {
+              "seconds": 0.29676553199707456,
+              "calls": 4704,
+              "declared_payload_bytes": 882180096
+            },
+            "Reduce": {
+              "seconds": 0.1443464319970893,
+              "calls": 6496,
+              "declared_payload_bytes": 41172992
+            },
+            "Send": {
+              "seconds": 0.25016704799920575,
+              "calls": 4928,
+              "declared_payload_bytes": 754761728
+            }
+          },
+          "communication_seconds": 1.2493656079844833,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 1.8195145280160112
+        },
+        "pzgemr2d": {
+          "seconds": 0.4221527410008452,
+          "calls": 672,
+          "mpi": {
+            "Sendrecv": {
+              "seconds": 0.014286512000598606,
+              "calls": 2688,
+              "declared_payload_bytes": 1677312
+            }
+          },
+          "communication_seconds": 0.014286512000598606,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.4078662290002466
+        },
+        "pzgeqrf_query": {
+          "seconds": 0.05425254699890658,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.019068227000492044,
+              "calls": 1344,
+              "declared_payload_bytes": 5376
+            },
+            "Bcast": {
+              "seconds": 0.013613452000605264,
+              "calls": 672,
+              "declared_payload_bytes": 32256
+            }
+          },
+          "communication_seconds": 0.03268167900109731,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.021570867997809273
+        },
+        "pzungqr_query": {
+          "seconds": 0.021605572998995015,
+          "calls": 672,
+          "mpi": {
+            "Allreduce": {
+              "seconds": 0.010086649001310732,
+              "calls": 672,
+              "declared_payload_bytes": 2688
+            },
+            "Bcast": {
+              "seconds": 0.005853088000584705,
+              "calls": 672,
+              "declared_payload_bytes": 34944
+            }
+          },
+          "communication_seconds": 0.015939737001895438,
+          "pack_unpack_seconds": 0,
+          "remaining_seconds": 0.0056658359970995775
+        }
+      },
+      "invocations": 42,
+      "profile_sha256": "5a3d18d49333074d6a736509c3af05131df0857704bcc938880918b859de0f74"
+    }
+  ],
+  "geometry": [
+    {
+      "shape": [
+        2344,
+        2344
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        2340,
+        2340
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        2340,
+        2340
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        2340,
+        2340
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        2340,
+        2340
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        2340,
+        2340
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        2340,
+        2340
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        2344,
+        2344
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 256,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        2340,
+        2340
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 256,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        2340,
+        2340
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 256,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        2340,
+        2340
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 256,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        2340,
+        2340
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 256,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        2340,
+        2340
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 256,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        2340,
+        2340
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 256,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        2344,
+        2344
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        2340,
+        2340
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        2340,
+        2340
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        2340,
+        2340
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        2340,
+        2340
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        2340,
+        2340
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        2340,
+        2340
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        4682,
+        4688
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        4682,
+        4682
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        4682,
+        4686
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        4680,
+        4672
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        4682,
+        4680
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        4680,
+        4680
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        4680,
+        4680
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        4684,
+        2344
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        4680,
+        2340
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        4680,
+        2340
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        4682,
+        2340
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        4680,
+        2340
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        4680,
+        2340
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        4682,
+        2340
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        2344,
+        4684
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        2340,
+        4680
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        2340,
+        4680
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        2340,
+        4682
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        2340,
+        4680
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        2340,
+        4680
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    },
+    {
+      "shape": [
+        2340,
+        4682
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "width": 128,
+      "first_power": 0,
+      "last_power": 8
+    }
+  ],
+  "notes": [
+    "One rank supplies every component; selected by maximum accumulated subspace time.",
+    "MPI communication API time includes waiting/progress; Pack/Unpack is separate local work.",
+    "Remaining time is not pure arithmetic: metadata APIs and library copies are not separated.",
+    "SAM wrapper is QR elapsed time minus direct library calls; includes timer overhead.",
+    "All MPI counters partition exactly by call region; no stage maxima are added."
+  ]
+}

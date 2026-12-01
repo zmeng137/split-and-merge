@@ -1,0 +1,24 @@
+{
+  "base_commit": "a250c018d1277379d40764d8a2d6fdd4b74455b2",
+  "differences_after_numerical_tests": [
+    {
+      "path": "common/sam/local/zn_partial_effort.h",
+      "tested_sha256": "06e5705d89467d86c222fb951152dc924cfe8b6b8b97951bb97e569438a87ea4",
+      "final_sha256": "192ddf8b5f4bbb3191bb3ebd66a3c1620003e02315c6393b34c2f97cccb1e8e9",
+      "only_line_endings": false
+    },
+    {
+      "path": "common/sam/platform/sector_parallel/sector_parallel_algorithm.h",
+      "tested_sha256": "00877b40eaf93821dbd44dc0ecfcac0800477b2a818a720ca1ebc0a63b55b387",
+      "final_sha256": "5548575536fcb154d351f5cd1b8a7452d49239ca2c1d8a0faef5a9a945ff8375",
+      "only_line_endings": false
+    },
+    {
+      "path": "common/sam/platform/zn_adaptive_partial_svd.h",
+      "tested_sha256": "29aa480774a022f57a6ae6f69046c66088f2e18fcf123cf1f374ea71bd08f5a0",
+      "final_sha256": "d784e86457b4b489ca92512e5ff4ae7dc8b72e463cddebef1a47ed43b20d0853",
+      "only_line_endings": false
+    }
+  ],
+  "explanation": "Numerical tests explicitly supplied all four switch combinations. Final changes select early-only by default for chi>=4096 and legacy below4096, correctly parse an explicit1 from an off default, and preserve original grouped-header line endings. Calls pass chi only to select defaults. Explicit switches still select the same tested solver logic and numerical thresholds. The portable default-policy test is updated and run by exact-head CI."
+}

@@ -1,0 +1,32 @@
+{
+  "queue": "q_hpcapp",
+  "cpu_per_node": 592,
+  "mem_mib_per_node": 451584,
+  "candidates": [
+    "cn19489",
+    "cn19479",
+    "cn19490",
+    "cn19486",
+    "cn19475",
+    "cn19477",
+    "cn19478",
+    "cn19703",
+    "cn19697",
+    "cn19696"
+  ],
+  "idle_count": 10,
+  "required_nodes": 7,
+  "eligible_counts": {
+    "q_hpcapp": 257,
+    "q_shanghanshu": 24
+  },
+  "idle_counts": {
+    "q_hpcapp": 10,
+    "q_shanghanshu": 0
+  },
+  "job_id": "2078296",
+  "mode": "paired-full-7x4-chi512",
+  "root": "/home/share/zhoujingren/sam-z7-tfim-20261104/pr32-no-full-svd-validation-20261109/trajectory-7x4-chi512-v5",
+  "script_sha256": "47da807baa81f1196d21e2594b623e48acda1d88d5eddd85aadd54266a22e3b8",
+  "submitted_utc": "2026-11-10T02:24:27.576467+00:00"
+}

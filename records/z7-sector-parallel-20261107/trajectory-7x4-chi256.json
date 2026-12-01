@@ -1,0 +1,651 @@
+{
+  "status": "PASS_ADDED_OBSERVABLE_ERROR",
+  "maximum_extra_mz2_relative_to_exact": 1.3099701978229676e-05,
+  "worst_step": 17,
+  "threshold": 0.005,
+  "maximum_added_relative_error": 1.3099701978214195e-05,
+  "grouped_calls": 60,
+  "reference": {
+    "status": "BASIC_RUNTIME_IDENTITY_NUMERICS_EXPORT_PASS",
+    "job": "2063568",
+    "geometry": {
+      "rows": 7,
+      "columns": 4
+    },
+    "chi": 256,
+    "steps": 20,
+    "nodes": 7,
+    "ranks": 112,
+    "threads": 16,
+    "binary_sha256": "a5229f43f61a61afe56e7ea336dbb67b60586cdc4a2269a525b9e2dc3daadb74",
+    "program_sha256": "b31d17c5ee2df698c8a7235b55cf959d2c28253c3703c630eb9962d3dc02c878",
+    "runtime_seconds": 534.946427349,
+    "launch_seconds": 544.4085613979842,
+    "partial_splits": 60,
+    "cutoff_fallback_splits": 1,
+    "total_splits": 160,
+    "max_partial_attempts": 4,
+    "maximum_retained_relative_residual": 9.685488960872171e-11,
+    "largest_recorded_full_factor_shape": [
+      4694,
+      20
+    ],
+    "payload_bytes": 19249152,
+    "step_operation_maximum_seconds": {
+      "0": {
+        "initialize": 0.056765091000000045,
+        "measurement": 0.011871941999999969,
+        "rx": 0.1328726330000074,
+        "merge": 1.1101328309999836,
+        "zz": 0.5698207020000108,
+        "split": 95.68388014900002,
+        "center": 0.17302869499999574,
+        "permute": 0.3936799559999997
+      },
+      "1": {
+        "measurement": 4.948900853999987,
+        "rx": 0.18674342100000274,
+        "zz": 0.5194807630000184,
+        "merge": 1.6110940359999972,
+        "split": 14.830969558999968,
+        "permute": 0.3959412060000034,
+        "center": 0.726101340999989
+      },
+      "2": {
+        "measurement": 4.964865501000006,
+        "rx": 0.18544157000002315,
+        "center": 0.872502585999996,
+        "merge": 1.6136234919999737,
+        "zz": 0.5210385389999885,
+        "split": 13.805583017000004,
+        "permute": 0.39629565100000264
+      },
+      "3": {
+        "measurement": 4.98376588299999,
+        "rx": 0.1860673110000164,
+        "zz": 0.5179530329999693,
+        "merge": 1.5859618579999903,
+        "split": 13.497399114999979,
+        "permute": 0.3935330909999948,
+        "center": 0.7157596399999875
+      },
+      "4": {
+        "measurement": 4.992395650999981,
+        "rx": 0.18556476699998825,
+        "center": 0.860832266999978,
+        "merge": 1.591226736999971,
+        "zz": 0.5218976449999673,
+        "split": 19.94384055400002,
+        "permute": 0.3985391580000055
+      },
+      "5": {
+        "measurement": 4.991851803999992,
+        "rx": 0.18514881299998365,
+        "zz": 0.517384509999971,
+        "merge": 1.5820598480000285,
+        "split": 13.552905450999987,
+        "permute": 0.3975888029999908,
+        "center": 0.7127148410000075
+      },
+      "6": {
+        "measurement": 4.949723210000002,
+        "rx": 0.18512376599997538,
+        "center": 0.8602474440000094,
+        "merge": 1.5886681659999624,
+        "zz": 0.5174357159999943,
+        "split": 18.579997348000006,
+        "permute": 0.3919668509999781
+      },
+      "7": {
+        "measurement": 4.963832001000014,
+        "rx": 0.1862578559999406,
+        "zz": 0.5188476810000111,
+        "merge": 1.5828676910000183,
+        "split": 13.505635063000085,
+        "permute": 0.3919109349999417,
+        "center": 0.7044124960000318
+      },
+      "8": {
+        "measurement": 4.97162266700002,
+        "rx": 0.18510119199999053,
+        "center": 0.8491409619999217,
+        "merge": 1.5863809500000343,
+        "zz": 0.5153322190000154,
+        "split": 13.781744986999968,
+        "permute": 0.39976006300003064
+      },
+      "9": {
+        "measurement": 4.947030926000025,
+        "rx": 0.18551658899997392,
+        "zz": 0.5173826560000521,
+        "merge": 1.5819591439999385,
+        "split": 13.520521351000014,
+        "permute": 0.39720563999992464,
+        "center": 0.7025958360000004
+      },
+      "10": {
+        "measurement": 4.960922729999993,
+        "rx": 0.18428733700000066,
+        "center": 0.8543842600000175,
+        "merge": 1.583994979999943,
+        "zz": 0.5161869149999916,
+        "split": 13.610954906999893,
+        "permute": 0.3967557749999173
+      },
+      "11": {
+        "measurement": 4.93989882599999,
+        "rx": 0.18468460700000833,
+        "zz": 0.5169074590000946,
+        "merge": 1.5810519139999997,
+        "split": 13.610420730999977,
+        "permute": 0.3956541879999804,
+        "center": 0.702175590999957
+      },
+      "12": {
+        "measurement": 5.137494452999988,
+        "rx": 0.1843111719999797,
+        "center": 0.8522225080000112,
+        "merge": 1.5867202120001025,
+        "zz": 0.5150503159999857,
+        "split": 13.593943364999916,
+        "permute": 0.3949781150000149
+      },
+      "13": {
+        "measurement": 4.982624057999999,
+        "rx": 0.18418190900001719,
+        "zz": 0.515967367000087,
+        "merge": 1.5838935699999865,
+        "split": 13.51053259799994,
+        "permute": 0.39651865199994063,
+        "center": 0.6989919140000325
+      },
+      "14": {
+        "measurement": 4.94214998800004,
+        "rx": 0.184563546999982,
+        "center": 0.84927493400005,
+        "merge": 1.5943688369999336,
+        "zz": 0.5159977800001343,
+        "split": 13.50960517499999,
+        "permute": 0.395123440000134
+      },
+      "15": {
+        "measurement": 4.9649962440000195,
+        "rx": 0.1844428830000311,
+        "zz": 0.5155210949999969,
+        "merge": 1.5943478120000805,
+        "split": 13.657124667999994,
+        "permute": 0.3941409579999231,
+        "center": 0.7006285679999564
+      },
+      "16": {
+        "measurement": 4.99494679999998,
+        "rx": 0.18477638799998886,
+        "center": 0.8507611780000275,
+        "merge": 1.5905156960000113,
+        "zz": 0.5164538089999837,
+        "split": 13.556371766999973,
+        "permute": 0.39705142700000806
+      },
+      "17": {
+        "measurement": 4.9416706439999984,
+        "rx": 0.18446989500000655,
+        "zz": 0.5149411570000098,
+        "merge": 1.5788705580000624,
+        "split": 13.766958626999894,
+        "permute": 0.3911227320000421,
+        "center": 0.6998003700000481
+      },
+      "18": {
+        "measurement": 4.959618554000031,
+        "rx": 0.18421002299999145,
+        "center": 0.8528156229999695,
+        "merge": 1.5893147020000242,
+        "zz": 0.515271982999991,
+        "split": 13.540319091000072,
+        "permute": 0.3947226889999911
+      },
+      "19": {
+        "measurement": 4.953789837999977,
+        "rx": 0.18500586100003602,
+        "zz": 0.5149343659998067,
+        "merge": 1.5754976239998086,
+        "split": 13.65167219,
+        "permute": 0.3927323320000369,
+        "center": 0.6983750360001295
+      },
+      "20": {
+        "measurement": 4.954427541999962
+      }
+    },
+    "limits": "Basic completion and numerical checks. Does not establish physical convergence, true fidelity or exact finite-chi trajectory equality."
+  },
+  "candidate": {
+    "status": "BASIC_RUNTIME_IDENTITY_NUMERICS_EXPORT_PASS",
+    "job": "2063585",
+    "geometry": {
+      "rows": 7,
+      "columns": 4
+    },
+    "chi": 256,
+    "steps": 20,
+    "nodes": 7,
+    "ranks": 112,
+    "threads": 16,
+    "binary_sha256": "a5229f43f61a61afe56e7ea336dbb67b60586cdc4a2269a525b9e2dc3daadb74",
+    "program_sha256": "b31d17c5ee2df698c8a7235b55cf959d2c28253c3703c630eb9962d3dc02c878",
+    "runtime_seconds": 279.010288472,
+    "launch_seconds": 288.56483102496713,
+    "partial_splits": 60,
+    "cutoff_fallback_splits": 1,
+    "total_splits": 160,
+    "max_partial_attempts": 4,
+    "maximum_retained_relative_residual": 9.767241144960013e-11,
+    "largest_recorded_full_factor_shape": [
+      4692,
+      20
+    ],
+    "payload_bytes": 19249152,
+    "step_operation_maximum_seconds": {
+      "0": {
+        "initialize": 0.028373101999999983,
+        "measurement": 0.008838102999999986,
+        "rx": 0.09892629499999875,
+        "merge": 1.1488268030000008,
+        "zz": 0.638288792,
+        "split": 19.739251809,
+        "center": 0.08807157599999993,
+        "permute": 0.4256676030000026
+      },
+      "1": {
+        "measurement": 4.9035074340000016,
+        "rx": 0.1855125159999993,
+        "zz": 0.6041766289999906,
+        "merge": 1.684536806999997,
+        "split": 4.729026613000006,
+        "permute": 0.43808891699999464,
+        "center": 0.743204311999996
+      },
+      "2": {
+        "measurement": 4.878138965000005,
+        "rx": 0.18445579699999115,
+        "center": 0.876050038999999,
+        "merge": 1.6570443689999976,
+        "zz": 0.6066030260000019,
+        "split": 6.5745711970000045,
+        "permute": 0.4391666440000037
+      },
+      "3": {
+        "measurement": 4.890855612999999,
+        "rx": 0.1847553129999966,
+        "zz": 0.609566569000016,
+        "merge": 1.644685915999986,
+        "split": 4.390185487999993,
+        "permute": 0.44887651300000897,
+        "center": 0.7198418709999999
+      },
+      "4": {
+        "measurement": 4.8630269589999955,
+        "rx": 0.18372453700000335,
+        "center": 0.8668077979999964,
+        "merge": 1.6337443260000128,
+        "zz": 0.610587584000001,
+        "split": 6.610959509000011,
+        "permute": 0.43660011699996915
+      },
+      "5": {
+        "measurement": 4.890736031000003,
+        "rx": 0.1834656639999963,
+        "zz": 0.6063619460000211,
+        "merge": 1.6121062060000213,
+        "split": 4.373906825999995,
+        "permute": 0.44452603800000645,
+        "center": 0.7112834499999963
+      },
+      "6": {
+        "measurement": 4.845258158000007,
+        "rx": 0.18381143800000643,
+        "center": 0.8577623020000118,
+        "merge": 1.6204371150000014,
+        "zz": 0.6062987930000361,
+        "split": 6.51021769200004,
+        "permute": 0.43768647799998917
+      },
+      "7": {
+        "measurement": 4.868106865999991,
+        "rx": 0.18346325900000693,
+        "zz": 0.6058426320000052,
+        "merge": 1.5960612210000136,
+        "split": 4.563259761999987,
+        "permute": 0.4428779280000015,
+        "center": 0.7055643799999984
+      },
+      "8": {
+        "measurement": 4.885109082,
+        "rx": 0.1838395209999817,
+        "center": 0.8603331839999981,
+        "merge": 1.6262604799999565,
+        "zz": 0.6037653249999835,
+        "split": 4.404755551000022,
+        "permute": 0.43449511500000426
+      },
+      "9": {
+        "measurement": 4.8600224019999985,
+        "rx": 0.1830409380000333,
+        "zz": 0.5955836199999851,
+        "merge": 1.5963324650000175,
+        "split": 4.323987726000013,
+        "permute": 0.4451278509999952,
+        "center": 0.7101080649999858
+      },
+      "10": {
+        "measurement": 4.883097317999983,
+        "rx": 0.18320795399998246,
+        "center": 0.8525326479999933,
+        "merge": 1.5972871399999917,
+        "zz": 0.6026689900000406,
+        "split": 4.398969070999954,
+        "permute": 0.44641376499996
+      },
+      "11": {
+        "measurement": 4.861090222000001,
+        "rx": 0.18297810799998615,
+        "zz": 0.6067422320000162,
+        "merge": 1.5947136929999886,
+        "split": 4.3764660750000814,
+        "permute": 0.44163051299997846,
+        "center": 0.7025273510000147
+      },
+      "12": {
+        "measurement": 4.88249756099998,
+        "rx": 0.18284971700001051,
+        "center": 0.8546170980000056,
+        "merge": 1.5923811600000022,
+        "zz": 0.6040710359999935,
+        "split": 4.361153271999996,
+        "permute": 0.4379603369999927
+      },
+      "13": {
+        "measurement": 4.862007821999981,
+        "rx": 0.18293735799997535,
+        "zz": 0.6042952120000393,
+        "merge": 1.6007619549999674,
+        "split": 4.323622220999965,
+        "permute": 0.43492688999998563,
+        "center": 0.709942204000015
+      },
+      "14": {
+        "measurement": 4.889883438999988,
+        "rx": 0.18341528400000584,
+        "center": 0.8529642489999958,
+        "merge": 1.5912590560000126,
+        "zz": 0.5987023899999429,
+        "split": 4.346408505000028,
+        "permute": 0.4388546959999644
+      },
+      "15": {
+        "measurement": 4.876720993999982,
+        "rx": 0.18354690900000037,
+        "zz": 0.6043088679999755,
+        "merge": 1.5983408500000564,
+        "split": 4.314582178999984,
+        "permute": 0.4434810920000132,
+        "center": 0.7078112719999865
+      },
+      "16": {
+        "measurement": 4.885902944000009,
+        "rx": 0.183353961999984,
+        "center": 0.8529980869999747,
+        "merge": 1.588914724999995,
+        "zz": 0.6045647850000364,
+        "split": 4.554904695000005,
+        "permute": 0.44053247199994416
+      },
+      "17": {
+        "measurement": 4.873575318999997,
+        "rx": 0.18275324199998977,
+        "zz": 0.6049179560000084,
+        "merge": 1.5932844579999994,
+        "split": 4.311158130999985,
+        "permute": 0.4446140450000371,
+        "center": 0.6946260089999896
+      },
+      "18": {
+        "measurement": 4.912579246000007,
+        "rx": 0.18391859200002614,
+        "center": 0.8504521350000118,
+        "merge": 1.5827058609999085,
+        "zz": 0.5991001680000068,
+        "split": 4.285227376000051,
+        "permute": 0.4362404810000271
+      },
+      "19": {
+        "measurement": 4.862857433000045,
+        "rx": 0.18274298099998987,
+        "zz": 0.6069021220000081,
+        "merge": 1.5770375090000357,
+        "split": 4.3236172889999125,
+        "permute": 0.4407523490000358,
+        "center": 0.7074768699999936
+      },
+      "20": {
+        "measurement": 4.9016014919999975
+      }
+    },
+    "limits": "Basic completion and numerical checks. Does not establish physical convergence, true fidelity or exact finite-chi trajectory equality."
+  },
+  "observed_runtime_ratio": 1.9173000045218205,
+  "speed_scope": "Independent exclusive7-node allocations ran concurrently; numerical regression, not same-node controlled performance evidence.",
+  "scope": "Same trial executable and same complete7x4 chi25620-step circuit; only sector grouping flag differs. Not a complete7x8 chi4096 validation.",
+  "rows": [
+    {
+      "step": 0,
+      "exact_mz2": 0.9709232278789455,
+      "sequential_mz2": 0.9709232278789209,
+      "grouped_mz2": 0.9709232278789209,
+      "difference_relative_to_exact": 0.0,
+      "sequential_relative_error": 2.5270719805330575e-14,
+      "grouped_relative_error": 2.5270719805330575e-14,
+      "mz_absolute_difference": 0.0
+    },
+    {
+      "step": 1,
+      "exact_mz2": 0.550476659992899,
+      "sequential_mz2": 0.5504828438736128,
+      "grouped_mz2": 0.550482871680359,
+      "difference_relative_to_exact": 5.0513942297356984e-08,
+      "sequential_relative_error": 1.1233683756742582e-05,
+      "grouped_relative_error": 1.1284197699039938e-05,
+      "mz_absolute_difference": 2.4951768429204435e-09
+    },
+    {
+      "step": 2,
+      "exact_mz2": 0.17792154053727255,
+      "sequential_mz2": 0.17866383315280265,
+      "grouped_mz2": 0.178664064039373,
+      "difference_relative_to_exact": 1.297687562942993e-06,
+      "sequential_relative_error": 0.0041720221918526085,
+      "grouped_relative_error": 0.004173319879415552,
+      "mz_absolute_difference": 7.953393545978571e-07
+    },
+    {
+      "step": 3,
+      "exact_mz2": 0.18269237883701137,
+      "sequential_mz2": 0.18534184888840216,
+      "grouped_mz2": 0.18534355563482854,
+      "difference_relative_to_exact": 9.34218732739696e-06,
+      "sequential_relative_error": 0.014502356738999576,
+      "grouped_relative_error": 0.014511698926326973,
+      "mz_absolute_difference": 1.397534544173018e-06
+    },
+    {
+      "step": 4,
+      "exact_mz2": 0.2553226175610079,
+      "sequential_mz2": 0.2682981970984025,
+      "grouped_mz2": 0.26830074510044233,
+      "difference_relative_to_exact": 9.979539079396464e-06,
+      "sequential_relative_error": 0.05082032943788931,
+      "grouped_relative_error": 0.05083030897696871,
+      "mz_absolute_difference": 1.4347787828106195e-06
+    },
+    {
+      "step": 5,
+      "exact_mz2": 0.2836254393807783,
+      "sequential_mz2": 0.31394019931893213,
+      "grouped_mz2": 0.3139424210917357,
+      "difference_relative_to_exact": 7.833475052232592e-06,
+      "sequential_relative_error": 0.10688307792255229,
+      "grouped_relative_error": 0.10689091139760452,
+      "mz_absolute_difference": 1.5169345874144202e-06
+    },
+    {
+      "step": 6,
+      "exact_mz2": 0.27898151782205854,
+      "sequential_mz2": 0.31872888166546,
+      "grouped_mz2": 0.3187314838745597,
+      "difference_relative_to_exact": 9.327532232296368e-06,
+      "sequential_relative_error": 0.14247310773021643,
+      "grouped_relative_error": 0.14248243526244872,
+      "mz_absolute_difference": 1.8345860542182124e-07
+    },
+    {
+      "step": 7,
+      "exact_mz2": 0.26622387623911314,
+      "sequential_mz2": 0.31331966268659406,
+      "grouped_mz2": 0.313319778675493,
+      "difference_relative_to_exact": 4.3568180498493137e-07,
+      "sequential_relative_error": 0.17690294015996183,
+      "grouped_relative_error": 0.1769033758417668,
+      "mz_absolute_difference": 1.3414760523244862e-06
+    },
+    {
+      "step": 8,
+      "exact_mz2": 0.26902885313436853,
+      "sequential_mz2": 0.3198780777197485,
+      "grouped_mz2": 0.3198759930919576,
+      "difference_relative_to_exact": 7.748714558517878e-06,
+      "sequential_relative_error": 0.18901030128535304,
+      "grouped_relative_error": 0.18900255257079454,
+      "mz_absolute_difference": 1.5487823304474735e-06
+    },
+    {
+      "step": 9,
+      "exact_mz2": 0.29778241558261104,
+      "sequential_mz2": 0.3604551510893894,
+      "grouped_mz2": 0.36045397286416625,
+      "difference_relative_to_exact": 3.956664871761562e-06,
+      "sequential_relative_error": 0.210464863696398,
+      "grouped_relative_error": 0.21046090703152623,
+      "mz_absolute_difference": 1.2957156433901496e-06
+    },
+    {
+      "step": 10,
+      "exact_mz2": 0.33989373728094474,
+      "sequential_mz2": 0.41893793308569116,
+      "grouped_mz2": 0.4189376808734611,
+      "difference_relative_to_exact": 7.420325895465511e-07,
+      "sequential_relative_error": 0.23255561116564835,
+      "grouped_relative_error": 0.2325548691330588,
+      "mz_absolute_difference": 4.173595752249293e-06
+    },
+    {
+      "step": 11,
+      "exact_mz2": 0.36524620911443967,
+      "sequential_mz2": 0.46830025487448634,
+      "grouped_mz2": 0.46830096450551933,
+      "difference_relative_to_exact": 1.942884047206967e-06,
+      "sequential_relative_error": 0.28214952869711396,
+      "grouped_relative_error": 0.28215147158116116,
+      "mz_absolute_difference": 4.036331852946828e-06
+    },
+    {
+      "step": 12,
+      "exact_mz2": 0.3348636680266867,
+      "sequential_mz2": 0.44098770030753476,
+      "grouped_mz2": 0.44099029423474356,
+      "difference_relative_to_exact": 7.746218704736259e-06,
+      "sequential_relative_error": 0.3169171290102173,
+      "grouped_relative_error": 0.31692487522892204,
+      "mz_absolute_difference": 2.5038875042515674e-06
+    },
+    {
+      "step": 13,
+      "exact_mz2": 0.2764550690599635,
+      "sequential_mz2": 0.36435714250408935,
+      "grouped_mz2": 0.36435857388489895,
+      "difference_relative_to_exact": 5.1776254798633764e-06,
+      "sequential_relative_error": 0.3179615180977557,
+      "grouped_relative_error": 0.31796669572323555,
+      "mz_absolute_difference": 1.4301688816553693e-06
+    },
+    {
+      "step": 14,
+      "exact_mz2": 0.24588580660341433,
+      "sequential_mz2": 0.3168251010899271,
+      "grouped_mz2": 0.31682501565030086,
+      "difference_relative_to_exact": 3.4747685294679977e-07,
+      "sequential_relative_error": 0.28850504006898514,
+      "grouped_relative_error": 0.28850469259213224,
+      "mz_absolute_difference": 3.0109454465798713e-07
+    },
+    {
+      "step": 15,
+      "exact_mz2": 0.24265139518393453,
+      "sequential_mz2": 0.31413734202477933,
+      "grouped_mz2": 0.31413781508317573,
+      "difference_relative_to_exact": 1.949539156950134e-06,
+      "sequential_relative_error": 0.2946034857399318,
+      "grouped_relative_error": 0.2946054352790887,
+      "mz_absolute_difference": 5.337936739013838e-07
+    },
+    {
+      "step": 16,
+      "exact_mz2": 0.2730080673926969,
+      "sequential_mz2": 0.3747589495371568,
+      "grouped_mz2": 0.3747616560895021,
+      "difference_relative_to_exact": 9.913818192802596e-06,
+      "sequential_relative_error": 0.37270284030874695,
+      "grouped_relative_error": 0.3727127541269397,
+      "mz_absolute_difference": 8.270132096366289e-07
+    },
+    {
+      "step": 17,
+      "exact_mz2": 0.35252668511229673,
+      "sequential_mz2": 0.5241946658485608,
+      "grouped_mz2": 0.5241992838430751,
+      "difference_relative_to_exact": 1.3099701978229676e-05,
+      "sequential_relative_error": 0.4869644993869883,
+      "grouped_relative_error": 0.48697759908896654,
+      "mz_absolute_difference": 2.6319277250941298e-06
+    },
+    {
+      "step": 18,
+      "exact_mz2": 0.3920830167909368,
+      "sequential_mz2": 0.5959910905289683,
+      "grouped_mz2": 0.5959936473067514,
+      "difference_relative_to_exact": 6.5210113003221646e-06,
+      "sequential_relative_error": 0.520063519728419,
+      "grouped_relative_error": 0.5200700407397194,
+      "mz_absolute_difference": 6.012699458823878e-06
+    },
+    {
+      "step": 19,
+      "exact_mz2": 0.33824020237914293,
+      "sequential_mz2": 0.5005077695354435,
+      "grouped_mz2": 0.5005061579849335,
+      "difference_relative_to_exact": 4.7645149769408105e-06,
+      "sequential_relative_error": 0.47974062815398366,
+      "grouped_relative_error": 0.4797358636390067,
+      "mz_absolute_difference": 7.764880940897001e-06
+    },
+    {
+      "step": 20,
+      "exact_mz2": 0.2822793078212086,
+      "sequential_mz2": 0.38766732885848165,
+      "grouped_mz2": 0.3876641266764416,
+      "difference_relative_to_exact": 1.1344019739689377e-05,
+      "sequential_relative_error": 0.3733466042931643,
+      "grouped_relative_error": 0.37333526027342456,
+      "mz_absolute_difference": 5.269909794547445e-06
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "label": "smoke-7x4-r32",
+    "ranks": 32,
+    "profile": true,
+    "runtime": 115.986149848,
+    "maximum_moment_delta": 7.952837277613867e-10,
+    "reference": "/home/share/zhanglei/mzn/runs/SAM-subspace-20261112/detail-v2/smoke-7x4-r32",
+    "per_charge_ranks_identical": false
+  },
+  {
+    "label": "7x6-r32-off",
+    "ranks": 32,
+    "profile": false,
+    "runtime": 742.402372908,
+    "maximum_moment_delta": 4.602795922181713e-11,
+    "reference": "/home/share/zhanglei/mzn/runs/SAM-subspace-20261112/detail-v2/7x6-r32-baseline",
+    "per_charge_ranks_identical": false
+  },
+  {
+    "label": "7x6-r32-on",
+    "ranks": 32,
+    "profile": true,
+    "runtime": 747.738800141,
+    "maximum_moment_delta": 1.8235857268678046e-10,
+    "reference": "/home/share/zhanglei/mzn/runs/SAM-qr-mpi-20261113/7x6-r32-off",
+    "per_charge_ranks_identical": false
+  },
+  {
+    "label": "7x6-r16-on",
+    "ranks": 16,
+    "profile": true,
+    "runtime": 761.390105508,
+    "maximum_moment_delta": 7.111026212314187e-10,
+    "reference": "/home/share/zhanglei/mzn/runs/SAM-qr-mpi-20261113/7x6-r32-off",
+    "per_charge_ranks_identical": false
+  }
+]

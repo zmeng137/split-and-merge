@@ -1,0 +1,53 @@
+{
+  "schema": "sam.job.v2",
+  "job_id": "qasm-54-layout-demo",
+  "qasm": {
+    "schema": "sam.qasm.v1",
+    "topology": {
+      "tall_height": 5,
+      "width": 12,
+      "trim_rightmost_bottom": 0
+    },
+    "u_convention": "qiskit",
+    "measurement_policy": "reject",
+    "text": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[54];\nh q[0];\ncx q[0],q[1];\ncx q[12],q[1];\ncx q[1],q[2];\ncx q[1],q[14];\n"
+  },
+  "partition_program": {
+    "schema": "sam.partition_program.v1",
+    "unit": "columns",
+    "selection": "min-regroup-count",
+    "candidate_layouts": [
+      {
+        "layout_id": "P",
+        "group_sizes": [
+          5,
+          2,
+          5
+        ]
+      },
+      {
+        "layout_id": "Q",
+        "group_sizes": [
+          4,
+          2,
+          2,
+          4
+        ]
+      }
+    ]
+  },
+  "execution": {
+    "retention": {
+      "kind": "tolerance-with-cap",
+      "maximum_bond_dimension": 10000,
+      "truncation_tolerance": 1e-10
+    },
+    "mps_output": "final",
+    "performance_profile": {
+      "enabled": true
+    }
+  },
+  "measurement": {
+    "enabled": false
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "job_id": "2075803",
+  "state": "FAILED",
+  "scientific_run_started": false,
+  "reason": "No idle admitted nodes in either queue; avoid delayed resource consumption; leave large direct split opt-in"
+}

@@ -1,0 +1,33 @@
+{
+  "schema": "sam.large-resource-history.v1",
+  "anchors": [
+    {
+      "chi": 2048,
+      "job_id": "1903251",
+      "mode": "serial_incremental_qr",
+      "nodes": 20,
+      "world_ranks": 640,
+      "ranks_per_node": 32,
+      "threads": 16,
+      "core_ranks": [
+        128,
+        256
+      ],
+      "circuit_fingerprint": "16feb901b60f2c7f",
+      "source_sha256": "bbb85ce92099392181c9242c41b8b2290248d9f863d838391cdafcc0bfb93c72",
+      "prefix_sha256": "cb5c6c2e536716d48c0e8fdcbbde33cbcfd1909bdbc50d6e949f70ce87e9ab3e",
+      "science_acceptance": "complete solver, strict ranks, finite payload, chunk hashes, binding; no exact 53q fidelity oracle",
+      "scheduler_state": "FAILED",
+      "scheduler_state_note": "Post-run comparator incorrectly equated terminal short-circuit layer6 with entangling full-circuit layer6; no scientific failure and no OOM/time limit",
+      "matched_layers": 5,
+      "historical_heavy_layer_seconds": 1851.606854055,
+      "applicability": "candidate rank-count and density seeds only; different circuit, partition and build; not a current timing model",
+      "original_records": {
+        "accepted-result.json": "2f5ec31c7e5af08bfac3280b8d0e780684afa6f6575fa69035c2b4303abeefd6",
+        "posthoc-review.json": "d2334d36de34a4c44b4b4b4e9063e36122040cee588a36aafcdc1f1a95b6a2a8",
+        "job-1903251-planning.json": "90f2cbcb8d63cb3712a7168c83f5aa9f9d3e2760f08fe0bbb5c7540e4f2830c9"
+      }
+    }
+  ],
+  "science_reexecutions": 0
+}

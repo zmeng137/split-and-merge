@@ -1,0 +1,7 @@
+{
+  "job": "2074984",
+  "before": "RUNNING",
+  "reason": "98-node test inherited 65536 transport frame from small regression; replace with LP64-safe 16384 before scientific benchmarking. Preserve original payload and logs.",
+  "kill_returncode": 0,
+  "after": "FAILED"
+}

@@ -1,0 +1,60 @@
+{
+  "base_commit": "6a4717a53769ca77498fdde8ed55bcfabfa3bf7f",
+  "tested_stage": "trajectory-new-v2",
+  "source": {
+    "common/sam/platform/scalapack_zn_tensor.cc": {
+      "repo_sha256": "e3b700fde64a3be2135ac483abddd5660196811133b84dddef8ec04c55fc66ea",
+      "tested_sha256": "e3b700fde64a3be2135ac483abddd5660196811133b84dddef8ec04c55fc66ea",
+      "text_equal_after_newline_normalization": true,
+      "note": ""
+    },
+    "common/sam/platform/scalapack_zn_tensor.h": {
+      "repo_sha256": "775809aee88f2d92e3f691f7703d07da1cc810a91c8fb27e9e39a70c84ddc998",
+      "tested_sha256": "775809aee88f2d92e3f691f7703d07da1cc810a91c8fb27e9e39a70c84ddc998",
+      "text_equal_after_newline_normalization": true,
+      "note": ""
+    },
+    "common/sam/platform/zn_merge_panels.inc": {
+      "repo_sha256": "2f008013ba3514cb40c20f39fc90627495aa5036a40a0cc6cb7ae1db7fdd1405",
+      "tested_sha256": "2f008013ba3514cb40c20f39fc90627495aa5036a40a0cc6cb7ae1db7fdd1405",
+      "text_equal_after_newline_normalization": true,
+      "note": ""
+    },
+    "common/sam/platform/zn_randomized_svd.h": {
+      "repo_sha256": "cf783360c231d220d4be5ff8f226c721a030b4cb50d2426319b33cd32278f566",
+      "tested_sha256": "cf783360c231d220d4be5ff8f226c721a030b4cb50d2426319b33cd32278f566",
+      "text_equal_after_newline_normalization": true,
+      "note": ""
+    },
+    "common/sam/platform/zn_adaptive_partial_svd.h": {
+      "repo_sha256": "9c2f1db5ffe1a7349c2197ef21fe8d0a2c4002162b34d97dceac6b2bc99507af",
+      "tested_sha256": "9c2f1db5ffe1a7349c2197ef21fe8d0a2c4002162b34d97dceac6b2bc99507af",
+      "text_equal_after_newline_normalization": true,
+      "note": ""
+    },
+    "common/sam/platform/sector_parallel/sector_parallel_algorithm.h": {
+      "repo_sha256": "a8ef95203fe8184b1978147782163865c8f23e3265f7cd1f0c80edb02824efa1",
+      "tested_sha256": "aa5b88e2dccb0ce70b1f26c67b261ccdb9eb937b8129ffdfb8af253b3ea99363",
+      "text_equal_after_newline_normalization": true,
+      "note": ""
+    },
+    "common/sam/platform/scalapack_zn_moments.cc": {
+      "repo_sha256": "a87c65fa0ac4d2cff9d3d013d7e5880c9f361b30bc61280d3cc972a2e298962e",
+      "tested_sha256": "a87c65fa0ac4d2cff9d3d013d7e5880c9f361b30bc61280d3cc972a2e298962e",
+      "text_equal_after_newline_normalization": true,
+      "note": ""
+    },
+    "common/sam/platform/scalapack_zn_moments.h": {
+      "repo_sha256": "2d7e5b29d0d154dfd18107465bf6108535791b1e020d89b23ba8f3bb03c7f826",
+      "tested_sha256": "8b41d833f06ea887ee687b44ae89860c693315be1e5915e717a060ddea5aa37d",
+      "text_equal_after_newline_normalization": false,
+      "note": "API documentation comments only changed after build"
+    },
+    "common/sam_lingsheng/zn_swap_run.cc": {
+      "repo_sha256": "685f63896b130135e27f4825ece5a994e0669c7e6cd5c28c1f59f2152cc91983",
+      "tested_sha256": "685f63896b130135e27f4825ece5a994e0669c7e6cd5c28c1f59f2152cc91983",
+      "text_equal_after_newline_normalization": true,
+      "note": ""
+    }
+  }
+}

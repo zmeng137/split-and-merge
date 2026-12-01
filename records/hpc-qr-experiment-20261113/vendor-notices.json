@@ -1,0 +1,38 @@
+{
+  "controls-r4.log": {
+    "KML INFORM: P?GEQRF: possible overflow or underflow in default algorithm; only 0 of columns were factorized; low performance Pgeqrf will be used for rest of matrix": 9
+  },
+  "controls-r8.log": {
+    "KML INFORM: P?GEQRF: possible overflow or underflow in default algorithm; only 0 of columns were factorized; low performance Pgeqrf will be used for rest of matrix": 9
+  },
+  "controls-r16.log": {
+    "KML INFORM: P?GEQRF: possible overflow or underflow in default algorithm; only 0 of columns were factorized; low performance Pgeqrf will be used for rest of matrix": 9
+  },
+  "controls-r32.log": {
+    "KML INFORM: P?GEQRF: possible overflow or underflow in default algorithm; only 0 of columns were factorized; low performance Pgeqrf will be used for rest of matrix": 9
+  },
+  "practical-correctness-r32.log": {
+    "KML INFORM: P?GEQRF: possible overflow or underflow in default algorithm; only 16 of columns were factorized; low performance Pgeqrf will be used for rest of matrix": 20,
+    "KML INFORM: P?GEQRF: possible overflow or underflow in default algorithm; only 0 of columns were factorized; low performance Pgeqrf will be used for rest of matrix": 148
+  },
+  "scaling-r2.log": {
+    "KML INFORM: P?GEQRF: possible overflow or underflow in default algorithm; only 16 of columns were factorized; low performance Pgeqrf will be used for rest of matrix": 54,
+    "KML INFORM: P?GEQRF: possible overflow or underflow in default algorithm; only 0 of columns were factorized; low performance Pgeqrf will be used for rest of matrix": 126
+  },
+  "scaling-r4.log": {
+    "KML INFORM: P?GEQRF: possible overflow or underflow in default algorithm; only 16 of columns were factorized; low performance Pgeqrf will be used for rest of matrix": 54,
+    "KML INFORM: P?GEQRF: possible overflow or underflow in default algorithm; only 0 of columns were factorized; low performance Pgeqrf will be used for rest of matrix": 126
+  },
+  "scaling-r8.log": {
+    "KML INFORM: P?GEQRF: possible overflow or underflow in default algorithm; only 16 of columns were factorized; low performance Pgeqrf will be used for rest of matrix": 54,
+    "KML INFORM: P?GEQRF: possible overflow or underflow in default algorithm; only 0 of columns were factorized; low performance Pgeqrf will be used for rest of matrix": 126
+  },
+  "scaling-r16.log": {
+    "KML INFORM: P?GEQRF: possible overflow or underflow in default algorithm; only 16 of columns were factorized; low performance Pgeqrf will be used for rest of matrix": 54,
+    "KML INFORM: P?GEQRF: possible overflow or underflow in default algorithm; only 0 of columns were factorized; low performance Pgeqrf will be used for rest of matrix": 126
+  },
+  "scaling-r32.log": {
+    "KML INFORM: P?GEQRF: possible overflow or underflow in default algorithm; only 16 of columns were factorized; low performance Pgeqrf will be used for rest of matrix": 54,
+    "KML INFORM: P?GEQRF: possible overflow or underflow in default algorithm; only 0 of columns were factorized; low performance Pgeqrf will be used for rest of matrix": 126
+  }
+}

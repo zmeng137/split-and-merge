@@ -1,0 +1,268 @@
+{
+  "schema": "sam.selected-source-freeze.v1",
+  "selected_at": "2026-10-22",
+  "status": "FROZEN_BY_USER",
+  "circuit": {
+    "source": "build/circuit-source",
+    "source_inputs": [
+      "common",
+      "circuit"
+    ],
+    "selected_source_baseline": "current swap + sycamore planning/row partitions",
+    "numerical_parent": "chi3800-v16.2",
+    "numerical_parent_manifest_sha256": "1d1e5386134e4d92684691c27d181e9e545288ec0c4867b1592f538a3283de05",
+    "resource_selection": "v19.1 SVD128 selection synchronized into default policy",
+    "default_core_nodes": 32,
+    "default_core_ranks": 128,
+    "default_core_threads": 32,
+    "default_core_grid": [
+      8,
+      16
+    ],
+    "resource_policy_status": "PROVISIONAL",
+    "sam_performance": "CASE_SPECIFIC; see validation record",
+    "runtime_memory": "NOT_VERIFIED",
+    "parent_source_baseline": "sam-torus-ising-20261007"
+  },
+  "measurement": {
+    "source": "build/measurement-source",
+    "source_inputs": [
+      "common",
+      "measurement"
+    ],
+    "selected_source_baseline": "sam-torus-submit-20261007",
+    "parent_manifest_sha256": "d9aba0164a9dfc38ea34e6cafa8b3795ff089ea403a43c07c4b040de2471266a",
+    "numerical_baseline": "v27",
+    "numerical_core_changes": true,
+    "excluded_revision": "v28",
+    "parent_source_baseline": "sam-torus-ising-20261007",
+    "legacy_numerical_algorithm_changes": false
+  },
+  "source_base_commit": "79d96267eba9ba82829575890e48decafdef2edc",
+  "layout_base_commit": "8f7cea849e22b38e176a2b865a756836a75f6eb6",
+  "source_assembly": "python3 source_tree.py circuit|measurement",
+  "source_assembly_is_deployment": false,
+  "input_adapter": "sam.job.v2 for circuits; sam.swap_ising.v1 for Torus swap and direct moments",
+  "adapter_validation": "LOCAL_ONLY",
+  "validation_document": "records/resource-planning-20261024/README.md",
+  "overall_resource_policy_status": "PROVISIONAL",
+  "configurations_above_128_nodes": "NOT_TESTED",
+  "validated_for_all_configurations_up_to_128_nodes": false,
+  "evidence_boundary_is_allocation_limit": false,
+  "policy_document": "docs/RESOURCE-POLICY.md",
+  "remote_cluster_submission": "24/25-site predecessor source completed; see scoped evidence record",
+  "freeze_revision": "serial-resource-planning-20261026",
+  "freeze_scope": "LOCAL_SOURCE",
+  "source_manifest": "SOURCE-MANIFEST.json",
+  "freeze_document": "docs/FREEZE.md",
+  "feature_validation_document": "docs/CALIBRATED-RESOURCES.md",
+  "target_platform_validation": "SERIAL HISTORICAL TIMINGS REUSED; large chi metadata-only; no new science acceptance at this PR head",
+  "remote_deployment": "ISOLATED_VALIDATION_DIRECTORIES; current main not replaced",
+  "features": {
+    "qsim": {
+      "plain_text": true,
+      "package": true
+    },
+    "qasm": {
+      "version": "OpenQASM 2.0",
+      "source_schema": "sam.qasm.v1",
+      "independent_parser": true,
+      "shared_topology_and_partition_validation": true,
+      "default_measurement_policy": "reject",
+      "defer_terminal_records_mapping_only": true
+    },
+    "connected_correlator": {
+      "stage7": true,
+      "saved_mps": true,
+      "definition": "AB/N - (A/N)*(B/N)",
+      "existing_parallel_contractions_reused": true
+    },
+    "svd_mps_and_parallel_contraction_kernel_changes": true,
+    "resource_policy_changes": true,
+    "torus_ising": {
+      "schema": "sam.swap_ising.v1",
+      "periodic_rows_and_columns": true,
+      "representation": "canonical-open-MPS-with-swap",
+      "direct_moments": [
+        "norm2",
+        "mz",
+        "mz2"
+      ],
+      "retired": [
+        "cyclic-ring-evolution",
+        "async-MC",
+        "wavefunction-measurement"
+      ],
+      "documentation": "docs/TORUS-ISING.md",
+      "wide_factorization": "conjugate-transpose-QR-restore",
+      "input_selector": "sam.job.v2 | sam.swap_ising.v1"
+    },
+    "x86_single_host": {
+      "schemas": [
+        "sam.job.v2",
+        "sam.swap_ising.v1",
+        "sam.measurement.job.v1"
+      ],
+      "max_sites": 27,
+      "mpi_ranks": 8,
+      "numerical_threads": 1,
+      "torus": true,
+      "backend": "Open MPI + OpenBLAS + ScaLAPACK LP64",
+      "bundled_math_libraries": false,
+      "entry": "build_x86.sh; installed bin/sam-submit --cluster NAME --params FILE",
+      "documentation": "docs/x86.md",
+      "validation": "records/cluster-interface-20261022.md",
+      "target_science": "21-site and 27-site, fixed 20-layer cases passed in the identified source package",
+      "source_package_difference": "Launch memory re-admission fix and GCC 13 routing argument compatibility repair; three preexisting profiler header changes excluded; exact old timings are not measurements of this Git tree",
+      "memory_peak": "NOT_VERIFIED",
+      "current_python_regression": "18 shared frontend protocol checks; 21 native/legacy/measurement checks; installed Sycamore and Torus examples completed",
+      "max_sites_scope": "sam.job.v2 only; Torus bounded by scientific input and memory admission"
+    },
+    "sycamore_partitions": {
+      "units": [
+        "rows",
+        "columns"
+      ],
+      "shared_engine": true,
+      "documentation": "docs/SYCAMORE-PARTITIONS.md",
+      "target_large_performance": "NOT_VERIFIED"
+    },
+    "unified_clusters": {
+      "entry": "sam-submit --cluster NAME",
+      "registry_schema": "sam.clusters.v1",
+      "backends": [
+        "x86",
+        "donau"
+      ],
+      "science_json_platform_independent": true,
+      "native_flow": [
+        "science-plan",
+        "plan",
+        "run"
+      ],
+      "documentation": "docs/CLUSTERS.md"
+    },
+    "native_qr": {
+      "wide_grid": "transpose grid and rank_order together",
+      "transpose": "owner-preserving local blocked adjoint; bounded LP64 PZTRANU same-grid fallback",
+      "core_mapping": "independent parent-rank mapping retained",
+      "memory_accounting": "mirrored layout, padding, TAU, core, output restore and metadata",
+      "target_validation": "20 independent LAPACK numerical/memory cases; source hashes matched",
+      "production_performance": "NOT_MEASURED",
+      "documentation": "records/cluster-qr-integration-20261022.md"
+    },
+    "frontend_progress_json": {
+      "input": "sam.job.v2",
+      "mode_field": "execution.regroup_mode",
+      "modes": [
+        "parallel",
+        "serial_incremental_qr"
+      ],
+      "default": "parallel",
+      "progress": "sam.frontend_progress.v1",
+      "event": "sam.frontend_event.v1",
+      "backend_service_deployed": false,
+      "validation": "Python contract regressions and native boundary regression; production builds gated by CI"
+    }
+  },
+  "integration_policy": {
+    "freeze_means": "merge accepted updates to main as current running source",
+    "ci": "REQUIRED_BEFORE_MERGE_BY_USER_2026-10-08",
+    "local_regression_and_review": "REQUIRED",
+    "packaging": "ONLY_WHEN_REQUESTED_FOR_DELIVERY"
+  },
+  "integration_parent_commit": "f0a032014d033083667b5d91a2064d57e7e6791a",
+  "serial_incremental_optimization": {
+    "status": "HISTORICAL_TARGET_CASES_ACCEPTED",
+    "pr_base_commit": "1a60f06a62f1666e16ba098a2667ba34d939e8ab",
+    "record": "records/serial-optimization-20261023/acceptance.json",
+    "document": "docs/SERIAL-INCREMENTAL-QR.md",
+    "default_regroup_mode": "parallel",
+    "opt_in_center_lq_route": "adjoint-qr-v1",
+    "opt_in_center_contract_route": "right-bond-panels-v1",
+    "opt_in_resident_tensor_route": "admitted-batch-v1",
+    "input_fusion_included": false,
+    "all_backends_or_all_sizes_accepted": false
+  },
+  "zn_svd_communication": {
+    "document": "docs/ZN-SVD-COMMUNICATION.md",
+    "handoff": "HANDOFF.md",
+    "production_closure": "records/zn-svd-communication/production-closure.json",
+    "validated_job": 2107177,
+    "positive_tol_job": 2107177,
+    "positive_tol_result": "COMPLETE_REGRESSION_PASS",
+    "z2_changes_included": false,
+    "default_precision_policy_changed": false,
+    "validation_record": "records/zn-svd-communication/validation.json"
+  },
+  "zn_mainline_optimization": {
+    "document": "docs/ZN-MAINLINE-OPTIMIZATIONS.md",
+    "validation_record": "records/zn-mainline-optimization/validation.json",
+    "qualified_job": 2117461,
+    "target_validation": "SMALL_INPUT_QUALIFICATION_PASS",
+    "performance_56_site": "PENDING",
+    "physical_memory_peak": "NOT_VERIFIED",
+    "opt_in": true,
+    "default_boundary_distance": 1e-05,
+    "opt_in_boundary_distance": 0.001
+  },
+  "zn_adaptive_svd_measurement": {
+    "selected_baseline": "sam-v26-combined-20261115",
+    "selected_source_commit": "4861e8bb294a3856bcddf18252d726ccc6a94e9c",
+    "document": "docs/ZN-ADAPTIVE-SVD-MEASUREMENT.md",
+    "source_binding": "records/mainline-adaptive-svd/source-binding.json",
+    "validation_record": "records/mainline-adaptive-svd/validation.json",
+    "historical_qualification_jobs": [
+      2131400,
+      2131369,
+      2131421
+    ],
+    "selected_runtime_parameters": {
+      "trunc_tol": 1e-10,
+      "state_distance_limit": 0.005,
+      "cluster_gap_multiplier": 2
+    },
+    "runtime_parameters_are_not_universal_defaults": true,
+    "large_chi_complete_evolution": "NOT_VERIFIED",
+    "physical_memory_peak": "NOT_VERIFIED",
+    "current_pr_mpi_ci": "NOT_VERIFIED",
+    "running_job_product_changed": false
+  },
+  "zn_checkpoint_routing": {
+    "revision": "sam-zn-checkpoint-routing-20261117",
+    "source_parent": "5a9b30fee8f13093a872fc0220690aaac57abc11",
+    "native_product_sha256": "818e248220c670242811468c00dfc4d67e6dce8738c82e3a72773900bcbf1af3",
+    "native_source_manifest_sha256": "7aef6c7d2089e0b4115b101802908161779815b79a3240dc0696fe66dbf80c2b",
+    "implementation": "bounded sector input batches; range-lifetime cache admission; asynchronous latest-only per-step checkpoint; authenticated cross-resource resume",
+    "numerical_policy": "existing truncation and bounded randomized SVD retry unchanged",
+    "qualification": "16 native independent small-state controls PASS; 27 portable controls PASS; first-step checkpoint PASS; full20 job2150149 startup window PASS; observer stopped 2026-11-17T00:57:24Z",
+    "resource_status": "historical245-nodeR16T32reuse; no new global-optimum claim",
+    "runtime_memory": "NOT_VERIFIED",
+    "document": "docs/ZN-CHECKPOINTS.md",
+    "handoff": "records/zn-checkpoint-routing/HANDOFF.md",
+    "evidence": "records/zn-checkpoint-routing/validation.json",
+    "production_observation": {
+      "job": "2150149",
+      "last_completed_operation": 104,
+      "completed_step": 1,
+      "target_steps": 20,
+      "observed_large_complete_fallbacks": 0,
+      "whole20_speedup": "NOT_VERIFIED",
+      "op126_speedup": "NOT_VERIFIED",
+      "observed_at_utc": "2026-11-17T00:57:24.132061+00:00"
+    }
+  },
+  "experimental_features": {
+    "pauli_propagation": {
+      "branch": "pauli-propagation",
+      "base_commit": "a4d12f2f826d588bdd0a72ebac51cc150ad68694",
+      "status": "DEVELOPMENT_PARTIALLY_VALIDATED",
+      "source": "pauli_propagation",
+      "enabled_by_default": false,
+      "merged_into_main": false,
+      "depth_selection": "USER_EXPLICIT",
+      "complete_28site_three_layer_acceptance": false,
+      "documentation": "docs/pauli-propagation.md"
+    }
+  }
+}

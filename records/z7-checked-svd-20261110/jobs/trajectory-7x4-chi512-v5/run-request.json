@@ -1,0 +1,16 @@
+{
+  "mode": "paired-full-7x4-chi512",
+  "job_name": "sam-checked-trajectory-7x4-chi512-v5",
+  "nodes": 7,
+  "ranks": 112,
+  "ranks_per_node": 16,
+  "grid": [
+    8,
+    14
+  ],
+  "memory_gib_per_node": 441,
+  "threads": 16,
+  "cores_per_node": 256,
+  "per_node_required_bytes": 421175230464,
+  "purpose": "One-shot checked partial versus unchanged PR32 numerical acceptance; no new production submission"
+}

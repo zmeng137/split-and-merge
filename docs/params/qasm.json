@@ -1,0 +1,23 @@
+{
+  "schema": "sam.job.v2",
+  "job_id": "qasm-eight-qubit-demo",
+  "qasm": {
+    "schema": "sam.qasm.v1",
+    "topology": {"tall_height": 3, "width": 3, "trim_rightmost_bottom": 0},
+    "u_convention": "qiskit",
+    "measurement_policy": "reject",
+    "text": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[8];\nh q[1];\ncx q[1],q[0];\n"
+  },
+  "partition_program": {
+    "schema": "sam.partition_program.v1",
+    "unit": "columns",
+    "selection": "min-regroup-count",
+    "candidate_layouts": [{"layout_id": "small-all", "group_sizes": [3]}]
+  },
+  "execution": {
+    "retention": {"kind": "tolerance-with-cap", "maximum_bond_dimension": 16, "truncation_tolerance": 1e-10},
+    "mps_output": "final",
+    "performance_profile": {"enabled": true}
+  },
+  "measurement": {"enabled": false}
+}
