@@ -2,7 +2,7 @@
   "schema": "sam.source-freeze-manifest.v1",
   "revision": "refactor-test-baseline",
   "date": "2026-12-01",
-  "parent_commit": "1ff1cee4e83860287b5d7a7ba095689e8aad99ac",
+  "parent_commit": "5d7e7234f9ed067f4cd9a459ad9a742aae334d4d",
   "scope": "LOCAL_SOURCE",
   "hash_algorithm": "SHA256",
   "self_excluded": "SOURCE-MANIFEST.json",
@@ -6670,6 +6670,11 @@
       "path": "docs/QASM-CONTRACT.md",
       "bytes": 18848,
       "sha256": "d18ca5cc4a0e127c083184fc77ef131226c79c24c7ffccbbf782d0a1bc8407d6"
+    },
+    {
+      "path": "docs/REFACTOR-PLAN.md",
+      "bytes": 3326,
+      "sha256": "1fd646423f7cd1efccc07c0c779887483cd1135c5276c2ac8351499f7cd9a9ea"
     },
     {
       "path": "docs/RESOURCE-POLICY.md",
