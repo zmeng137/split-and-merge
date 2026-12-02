@@ -28,6 +28,11 @@
   needs mpicxx + ScaLAPACK + OpenBLAS (CI packages in .gitea/workflows/sam.yml).
 - Golden planner outputs live in `tools/golden/`; regenerate (`--update-golden`) only for an
   intended behaviour change, and say so in the commit.
+- `tools/e2e.py` (native tier) runs circuits, Torus and the Z_n `zn-swap-run` backend on 8/4
+  MPI ranks against exact references and `tools/golden/e2e/expected.json`. Goldens for new
+  cases must be recorded from a tree without the change under test.
+- Dead code: `tools/find_dead_functions.sh` + `tools/remove_dead_functions.py` (gc-sections);
+  the toolchain prefix is `~/.cache/sam-deps` (picked up by `check.py`).
 - `python3 tools/source_reachability.py` lists C/C++ files no build or test reaches.
 
 ## Repository rules

@@ -42,3 +42,37 @@ end-to-end outputs must be recorded **before** step 1 (needs MPI + ScaLAPACK + O
 7. Re-evaluate provenance machinery (`SOURCE-MANIFEST.json` per-file hashing) once the tree is stable.
 
 Lingsheng/Donau paths can only be compile-checked locally; flag them in each PR.
+
+## Status (2026-12-01)
+
+Done; every step kept `python3 tools/check.py --tier all` green (18 checks):
+
+| Step | Commit | Effect |
+|---|---|---|
+| 1 | 56ac045, c962b29 | e2e tier: exact references, goldens, benchmarks; Z_n backend (`zn-swap-run`) cases vs exact state vector, goldens recorded from the pre-refactor tree |
+| unreachable files | d753b98 | 25 hand-linked drivers + `sam_qr_experiment`; `source_reachability.py` now reports 0 |
+| 2 | f2eab61 | gc-sections dead functions, two rounds + static cascade (−6.5k lines); Pauli build added to `check.py` |
+| 3 (partial) | dae7797 | `MERGE_PANELS`, `MERGE_STREAMING`, `MOMENT_REUSE` collapsed |
+| 4 (C++) | f7c482b | measurement stack + SVD route merged into `common/` (−5.9k lines); measurement overlay 70 → 19 files |
+| dead Python | 9507816 | 5 unimported modules |
+| duplicates | 34b868e | 4 SHA-256 implementations → 1, with FIPS test |
+
+Total since bb0d772: −16.6k lines (−14.6k C/C++).
+
+Remaining, each needing a decision or cluster validation that cannot be done locally:
+
+- Switches in the checkpoint numerical contract (`ZnCheckpointNumericsPolicy`:
+  `SVD_REUSE`, `FUSE_SWAP_SVD`, `SPLIT_DIRECT`, `SVD_COMPACT_WIDTH`,
+  `SVD_BOUNDARY_REFINE`): removing a key breaks resume of existing checkpoints.
+  `OWNER_SVD`, `SELECTIVE_SVD`, `PARTIAL_SVD` default to off in code and are
+  enabled by the launchers; making them unconditional changes default numerics.
+  Local e2e cannot reach the partial SVD (needs sector rank >= 2048).
+- Python fork pairs (`sam_auto`, `sam_integrated`, `sam_donau_validation`,
+  `sam_node_admission`, root `native_site.py`/`execution_overlay.py`,
+  lingsheng `host_inventory.py`) diverged both ways with product-specific
+  behaviour; merging needs a behaviour union validated on Donau.
+- Steps 5–7 (checkpoint writers, legacy plan formats, provenance) change
+  compatibility with existing cluster data.
+- CI (`.gitea/workflows/sam.yml`) duplicates `check.py` by hand and does not run
+  the e2e tier or the SHA-256 test; its `verify_records.py` step needs commit
+  bf21f5ea, which is not in this repository's history (fails at every revision).
