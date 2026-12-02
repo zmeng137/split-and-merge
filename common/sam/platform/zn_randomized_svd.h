@@ -268,19 +268,6 @@ inline NativeGemmMatrixView PreserveZnCompleteInput(const ScalapackNativeGemm& s
   }
   return copy;
 }
-inline bool ReusePartialRangeEnabled(MPI_Comm comm) {
-  int enabled=1;
-  OwnerPhase(comm,[&]{if(const char* x=std::getenv("SAM_ZN_SVD_REUSE")){
-    const std::string value(x);
-    if(value!="0"&&value!="1")throw std::invalid_argument("SAM_ZN_SVD_REUSE must be 0 or 1");
-    enabled=value=="1";
-  }});
-  int low=0,high=0;
-  MPI_Allreduce(&enabled,&low,1,MPI_INT,MPI_MIN,comm);
-  MPI_Allreduce(&enabled,&high,1,MPI_INT,MPI_MAX,comm);
-  if(low!=high)throw std::invalid_argument("inconsistent SAM_ZN_SVD_REUSE across ranks");
-  return enabled!=0;
-}
 // Reused for native and restored factors: always evaluate the supplied
 // matrix in its own coordinates, never infer this equation by transposition.
 inline void MeasureZnTripletResidual(const ScalapackNativeGemm& s,

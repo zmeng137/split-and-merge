@@ -19,7 +19,7 @@ int main(){
     std::vector<SectorGridWork> work;
     for(const auto a:shape){
       const S rank=std::min(a[0],a[1]);
-      const auto effort=sam::local::ZnPlanPrefixEffort(256,rank,shape.size(),false,1e-10);
+      const auto effort=sam::local::ZnPlanPrefixEffort(256,rank,shape.size(),1e-10);
       work.push_back({a[0],a[1],32,effort.cap,effort.cap+effort.extra,8,true});
       o.grid.parent_input_bytes+=16*SectorGridMaximumExtent(a[0],32,512)*SectorGridMaximumExtent(a[1],32,2);
     }

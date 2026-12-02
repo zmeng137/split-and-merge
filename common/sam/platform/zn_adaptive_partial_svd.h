@@ -16,16 +16,15 @@ inline local::ZnPartialEffortPolicy ReadZnPartialEffortPolicy(MPI_Comm comm,Size
     NativeWideSvdRoute wide_route=NativeWideSvdRoute::kNativeLq,bool read_effort=true,
     Size probe_family_sectors=0,local::ZnBenchmarkInitialEffort* benchmark=nullptr) {
   const auto defaults=local::ZnDefaultPartialEffort(chi);
-  int flags=int(defaults.early_exit)|(int(defaults.compact_width)<<1)|(int(defaults.boundary_refine)<<2)|
-      (int(defaults.thin_direct)<<4);
+  int flags=int(defaults.early_exit)|(int(defaults.thin_direct)<<4);
   OwnerPhase(comm,[&]{
     detail::ValidateZnCompleteOptions(core_grid,wide_route);
-    const char* names[]{"SAM_ZN_SVD_EARLY_EXIT","SAM_ZN_SVD_COMPACT_WIDTH",
-        "SAM_ZN_SVD_BOUNDARY_REFINE","SAM_ZN_SVD_BOUNDED_RETRY","SAM_ZN_SVD_THIN_DIRECT"};
-    for(int i=0;i<5&&read_effort;++i)if(const char* text=std::getenv(names[i])){
+    const std::pair<const char*,int> switches[]{{"SAM_ZN_SVD_EARLY_EXIT",0},
+        {"SAM_ZN_SVD_BOUNDED_RETRY",3},{"SAM_ZN_SVD_THIN_DIRECT",4}};
+    for(const auto& [name,bit]:switches)if(const char* text=read_effort?std::getenv(name):nullptr){
       const std::string value(text);
       if(value!="0"&&value!="1")throw std::invalid_argument("Zn SVD effort switches must be 0 or 1");
-      if(value=="0")flags&=~(1<<i);else flags|=1<<i;
+      if(value=="0")flags&=~(1<<bit);else flags|=1<<bit;
     }
     if(read_effort)if(const char* text=std::getenv("SAM_ZN_SVD_RETRY_PREFIX")){
       const std::string value(text);
@@ -48,7 +47,7 @@ inline local::ZnPartialEffortPolicy ReadZnPartialEffortPolicy(MPI_Comm comm,Size
     throw local::InternalFault("Zn SVD effort options agreement failed");
   if(!std::equal(low,low+count,high))
     throw std::invalid_argument("inconsistent Zn SVD effort/complete options, seed chi or probe budget across ranks");
-  return {bool(flags&1),bool(flags&2),bool(flags&4),bool(flags&8),bool(flags&16),bool(flags&(1<<8))};
+  return {bool(flags&1),bool(flags&8),bool(flags&16),bool(flags&(1<<8))};
 }
 
 template<class MatrixBytes>
@@ -109,7 +108,7 @@ inline AdaptiveZnSvd FactorizeAdaptiveZn(const ScalapackNativeGemm& s,
     throw std::invalid_argument("adaptive Zn candidate requires valid global chi/tolerance without pairing");
   const Size n=inputs.size();const auto comm=s.borrowed_communicator();
   const auto orientation=ReadZnSvdOrientation(comm);
-  const bool reuse_ranges=ReusePartialRangeEnabled(comm);
+  const bool reuse_ranges=true;
   const Size seed_chi=initial_effort_chi?initial_effort_chi:config.dmax;
   local::ZnBenchmarkInitialEffort benchmark;
   const auto effort=ReadZnPartialEffortPolicy(comm,seed_chi,core_grid,wide_route,true,probe_family_sectors,&benchmark);
@@ -127,7 +126,7 @@ inline AdaptiveZnSvd FactorizeAdaptiveZn(const ScalapackNativeGemm& s,
   std::vector<PartialSvdRangeCache> range_cache;
   AdaptiveZnSvd out;std::vector<Size> cap,oversampling,powers,legacy_cap,full_attempts;
   std::vector<std::vector<double>> prefix;std::vector<long double> weights;
-  Size rank_sum=0,boundary_rounds=0,certificate_trials=0;
+  Size rank_sum=0,certificate_trials=0;
   local::ZnBoundedRetryState bounded;
   Size row_cache_workspace_limit=std::numeric_limits<Size>::max();
   OwnerPhase(comm,[&]{
@@ -421,17 +420,6 @@ inline AdaptiveZnSvd FactorizeAdaptiveZn(const ScalapackNativeGemm& s,
         for(Size q=0;q<n;++q)if(!out.complete[q]&&sam::local::ZnPrepareBoundaryRefinement(
             legacy_cap[q],cap[q],oversampling[q],powers[q])){solve(q,false);refine=true;}
         if(refine)continue;
-        if(effort.boundary_refine&&boundary_rounds<2){
-          double largest_uncertainty=0;
-          for(Size q=0;q<n;++q)if(!out.complete[q])largest_uncertainty=std::max(largest_uncertainty,out.sectors[q].projection_residual_upper);
-          for(Size q=0;q<n;++q)if(!out.complete[q]&&
-              out.sectors[q].projection_residual_upper>=.5*largest_uncertainty&&
-              local::ZnRefineCutoffEffort(config.dmax,out.full_ranks[q],cap[q],oversampling[q],powers[q])){
-            if(!s.logical_rank()&&std::getenv("SAM_ZN_PARTIAL_TRACE"))std::fprintf(stderr,"[sam.zn_cutoff_refine] round=%zu q=%zu powers=%zu width=%zu\n",boundary_rounds+1,q,powers[q],cap[q]+oversampling[q]);
-            solve(q,false);refine=true;
-          }
-          if(refine){++boundary_rounds;continue;}
-        }
         if(complete_unresolved())continue;
         }
       }

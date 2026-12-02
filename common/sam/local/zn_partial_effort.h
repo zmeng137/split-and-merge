@@ -8,8 +8,6 @@
 namespace sam::local {
 struct ZnPartialEffortPolicy {
   bool early_exit = false;
-  bool compact_width = false;
-  bool boundary_refine = false;
   bool bounded_retry = false;
   bool thin_direct = false;
   bool retry_prefix = false; // planning mirror; the checked policy still owns admission
@@ -17,20 +15,15 @@ struct ZnPartialEffortPolicy {
 inline ZnPartialEffortPolicy ZnDefaultPartialEffort(std::size_t chi) {
   // Small complete trajectories did not benefit; enable the measured large-chi
   // improvement conservatively. Explicit switches can override either choice.
-  return {chi >= 4096, false, false, false, true};
+  return {chi >= 4096, false, true};
 }
 inline std::size_t ZnLegacyPrefixCap(std::size_t chi, std::size_t rank) {
   return std::min(rank, std::max<std::size_t>(32, chi / 4 + (chi % 4 != 0)));
 }
 inline std::size_t ZnInitialPrefixCap(std::size_t chi, std::size_t rank,
-                                    std::size_t active, bool compact) {
+                                    std::size_t active) {
   if (!chi || !active) throw std::invalid_argument("invalid Zn effort dimensions");
-  const auto legacy = ZnLegacyPrefixCap(chi, rank);
-  const auto share = chi / active + (chi % active != 0);
-  if (!compact || share >= legacy) return legacy;
-  // Only a proposal: the global selector and missing-spectrum check decide
-  // the actual per-charge ranks. Uneven spectra expand back to the old width.
-  return share + std::min(legacy - share, std::max<std::size_t>(16, share / 4));
+  return ZnLegacyPrefixCap(chi, rank);
 }
 inline std::size_t ZnInitialOversampling(std::size_t cap, std::size_t legacy) {
   return cap < legacy ? std::max<std::size_t>(32, cap / 2) : cap;
@@ -167,14 +160,14 @@ inline double ZnBoundedRetryProbeFailure(std::size_t active,std::size_t trial) {
   return 0.5e-12/static_cast<double>(active)/k/(k+1);
 }
 inline ZnPrefixEffort ZnPlanPrefixEffort(std::size_t chi,std::size_t rank,
-    std::size_t active,bool compact,double tol) {
+    std::size_t active,double tol) {
   const auto legacy=ZnLegacyPrefixCap(chi,rank);
-  const auto proposal=ZnInitialPrefixCap(chi,rank,active,compact);
+  const auto proposal=ZnInitialPrefixCap(chi,rank,active);
   const auto padding=ZnInitialOversampling(proposal,legacy);
   if(tol==0)return {proposal,padding,legacy};
   if(!std::isfinite(tol)||tol<0||tol>=1)
     throw std::invalid_argument("invalid Zn effort tolerance");
-  // Keep admitted legacy proposals, including their compact-width padding.
+  // Keep admitted proposals with their padding.
   // Only an oversized seed is reduced: half the legal equal-padded cap leaves
   // one width doubling before the existing half-rank/8192 crossover. This is
   // derived from matrix dimensions and the existing core limit, not a model.
@@ -202,7 +195,7 @@ inline ZnInitialSvdWork ZnPlanInitialSvdWork(std::size_t m,std::size_t n,
     std::size_t chi,std::size_t active,double tol,const ZnPartialEffortPolicy& policy,
     bool force_complete=false){
   const auto rank=std::min(m,n);
-  const auto prefix=ZnPlanPrefixEffort(chi,rank,std::max<std::size_t>(1,active),policy.compact_width,tol);
+  const auto prefix=ZnPlanPrefixEffort(chi,rank,std::max<std::size_t>(1,active),tol);
   const bool partial=!force_complete&&ZnPrefixEffortAdmitted(rank,prefix.baseline,prefix.cap,prefix.extra,tol)&&
       !(policy.thin_direct&&!policy.retry_prefix&&rank&&ZnPreferThinComplete(m,n,chi,active,tol));
   return {prefix,policy.early_exit?std::size_t{2}:std::size_t{8},partial};
@@ -222,14 +215,6 @@ inline bool ZnPrepareBoundaryRefinement(std::size_t legacy, std::size_t& cap,
 // Keep all acceptance tests unchanged. The first round reuses the old range;
 // a wider second round is allowed only within the existing projected-core and
 // partial/full dimension limits. Returning false never means acceptance.
-inline bool ZnRefineCutoffEffort(std::size_t chi,std::size_t rank,
-                                std::size_t& cap,std::size_t& extra,std::size_t& powers) {
-  if(powers<12){powers=12;return true;}
-  if(cap>4096||extra>4096||cap>=chi)return false;
-  const auto next=std::min(chi,2*cap),padding=std::max(next,2*extra);
-  if(next+padding>8192||next+padding>=rank/2)return false;
-  cap=next;extra=padding;return true;
-}
 inline bool ZnRefinePartialEffort(std::size_t chi, std::size_t legacy,
                                  std::size_t kept, bool insufficient,
                                  std::size_t full_attempts, std::size_t& cap,

@@ -39,10 +39,10 @@ void Setting(const char* name, const char* value) {
 Json Configure() {
   Json flags;
   for (const auto* key : {"SAM_ZN_OWNER_SVD", "SAM_ZN_SELECTIVE_SVD", "SAM_LOCAL_CORE_SVD",
-       "SAM_ZN_SVD_COMPACT_WIDTH", "SAM_ZN_SVD_BOUNDARY_REFINE", "SAM_ZN_SVD_CHECKED_NO_FALLBACK"}) {
+       "SAM_ZN_SVD_CHECKED_NO_FALLBACK"}) {
     Setting(key, "0"); flags[key] = "0";
   }
-  for (const auto* key : {"SAM_ZN_PARTIAL_SVD", "SAM_ZN_SVD_EARLY_EXIT", "SAM_ZN_SVD_REUSE",
+  for (const auto* key : {"SAM_ZN_PARTIAL_SVD", "SAM_ZN_SVD_EARLY_EXIT",
        "SAM_ZN_SVD_BOUNDED_RETRY", "SAM_ZN_SVD_CUTOFF_MILLI", "SAM_ZN_BOUNDARY_CERT",
        "SAM_ZN_SVD_ROW_CACHE", "SAM_ZN_SVD_ADJOINT_CACHE", "SAM_ZN_SPLIT_FROM_GROUP",
        "SAM_ZN_PARTIAL_TRACE", "SAM_ZN_COMM_PROFILE", "SAM_ZN_GROUP_TRACE"}) {

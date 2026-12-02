@@ -76,11 +76,11 @@ inline AdaptiveZnSvd FactorizeParallelWorld(const ScalapackNativeGemm& world,
    work.push_back({v.shape[0],v.shape[1],v.tile,keep,range,powers,partial});
   }
   prepared=std::make_shared<Groups>(world,work,request);
-  const S key_size=sam::local::CheckedAdd({S{26},sam::local::CheckedMultiply({input.size(),S{7}})});
+  const S key_size=sam::local::CheckedAdd({S{24},sam::local::CheckedMultiply({input.size(),S{7}})});
   prepared->planning_metadata_lease.emplace(world.ledger()->ReserveResident(sam::local::CheckedMultiply({key_size,sizeof(S)})));
   auto& key=prepared->planning_key;key.reserve(key_size);
   key={S{3},S(grid_options.mode),grid_options.forced_rows,grid_options.maximum_local_bytes,
-       cfg.dmax,S(effort.early_exit),S(effort.compact_width),S(effort.boundary_refine),plan_options.parent_input_bytes,S(force_complete),grid_options.forced_columns,
+       cfg.dmax,S(effort.early_exit),plan_options.parent_input_bytes,S(force_complete),grid_options.forced_columns,
        S(request.completion),completion_options?completion_options->maximum_node_bytes:0,S(completion_options&&completion_options->row_cache),S(orientation),budget,input_route_budget,
        S(grid_options.resource.profile),grid_options.resource_threads,grid_options.resource_ranks_per_node,
        grid_options.resource_core_mode,grid_options.resource_core_grid[0],grid_options.resource_core_grid[1],

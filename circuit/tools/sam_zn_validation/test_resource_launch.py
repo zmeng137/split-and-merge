@@ -29,7 +29,7 @@ class LaunchTests(unittest.TestCase):
             'lattice':{'height':7,'columns':8,'chi':1024,'order':7},
             'hardware':{'cores_per_node':512,'memory_per_node_bytes':192<<30,'reserve_per_node_bytes':32<<30,
                 'max_nodes':4,'profile':'lingsheng-202611','automatic_core':True},
-            'effort':{'early_exit':False,'compact_width':False,'thin_direct':True,'retry_prefix':True}}
+            'effort':{'early_exit':False,'thin_direct':True,'retry_prefix':True}}
 
     def apply(self): return launch.prepare(self.plan,self.config,self.env,self.program)
 

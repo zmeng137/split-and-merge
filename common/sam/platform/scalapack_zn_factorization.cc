@@ -92,7 +92,7 @@ bool HasPartialShape(const std::vector<NativeGemmMatrixView>& inputs,
   // resolves compact width and resource limits after dispatch.
   return std::any_of(inputs.begin(),inputs.end(),[&](const auto& v){
     const S rank=std::min(v.shape[0],v.shape[1]);
-    const auto effort=local::ZnPlanPrefixEffort(cfg.dmax,rank,1,false,cfg.trunc_tol);
+    const auto effort=local::ZnPlanPrefixEffort(cfg.dmax,rank,1,cfg.trunc_tol);
     return local::ZnPrefixEffortAdmitted(rank,effort.baseline,effort.cap,effort.extra,cfg.trunc_tol);
   });
 }

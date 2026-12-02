@@ -445,9 +445,9 @@ Json EnvironmentValue(const char* key){
 torus::Json ZnMatchedNumericsPolicy(){
   Json result=Json::object();
   for(const char* key:{"SAM_ZN_BOUNDARY_CERT","SAM_ZN_OWNER_SVD","SAM_ZN_PARTIAL_SVD",
-                       "SAM_ZN_SELECTIVE_SVD","SAM_ZN_SVD_BOUNDARY_REFINE","SAM_ZN_SVD_BOUNDED_RETRY",
-                       "SAM_ZN_SVD_CHECKED_NO_FALLBACK","SAM_ZN_SVD_COMPACT_WIDTH","SAM_ZN_SVD_CUTOFF_MILLI",
-                       "SAM_ZN_SVD_EARLY_EXIT","SAM_ZN_SVD_REUSE","SAM_LOCAL_CORE_SVD"})
+                       "SAM_ZN_SELECTIVE_SVD","SAM_ZN_SVD_BOUNDED_RETRY",
+                       "SAM_ZN_SVD_CHECKED_NO_FALLBACK","SAM_ZN_SVD_CUTOFF_MILLI",
+                       "SAM_ZN_SVD_EARLY_EXIT","SAM_LOCAL_CORE_SVD"})
     result[key]=EnvironmentValue(key);
   return result;
 }
@@ -456,7 +456,7 @@ torus::Json ZnCheckpointNumericsPolicy(){
   auto settings=ZnMatchedNumericsPolicy();
   for(const char* key:{"SAM_ZN_SVD_STATE_DISTANCE_TOL","SAM_ZN_SVD_CLUSTER_GAP_MULTIPLIER",
                        "SAM_ZN_SVD_ORIENTATION","SAM_ZN_SVD_THIN_DIRECT","SAM_ZN_SPLIT_FROM_GROUP",
-                       "SAM_ZN_SPLIT_DIRECT","SAM_ZN_FUSE_SWAP_SVD","SAM_ZN_MERGE_CUT_HANDOFF"})
+                       "SAM_ZN_MERGE_CUT_HANDOFF"})
     settings[key]=EnvironmentValue(key);
   return {{"schema","sam.zn_swap.numerical_contract.v1"},{"settings",std::move(settings)}};
 }

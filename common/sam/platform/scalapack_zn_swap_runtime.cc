@@ -160,13 +160,7 @@ struct Site {
 bool FuseSwapSvd(const ScalapackNativeGemm& s,const NativeZnTwoColumn& pair,bool reflection){
   // Enable only after the eligibility checks below: the exact transfer and a
   // complete finite-chi trajectory are covered by paired numerical tests.
-  const auto comm=s.borrowed_communicator();bool enabled=true;
-  Phase(comm,[&]{if(const char* text=std::getenv("SAM_ZN_FUSE_SWAP_SVD")){
-    const std::string value(text);Require(value=="0"||value=="1","SAM_ZN_FUSE_SWAP_SVD must be 0 or 1");enabled=value=="1";
-  }});
-  int flag=enabled,lo=0,hi=0;Mpi(MPI_Allreduce(&flag,&lo,1,MPI_INT,MPI_MIN,comm));Mpi(MPI_Allreduce(&flag,&hi,1,MPI_INT,MPI_MAX,comm));
-  Require(lo==hi,"fused swap switch differs across ranks");
-  if(!lo)return false;
+  const auto comm=s.borrowed_communicator();int flag=0,lo=0,hi=0;
   const S order=pair.sectors.size();
   const auto request=detail::ReadNativeZnSectorGroupRequest(comm,order,s.logical_size());
   const S active=std::count_if(pair.sectors.begin(),pair.sectors.end(),[](const auto& sector){

@@ -1,8 +1,8 @@
 {
   "schema": "sam.source-freeze-manifest.v1",
-  "revision": "refactor-status",
+  "revision": "refactor-contract-switches",
   "date": "2026-12-02",
-  "parent_commit": "18bbf3fc94ebb3c1bcf1ac44c74bda18f5e3fc94",
+  "parent_commit": "fc9a45d611587cc2a6570151ee4278b59335e8fc",
   "scope": "LOCAL_SOURCE",
   "hash_algorithm": "SHA256",
   "self_excluded": "SOURCE-MANIFEST.json",
@@ -2113,8 +2113,8 @@
     },
     {
       "path": "circuit/tools/sam_measurement_adaptive/thin_policy_test.cc",
-      "bytes": 2734,
-      "sha256": "6bf1c1506ebb8018e4cf2f41bcfbd26a78dce86ee5f37f67e8026fc03e2d9e4a"
+      "bytes": 2728,
+      "sha256": "c329c0ccf6ac8f2eccaa5fe56932bbff960c77771c8262dc217fcf2d6caef87c"
     },
     {
       "path": "circuit/tools/sam_resources.py",
@@ -2138,8 +2138,8 @@
     },
     {
       "path": "circuit/tools/sam_z7_kernel_bench/effort_policy_test.cc",
-      "bytes": 2790,
-      "sha256": "3e9c676d181b3503b336f6815684e8271a2f601d619dc4089854ff0141298a1f"
+      "bytes": 2370,
+      "sha256": "7d899a7ac92f09aa7841009580c0434a47e35d223876c1026210889ce8c79660"
     },
     {
       "path": "circuit/tools/sam_z7_kernel_bench/reconstruction_check_test.cc",
@@ -2188,8 +2188,8 @@
     },
     {
       "path": "circuit/tools/sam_z7_sector_bench/wide_completion_plan_test.cc",
-      "bytes": 2488,
-      "sha256": "6e391dc565854b53310ebe0efd7834d5e08e15c02a0010b2ae8fff0d64e22a0c"
+      "bytes": 2440,
+      "sha256": "18b4e60829863270cfb9cff3421b7bd597e8d14dd5a268b56d89e72f6d8bae6a"
     },
     {
       "path": "circuit/tools/sam_zn_boundary_bench/certificate_policy_test.cc",
@@ -2328,8 +2328,8 @@
     },
     {
       "path": "circuit/tools/sam_zn_validation/native_sector_completion_test.cc",
-      "bytes": 28280,
-      "sha256": "c912cdbf2a4276f84b431e783b1422b0956a19db1259ffd8131c92f0750f68b2"
+      "bytes": 28175,
+      "sha256": "b7f9e2377ba92a4648028cc8450b0b5e4ecca66b4361511f5a70ad7fd172e37c"
     },
     {
       "path": "circuit/tools/sam_zn_validation/optimization_compatibility.h",
@@ -2358,8 +2358,8 @@
     },
     {
       "path": "circuit/tools/sam_zn_validation/optimization_compatibility_support.cc",
-      "bytes": 9513,
-      "sha256": "b38002b4372b1b4cab79d1b9d26cb30c0289a3706187ebdbdbdb2d5fe4167116"
+      "bytes": 9435,
+      "sha256": "5885c8651cc6b506b9e995cd0a43fbdb0a4a736562095a9b003badcca8473dbf"
     },
     {
       "path": "circuit/tools/sam_zn_validation/optimization_compatibility_svd.cc",
@@ -2393,8 +2393,8 @@
     },
     {
       "path": "circuit/tools/sam_zn_validation/resource_core_policy_test.cc",
-      "bytes": 2109,
-      "sha256": "852693ef7bb80787b0188c98bd444f20034ecf00d926a7a22d26b3cb4c5e9186"
+      "bytes": 2042,
+      "sha256": "21a8fff78c710ac23bdddbc21c8edefb3b5b3153b627e0b6a2eded7c4a60caa2"
     },
     {
       "path": "circuit/tools/sam_zn_validation/resource_evidence_test.cc",
@@ -2408,8 +2408,8 @@
     },
     {
       "path": "circuit/tools/sam_zn_validation/test_resource_launch.py",
-      "bytes": 4511,
-      "sha256": "469779f2be337f812ba6d45f76d55c2d4826cfffb122c8de9312f83b4497ebb8"
+      "bytes": 4489,
+      "sha256": "e0873a12c96ed992f6a38465e43256bb494e7d7da00ecbacb8923605a66c166f"
     },
     {
       "path": "circuit/tools/test_frontend_progress.py",
@@ -2438,8 +2438,8 @@
     },
     {
       "path": "common/benchmark/zn_matched_resume.cc",
-      "bytes": 31266,
-      "sha256": "24c287e32d6cca54ebc155f2578f92f8a6ac4f343047c8b388d1b4efd009a5a2"
+      "bytes": 31146,
+      "sha256": "dcbb575896e89d8806c3e33fe95c3d2a528ea80739b3d5f3f0e64c5cf9bd954a"
     },
     {
       "path": "common/benchmark/zn_matched_resume.h",
@@ -4263,8 +4263,8 @@
     },
     {
       "path": "common/sam/local/zn_partial_effort.h",
-      "bytes": 13420,
-      "sha256": "d6499e7bfde1df0f4fd66191e96bfba130c3c03fe4577eb50f8e85f0779720e0"
+      "bytes": 12488,
+      "sha256": "fa3d0d5ff4109ac233437679f1b32981e418be809311fe492abb738936cd8f94"
     },
     {
       "path": "common/sam/local/zn_physical_frame_blas.h",
@@ -5083,8 +5083,8 @@
     },
     {
       "path": "common/sam/platform/scalapack_zn_factorization.cc",
-      "bytes": 22798,
-      "sha256": "1320728f1629069add048cdba720dfd88a35dbec8e7e8058d256c316faf1316a"
+      "bytes": 22792,
+      "sha256": "5ff27427e8c299b427e4db3fa7f7695e69f6efade45f171b7fcb8417d2f80581"
     },
     {
       "path": "common/sam/platform/scalapack_zn_factorization.h",
@@ -5168,8 +5168,8 @@
     },
     {
       "path": "common/sam/platform/scalapack_zn_swap_runtime.cc",
-      "bytes": 40966,
-      "sha256": "1f855c99d470799c1d2dbe96e2d46b7acf578a4071572c66ca825c61df966a0e"
+      "bytes": 40544,
+      "sha256": "8b8e038d2d07f7f21259db5132e318e906fe4d01eafbd8dd6cbb373f3874da63"
     },
     {
       "path": "common/sam/platform/scalapack_zn_swap_runtime.h",
@@ -5178,8 +5178,8 @@
     },
     {
       "path": "common/sam/platform/scalapack_zn_tensor.cc",
-      "bytes": 38814,
-      "sha256": "30109ec2104c18a9e3396b3b2bc76a4b91e87e74c1640deab3e033ce2e14d56a"
+      "bytes": 38784,
+      "sha256": "632f5106abed875433f7dd1d4aec38ad84762db8b28946b05bb40070e18f1e53"
     },
     {
       "path": "common/sam/platform/scalapack_zn_tensor.h",
@@ -5228,13 +5228,13 @@
     },
     {
       "path": "common/sam/platform/sector_parallel/sector_parallel_algorithm.h",
-      "bytes": 29403,
-      "sha256": "0bb14e816217bd6143715d7af1d644cf011814bfe27de7f90ef02a5836c0c781"
+      "bytes": 28124,
+      "sha256": "277b1fc4a8cbbb7f1941028dbcecc2424c24c63c8926864b265652c2a79b52c9"
     },
     {
       "path": "common/sam/platform/sector_parallel/sector_parallel_runtime.h",
-      "bytes": 28590,
-      "sha256": "ff8cb5e31570356cbefb944940b75f67668897f155c392d02e312f8bef8bd61e"
+      "bytes": 28174,
+      "sha256": "56433a9cf93be2633f75445f0a133be1642651b26359f1508c7ab360a836295b"
     },
     {
       "path": "common/sam/platform/sector_parallel/sector_parallel_support.h",
@@ -5353,8 +5353,8 @@
     },
     {
       "path": "common/sam/platform/zn_adaptive_partial_svd.h",
-      "bytes": 29261,
-      "sha256": "a1bbd1608a2d27c6758d8597764431024c8f69abb87e113941ef9d5448455952"
+      "bytes": 27863,
+      "sha256": "c688ac90a1de78c42094d0abf414c00c4f0d9c7ce28d484fe8ae93306eb4f59e"
     },
     {
       "path": "common/sam/platform/zn_boundary_accumulation.h",
@@ -5458,8 +5458,8 @@
     },
     {
       "path": "common/sam/platform/zn_randomized_svd.h",
-      "bytes": 35180,
-      "sha256": "30c608dd2b6776ffd1a14c4e0f431b38f829607e6a0a4bc14c1026d8cdc27f0b"
+      "bytes": 34066,
+      "sha256": "50216cdc0a06f38e72a100f86dbe6a530be64ee9a4bd70061c21e1ebadc5c799"
     },
     {
       "path": "common/sam/platform/zn_residual_probe.h",
@@ -5478,8 +5478,8 @@
     },
     {
       "path": "common/sam/platform/zn_split_route.inc",
-      "bytes": 7350,
-      "sha256": "39f261b314f119ff9882d2071465466bc0e597caa0db61345a458a14d94ca602"
+      "bytes": 6727,
+      "sha256": "db2f5dd26970384100f947f5a53005fdb3f392fd5d233b0803f8d1ce197176d3"
     },
     {
       "path": "common/sam/platform/zn_svd_orientation.h",
@@ -6583,18 +6583,18 @@
     },
     {
       "path": "common/tools/zn_resource_launch.py",
-      "bytes": 7256,
-      "sha256": "daefcf6b930475f12eabd2046260eae2b509e40a6927d729a7656dedc5b7da8f"
+      "bytes": 7200,
+      "sha256": "e20deb3e9a5482fb7eac0e1f5cc55b6fd5371208284eb9bef53c247ebcb2b462"
     },
     {
       "path": "common/tools/zn_resource_plan.cc",
-      "bytes": 7127,
-      "sha256": "61f6ed7e3a5ef1602e157f17858a42b1bc02fa77aa2e1c70dabf3f3bcef4e38d"
+      "bytes": 6984,
+      "sha256": "f016b1ff7742ec4855882ab22bf51a682a5ae432cdcb82521de75e55597054d4"
     },
     {
       "path": "common/tools/zn_resource_request.example.json",
-      "bytes": 569,
-      "sha256": "d90c3003e7bc7a1b79a0c38a32fa9e606e77672bbb78c9ed44dd8a6b79676b56"
+      "bytes": 545,
+      "sha256": "6bd68e462beb9bc3389eac5afe7e15b1022ba65ca42f49be305fb0d4d0930c5e"
     },
     {
       "path": "docs/ARCHITECTURE.md",
@@ -6713,8 +6713,8 @@
     },
     {
       "path": "docs/Z7-SAM.md",
-      "bytes": 15366,
-      "sha256": "812b2657b80d3f00ef870019e57da8edade66176ef76f03cfde19929eb50456d"
+      "bytes": 14361,
+      "sha256": "2e96e26d9806b6b640d185c51a8e0ff479f66579aca1dfe39193d025f28bf07c"
     },
     {
       "path": "docs/Z7-TFIM-CHI8192-2088719.md",
@@ -6743,8 +6743,8 @@
     },
     {
       "path": "docs/ZN-SVD-COMMUNICATION.md",
-      "bytes": 7566,
-      "sha256": "4de699f5015bbc04b7fd44f134b15caaf329e0839c7d434fe9b7bfb972832c53"
+      "bytes": 7530,
+      "sha256": "f3379969fb3dd49cb66a8bd2a395ee5164550db2ef42a956d31b5e16f15fb914"
     },
     {
       "path": "docs/contracts/examples/terminal-import.json",
@@ -6933,8 +6933,8 @@
     },
     {
       "path": "pauli_propagation/core/benchmark/zn_matched_resume.cc",
-      "bytes": 24708,
-      "sha256": "d975b29e51c72b2c52fcf4d198897147aaa99c1d0698a232589a836f19cf97de"
+      "bytes": 24588,
+      "sha256": "a7e6b1f72333aafbbbd265fa6e7f8379f3c129ff90bb2066e07da118f38c48db"
     },
     {
       "path": "pauli_propagation/core/benchmark/zn_matched_resume.h",
@@ -9558,8 +9558,8 @@
     },
     {
       "path": "tools/golden/zn-resource-plan.example.json",
-      "bytes": 3577,
-      "sha256": "152806d7334cbaf5492bf81a23e30bb2108039007cc7f481b0650b57aa66f461"
+      "bytes": 3549,
+      "sha256": "7910fe1d03ceb2ff4f894984dd1236ab7121cfb5454d42598ac649edf8e8844f"
     },
     {
       "path": "tools/reference/torus_exact.py",
@@ -9583,7 +9583,7 @@
     }
   ],
   "publication": {
-    "scope": "refactor-status",
+    "scope": "refactor-contract-switches",
     "merge_gate": "Successful complete Gitea CI for the exact current PR head",
     "scientific_validation": "See retained records; build CI is not an HPC trajectory validation"
   }

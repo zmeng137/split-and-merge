@@ -3,7 +3,7 @@
   "lattice": {"height": 7, "columns": 8, "chi": 1024, "order": 7},
   "physical_tolerance": 1e-10,
   "state_distance_tolerance": 0.001,
-  "effort": {"early_exit": false, "compact_width": false, "thin_direct": true, "retry_prefix": true},
+  "effort": {"early_exit": false, "thin_direct": true, "retry_prefix": true},
   "hardware": {
     "profile": "lingsheng-202611",
     "max_nodes": 4,

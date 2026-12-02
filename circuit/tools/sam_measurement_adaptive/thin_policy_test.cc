@@ -7,7 +7,7 @@ namespace {
 bool StartsRandom(std::size_t m, std::size_t n, std::size_t chi,
                   std::size_t active, double tol) {
   const auto rank=std::min(m,n);
-  const auto seed=sam::local::ZnPlanPrefixEffort(chi,rank,active,false,tol);
+  const auto seed=sam::local::ZnPlanPrefixEffort(chi,rank,active,tol);
   bool partial=sam::local::ZnPrefixEffortAdmitted(rank,seed.baseline,seed.cap,seed.extra,tol);
 #ifdef SAM_THIN_POLICY_CANDIDATE
   partial=partial&&!sam::local::ZnPreferThinComplete(m,n,chi,active,tol);

@@ -7,12 +7,11 @@ void Check(bool ok){if(!ok)throw std::runtime_error("Zn effort policy regression
 int main(){
   using namespace sam::local;
   Check(!ZnDefaultPartialEffort(256).early_exit&&!ZnDefaultPartialEffort(1024).early_exit);
-  Check(ZnDefaultPartialEffort(4096).early_exit&&!ZnDefaultPartialEffort(4096).compact_width);
-  Check(ZnInitialPrefixCap(4096,75000,7,true)==732);
+  Check(ZnDefaultPartialEffort(4096).early_exit&&ZnDefaultPartialEffort(4096).thin_direct);
   Check(ZnInitialOversampling(732,1024)==366);
-  Check(ZnInitialPrefixCap(4096,75000,7,false)==1024);
-  Check(ZnInitialPrefixCap(4096,0,7,true)==0);
-  Check(ZnInitialPrefixCap(4096,75000,1,true)==1024);
+  Check(ZnInitialPrefixCap(4096,75000,7)==1024);
+  Check(ZnInitialPrefixCap(4096,0,7)==0);
+  Check(ZnInitialPrefixCap(4096,75000,1)==1024);
   // More early checks must not cause a premature complete-SVD fallback.
   S cap=732,extra=366,powers=2;
   Check(!ZnRefinePartialEffort(4096,1024,585,false,0,cap,extra,powers)&&powers==4);
@@ -37,11 +36,5 @@ int main(){
   Check(ZnPrepareBoundaryRefinement(1024,cap,extra,powers)&&powers==8);
   Check(ZnPrepareBoundaryRefinement(1024,cap,extra,powers)&&cap==1024);
   Check(!ZnPrepareBoundaryRefinement(1024,cap,extra,powers));
-  cap=2048;extra=2048;powers=8;
-  Check(ZnRefineCutoffEffort(8192,149000,cap,extra,powers)&&powers==12);
-  Check(ZnRefineCutoffEffort(8192,149000,cap,extra,powers)&&cap==4096&&extra==4096);
-  Check(!ZnRefineCutoffEffort(8192,149000,cap,extra,powers));
-  cap=2500;extra=2500;powers=12;
-  Check(!ZnRefineCutoffEffort(10000,182000,cap,extra,powers));
   std::cout<<"PASS Zn effort early checks, uneven spectra, zero sectors and fallback budget\n";
 }

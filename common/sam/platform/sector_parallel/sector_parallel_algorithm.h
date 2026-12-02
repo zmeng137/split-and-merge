@@ -16,7 +16,7 @@ inline AdaptiveZnSvd FactorizeGroupedZn(const ScalapackNativeGemm& s,
     throw std::invalid_argument("adaptive Zn candidate requires valid global chi/tolerance without pairing");
   const Size n=inputs.size();const auto comm=s.borrowed_communicator();
   const auto orientation=prepared_orientation?*prepared_orientation:ReadZnSvdOrientation(comm);
-  const bool reuse_ranges=!force_complete&&ReusePartialRangeEnabled(comm);
+  const bool reuse_ranges=!force_complete;
   const auto effort=prepared_effort?*prepared_effort:
       ReadZnPartialEffortPolicy(comm,config.dmax,core_grid,wide_route,!force_complete);
   const auto checked=force_complete?ZnCheckedPolicy{}:ReadZnCheckedPolicy(comm);
@@ -36,7 +36,7 @@ inline AdaptiveZnSvd FactorizeGroupedZn(const ScalapackNativeGemm& s,
   const bool completion_profile=sam::platform::detail::ZnCommunicationProfileEnabled()||std::getenv("SAM_ZN_GROUP_TRACE");
   Size batch_number=0;
   double cumulative_batch_seconds=0,cumulative_coordination_seconds=0;
-  Size rank_sum=0,boundary_rounds=0,certificate_trials=0;
+  Size rank_sum=0,certificate_trials=0;
   sam::local::ZnBoundedRetryState bounded;
   Size row_cache_workspace_limit=std::numeric_limits<Size>::max();
   OwnerPhase(comm,[&]{
@@ -377,17 +377,6 @@ inline AdaptiveZnSvd FactorizeGroupedZn(const ScalapackNativeGemm& s,
         for(Size q=0;q<n;++q)if(!out.complete[q]&&sam::local::ZnPrepareBoundaryRefinement(
             legacy_cap[q],cap[q],oversampling[q],powers[q])){request[q]=0;refine=true;}
         if(refine){batch(request);continue;}
-        if(effort.boundary_refine&&boundary_rounds<2){
-          double largest_uncertainty=0;
-          for(Size q=0;q<n;++q)if(!out.complete[q])largest_uncertainty=std::max(largest_uncertainty,out.sectors[q].projection_residual_upper);
-          for(Size q=0;q<n;++q)if(!out.complete[q]&&
-              out.sectors[q].projection_residual_upper>=.5*largest_uncertainty&&
-              sam::local::ZnRefineCutoffEffort(config.dmax,out.full_ranks[q],cap[q],oversampling[q],powers[q])){
-            request[q]=0;refine=true;
-            if(!s.logical_rank()&&std::getenv("SAM_ZN_PARTIAL_TRACE"))std::fprintf(stderr,"[sam.zn_cutoff_refine] round=%zu q=%zu powers=%zu width=%zu\n",boundary_rounds+1,q,powers[q],cap[q]+oversampling[q]);
-          }
-          if(refine){++boundary_rounds;batch(request);continue;}
-        }
         if(complete_unresolved())continue;
         }
       }

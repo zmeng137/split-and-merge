@@ -1,15 +1,5 @@
 // One bounded route scatters U/Vh into final tensor axes and absorbs lambda.
 // Included inside scalapack_zn_tensor.cc's private namespace.
-bool SplitDirectEnabled(MPI_Comm comm,const NativeZnSvdResult& svd){
-  S retained=0;Phase(comm,[&]{for(const auto& f:svd.sectors)retained=Add(retained,f.retained_rank);});
-  // The complete chi256 trajectory improved. The large-factor sample showed
-  // mixed timing, so require explicit opt-in beyond the measured small range.
-  bool enabled=retained<=256;
-  Phase(comm,[&]{if(const char* text=std::getenv("SAM_ZN_SPLIT_DIRECT")){
-    const std::string value(text);Require(value=="0"||value=="1","SAM_ZN_SPLIT_DIRECT must be 0 or 1");enabled=value=="1";
-  }});
-  Agree(comm,1,[&](S){return U(enabled);});return enabled;
-}
 void SplitDirect(const ScalapackNativeGemm& s,const ZnTwoColumnLayout& layout,
                  const NativeZnSvdResult& svd,NativeZnLambdaSide side,
                  NativeZnTensorPair& out,const NativeZnTensorOptions& opts,

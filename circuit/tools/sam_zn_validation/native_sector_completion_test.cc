@@ -443,8 +443,7 @@ void ExpectRejection(const Session& world, const Fixture& fixture, Context& cont
 }
 
 void Run(const Session& world, const Fixture& fixture, const std::array<int, kRanks>& nodes) {
-  for (const auto* flag : {"SAM_ZN_OWNER_SVD", "SAM_ZN_SELECTIVE_SVD", "SAM_ZN_SVD_COMPACT_WIDTH",
-                           "SAM_ZN_SVD_BOUNDARY_REFINE", "SAM_ZN_SVD_REUSE", "SAM_ZN_SVD_BOUNDED_RETRY",
+  for (const auto* flag : {"SAM_ZN_OWNER_SVD", "SAM_ZN_SELECTIVE_SVD", "SAM_ZN_SVD_BOUNDED_RETRY",
                            "SAM_ZN_SVD_CHECKED_NO_FALLBACK", "SAM_ZN_SVD_CUTOFF_MILLI",
                            "SAM_ZN_BOUNDARY_CERT", "SAM_LOCAL_CORE_SVD"}) {
     Setting(flag, "0");

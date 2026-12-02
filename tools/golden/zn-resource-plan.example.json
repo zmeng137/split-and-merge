@@ -59,7 +59,6 @@
     }
   ],
   "effort": {
-    "compact_width": false,
     "early_exit": false,
     "retry_prefix": true,
     "thin_direct": true

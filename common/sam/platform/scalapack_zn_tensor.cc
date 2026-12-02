@@ -532,7 +532,7 @@ static NativeZnTensorPair SplitZnImpl(const ScalapackNativeGemm& s,const ZnTwoCo
     left_layout.emplace(layout.left(),layout.first_physical(),*kept);right_layout.emplace(*kept,layout.second_physical(),layout.right());
     out.left=Metadata(s,*left_layout);out.right=Metadata(s,*right_layout);
   });
-  if(placement||SplitDirectEnabled(comm,svd)){
+  if(placement){
     SplitDirect(s,layout,svd,side,out,o,placement);
     Phase(comm,[&]{Validate(s,out.left);Validate(s,out.right);});return out;
   }

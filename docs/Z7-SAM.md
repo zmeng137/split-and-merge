@@ -116,18 +116,13 @@ this switch defaults to `1` for global chi >= 4096 and `0` below that, within
 the opt-in adaptive SVD backend. This conservative threshold follows the
 measured large-block benefit and lack of complete small-trajectory speedup;
 it is not a claim that every high-chi input becomes faster. An explicit value overrides it.
-`SAM_ZN_SVD_COMPACT_WIDTH=1` proposes a smaller initial prefix based on the
-number of nonempty sectors, with padding and oversampling. It defaults to `0`:
-the matched-input tests required expansion back to the original width, and
-combining both policies slowed the complete small-system trajectory.
-These switches change computational effort only: global selection still determines each
+This switch changes computational effort only: global selection still determines each
 charge's retained rank, and all original acceptance thresholds remain.
-Insufficient compact prefixes restore the legacy width; failed early checks
-do not consume the original three full-effort attempts. Unresolved cases
-still fall back to complete factorization. Both switches must agree across
-ranks. Set both to `0` to restore approximately chi/4 candidates, equal
-oversampling and eight initial power iterations. `SAM_ZN_SVD_REUSE=1`
-continues a range only for the same immutable input and unchanged width.
+Failed early checks do not consume the original three full-effort attempts.
+Unresolved cases still fall back to complete factorization. The switch must
+agree across ranks. Initial candidates are approximately chi/4 with equal
+oversampling. A retry always continues the computed range when the input is
+the same immutable matrix and the width is unchanged.
 
 Selection uses a global cutoff over the candidate prefixes, each input's
 actual Frobenius norm, a bound on potentially missing singular values, and
@@ -184,16 +179,13 @@ For diagnosis, propagate `SAM_ZN_PARTIAL_TRACE=1` to emit rank-zero stage,
 attempt, tail-bound and retained-vector residual records on stderr. These
 live records do not constitute numerical acceptance or final-state export.
 
-`SAM_ZN_SPLIT_DIRECT=1` scatters retained U/Vh factors into the final MPS blocks
-in one bounded route and absorbs lambda during that transfer. It defaults on
-only when the actual total retained rank is at most256; larger factors require
-explicit opt-in because their one-shot timing was mixed. The complete chi256
-trajectory improved; this does not establish a universal large-chi speedup.
-`SAM_ZN_FUSE_SWAP_SVD=1` fuses an immediately-before-split physical swap with
-the world-to-sector-group transfer for equal Z7 physical spaces and eligible
-3/7-group adaptive SVD. Other layouts retain explicit swapping. The factors
-still return from the subgroup to the world before the output scatter.
-Set either switch to0 to restore its legacy route; propagate switches to all MPI ranks.
+Retained U/Vh factors are scattered into the final MPS blocks in one bounded
+route only for sector-group placements; otherwise the explicit split is used
+(production setting since job 2088719). An immediately-before-split physical
+swap is always fused with the world-to-sector-group transfer for equal Z7
+physical spaces and eligible 3/7-group adaptive SVD; other layouts swap
+explicitly. The factors still return from the subgroup to the world before the
+output scatter.
 
 Merge panels always stream: they keep full contracted-dimension panels when
 they fit, and otherwise halve their width before falling back to distributed
@@ -204,10 +196,6 @@ forcing small panels when full panels fit can be slower.
 `SAM_ZN_MERGE_STREAMING` and `SAM_ZN_MOMENT_REUSE` switches were removed: their
 default-on routes are unconditional, with the same budget fallbacks.
 
-`SAM_ZN_SVD_BOUNDARY_REFINE=1` is an experimental, default-off effort policy.
-It allows at most two extra cutoff-resolution rounds without changing any
-acceptance threshold. The tested small trajectory still required full fallback,
-so no fallback speedup is established and it is not a production recommendation.
 See [paired layout measurements and numerical scope](../records/z7-layout-optimization-20261109/README.md).
 
 `SAM_ZN_SVD_CHECKED=1` enables the checked reconstruction alternative while

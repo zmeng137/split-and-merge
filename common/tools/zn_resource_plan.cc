@@ -56,9 +56,8 @@ int main(){
     }
     hw.custom_effort=true;hw.effort=sam::local::ZnDefaultPartialEffort(model.chi);
     if(request.contains("effort")){
-      const auto& effort=request.at("effort");Keys(effort,{"early_exit","compact_width","thin_direct","retry_prefix"});
+      const auto& effort=request.at("effort");Keys(effort,{"early_exit","thin_direct","retry_prefix"});
       hw.effort.early_exit=effort.value("early_exit",hw.effort.early_exit);
-      hw.effort.compact_width=effort.value("compact_width",hw.effort.compact_width);
       hw.effort.thin_direct=effort.value("thin_direct",hw.effort.thin_direct);
       hw.effort.retry_prefix=effort.value("retry_prefix",hw.effort.retry_prefix);
     }
@@ -85,7 +84,7 @@ int main(){
       {"parent_grid",plan.parent_grid},{"group_sizes",plan.group_sizes},{"group_grids",plan.group_grids},
       {"representative_core_grid",plan.core_grid},{"chi",model.chi},{"physical_tolerance",tolerance},
       {"state_distance_tolerance",distance},{"effort",{{"early_exit",hw.effort.early_exit},
-        {"compact_width",hw.effort.compact_width},{"thin_direct",hw.effort.thin_direct},{"retry_prefix",hw.effort.retry_prefix}}},
+        {"thin_direct",hw.effort.thin_direct},{"retry_prefix",hw.effort.retry_prefix}}},
       {"cuts",cuts},{"memory_estimate_per_node_bytes",plan.peak_estimate_per_node},
       {"memory_status","ESTIMATE_ONLY; not OS peak; retries and library workspace need live admission"},
       {"peak_cut_first_attempt_seconds_estimate",plan.cut_seconds},

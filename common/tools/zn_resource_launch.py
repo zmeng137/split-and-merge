@@ -74,8 +74,8 @@ def prepare(plan, config, environment, program_bytes):
     distance = float(environment.get('SAM_ZN_SVD_STATE_DISTANCE_TOL',
         '0.001' if environment.get('SAM_ZN_SVD_CUTOFF_MILLI') == '1' else '0.00001'))
     require(math.isfinite(distance) and distance == plan['state_distance_tolerance'], 'state distance differs')
-    defaults = dict(early_exit=plan['chi'] >= 4096, compact_width=False, thin_direct=True, retry_prefix=False)
-    for key, suffix in (('early_exit','EARLY_EXIT'), ('compact_width','COMPACT_WIDTH'),
+    defaults = dict(early_exit=plan['chi'] >= 4096, thin_direct=True, retry_prefix=False)
+    for key, suffix in (('early_exit','EARLY_EXIT'),
                         ('thin_direct','THIN_DIRECT'), ('retry_prefix','RETRY_PREFIX')):
         setting = environment.get('SAM_ZN_SVD_'+suffix, str(int(defaults[key])))
         require(setting in ('0','1') and (setting == '1') == plan['effort'][key], 'initial effort differs: '+key)
