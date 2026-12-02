@@ -3,8 +3,6 @@
 #include "app/sam_complete_product_runtime.h"
 #include "app/async_layer_scalar_writer.h"
 #include "app/sam_distributed_execution_extension.h"
-#include "app/sam_factor_product_execution.h"
-#include "distributed/factor_completed_run_checkpoint.h"
 #include "distributed/native_resident_flow.h"
 #include "benchmark/compute_probe.h"
 
@@ -35,15 +33,9 @@
 #include "platform/mpi_distributed_checkpoint_io.h"
 #include "platform/runtime_memory_budget.h"
 #include "platform/thread_runtime_preflight.h"
-#if !defined(SAM_PRODUCT_RUNTIME_DISABLE_DENSE_VALIDATION)
-#include "reference/dense_statevector.h"
-#endif
 #include "resource/adaptive_core_svd_policy.h"
 #include "resource/checked_arithmetic.h"
 #include "resource/resource_inventory.h"
-#if !defined(SAM_PRODUCT_RUNTIME_DISABLE_DENSE_VALIDATION)
-#include "validation/distributed_mps_dense_overlap.h"
-#endif
 
 #include "json.hpp"
 
@@ -1277,70 +1269,6 @@ class SamDistributedProductRuntime::Impl final {
       return std::make_tuple(std::move(performance_profile),
           std::move(performance_profile_sha256),std::move(performance_profile_details));
     };
-    const auto* factor_execution = options.execution_extension == nullptr ? nullptr
-        : options.execution_extension->FactorExecution();
-    const int factor_selected = factor_execution != nullptr ? 1 : 0;
-    int factor_minimum = 0, factor_maximum = 0;
-    RequireMpi(MPI_Allreduce(&factor_selected, &factor_minimum, 1, MPI_INT,
-                            MPI_MIN, options.world), "factor representation agreement failed");
-    RequireMpi(MPI_Allreduce(&factor_selected, &factor_maximum, 1, MPI_INT,
-                            MPI_MAX, options.world), "factor representation agreement failed");
-    if (factor_minimum != factor_maximum)
-      throw sam::local::LocalInputError("product representation differs across ranks");
-    if (factor_execution != nullptr) {
-      std::optional<std::filesystem::path> factor_root;
-      int local_ready = 1;
-      std::exception_ptr failure;
-      try {
-        factor_root.emplace(command.checkpoint_root);
-        if (resume || lowering_lineage == nullptr || dynamic_partition_schedule == nullptr)
-          throw sam::local::LocalInputError("factor product requires a fresh Stage6 dynamic circuit");
-        if (factor_root->empty() || !std::filesystem::is_directory(*factor_root))
-          throw sam::local::LocalInputError("factor checkpoint root must already exist");
-        options.execution_extension->ValidateRunInput(
-            command, circuit, blocks, dynamic_partition_schedule, nullptr);
-      } catch (...) { local_ready = 0; failure = std::current_exception(); }
-      int all_ready = 0;
-      RequireMpi(MPI_Allreduce(&local_ready, &all_ready, 1, MPI_INT, MPI_MIN,
-                              options.world), "factor source preparation agreement failed");
-      if (!all_ready) {
-        if (failure) std::rethrow_exception(failure);
-        throw sam::local::LocalInputError("another rank rejected the factor product source");
-      }
-      auto factor_result = factor_execution->ExecuteFactorRun({
-          command, circuit, blocks, dynamic_partition_schedule, lowering_lineage,
-          prepared_validation, transport, ledger, resources->placement,
-          backend_bundle, thread_budget,
-          worker_cpu_roles ? &*worker_cpu_roles : nullptr,
-          memory_bytes_per_rank, options.maximum_mpi_byte_count,
-          options.checkpoint_readback_tile_bytes, checkpoint_payload_backend,
-          options.performance_profile, *factor_root, options.world});
-      // Completion is represented by an actual private publication, not a flag
-      // or an empty dense artifact. Stage6 independently binds its saved bytes.
-      local_ready = 1;
-      try {
-        const auto& artifact = factor_result.artifacts.factor_artifact;
-        if (!artifact || !artifact->publication ||
-            &artifact->input.publication.get() != artifact->publication.get() ||
-            factor_result.command_outcome.exit_code != 0 ||
-            factor_result.artifacts.compiled_execution.size() != circuit.layers.size() ||
-            factor_result.artifacts.final_checkpoint != *factor_root / "FINAL.samfpc1" ||
-            artifact->input.completion_journal != *factor_root / "FINAL.samfcj1" ||
-            !factor_result.artifacts.layer_checkpoints.empty())
-          throw sam::local::InternalFault("factor executor did not return its actual final publication pair");
-      } catch (...) { local_ready = 0; failure = std::current_exception(); }
-      RequireMpi(MPI_Allreduce(&local_ready, &all_ready, 1, MPI_INT, MPI_MIN,
-                              options.world), "factor completion agreement failed");
-      if (!all_ready) {
-        if (failure) std::rethrow_exception(failure);
-        throw sam::local::InternalFault("another rank rejected factor completion");
-      }
-      auto& artifacts = factor_result.artifacts;
-      std::tie(artifacts.performance_profile, artifacts.performance_profile_sha256,
-               artifacts.performance_profile_details) = finish_profile(
-          artifacts.factor_artifact->publication->checkpoint().generation(), *factor_root);
-      return factor_result;
-    }
     auto retention = RuntimeRetention(command);
     auto norm_schedule = RuntimeNormSchedule(command);
     sam::distributed::ProductOccurrencePlanningConfig planning{
@@ -1783,83 +1711,6 @@ class SamDistributedProductRuntime::Impl final {
     return {0, summary.str()};
   }
 
-#if !defined(SAM_PRODUCT_RUNTIME_DISABLE_DENSE_VALIDATION)
-  SamDistributedCliOutcome ValidateOverlap(
-      const SamDistributedCliCommand &command) {
-    if (command.max_sites == 0 || !command.max_fidelity_error.has_value()) {
-      throw sam::local::LocalInputError(
-          "overlap validation requires explicit bounds");
-    }
-    const auto circuit = ReadCircuit(options.world, command.circuit_path);
-    const auto decoded = sam::distributed::DecodeCanonicalDistributedCheckpointV2(
-        ReadAgreedProductBytes(options.world, command.checkpoint_path));
-    if (decoded.header.identity.source_circuit_fingerprint !=
-            circuit.fingerprint ||
-        decoded.header.identity.completed_layer_count != circuit.layers.size()) {
-      throw sam::local::LocalInputError(
-          "overlap checkpoint does not represent the complete circuit");
-    }
-
-    std::optional<sam::validation::NormalizedDenseOverlap> evidence;
-    int local_status = 0;
-    try {
-      const auto exact = sam::reference::EvolveDense(circuit, command.max_sites);
-      const auto candidate =
-          sam::validation::ReconstructDistributedCheckpointDense(
-              decoded, command.max_sites);
-      evidence = sam::validation::CompareNormalizedDenseStates(
-          exact.amplitudes, candidate.amplitudes,
-          *command.max_fidelity_error);
-    } catch (const std::bad_alloc &) {
-      local_status = 1;
-    } catch (const sam::local::ResourceLimit &) {
-      local_status = 1;
-    } catch (...) {
-      local_status = 2;
-    }
-    int global_status = 0;
-    RequireMpi(sam::benchmark::InvokeActiveSamMpiCall(
-        sam::benchmark::NativeMpiOperation::kAllreduce,
-        sam::benchmark::ProfileSourceSite::kDistributedProductRuntime,
-        [&]() noexcept { return MPI_Allreduce(&local_status, &global_status, 1, MPI_INT, MPI_MAX,
-                             options.world); }),
-               "MPI_Allreduce(overlap validation status) failed");
-    if (global_status == 1) {
-      throw sam::local::ResourceLimit(
-          "bounded overlap validation exceeds available resources");
-    }
-    if (global_status != 0 || !evidence.has_value()) {
-      throw sam::local::NumericalFailure(
-          "bounded overlap validation could not produce evidence");
-    }
-    double minimum_error = 0.0;
-    double maximum_error = 0.0;
-    RequireMpi(sam::benchmark::InvokeActiveSamMpiCall(
-        sam::benchmark::NativeMpiOperation::kAllreduce,
-        sam::benchmark::ProfileSourceSite::kDistributedProductRuntime,
-        [&]() noexcept { return MPI_Allreduce(&evidence->fidelity_error, &minimum_error, 1,
-                             MPI_DOUBLE, MPI_MIN, options.world); }),
-               "MPI_Allreduce(overlap minimum) failed");
-    RequireMpi(sam::benchmark::InvokeActiveSamMpiCall(
-        sam::benchmark::NativeMpiOperation::kAllreduce,
-        sam::benchmark::ProfileSourceSite::kDistributedProductRuntime,
-        [&]() noexcept { return MPI_Allreduce(&evidence->fidelity_error, &maximum_error, 1,
-                             MPI_DOUBLE, MPI_MAX, options.world); }),
-               "MPI_Allreduce(overlap maximum) failed");
-    if (minimum_error != maximum_error) {
-      throw sam::local::InternalFault(
-          "normalized overlap differs across MPI ranks");
-    }
-    std::ostringstream summary;
-    summary << std::setprecision(17)
-            << (evidence->accepted ? "SAM_OK" : "SAM_VALIDATION_FAILED")
-            << " status=DONE_WITH_EXTERNAL_VALIDATION_PENDING"
-            << " fidelity_error=" << evidence->fidelity_error
-            << " max_fidelity_error=" << *command.max_fidelity_error
-            << " sites=" << circuit.num_sites << " ranks=" << size;
-    return {evidence->accepted ? 0 : 4, summary.str()};
-  }
-#endif
 
   SamDistributedProductRuntimeOptions options;
   std::size_t rank = 0;
@@ -1923,12 +1774,8 @@ SamDistributedCliOutcome SamDistributedProductRuntime::Execute(
     case SamDistributedCliCommandKind::kInspect:
       return impl_->Inspect(command);
     case SamDistributedCliCommandKind::kValidateOverlap:
-#if defined(SAM_PRODUCT_RUNTIME_DISABLE_DENSE_VALIDATION)
       throw sam::local::LocalInputError(
           "overlap validation is not linked into this product entry");
-#else
-      return impl_->ValidateOverlap(command);
-#endif
   }
   throw sam::local::InternalFault("unknown product command kind");
 }

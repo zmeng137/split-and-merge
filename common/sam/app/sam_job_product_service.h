@@ -31,22 +31,6 @@ SamJobProductResult RunSamJobProduct(const SamJobRequest &job,
                                      const SamDistributedExecutionExtension
                                          *execution_extension = nullptr);
 
-#if defined(SAM_LAYER12_LOCAL_EXECUTOR_DIAGNOSTICS) && \
-    SAM_LAYER12_LOCAL_EXECUTOR_DIAGNOSTICS == 1
-struct SamJobProductDiagnostics final {
-  sam::distributed::DistributedRunObserver *observer = nullptr;
-  const sam::distributed::DistributedWithinBlockGateTestHooks
-      *within_block_hooks = nullptr;
-  sam::benchmark::PerformanceProfileRecorder *performance_profile = nullptr;
-};
-
-SamJobProductResult RunSamJobProductWithDiagnosticsForTest(
-    const SamJobRequest &job, MPI_Comm world,
-    std::optional<std::filesystem::path> layer_gate_root,
-    std::optional<sam::platform::ThreadRuntimePreflightPaths>
-        thread_runtime_preflight,
-    const SamJobProductDiagnostics &diagnostics);
-#endif
 
 }  // namespace sam::app
 

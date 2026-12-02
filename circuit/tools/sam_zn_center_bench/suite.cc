@@ -339,21 +339,6 @@ Json CacheAndFailures(const Session& session) {
                            "child_factor_workspace_limit", "single_owned_nan"}}};
 }
 
-Dimensions PerformanceDimensions(const Arguments& args, bool wide) {
-  constexpr Size order = 4;
-  const sam::symmetry::ZnColumnBasis basis(order);
-  Sizes one(order), two(order), left(order), middle(order), right(order);
-  for (Size q = 0; q < order; ++q) {
-    one[q] = basis.charge_size(q);
-    left[q] = args.outer_left + q % 3;
-    middle[q] = args.bond + q % 3;
-    right[q] = args.outer_right + (q + 1) % 3;
-  }
-  for (Size q = 0; q < order; ++q) {
-    for (Size p = 0; p < order; ++p) two[q] += one[p] * one[(q + order - p) % order];
-  }
-  return {left, one, middle, wide ? two : one, right};
-}
 }  // namespace
 
 Json Correctness(int world_rank, int world_size) {

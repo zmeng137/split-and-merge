@@ -408,14 +408,6 @@ class MpiNativeTensorRuntime {
   }
   Block Allocate(const Block&,std::shared_ptr<Group>,const NativeTensorLayout&,NativeTensorStatistics* = nullptr);
   Block Transfer(const Block&,std::shared_ptr<Group>,const NativeTensorLayout&);
-  // Selected physical configurations, each weighted by its right spectrum once.
-  Block ExtractPhysicalPanel(const Block&,std::size_t first,std::size_t count,
-      const std::vector<double>& right_lambda,NativeTensorStatistics* = nullptr);
-  // Direct selected-panel route to a caller-authorized compute group. The
-  // physical identities and right spectrum come from the immutable source.
-  Block ExtractPhysicalPanel(const Block&,std::size_t first,std::size_t count,
-      const std::vector<double>& right_lambda,std::shared_ptr<Group> target,
-      NativeTensorStatistics* = nullptr);
   Block Clone(const Block&);
   Block PrivateInput(const Block&,std::shared_ptr<Group>,const NativeTensorLayout&);
   MPI_Comm communicator()const noexcept{return world_;}

@@ -1,8 +1,8 @@
 {
   "schema": "sam.source-freeze-manifest.v1",
-  "revision": "refactor-svd-defaults",
+  "revision": "refactor-factor-removal",
   "date": "2026-12-02",
-  "parent_commit": "b5f2f810236260b22c8b674cc46a733993dbd5a0",
+  "parent_commit": "2c7f61fbfbdc565de179f60636e33bd85556e3ac",
   "scope": "LOCAL_SOURCE",
   "hash_algorithm": "SHA256",
   "self_excluded": "SOURCE-MANIFEST.json",
@@ -1858,8 +1858,8 @@
     },
     {
       "path": ".gitea/workflows/sam.yml",
-      "bytes": 8159,
-      "sha256": "f28343e623a7eb2b269eb32d57e93962be1d3195ba220330b3fd715c9dd493dc"
+      "bytes": 7979,
+      "sha256": "4bd05a140fbf2094ff4b76ba5c4e93a13421093a30598ffc9f9407613575d8c7"
     },
     {
       "path": ".gitignore",
@@ -1938,8 +1938,8 @@
     },
     {
       "path": "circuit/tools/sam_auto/runtime.py",
-      "bytes": 16308,
-      "sha256": "878346b9efa444734bb47157b5e06ad380f49c2a4ef507222dabfc88b1d1896e"
+      "bytes": 16050,
+      "sha256": "d61aa331f749a588531dfb46c741fef910ade05924b9015ad00961622b57eac8"
     },
     {
       "path": "circuit/tools/sam_auto/site_env.sh",
@@ -2223,8 +2223,8 @@
     },
     {
       "path": "circuit/tools/sam_zn_center_bench/suite.cc",
-      "bytes": 19965,
-      "sha256": "f555736e8d3b3c998df89b14fcf0aaf4b880fcc79d39f95e6d01d2bbb3b408b7"
+      "bytes": 19362,
+      "sha256": "9ab7897128172cad1bd0d9ca2d247655e2ea1f3dbbd50d16394091c11a2c8f75"
     },
     {
       "path": "circuit/tools/sam_zn_validation/cluster_native_control.h",
@@ -2468,13 +2468,13 @@
     },
     {
       "path": "common/mk/sam_lingsheng.mk",
-      "bytes": 4529,
-      "sha256": "6743c40e78d73f028126e963f3c21119aa57c4c104d561f33428bbfccc467d8a"
+      "bytes": 4439,
+      "sha256": "0e5361ac1fbf13346959038a0076e4240995629cac727ad2d2aa44f1f4791555"
     },
     {
       "path": "common/mk/sam_x86.mk",
-      "bytes": 2237,
-      "sha256": "a4fe4173ee1eabd33fe878aa7911a8b926da87a31ebf5c6b09f668ea63725823"
+      "bytes": 2144,
+      "sha256": "afe5cdf9f794d2e5d999b8c3015d5503d94e521f38b6e3f8cf3301e3dee9a7d9"
     },
     {
       "path": "common/mk/sam_x86_measurement.mk",
@@ -2538,23 +2538,18 @@
     },
     {
       "path": "common/sam/app/sam_distributed_execution_extension.h",
-      "bytes": 5197,
-      "sha256": "9fafce48ce18dda276d9db190658d4d1b4706726f73b7fdea038db865f7444f3"
+      "bytes": 4908,
+      "sha256": "d5fd1b543d20e92e466e6000afb88093017c4f716b441b073a61a72605df57cb"
     },
     {
       "path": "common/sam/app/sam_distributed_product_runtime.cc",
-      "bytes": 93458,
-      "sha256": "c89856f6ff72366a5400f95474bf8bc1262d57071e1a05a2bf359762cad6fd42"
+      "bytes": 85183,
+      "sha256": "65dcc91b9b581835cfce1b63467da082bcff0d27faf4120da765f0fbb8482976"
     },
     {
       "path": "common/sam/app/sam_distributed_product_runtime.h",
-      "bytes": 8236,
-      "sha256": "f6c277bca42bbbb8771753709714e6982e5f6d78ec6fadd49f5bbf8499437829"
-    },
-    {
-      "path": "common/sam/app/sam_factor_product_execution.h",
-      "bytes": 1941,
-      "sha256": "05b46ed0206b16cd761426ff15d4fe26197a0ff660b278818f2ddad9893b3853"
+      "bytes": 7383,
+      "sha256": "260e3984f0ccef20ebc3416c67faec8225a3d5582b9f340579a50f2b7108c1b3"
     },
     {
       "path": "common/sam/app/sam_generic_mpi_backend_builder.cc",
@@ -2598,13 +2593,13 @@
     },
     {
       "path": "common/sam/app/sam_job_product_service.cc",
-      "bytes": 25434,
-      "sha256": "067b1eb98941c2daf90e4179cdec8258011790e9b9ff22dcad1ad5f60d068bc4"
+      "bytes": 23420,
+      "sha256": "b95ede1e8e0f9644fc442fa0d1551e21365332cd3ccdd9b1e982348d2346b920"
     },
     {
       "path": "common/sam/app/sam_job_product_service.h",
-      "bytes": 2082,
-      "sha256": "17c4213c2e5641b5527c95ee68aab764986a314baa2f0422105a720f17e137c8"
+      "bytes": 1376,
+      "sha256": "4c684d8649925d3770418c35b930b3652eea541621a25d38d83ec34ab9dcce1a"
     },
     {
       "path": "common/sam/app/sam_job_profile_session.cc",
@@ -2718,13 +2713,13 @@
     },
     {
       "path": "common/sam/app/sam_stage6_product_service.cc",
-      "bytes": 37923,
-      "sha256": "54e0d38bd2064a863b94c948a85fc3240116309f9ae7ba9737c23e16ee461d01"
+      "bytes": 34294,
+      "sha256": "98613a9134c26821efa94e6246c39a0898ca8f87c3b9545d4192ce6c89d13f8a"
     },
     {
       "path": "common/sam/app/sam_stage6_product_service.h",
-      "bytes": 2933,
-      "sha256": "6d55b279c696ced1edf83d485eff6194a1028ac4751f59ed831f2e2309b3432f"
+      "bytes": 2668,
+      "sha256": "cd9f7f8d506942c48797dbc5a59487bce7c91913827d8208e1366b255a3522b8"
     },
     {
       "path": "common/sam/app/sam_swap_product_service.cc",
@@ -3147,11 +3142,6 @@
       "sha256": "704f688dcf8cb26abf6ab7872339f990cd6f7795b861ef083bac7c58bf289e81"
     },
     {
-      "path": "common/sam/distributed/distributed_factor_block_mps.h",
-      "bytes": 4555,
-      "sha256": "56dc67d9476092c18c4efb994dbc55595d8995a44b44151406e71070dc4c19ef"
-    },
-    {
       "path": "common/sam/distributed/distributed_final_normalization.cc",
       "bytes": 25472,
       "sha256": "f3bb5bd8dfda50091095e8c1eab653936c45d079aea4e893b6443075c10a45fc"
@@ -3223,8 +3213,8 @@
     },
     {
       "path": "common/sam/distributed/distributed_logical_layer_tasks.cc",
-      "bytes": 20568,
-      "sha256": "10fd5d7ff3634b8618b94e888ef3681b12ccff87828a6e0de2a57bdfbc19a436"
+      "bytes": 19425,
+      "sha256": "54889e38326dff7da61ad65bb2e14b79b78324538480158ec91f6b5acf7d2302"
     },
     {
       "path": "common/sam/distributed/distributed_logical_layer_tasks.h",
@@ -3400,71 +3390,6 @@
       "path": "common/sam/distributed/execution_layout.h",
       "bytes": 6958,
       "sha256": "f6e0ed7cfe78df7d74bda52cf6ed19180830808087bbf2a22573aa892a766e8a"
-    },
-    {
-      "path": "common/sam/distributed/factor_checkpoint_inspection.h",
-      "bytes": 2975,
-      "sha256": "09308d9bebc4f7b0f78656d0a236538fad02c384601aa775161228ee405bbf3f"
-    },
-    {
-      "path": "common/sam/distributed/factor_checkpoint_v1.h",
-      "bytes": 2852,
-      "sha256": "1c85f4bb4c75c0e735bed24251628e3d9f7ccca8dd394040b038ecbfee47392d"
-    },
-    {
-      "path": "common/sam/distributed/factor_completed_journal_verification.h",
-      "bytes": 2682,
-      "sha256": "6e16ff73972244d7b834b8c50b345271c159292fc83f56da99f6a31c2a962bfe"
-    },
-    {
-      "path": "common/sam/distributed/factor_completed_run_checkpoint.h",
-      "bytes": 4331,
-      "sha256": "ed9a2f19756a9e61d6a48a644688108787a5dbc78c492ec56f04d7573433b3d2"
-    },
-    {
-      "path": "common/sam/distributed/factor_final_normalization.h",
-      "bytes": 4235,
-      "sha256": "9d824c4bd93ce783a5b0cd5aa7d489b5ca40858be5f10fee565bf1d3a74b462f"
-    },
-    {
-      "path": "common/sam/distributed/factor_layer_executor.h",
-      "bytes": 5064,
-      "sha256": "875b6bd7b6d08b7ee2be28c2e62febc2688680e6a0c6772e7ed0e43bcb5de577"
-    },
-    {
-      "path": "common/sam/distributed/factor_local_gate_flush.h",
-      "bytes": 4162,
-      "sha256": "e294b9e597580851e210e8594819a959d0acdb557bb6ffaaf551e53709c2ac6f"
-    },
-    {
-      "path": "common/sam/distributed/factor_mps_transaction.h",
-      "bytes": 9257,
-      "sha256": "8149f28a9640bf141c770b1a631dd87c48e1a66bd67b5187b39370acca10eea4"
-    },
-    {
-      "path": "common/sam/distributed/factor_norm.h",
-      "bytes": 3587,
-      "sha256": "e5a4ba31f93a67a26d0e78b9173bdf986a1cb3f292593e68325bf03d0dce1ee8"
-    },
-    {
-      "path": "common/sam/distributed/factor_product_state_bootstrap.h",
-      "bytes": 1677,
-      "sha256": "d3686d8fdf885ff4d83bbd53dd0beda37947eff9f6fbe19bd6c8941ff0f9fa93"
-    },
-    {
-      "path": "common/sam/distributed/factor_run_session.h",
-      "bytes": 7852,
-      "sha256": "499baf1d75d556021ae758799fa32461a12f0fe623dc4e86051eda3217092f5f"
-    },
-    {
-      "path": "common/sam/distributed/factor_storage_identity.h",
-      "bytes": 2526,
-      "sha256": "c2a9de11be081fb436c559c8c3c5e4732c4e97872201f061dd2888617916452d"
-    },
-    {
-      "path": "common/sam/distributed/factor_tensor_storage.h",
-      "bytes": 6351,
-      "sha256": "5056c9ade8503d9c50be74f96a078369b29c5f3ba14f5c68f1dbab0f57b4bb66"
     },
     {
       "path": "common/sam/distributed/factorization_to_gate_executor.cc",
@@ -3953,13 +3878,13 @@
     },
     {
       "path": "common/sam/experiment/stage6_result_bundle.cc",
-      "bytes": 103924,
-      "sha256": "5231bed2de524211357e7003c7c1230147119f9f5c02021cf24190c6dad7e35e"
+      "bytes": 84319,
+      "sha256": "da5b13be91a83fa7cfa1bd3c03171a79da297e43496e9783b8399e661eb687cd"
     },
     {
       "path": "common/sam/experiment/stage6_result_bundle.h",
-      "bytes": 5546,
-      "sha256": "2313e3e7d5250ea8b2b6936580c50a51dc635df6c3c3cbdf3f32a7af1186e7c7"
+      "bytes": 4623,
+      "sha256": "819cfb04c48d93429c0ef004a2ac3b2fde67729f0dad27fe558dd53d29f8ae57"
     },
     {
       "path": "common/sam/local/authenticated_gate_factory.cc",
@@ -4023,13 +3948,13 @@
     },
     {
       "path": "common/sam/local/dense_block_state.cc",
-      "bytes": 14070,
-      "sha256": "f05cb847d9db3d86ba9d5095573efb9d575dc5a49df3a1cbcb7bd087aeb15688"
+      "bytes": 13921,
+      "sha256": "10592da8a3cffe6c731edaa7d963a9271f47a04e840b4496bdadd1657b8f09c2"
     },
     {
       "path": "common/sam/local/dense_block_state.h",
-      "bytes": 12518,
-      "sha256": "7eed197517ca35bc30906ef983320252acc794955f9d9dba0d7d33968040a055"
+      "bytes": 12282,
+      "sha256": "32f0df32144248f333b4a62789b8ea93e0c3d7839e84c02d51122d7c4aa17f13"
     },
     {
       "path": "common/sam/local/dense_matrix.cc",
@@ -4113,13 +4038,13 @@
     },
     {
       "path": "common/sam/local/fixed_partition_state.cc",
-      "bytes": 8283,
-      "sha256": "5f787df902239a885da25f7a29124296dd704e00bcfaca7926f5f4c717988681"
+      "bytes": 8152,
+      "sha256": "20d43b4fb2bb965f7edd2d03fbd195130b84814ed4cddaf7339a8e9ac8f471c8"
     },
     {
       "path": "common/sam/local/fixed_partition_state.h",
-      "bytes": 9261,
-      "sha256": "b2b4cbac919f702b89fbbf0e9963fcc45b7c9f196df80c06d010c653b45bc73d"
+      "bytes": 9186,
+      "sha256": "8f1d0e413ca7b53fb66a2de67982be9b84628e82d4d0aca5216efbe928f2c7d8"
     },
     {
       "path": "common/sam/local/lapack_factorization_backend.cc",
@@ -4838,13 +4763,13 @@
     },
     {
       "path": "common/sam/platform/mpi_native_tensor_runtime.cc",
-      "bytes": 19981,
-      "sha256": "2786af40173e4e814daea49f4afc07a4bf3f74a2dd0d0d842f9677c9d7b2a555"
+      "bytes": 16648,
+      "sha256": "0d006bfc1166289115479016fd941f9264360afde7c5880ee6d881f04e22389f"
     },
     {
       "path": "common/sam/platform/mpi_native_tensor_runtime.h",
-      "bytes": 32480,
-      "sha256": "b05b51f546dceec04df442ea8451ad381155f7dc123c0e42979ffba6711df54e"
+      "bytes": 31889,
+      "sha256": "ad5a5c41fc35a028c2d0b1dade013250ef1348fbe052dd7f0ad638c537721b76"
     },
     {
       "path": "common/sam/platform/mpi_provider_assembly_handle.h",
@@ -5143,13 +5068,13 @@
     },
     {
       "path": "common/sam/platform/scalapack_zn_moments.cc",
-      "bytes": 28839,
-      "sha256": "3fe377b20cd6db8419869d406aae263edab1f366b0b3daf923e6c3348f7470ed"
+      "bytes": 27607,
+      "sha256": "24e398d84f4571dc243a2d4512fbc7fcf881863ce267ba420c224b77e882718f"
     },
     {
       "path": "common/sam/platform/scalapack_zn_moments.h",
-      "bytes": 9452,
-      "sha256": "78c85fd65ec4205c49dfe2431e1e6ec27d04411e498d1acc8ae98c09d222cdcb"
+      "bytes": 6892,
+      "sha256": "879e6a868fe6e711bd96800f2aebbdfe2f5981581a3eae493a06ca3db4dba098"
     },
     {
       "path": "common/sam/platform/scalapack_zn_partial_factorization.cc",
@@ -6207,11 +6132,6 @@
       "sha256": "6cd6eea0336ea637e3de2b13f2bca6ec84a3e52b8033a71e30e9c7b34a566799"
     },
     {
-      "path": "common/tools/sam_auto/factor_publication.py",
-      "bytes": 9597,
-      "sha256": "8eb61e8495d80f932fa1170db1104bd46f6d48d56c4d7d9c73d4c60e5990f141"
-    },
-    {
       "path": "common/tools/sam_auto/io.py",
       "bytes": 2418,
       "sha256": "a816028be6599104a12530bb276815d327cc67449606eeaebec807827506ccc2"
@@ -6868,8 +6788,8 @@
     },
     {
       "path": "measurement/tools/sam_auto/runtime.py",
-      "bytes": 15864,
-      "sha256": "80a754d7bad14ca9ba6d1441c3e23808bb20d851c41457d08e0e8584479e35bf"
+      "bytes": 15606,
+      "sha256": "8aa2f4d9f1995b5e8515b012b5a09ee79fd2b8d5f8f8d18b69f35e3f09f60c17"
     },
     {
       "path": "measurement/tools/sam_donau_validation/execution_overlay.py",
@@ -6923,8 +6843,8 @@
     },
     {
       "path": "pauli_propagation/build.py",
-      "bytes": 7831,
-      "sha256": "4e66bdbb4bb6088ee386439c298b09fbc7f1a7095d9568facbea842fd6f5a163"
+      "bytes": 7726,
+      "sha256": "1a6b138670ff4dec1c86abb0ab830d0efae5cb14df3e501461406dcf75d6b6d4"
     },
     {
       "path": "pauli_propagation/core/benchmark/zn_checkpoint_policy.h",
@@ -9408,13 +9328,13 @@
     },
     {
       "path": "tools/cascade_build.sh",
-      "bytes": 1572,
-      "sha256": "868131ebd9688f648e65f6466f789bd29bb216431a6830d438157f788938685c"
+      "bytes": 1482,
+      "sha256": "6e00b9a37923145cac58a23856e031cb757873d78cafdf478cd7cf14c6556f5d"
     },
     {
       "path": "tools/check.py",
-      "bytes": 13413,
-      "sha256": "669a9cbdac0076dfb48cfe70dfcfd0c2d00863d7c0f531d1a6eb3b4349d27635"
+      "bytes": 13235,
+      "sha256": "0878b1bfde437907619dd6604bc7067805556d631d810e3e82b8fd5df75f4cb3"
     },
     {
       "path": "tools/dead_functions.py",
@@ -9428,8 +9348,8 @@
     },
     {
       "path": "tools/find_dead_functions.sh",
-      "bytes": 2226,
-      "sha256": "d7be64d35f223b16fe7d26fc822fcafe03b83527b235d37efd1c831493b3e017"
+      "bytes": 2136,
+      "sha256": "37191e7693400664dbcbd373bc17fd82f344fdbd67bc029a815f1726526168e3"
     },
     {
       "path": "tools/gc_cxx.sh",
@@ -9568,8 +9488,8 @@
     },
     {
       "path": "tools/remove_dead_functions.py",
-      "bytes": 10166,
-      "sha256": "afc992a13df32ad0d60497b7e5b5a89bbd9b6c03f8c0d79927f8bc14970cb31c"
+      "bytes": 10537,
+      "sha256": "bf43be52e068f9e906953aeb7877df95edfa6f2581ea14bb513bc79a0f09bedd"
     },
     {
       "path": "tools/source_reachability.py",
@@ -9583,7 +9503,7 @@
     }
   ],
   "publication": {
-    "scope": "refactor-svd-defaults",
+    "scope": "refactor-factor-removal",
     "merge_gate": "Successful complete Gitea CI for the exact current PR head",
     "scientific_validation": "See retained records; build CI is not an HPC trajectory validation"
   }

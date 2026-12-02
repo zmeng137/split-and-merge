@@ -111,11 +111,6 @@ void MutationTracker::RecordMutableExposure() noexcept {
   ++epoch_;
 }
 
-const CanonicalGaugeCertificate &MutationTracker::canonical_certificate()
-    const noexcept {
-  return canonical_certificate_;
-}
-
 void PayloadMutationTracker::RecordMutableExposure() noexcept {
   mutable_exposed_ = true;
   if (const std::shared_ptr<MutationTracker> parent = parent_.lock()) {

@@ -478,21 +478,5 @@ detail::LoweredLogicalLayer DistributedLayerCompiler::LowerMetadata(
 
 namespace sam::distributed::detail {
 namespace {
-std::size_t AddBytes(std::size_t a,std::size_t b){return sam::local::CheckedAdd({a,b});}
-std::size_t MulBytes(std::size_t a,std::size_t b){return sam::local::CheckedMultiply({a,b});}
-std::size_t TextBytes(const std::string& s){return AddBytes(sizeof(std::string),AddBytes(s.capacity(),1));}
-std::size_t JsonStorageBytes(const nlohmann::ordered_json& j,std::size_t depth=0) {
-  if(depth>=64)throw sam::local::LocalInputError("logical layer metadata nesting exceeds bound");
-  std::size_t n=sizeof(j);
-  if(j.is_string())n=AddBytes(n,TextBytes(j.get_ref<const std::string&>()));
-  else if(j.is_array()) {
-    const auto& a=j.get_ref<const nlohmann::ordered_json::array_t&>();n=AddBytes(n,AddBytes(sizeof(a),MulBytes(a.capacity(),sizeof(a[0]))));
-    for(const auto& v:a)n=AddBytes(n,JsonStorageBytes(v,depth+1));
-  } else if(j.is_object()) {
-    const auto& a=j.get_ref<const nlohmann::ordered_json::object_t&>();n=AddBytes(n,AddBytes(sizeof(a),MulBytes(a.capacity(),sizeof(nlohmann::ordered_json::object_t::value_type))));
-    for(const auto& v:a)n=AddBytes(n,AddBytes(TextBytes(v.first),JsonStorageBytes(v.second,depth+1)));
-  }
-  return n;
-}
 }
 } // namespace sam::distributed::detail

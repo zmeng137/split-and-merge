@@ -292,19 +292,6 @@ NativeZnMomentEnvironment InitializeScalapackZnMoments(const ScalapackNativeGemm
   return out;
 }
 
-NativeZnMomentEnvironment AdvanceScalapackZnMoments(const ScalapackNativeGemm& s,
-    const symmetry::ZnTensorLayout& layout,const std::vector<NativeGemmMatrixView>& tensors,
-    const std::vector<std::vector<double>>& weights,const NativeZnMomentEnvironment& left,S tile){
-  return AdvanceScalapackZnMoments(s,layout,tensors,weights,left,tile,NativeZnMomentOptions{});
-}
-
-NativeZnMomentEnvironment AdvanceScalapackZnMoments(const ScalapackNativeGemm& s,
-    const symmetry::ZnTensorLayout& layout,const std::vector<NativeGemmMatrixView>& tensors,
-    const std::vector<std::vector<double>>& weights,const NativeZnMomentEnvironment& left,S tile,S compact_limit_bytes){
-  return AdvanceScalapackZnMoments(s,layout,tensors,weights,left,tile,
-      NativeZnMomentOptions{compact_limit_bytes,0,0});
-}
-
 namespace {
 NativeZnMomentEnvironment AdvanceMomentsImpl(const ScalapackNativeGemm& s,
     const symmetry::ZnTensorLayout& layout,const std::vector<NativeGemmMatrixView>& tensors,
@@ -454,14 +441,6 @@ NativeZnMomentEnvironment AdvanceMomentsImpl(const ScalapackNativeGemm& s,
   return out;
 }
 } // namespace
-
-NativeZnMomentEnvironment AdvanceScalapackZnMoments(const ScalapackNativeGemm& s,
-    const symmetry::ZnTensorLayout& layout,const std::vector<NativeGemmMatrixView>& tensors,
-    const std::vector<std::vector<double>>& weights,const NativeZnMomentEnvironment& left,S tile,
-    const NativeZnMomentOptions& options){
-  MomentWorkspace work;
-  return AdvanceMomentsImpl(s,layout,tensors,weights,left,tile,options,work,false,0,0,{});
-}
 
 namespace {
 NativeZnMoments FinalizeMomentsImpl(const ScalapackNativeGemm& s,

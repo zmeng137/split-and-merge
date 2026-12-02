@@ -22,8 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VIEWS = {'circuit': ROOT / 'build/gc/circuit', 'measurement': ROOT / 'build/gc/measurement'}
 ARGS = ['-x', 'c++', '-std=c++17', '-fopenmp', '-DSAM_LOCAL_MATH_BACKEND_SYSTEM=1',
         '-DOMPI_SKIP_MPICXX=1', '-DSAM_CHECKPOINT_OPENSSL=1', '-DSAM_MEASUREMENT_SCALAPACK_ENABLED=1',
-        '-DSAM_JOB_ENTRY_NO_MAIN=1', '-DSAM_PRODUCT_RUNTIME_DISABLE_DENSE_VALIDATION=1',
-        '-DSAM_PRODUCT_DISABLE_FACTOR_ARTIFACTS=1']
+        '-DSAM_JOB_ENTRY_NO_MAIN=1']
 # Constructors, destructors and operators are never removed: deleting a special
 # member's declaration changes which members the compiler generates implicitly.
 KINDS = {ci.CursorKind.FUNCTION_DECL, ci.CursorKind.CXX_METHOD}
@@ -133,14 +132,19 @@ UNUSED = re.compile(r"^([\w./-]+\.(?:cc|h|inc)):(\d+):\d+: (?:error|warning): .*
                     re.M)
 
 
-def name_counts():
-    """Occurrences of every identifier across all tracked C/C++ sources."""
+def name_counts(blank=None):
+    """Identifier occurrences across tracked C/C++ sources, ignoring comments
+    and the byte ranges in blank ({path: [(begin, end)]}, i.e. dead code)."""
+    blank = blank or {}
     files = subprocess.run(['git', '-C', str(ROOT), 'ls-files', *CODE_DIRS],
                            capture_output=True, text=True).stdout.split()
     counts = collections.Counter()
     for name in files:
         if name.endswith(('.cc', '.h', '.hpp', '.inc')):
-            text = (ROOT / name).read_text(encoding='latin-1')
+            path = ROOT / name
+            text = path.read_text(encoding='latin-1')
+            for begin, end in sorted(blank.get(str(path), ()), reverse=True):
+                text = text[:begin] + ' ' + text[end:]
             text = re.sub(r'//[^\n]*|/\*.*?\*/', ' ', text, flags=re.S)  # comments call nothing
             counts.update(re.findall(r'[A-Za-z_]\w*', text))
     return counts
@@ -189,21 +193,25 @@ def main():
     # Keep a function if its name occurs anywhere beyond its own definition and
     # declarations: a caller may sit in an unused inline function, a disabled
     # #if branch (KML, test hooks) or a live overload sharing the name.
-    counts = name_counts()
+    # Fixed point: a dead function stays only if its name occurs outside the
+    # code being removed. References from other dead functions do not count,
+    # so whole dead call chains go together; live overloads, templates and
+    # disabled #if branches still keep a name alive.
+    removable = set(candidates)
+    while True:
+        blank = collections.defaultdict(list)
+        for name in removable:
+            for path, span in candidates[name]:
+                blank[str(Path(path).resolve())].append(span)
+        counts = name_counts(blank)
+        kept = {name for name in removable if counts[name] > 0}
+        if not kept:
+            break
+        removable -= kept
     spans = collections.defaultdict(set)
-    skipped = 0
-    for name, places in candidates.items():
-        files = {path for path, _ in places}
-        if len(files) == 1 and (next(iter(files)), name) in local:
-            # internal linkage: only this file can refer to it
-            text = Path(next(iter(files))).read_text(encoding='latin-1')
-            referenced = len(re.findall(r'\b%s\b' % re.escape(name), text)) > len(places)
-        else:
-            referenced = counts[name] > len(places)
-        if referenced:
-            skipped += 1
-            continue
-        for path, span in places:
+    skipped = len(candidates) - len(removable)
+    for name in removable:
+        for path, span in candidates[name]:
             spans[Path(path)].add(span)
     print(f'{skipped} dead functions kept because their name is referenced elsewhere')
     removed = 0

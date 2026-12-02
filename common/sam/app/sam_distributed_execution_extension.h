@@ -28,7 +28,6 @@ class NativeContainedLayerExecutor;
 
 namespace sam::app {
 struct SamDistributedCliCommand;
-class SamFactorProductExecution;
 
 /** Borrowed deployment policy; the owner must outlive the complete run.
  * Default SAM execution does not install this extension. Implementations must
@@ -53,12 +52,6 @@ class SamDistributedExecutionExtension {
 
   /// Optional source selection during already-agreed command preparation.
   virtual void ConfigureCommand(SamDistributedCliCommand*) const {}
-
-  /// Explicit representation selection. Absence preserves the existing path;
-  /// a selected factor execution never falls back after a rejected stage.
-  virtual const SamFactorProductExecution* FactorExecution() const noexcept {
-    return nullptr;
-  }
 
   /// Optional complete-layer execution on persistent native matrix candidates.
   /// The default extension retains the existing general distributed executor.

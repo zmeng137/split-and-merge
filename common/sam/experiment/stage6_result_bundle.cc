@@ -8,8 +8,6 @@
 #include "contracts/sha256.h"
 #include "distributed/distributed_checkpoint_io.h"
 #include "distributed/distributed_checkpoint_v2.h"
-#include "distributed/factor_completed_run_checkpoint.h"
-#include "distributed/factor_completed_journal_verification.h"
 #include "distributed/leased_buffer.h"
 
 #include <algorithm>
@@ -62,7 +60,6 @@ inline constexpr std::size_t kCheckpointIoTileBytes = 1024U * 1024U;
 inline constexpr std::size_t kFactorMaximumIndexBytes = 64U * 1024U * 1024U;
 
 using Sha256 = ::sam::detail::Sha256State;
-
 
 std::atomic<std::uint64_t> g_stage_counter{0};
 
@@ -787,15 +784,11 @@ ordered_json FileReceiptsJson(const std::vector<FileReceipt> &receipts) {
 }
 
 std::set<std::string> RequiredRunnerReceipts(
-    const bool performance_profile_enabled, const bool factor = false) {
+    const bool performance_profile_enabled) {
   std::set<std::string> names{
       "checkpoint_receipts.json", "diagnostics.json",
       "final_normalization.json", "norm_evidence.json", "timings.json",
       "truncation_journal.json"};
-  if (factor) {
-    for (const auto* name : {"checkpoint_receipts.json", "final_normalization.json",
-                             "norm_evidence.json", "truncation_journal.json"}) names.erase(name);
-  }
   if (performance_profile_enabled) {
     names.insert("performance_profile.json");
   }
@@ -803,8 +796,7 @@ std::set<std::string> RequiredRunnerReceipts(
 }
 
 std::set<std::string> RequiredPayloadFiles(
-    const bool performance_profile_enabled, const bool factor = false,
-    const bool native = false) {
+    const bool performance_profile_enabled, const bool native = false) {
   std::set<std::string> names{
       "FINAL.samdpc2",
       "circuit_ir_v2.json",
@@ -819,7 +811,6 @@ std::set<std::string> RequiredPayloadFiles(
       "source_manifest.json",
       "timings.json",
       "truncation_journal.json"};
-  if (factor) { names.erase("FINAL.samdpc2"); names.insert("FINAL.samfpc1"); names.insert("FINAL.samfcj1"); }
   if (native) { names.erase("FINAL.samdpc2"); names.insert("FINAL.native.json"); }
   if (performance_profile_enabled) {
     names.insert("performance_profile.json");
@@ -990,9 +981,8 @@ void CopyDiagnosticFiles(const Stage6BundleInput& input,const fs::path& stage,
   }
 }
 std::set<std::string> ExpectedBundlePayloadFiles(
-    bool profile_enabled, const ordered_json& profile, bool factor = false,
-    bool native = false) {
-  auto expected = RequiredPayloadFiles(profile_enabled, factor, native);
+    bool profile_enabled, const ordered_json& profile, bool native = false) {
+  auto expected = RequiredPayloadFiles(profile_enabled, native);
   if (!profile_enabled || !IsCompactDiagnosticProfile(profile)) return expected;
   for (const auto& receipt : profile.at("details")) {
     if (!expected.insert(receipt.at("relative_path").get<std::string>()).second)
@@ -1003,9 +993,9 @@ std::set<std::string> ExpectedBundlePayloadFiles(
 
 std::vector<std::pair<std::string, ordered_json>> LoadRunnerReceipts(
     const std::vector<fs::path> &paths,
-    const bool performance_profile_enabled, const bool factor = false) {
+    const bool performance_profile_enabled) {
   const auto required =
-      RequiredRunnerReceipts(performance_profile_enabled, factor);
+      RequiredRunnerReceipts(performance_profile_enabled);
   std::map<std::string, ordered_json> documents;
   for (const auto &path : paths) {
     RequireRegularFile(path, "runner receipt");
@@ -1290,89 +1280,8 @@ std::uint64_t FactorWord(const ordered_json& j, const char* key) {
   FactorRequire(j.contains(key) && j.at(key).is_number_unsigned(), "factor binding requires an unsigned field");
   return j.at(key).get<std::uint64_t>();
 }
-bool FactorBool(const ordered_json& j, const char* key) {
-  FactorRequire(j.contains(key) && j.at(key).is_boolean(), "factor binding requires a boolean field");
-  return j.at(key).get<bool>();
-}
 bool JsonSame(const ordered_json& a, const ordered_json& b) {
   return CanonicalJsonBytes(a) == CanonicalJsonBytes(b);
-}
-ordered_json FactorRetentionJson(const distributed::runner::RetentionPolicy& policy) {
-  ordered_json result{{"kind", policy.index()}};
-  std::visit([&](const auto& p) {using P=std::decay_t<decltype(p)>;
-    if constexpr (!std::is_same_v<P,distributed::runner::FullRankRetention>) result["trunc_tol"]=p.trunc_tol;
-    if constexpr (std::is_same_v<P,distributed::runner::ToleranceWithCapRetention>) {result["chi_max"]=p.chi_max;if(p.fixed_rank)result["fixed_rank"]=true;}
-  },policy);return result;
-}
-ordered_json FactorNormScheduleJson(const distributed::runner::NormSchedule& schedule) {
-  ordered_json result{{"kind",schedule.index()}};
-  std::visit([&](const auto& p) {using P=std::decay_t<decltype(p)>;
-    if constexpr (std::is_same_v<P,distributed::runner::EveryKLayers>) result["k"]=p.k;
-    if constexpr (std::is_same_v<P,distributed::runner::SelectedLayers>) result["layer_ordinals"]=p.layer_ordinals;
-  },schedule);return result;
-}
-void ValidateFactorLimits(std::size_t index, std::size_t journal, std::size_t tile) {
-  FactorRequire(index && index<=kFactorMaximumIndexBytes && journal>=208 && journal<=64U*1024U*1024U &&
-      tile>=64 && tile<=kCheckpointIoTileBytes && tile%16==0, "factor bundle byte limits are invalid");
-}
-ordered_json FactorBindingJson(const Stage6FactorArtifactInput& input) {
-  FactorRequire(input.verification_ledger!=nullptr, "factor bundle requires a verification ledger");
-  ValidateFactorLimits(input.maximum_index_bytes,input.maximum_journal_bytes,input.io_tile_bytes);
-  const auto& p=input.publication.get();const auto& c=p.checkpoint();
-  FactorRequire(input.local_gate_flush==p.local_gate_flush_enabled(),"factor flush setting differs from private completed publication");
-  FactorRequire(p.journal_bytes()<=input.maximum_journal_bytes, "factor journal exceeds configured byte limit");
-  return {{"schema","sam.stage6.factor_artifact.v1"},{"representation",kFactorRepresentation},{"resume_supported",false},
-    {"source_fingerprint",c.source_fingerprint()},{"generation",c.generation()},
-    {"scientific_configuration_fingerprint",c.scientific_configuration_fingerprint()},
-    {"run_configuration_fingerprint",p.run_configuration_fingerprint()},
-    {"checkpoint_request_identity",c.request_identity()},{"journal_request_identity",p.journal_request_identity()},
-    {"checkpoint_bytes",c.total_bytes()},{"checkpoint_index_sha256",Sha256Hex(c.index_digest())},
-    {"checkpoint_payload_sha256",Sha256Hex(c.payload_digest())},{"journal_bytes",p.journal_bytes()},
-    {"journal_sha256",Sha256Hex(p.journal_digest())},{"retention",FactorRetentionJson(input.retention)},
-    {"norm_schedule",FactorNormScheduleJson(input.norm_schedule)},
-    {"verify_after_normalization",input.verify_after_normalization},{"local_gate_flush",input.local_gate_flush},
-    {"dynamic_schedule",input.dynamic_schedule?distributed::ToCanonicalJson(*input.dynamic_schedule,true):ordered_json{{"kind","fixed_partition"}}},
-    {"limits",{{"maximum_index_bytes",input.maximum_index_bytes},{"maximum_journal_bytes",input.maximum_journal_bytes},{"io_tile_bytes",input.io_tile_bytes}}}};
-}
-struct ParsedFactorBinding final {
-  distributed::runner::RetentionPolicy retention;
-  distributed::runner::NormSchedule norm;
-  std::optional<distributed::DynamicPartitionSchedule> schedule;
-  std::size_t index_bytes,journal_bytes,tile_bytes;
-};
-ParsedFactorBinding ParseFactorBinding(const ordered_json& b,const CircuitIR& circuit) {
-  FactorRequire(b.is_object() && b.size()==20 && b.at("schema")=="sam.stage6.factor_artifact.v1" &&
-      b.at("representation")==kFactorRepresentation && !FactorBool(b,"resume_supported"), "factor artifact schema or representation differs");
-  for (const auto* name : {"source_fingerprint","scientific_configuration_fingerprint","run_configuration_fingerprint",
-      "checkpoint_request_identity","journal_request_identity","checkpoint_bytes","journal_bytes"}) FactorRequire(FactorWord(b,name)>0,"factor publication binding is zero");
-  (void)FactorWord(b,"generation");(void)FactorBool(b,"verify_after_normalization");(void)FactorBool(b,"local_gate_flush");
-  for (const auto* name : {"checkpoint_index_sha256","checkpoint_payload_sha256","journal_sha256"}) (void)ParseSha256Hex(b.at(name).get<std::string>());
-  const auto& limits=b.at("limits");FactorRequire(limits.size()==3,"factor limit fields differ");
-  const auto index=FactorWord(limits,"maximum_index_bytes"),journal=FactorWord(limits,"maximum_journal_bytes"),tile=FactorWord(limits,"io_tile_bytes");
-  FactorRequire(index<=std::numeric_limits<std::size_t>::max() && journal<=std::numeric_limits<std::size_t>::max() && tile<=std::numeric_limits<std::size_t>::max(),"factor limits exceed address range");
-  ValidateFactorLimits(index,journal,tile);FactorRequire(FactorWord(b,"journal_bytes")<=journal,"factor bound journal exceeds admission");
-  distributed::runner::RetentionPolicy retention;const auto& r=b.at("retention");
-  switch(FactorWord(r,"kind")) {
-    case 0:retention=distributed::runner::FullRankRetention{};break;
-    case 1:retention=distributed::runner::ToleranceOnlyRetention{r.at("trunc_tol").get<double>()};break;
-    case 2:retention=distributed::runner::ToleranceWithCapRetention{r.at("trunc_tol").get<double>(),static_cast<std::size_t>(FactorWord(r,"chi_max")),r.value("fixed_rank",false)};break;
-    default:Fail(Stage6BundleErrorCode::kInvalidBundle,"factor retention kind is unknown");
-  }
-  retention=distributed::runner::ValidateRetentionPolicy(retention);FactorRequire(JsonSame(r,FactorRetentionJson(retention)),"factor retention fields differ");
-  distributed::runner::NormSchedule norm;const auto& n=b.at("norm_schedule");
-  switch(FactorWord(n,"kind")) {
-    case 0:norm=distributed::runner::FinalOnly{};break;
-    case 1:norm=distributed::runner::SelectedLayers{n.at("layer_ordinals").get<std::vector<std::size_t>>()};break;
-    case 2:norm=distributed::runner::EveryKLayers{static_cast<std::size_t>(FactorWord(n,"k"))};break;
-    case 3:norm=distributed::runner::EveryLayer{};break;
-    default:Fail(Stage6BundleErrorCode::kInvalidBundle,"factor norm schedule kind is unknown");
-  }
-  (void)distributed::runner::CanonicalizeNormSchedule(norm,circuit.layers.size());
-  FactorRequire(JsonSame(n,FactorNormScheduleJson(norm)),"factor norm schedule fields differ");
-  std::optional<distributed::DynamicPartitionSchedule> schedule;
-  const auto& schedule_json=b.at("dynamic_schedule");
-  if(schedule_json!=ordered_json{{"kind","fixed_partition"}})schedule=distributed::ParseDynamicPartitionSchedule(schedule_json,circuit);
-  return {std::move(retention),std::move(norm),std::move(schedule),static_cast<std::size_t>(index),static_cast<std::size_t>(journal),static_cast<std::size_t>(tile)};
 }
 // These are only decoded diagnostic records. No compiler, execution, run or
 // normalized-state authority can be produced by this parser.
@@ -1401,93 +1310,6 @@ std::vector<distributed::CompiledLayerReceipt> ParseFactorCompiled(const ordered
     FactorRequire(JsonSame(layer,distributed::CompiledLayerReceiptToJson(r)),"factor compiled diagnostic has unexpected fields");result.push_back(std::move(r));
   }
   ValidateCompiledExecution(result,circuit);return result;
-}
-struct FactorBundleCheck final {
-  FileReceipt checkpoint,journal;
-  distributed::FactorCompletedJournalDiagnostic diagnostic;
-};
-#if !defined(SAM_PRODUCT_DISABLE_FACTOR_ARTIFACTS) || SAM_PRODUCT_DISABLE_FACTOR_ARTIFACTS != 1
-distributed::LeasedBuffer<std::uint8_t> ReadFactorJournal(const fs::path& path,
-    const std::shared_ptr<const BundleFileIdentity>& identity,std::size_t bytes,std::size_t tile,
-    const std::shared_ptr<local::MemoryLedger>& ledger) {
-  distributed::LeasedBuffer<std::uint8_t> result(ledger,bytes,local::MemoryKind::kWorkspace);
-  if(result.values().capacity()>result.reserved_bytes())throw local::ResourceLimit("factor journal buffer capacity exceeds admission");
-#if defined(__linux__)
-  for(std::size_t at=0;at<bytes;) {
-    const auto count=std::min(tile,bytes-at);const auto read=::pread(identity->descriptor,result.data()+at,count,static_cast<off_t>(at));
-    if(read<0 && errno==EINTR)continue;
-    FactorRequire(read>0 && static_cast<std::size_t>(read)<=count,"factor journal read is truncated");ObserveCheckpointIoBuffer(read);at+=read;
-  }
-#else
-  std::ifstream input(path,std::ios::binary);
-  for(std::size_t at=0;at<bytes;) {const auto count=std::min(tile,bytes-at);input.read(reinterpret_cast<char*>(result.data()+at),count);FactorRequire(input.gcount()==static_cast<std::streamsize>(count),"factor journal read is truncated");ObserveCheckpointIoBuffer(count);at+=count;}
-#endif
-  CheckBundleFileIdentity(path,identity);return result;
-}
-#endif
-FactorBundleCheck CheckFactorFiles(const fs::path& directory,const ordered_json& binding,
-    const CircuitIR& circuit,const std::vector<distributed::CompiledLayerReceipt>& compiled,
-    const std::shared_ptr<local::MemoryLedger>& ledger,const ordered_json* profile) {
-#if defined(SAM_PRODUCT_DISABLE_FACTOR_ARTIFACTS) && SAM_PRODUCT_DISABLE_FACTOR_ARTIFACTS == 1
-  (void)directory;(void)binding;(void)circuit;(void)compiled;(void)ledger;(void)profile;
-  Fail(Stage6BundleErrorCode::kInvalidBundle,
-       "factor checkpoint artifacts are unsupported by the ScaLAPACK-only product");
-#else
-  auto e=ParseFactorBinding(binding,circuit);FactorRequire(ledger!=nullptr,"factor verification ledger is missing");
-  const auto checkpoint_path=directory/"FINAL.samfpc1",journal_path=directory/"FINAL.samfcj1";
-  RequireRegularFile(checkpoint_path,"factor checkpoint");RequireRegularFile(journal_path,"factor completion journal");
-  const auto checkpoint_identity=CaptureBundleFileIdentity(checkpoint_path);
-  // Both codecs read contiguous prefix/index, one 64-byte trailer, then the
-  // complete contiguous payload. A >=64 byte tile preserves that strict order.
-  Stage6PublishedCheckpointIo checkpoint_io(checkpoint_path);
-  auto inspected=distributed::InspectPublishedFactorCheckpointV1(checkpoint_io,{e.index_bytes,e.tile_bytes},ledger);
-  const auto checkpoint_sha=Sha256Hex(checkpoint_io.CompletedDigest());CheckBundleFileIdentity(checkpoint_path,checkpoint_identity);
-  FactorRequire(inspected.source_fingerprint()==FactorWord(binding,"source_fingerprint") && inspected.generation()==FactorWord(binding,"generation") &&
-    inspected.scientific_configuration_fingerprint()==FactorWord(binding,"scientific_configuration_fingerprint") && inspected.total_bytes()==FactorWord(binding,"checkpoint_bytes") &&
-    Sha256Hex(inspected.index_digest())==binding.at("checkpoint_index_sha256") && Sha256Hex(inspected.payload_digest())==binding.at("checkpoint_payload_sha256"),"factor checkpoint differs from original private publication");
-  const auto journal_identity=CaptureBundleFileIdentity(journal_path);const auto bytes=FactorWord(binding,"journal_bytes");
-  FactorRequire(bytes<=e.journal_bytes && fs::file_size(journal_path)==bytes,"factor journal extent differs from publication");
-  auto journal=ReadFactorJournal(journal_path,journal_identity,bytes,e.tile_bytes,ledger);
-  const auto journal_digest=ComputeSha256(journal.data(),journal.size());FactorRequire(Sha256Hex(journal_digest)==binding.at("journal_sha256"),"factor journal differs from original private publication digest");
-  const distributed::FactorCompletedJournalExpectation expected{circuit,compiled,e.retention,e.norm,
-    FactorWord(binding,"scientific_configuration_fingerprint"),FactorWord(binding,"run_configuration_fingerprint"),
-    FactorWord(binding,"checkpoint_request_identity"),FactorWord(binding,"journal_request_identity"),
-    FactorBool(binding,"verify_after_normalization"),FactorBool(binding,"local_gate_flush"),e.schedule?&*e.schedule:nullptr};
-  auto diagnostic=distributed::VerifyFactorCompletedJournalV1(journal.data(),journal.size(),e.journal_bytes,expected,inspected);
-  if(profile && IsCompactDiagnosticProfile(*profile)) FactorRequire(profile->at("state_generation")==inspected.generation() && profile->at("circuit_fingerprint")==circuit.fingerprint,"factor performance profile differs from actual final source");
-  CheckBundleFileIdentity(checkpoint_path,checkpoint_identity);CheckBundleFileIdentity(journal_path,journal_identity);
-  return {{"FINAL.samfpc1",inspected.total_bytes(),checkpoint_sha,checkpoint_identity},
-    {"FINAL.samfcj1",journal.size(),Sha256Hex(journal_digest),journal_identity},std::move(diagnostic)};
-#endif
-}
-ordered_json FactorNormDiagnosticJson(const distributed::FactorJournalNormDiagnostic& n) {
-  return {{"kind","verified_factor_norm_diagnostic"},{"squared_norm",n.squared_norm},{"imaginary_residual",n.imaginary_residual},
-    {"source_fingerprint",n.source_fingerprint},{"plan_fingerprint",n.plan_fingerprint},{"generation",n.generation}};
-}
-std::vector<std::pair<std::string,ordered_json>> FactorSummaryDocuments(const ordered_json& binding,
-    const distributed::FactorCompletedJournalDiagnostic& d) {
-  const auto norm=FactorNormDiagnosticJson(d.source_norm);
-  const ordered_json final_norm=d.verified_final_norm?FactorNormDiagnosticJson(*d.verified_final_norm):ordered_json{{"kind","not_requested"}};
-  const ordered_json base{{"representation",kFactorRepresentation},{"detail_source","FINAL.samfcj1"}};
-  auto checkpoint=base;checkpoint["schema"]="sam.stage6.checkpoint_receipts.v1";checkpoint["factor_publication"]=binding;
-  auto norms=base;norms["schema"]="sam.stage6.norm_evidence.v1";norms["source_norm"]=norm;norms["verified_final_norm"]=final_norm;
-  auto normalized=base;normalized["schema"]="sam.stage6.final_normalization.v1";normalized["kind"]="applied_factor_normalization_diagnostic";normalized["scale"]=d.normalization_scale;normalized["source_norm"]=norm;normalized["successor_fingerprint"]=binding.at("source_fingerprint");normalized["successor_generation"]=binding.at("generation");
-  auto retention=base;retention["schema"]="sam.stage6.truncation_journal.v1";retention["kind"]="factor_journal_summary";
-  retention["split_count"]=d.split_count;retention["tolerance_miss_count"]=d.tolerance_miss_count;retention["rank_cap_hit_count"]=d.rank_cap_hit_count;
-  retention["completed_layers"]=d.completed_layers;retention["regroup_count"]=d.regroup_count;retention["flush_count"]=d.flush_count;
-  return {{"checkpoint_receipts.json",std::move(checkpoint)},{"norm_evidence.json",std::move(norms)},
-    {"final_normalization.json",std::move(normalized)},{"truncation_journal.json",std::move(retention)}};
-}
-FactorBundleCheck CopyFactorFiles(const Stage6BundleInput& input,const fs::path& stage,const ordered_json& binding,const ordered_json* profile) {
-  const auto& factor=*input.factor_artifact;
-  distributed::LeasedBuffer<std::uint8_t> tile(factor.verification_ledger,factor.io_tile_bytes,local::MemoryKind::kWorkspace);
-  if(tile.values().capacity()>tile.reserved_bytes())throw local::ResourceLimit("factor copy tile exceeds admission");
-  const auto checkpoint=CopyStableBundlePayload(input.final_checkpoint,stage/"FINAL.samfpc1",tile.data(),tile.size(),FactorWord(binding,"checkpoint_bytes"));
-  const auto journal=CopyStableBundlePayload(factor.completion_journal,stage/"FINAL.samfcj1",tile.data(),tile.size(),FactorWord(binding,"journal_bytes"));
-  auto checked=CheckFactorFiles(stage,binding,input.v2.circuit_ir,input.compiled_execution,factor.verification_ledger,profile);
-  FactorRequire(checkpoint.bytes==checked.checkpoint.size && checkpoint.sha256==checked.checkpoint.sha256 &&
-      journal.bytes==checked.journal.size && journal.sha256==checked.journal.sha256,"factor copy differs from actual source descriptor bytes");
-  return checked;
 }
 
 void ValidateBundleDirectoryShape(const fs::path &final_directory) {
@@ -1694,10 +1516,7 @@ VerifiedStage6BundleReceipt PublishStage6ResultBundleVerified(const Stage6Bundle
       input.run_manifest, Stage6BundleErrorCode::kInvalidInput);
   ValidateCompiledExecution(input.compiled_execution, input.v2.circuit_ir);
   RequireRegularFile(input.final_checkpoint, "final checkpoint");
-  const bool factor = input.factor_artifact.has_value();
   const bool native = bool(input.native_checkpoint);
-  if (factor && native)
-    Fail(Stage6BundleErrorCode::kInvalidInput,"final artifact formats are mutually exclusive");
   if (!native && input.run_manifest.contains("native_artifact"))
     Fail(Stage6BundleErrorCode::kInvalidInput,"native publication requires its private receipt");
   ordered_json native_binding;
@@ -1719,17 +1538,10 @@ VerifiedStage6BundleReceipt PublishStage6ResultBundleVerified(const Stage6Bundle
         {"generation",receipt.generation()},{"payload_bytes",receipt.payload_bytes()},
         {"integrity","sha256-per-chunk"},{"payload_copied",false}};
   }
-  if (!factor && input.run_manifest.contains("factor_artifact"))
-    Fail(Stage6BundleErrorCode::kInvalidInput,"factor publication requires its private input binding");
-  ordered_json factor_binding;
-  if (factor) {
-    FactorRequire(Stage6RunStatusIsStage7Eligible(input.status),"a completed factor artifact requires a completed run status");
-    RequireRegularFile(input.factor_artifact->completion_journal,"factor completion journal");
-    factor_binding=FactorBindingJson(*input.factor_artifact);
-    (void)ParseFactorBinding(factor_binding,input.v2.circuit_ir);
-  }
+  if (input.run_manifest.contains("factor_artifact"))
+    Fail(Stage6BundleErrorCode::kInvalidInput,"factor checkpoint artifacts are unsupported");
   const auto runner_receipts = LoadRunnerReceipts(
-      input.runner_receipts, performance_profile_enabled, factor);
+      input.runner_receipts, performance_profile_enabled);
 
   const fs::path parent = final_directory.parent_path().empty()
                               ? fs::path(".")
@@ -1803,15 +1615,7 @@ VerifiedStage6BundleReceipt PublishStage6ResultBundleVerified(const Stage6Bundle
       if (entry.first == "performance_profile.json" && IsCompactDiagnosticProfile(entry.second))
         compact_profile = &entry.second;
 
-    if (factor) {
-      auto checked=CopyFactorFiles(input,stage,factor_binding,compact_profile);
-      if (checked.diagnostic.tolerance_miss_count)
-        FactorRequire(input.status==Stage6RunStatus::kCompletedWithWarnings,"factor tolerance misses require warning status");
-      payload_receipts.push_back(std::move(checked.checkpoint));
-      payload_receipts.push_back(std::move(checked.journal));
-      for (const auto& entry:FactorSummaryDocuments(factor_binding,checked.diagnostic))
-        payload_receipts.push_back(WriteJsonVerified(stage,entry.first,entry.second));
-    } else if (native) {
+    if (native) {
       payload_receipts.push_back(WriteJsonVerified(stage,"FINAL.native.json",native_binding));
     } else {
       payload_receipts.push_back(CopyCheckpointVerified(
@@ -1822,8 +1626,6 @@ VerifiedStage6BundleReceipt PublishStage6ResultBundleVerified(const Stage6Bundle
 
     ordered_json run_manifest = input.run_manifest;
     run_manifest["status"] = Stage6RunStatusName(input.status);
-    if (factor) { run_manifest["representation"]=kFactorRepresentation;
-      run_manifest["resume_supported"]=false;run_manifest["factor_artifact"]=factor_binding; }
     if (native) {
       run_manifest["representation"]="native-blocks-v1";
       run_manifest["native_artifact"]=native_binding;
@@ -1840,7 +1642,6 @@ VerifiedStage6BundleReceipt PublishStage6ResultBundleVerified(const Stage6Bundle
         {"schema", kBundleManifestSchema},
         {"status", Stage6RunStatusName(input.status)},
         {"files", FileReceiptsJson(payload_receipts)}};
-    if (factor) bundle_manifest["representation"]=kFactorRepresentation;
     if (native) bundle_manifest["representation"]="native-blocks-v1";
     FileReceipt manifest_receipt = WriteJsonVerified(
         stage, "bundle_manifest.json", bundle_manifest);
@@ -1850,13 +1651,12 @@ VerifiedStage6BundleReceipt PublishStage6ResultBundleVerified(const Stage6Bundle
                         {"display_status",
                          Stage6RunStatusDisplayName(input.status)},
                         {"stage7_eligible",
-                         Stage6RunStatusIsStage7Eligible(input.status) && !factor},
+                         Stage6RunStatusIsStage7Eligible(input.status)},
                         {"bundle_manifest_sha256",
                          manifest_receipt.sha256}};
-    if (factor) {status["representation"]=kFactorRepresentation;status["resume_supported"]=false;}
     FileReceipt status_receipt =
         WriteJsonVerified(stage, "status.json", status);
-    if (Stage6RunStatusIsStage7Eligible(input.status) && !factor) {
+    if (Stage6RunStatusIsStage7Eligible(input.status)) {
       payload_receipts.push_back(WriteJsonVerified(stage, "SUCCESS",
                         {{"schema", "sam.stage6.success.v1"},
                          {"status", Stage6RunStatusName(input.status)},
@@ -1987,10 +1787,13 @@ static void VerifyStage6ResultBundleImpl(
         diagnostic_ranks.emplace(profile.at("details").at(rank).at("relative_path").get<std::string>(), rank);
     }
   }
-  const bool factor=run_manifest.contains("factor_artifact");
+  if (run_manifest.contains("factor_artifact") ||
+      (run_manifest.contains("representation") && run_manifest.at("representation")==kFactorRepresentation))
+    Fail(Stage6BundleErrorCode::kInvalidBundle,
+         "factor checkpoint artifacts are unsupported by the ScaLAPACK-only product");
   const bool native=run_manifest.contains("native_artifact");
   if (native) {
-    FactorRequire(!factor && run_manifest.at("representation")=="native-blocks-v1" &&
+    FactorRequire(run_manifest.at("representation")=="native-blocks-v1" &&
         manifest.at("representation")=="native-blocks-v1","native representation mismatch");
     const auto reference=ReadCanonicalJson(final_directory/"FINAL.native.json");
     FactorRequire(JsonSame(reference,run_manifest.at("native_artifact")),
@@ -2002,15 +1805,7 @@ static void VerifyStage6ResultBundleImpl(
     ValidateCheckpointEvidence(inspected.header,circuit,compiled,Stage6RunStatus::kComplete);
     if(performance_profile_enabled)ValidateProfileCheckpointBinding(profile,inspected.header);
   }
-  if (factor) {
-    FactorRequire(run_manifest.at("representation")==kFactorRepresentation &&
-        manifest.at("representation")==kFactorRepresentation && !FactorBool(run_manifest,"resume_supported"),
-        "factor bundle representation metadata differs");
-  } else {
-    FactorRequire(!run_manifest.contains("representation") || run_manifest.at("representation")!=kFactorRepresentation,
-        "factor representation lacks its original binding");
-  }
-  if (!factor && !native && !verified_files) {
+  if (!native && !verified_files) {
     const auto checkpoint = final_directory / "FINAL.samdpc2";
     const auto identity = CaptureBundleFileIdentity(checkpoint);
     Stage6PublishedCheckpointIo index_io(checkpoint, false);
@@ -2026,20 +1821,6 @@ static void VerifyStage6ResultBundleImpl(
            std::string("Stage 6 checkpoint metadata is invalid: ") + error.what());
     }
     CheckBundleFileIdentity(checkpoint, identity);
-  }
-  std::optional<FactorBundleCheck> factor_check;
-  if (factor && !verified_files) {
-    const auto circuit=ParseAndValidateCircuitIR(ReadCanonicalJson(final_directory/"circuit_ir_v2.json"));
-    const auto compiled=ParseFactorCompiled(ReadCanonicalJson(final_directory/"compiled_execution.json"),circuit);
-    const auto& binding=run_manifest.at("factor_artifact");const auto parsed=ParseFactorBinding(binding,circuit);
-    const auto resident=local::CheckedAdd({local::CheckedMultiply({parsed.index_bytes,std::size_t{16}}),std::size_t{16384}});
-    const auto workspace=local::CheckedAdd({parsed.journal_bytes,parsed.tile_bytes});
-    auto ledger=local::MemoryLedger::Create({resident,workspace,local::CheckedAdd({resident,workspace})});
-    factor_check.emplace(CheckFactorFiles(final_directory,binding,circuit,compiled,ledger,performance_profile_enabled?&profile:nullptr));
-    for (const auto& entry:FactorSummaryDocuments(binding,factor_check->diagnostic))
-      FactorRequire(JsonSame(ReadCanonicalJson(final_directory/entry.first),entry.second),"factor diagnostic summary differs from its verified journal");
-    if(factor_check->diagnostic.tolerance_miss_count)
-      FactorRequire(run_manifest.at("status")=="CompletedWithWarnings","factor tolerance misses require warning status");
   }
   std::set<std::string> paths;
   for (const auto &file : manifest.at("files")) {
@@ -2061,7 +1842,7 @@ static void VerifyStage6ResultBundleImpl(
     const auto size = file.at("size").get<std::uintmax_t>();
     if (fs::file_size(path) != size)
       Fail(Stage6BundleErrorCode::kHashMismatch, "Stage 6 bundle payload size mismatched: " + name);
-    if (deferred_checkpoint && !factor && !native && name == "FINAL.samdpc2") {
+    if (deferred_checkpoint && !native && name == "FINAL.samdpc2") {
       *deferred_checkpoint = ParseSha256Hex(file.at("sha256").get<std::string>());
       continue;  // Verified against the actual bytes by streaming recovery.
     }
@@ -2069,22 +1850,16 @@ static void VerifyStage6ResultBundleImpl(
     // A detached consumer authenticates and interprets the same bounded bytes.
     // The transaction path uses its private immutable-file receipt instead.
     std::string digest;
-    if (factor_check && (name=="FINAL.samfpc1" || name=="FINAL.samfcj1")) {
-      const auto& actual=name=="FINAL.samfpc1"?factor_check->checkpoint:factor_check->journal;
-      FactorRequire(size==actual.size,"factor manifest extent differs from verified bytes");
-      CheckBundleFileIdentity(path,actual.identity);digest=actual.sha256;
-    } else {
-      digest = !verified_files && diagnostic != diagnostic_ranks.end()
-          ? ValidateDiagnosticBytes(profile, diagnostic->second,
-              ReadBoundedDiagnosticBytes(path, size))
-          : VerifiedBundlePayloadDigest(path, name, size, verified_files);
-    }
+    digest = !verified_files && diagnostic != diagnostic_ranks.end()
+        ? ValidateDiagnosticBytes(profile, diagnostic->second,
+            ReadBoundedDiagnosticBytes(path, size))
+        : VerifiedBundlePayloadDigest(path, name, size, verified_files);
     if (digest != file.at("sha256").get<std::string>()) {
       Fail(Stage6BundleErrorCode::kHashMismatch,
            "Stage 6 bundle payload hash mismatched: " + name);
     }
   }
-  if (paths != ExpectedBundlePayloadFiles(performance_profile_enabled, profile, factor, native)) {
+  if (paths != ExpectedBundlePayloadFiles(performance_profile_enabled, profile, native)) {
     Fail(Stage6BundleErrorCode::kInvalidBundle,
          "Stage 6 bundle payload set is incomplete or unsupported");
   }
@@ -2116,10 +1891,7 @@ static void VerifyStage6ResultBundleImpl(
     Fail(Stage6BundleErrorCode::kInvalidBundle,
          "Stage 6 status marker is inconsistent");
   }
-  if (factor) FactorRequire(status.at("representation")==kFactorRepresentation &&
-      !FactorBool(status,"resume_supported") && (status_name=="Complete" || status_name=="CompletedWithWarnings"),
-      "factor completion status or capability differs");
-  const bool eligible = !factor && (status_name == "Complete" ||
+  const bool eligible = (status_name == "Complete" ||
                         status_name == "CompletedWithWarnings");
   const std::string expected_display =
       status_name == "IncompleteDiagnostic"

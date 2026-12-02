@@ -214,10 +214,6 @@ static SamJobProductResult RunSamJobProductWithBackendImpl(
         &thread_runtime_preflight,
     sam::benchmark::PerformanceProfileRecorder *performance_profile,
     const SamDistributedExecutionExtension *execution_extension = nullptr
-#if defined(SAM_LAYER12_LOCAL_EXECUTOR_DIAGNOSTICS) && \
-    SAM_LAYER12_LOCAL_EXECUTOR_DIAGNOSTICS == 1
-    , const SamJobProductDiagnostics *diagnostics = nullptr
-#endif
 ) {
   sam::benchmark::ScopedPerformanceRegion job_profile(
       performance_profile, sam::benchmark::PerformanceRegion::kSamJob);
@@ -350,13 +346,6 @@ static SamJobProductResult RunSamJobProductWithBackendImpl(
       }
       request.gate = layer_gate.has_value() ? &*layer_gate : nullptr;
       request.thread_runtime_preflight = thread_runtime_preflight;
-#if defined(SAM_LAYER12_LOCAL_EXECUTOR_DIAGNOSTICS) && \
-    SAM_LAYER12_LOCAL_EXECUTOR_DIAGNOSTICS == 1
-      if (diagnostics != nullptr) {
-        request.observer = diagnostics->observer;
-        request.within_block_hooks = diagnostics->within_block_hooks;
-      }
-#endif
       stage6_request.emplace(std::move(request));
     } catch (const std::exception &) {
     }
@@ -530,36 +519,5 @@ SamJobProductResult RunSamJobProduct(const SamJobRequest &job,
         execution_extension);
 }
 
-#if defined(SAM_LAYER12_LOCAL_EXECUTOR_DIAGNOSTICS) && \
-    SAM_LAYER12_LOCAL_EXECUTOR_DIAGNOSTICS == 1
-SamJobProductResult RunSamJobProductWithDiagnosticsForTest(
-    const SamJobRequest &job, MPI_Comm world,
-    std::optional<fs::path> layer_gate_root,
-    std::optional<sam::platform::ThreadRuntimePreflightPaths>
-        thread_runtime_preflight,
-    const SamJobProductDiagnostics &diagnostics) {
-  int size_value = 0;
-  RequireMpi(sam::benchmark::InvokeActiveSamMpiCall(
-        sam::benchmark::NativeMpiOperation::kCommSize,
-        sam::benchmark::ProfileSourceSite::kSamJobProductService,
-        [&]() noexcept { return MPI_Comm_size(world, &size_value); }), "SAM job size query failed");
-  if (size_value <= 0) throw std::runtime_error("SAM job MPI world is empty");
-  const auto kind = SelectStage6BackendKind(
-      static_cast<std::size_t>(size_value), job.stage6.platform_validation,
-      sam::platform::ReadCompiledProductPlatformIdentity().kind);
-  if (kind == SamStage6BackendKind::kLocalOneRank) {
-    SamLocalProductBackendBuilder builder;
-    return RunSamJobProductWithBackendImpl(
-        job, world, SamDistributedProductMode::kLocalOneRank, builder,
-        layer_gate_root, thread_runtime_preflight,
-        diagnostics.performance_profile, nullptr, &diagnostics);
-  }
-  SamGenericMpiBackendBuilder builder;
-  return RunSamJobProductWithBackendImpl(
-      job, world, SamDistributedProductMode::kGenericMpi, builder,
-      layer_gate_root, thread_runtime_preflight,
-      diagnostics.performance_profile, nullptr, &diagnostics);
-}
-#endif
 
 }  // namespace sam::app

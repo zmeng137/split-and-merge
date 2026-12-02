@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 G=build/gc; C=$(git rev-parse HEAD); J=${JOBS:-$(nproc)}
 python3 -B source_tree.py circuit --output $G/circuit >/dev/null
 python3 -B source_tree.py measurement --output $G/measurement >/dev/null
-STRICT='-std=c++17 -O0 -fno-fast-math -ffp-contract=off -I. -Isam -isystem third_party -DSAM_LOCAL_MATH_BACKEND_SYSTEM=1 -DOMPI_SKIP_MPICXX=1 -DSAM_JOB_ENTRY_NO_MAIN=1 -DSAM_PRODUCT_RUNTIME_DISABLE_DENSE_VALIDATION=1 -DSAM_PRODUCT_DISABLE_FACTOR_ARTIFACTS=1 -DSAM_CHECKPOINT_OPENSSL=1 -DSAM_MEASUREMENT_SCALAPACK_ENABLED=1 -Wall -Wextra -Wpedantic -Werror -fopenmp'
+STRICT='-std=c++17 -O0 -fno-fast-math -ffp-contract=off -I. -Isam -isystem third_party -DSAM_LOCAL_MATH_BACKEND_SYSTEM=1 -DOMPI_SKIP_MPICXX=1 -DSAM_JOB_ENTRY_NO_MAIN=1 -DSAM_CHECKPOINT_OPENSSL=1 -DSAM_MEASUREMENT_SCALAPACK_ENABLED=1 -Wall -Wextra -Wpedantic -Werror -fopenmp'
 {
   (cd $G/circuit && make -k -j"$J" -f Makefile -f sam_lingsheng/validation/site.mk -f sam_lingsheng/validation/telemetry.mk \
     sam-lingsheng-validation-binaries SAM_LINGSHENG_SOURCE_COMMIT="$C" "SAM_LINGSHENG_PRODUCT_FLAGS=$STRICT" \

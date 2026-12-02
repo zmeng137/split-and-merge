@@ -52,23 +52,6 @@ class Stage6BundleError final : public std::runtime_error {
 };
 
 namespace local { class MemoryLedger; }
-namespace distributed { class PublishedCompletedFactorRun; }
-
-// Borrowed private publication must outlive the synchronous bundle call. The
-// other fields are expected original run inputs, checked against the real journal.
-struct Stage6FactorArtifactInput final {
-  std::filesystem::path completion_journal;
-  std::reference_wrapper<const distributed::PublishedCompletedFactorRun> publication;
-  distributed::runner::RetentionPolicy retention;
-  distributed::runner::NormSchedule norm_schedule;
-  bool verify_after_normalization = true;
-  bool local_gate_flush = false;
-  std::optional<distributed::DynamicPartitionSchedule> dynamic_schedule;
-  std::shared_ptr<local::MemoryLedger> verification_ledger;
-  std::size_t maximum_index_bytes = 1024 * 1024;
-  std::size_t maximum_journal_bytes = 4 * 1024 * 1024;
-  std::size_t io_tile_bytes = 65536;
-};
 
 struct Stage6BundleInput final {
   ResolvedCircuit resolved_circuit;
@@ -80,7 +63,6 @@ struct Stage6BundleInput final {
   std::vector<std::filesystem::path> runner_receipts;
   Stage6RunStatus status = Stage6RunStatus::kComplete;
   std::vector<std::filesystem::path> diagnostic_files{};
-  std::optional<Stage6FactorArtifactInput> factor_artifact = std::nullopt;
   std::size_t checkpoint_metadata_budget_bytes =
       distributed::kCheckpointV2DefaultMetadataBudgetBytes;
   std::shared_ptr<const distributed::NativeCheckpointV1Receipt> native_checkpoint = nullptr;

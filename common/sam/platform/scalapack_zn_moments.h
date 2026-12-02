@@ -101,50 +101,6 @@ NativeZnMomentEnvironment InitializeScalapackZnMoments(
     const ScalapackNativeGemm&,const symmetry::ZnChargeSpace& boundary,
     std::size_t tile=1);
 
-// All members invoke it collectively on the same session. Input views borrow
-// caller storage and are not modified. tensors follow layout.blocks() order;
-// their full global shape is (dL*dP,dR), row=left+dL*physical, column=right.
-// total_z[q][p] supplies a REAL DIAGONAL total-column-Z eigenvalue within each
-// physical charge. This API does not handle a neutral but nondiagonal operator.
-//
-// For each physical p, the transfer implements
-// E0' += A_p^H E0 A_p
-// E1' += A_p^H(E1 + m E0) A_p
-// E2' += A_p^H(E2 + 2m E1 + m^2 E0) A_p.
-// No global dense tensor is constructed; no per-charge normalization occurs.
-// Output is independent resident storage. Small columns (8 MiB packed scratch
-// by default) replicate only the allowed blocks and neutral environments.
-// Distinct MPI members contract disjoint physical terms with local BLAS, then
-// collectively sum the three right environments. Larger columns route
-// bounded batches of physical slices to distinct workers and reuse the
-// left environments across all batches. Native distributed GEMMs are used
-// if this workspace cannot be admitted. The distributed Gram A* E A is
-// reused for all target moments when its square workspace can be admitted.
-NativeZnMomentEnvironment AdvanceScalapackZnMoments(
-    const ScalapackNativeGemm&,const symmetry::ZnTensorLayout&,
-    const std::vector<NativeGemmMatrixView>& tensors,
-    const std::vector<std::vector<double>>& total_z,
-    const NativeZnMomentEnvironment& left,std::size_t output_tile=1);
-
-// An explicit per-member packed scratch ceiling. Zero forces the distributed
-// route. If any member cannot reserve the compact workspace, all use that route.
-// This overload retains the compact-or-distributed policy for existing callers.
-NativeZnMomentEnvironment AdvanceScalapackZnMoments(
-    const ScalapackNativeGemm&,const symmetry::ZnTensorLayout&,
-    const std::vector<NativeGemmMatrixView>& tensors,
-    const std::vector<std::vector<double>>& total_z,
-    const NativeZnMomentEnvironment& left,std::size_t output_tile,
-    std::size_t compact_limit_bytes);
-
-// The three routes use a collective choice. A zero ceiling disables the
-// corresponding local path. Both ceilings and max_batch_terms must agree.
-NativeZnMomentEnvironment AdvanceScalapackZnMoments(
-    const ScalapackNativeGemm&,const symmetry::ZnTensorLayout&,
-    const std::vector<NativeGemmMatrixView>& tensors,
-    const std::vector<std::vector<double>>& total_z,
-    const NativeZnMomentEnvironment& left,std::size_t output_tile,
-    const NativeZnMomentOptions&);
-
 struct NativeZnMoments {
   double norm2=0,mz=0,mz2=0;
   // Imaginary residuals divided by norm2, norm2*N, norm2*N^2 respectively.

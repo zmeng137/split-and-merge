@@ -39,12 +39,6 @@ struct SamStage6ProductRequest final {
   distributed::DistributedRunGate *gate = nullptr;
   std::optional<sam::platform::ThreadRuntimePreflightPaths>
       thread_runtime_preflight = std::nullopt;
-#if defined(SAM_LAYER12_LOCAL_EXECUTOR_DIAGNOSTICS) && \
-    SAM_LAYER12_LOCAL_EXECUTOR_DIAGNOSTICS == 1
-  distributed::DistributedRunObserver *observer = nullptr;
-  const distributed::DistributedWithinBlockGateTestHooks
-      *within_block_hooks = nullptr;
-#endif
   sam::benchmark::PerformanceProfileRecorder *performance_profile = nullptr;
   const SamDistributedExecutionExtension *execution_extension = nullptr;
   /// Controls intermediate snapshots only; FINAL is always published.

@@ -291,11 +291,6 @@ class DenseBlockMps {
   const ShapeSnapshot &shape_snapshot() const noexcept;
   const LayoutIdentity &layout_identity() const noexcept;
   std::uint64_t working_state_revision() const noexcept;
-  /**
-   * @brief Returns the current canonical-gauge certificate handle.
-   * @pre This object is not moved-from; the shared mutation tracker must exist.
-   */
-  const CanonicalGaugeCertificate &canonical_certificate() const noexcept;
   StateStatus status() const noexcept;
 
  private:

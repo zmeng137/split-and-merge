@@ -46,10 +46,6 @@ namespace sam::distributed {
 class DistributedRunObserver;
 class DistributedRunGate;
 class ProcessGroupPlacement;
-#if defined(SAM_LAYER12_LOCAL_EXECUTOR_DIAGNOSTICS) && \
-    SAM_LAYER12_LOCAL_EXECUTOR_DIAGNOSTICS == 1
-struct DistributedWithinBlockGateTestHooks;
-#endif
 }
 
 namespace sam::app {
@@ -106,19 +102,6 @@ struct SamDistributedProductRuntimeOptions final {
   const SamDistributedExecutionExtension *execution_extension = nullptr;
   sam::distributed::DistributedFinalStateConsumer final_state_consumer{};
   bool checkpoint_strict_readback = false;
-#if defined(SAM_LAYER12_LOCAL_EXECUTOR_DIAGNOSTICS) && \
-    SAM_LAYER12_LOCAL_EXECUTOR_DIAGNOSTICS == 1
-  const sam::distributed::DistributedWithinBlockGateTestHooks
-      *within_block_hooks = nullptr;
-#endif
-};
-
-// Keeps the private publication alive through the synchronous Stage 6 copy.
-// The service checks that input.publication refers to this exact owned object.
-struct SamStage6FactorProductArtifact final {
-  std::shared_ptr<const sam::distributed::PublishedCompletedFactorRun> publication;
-  sam::Stage6FactorArtifactInput input;
-  std::shared_ptr<sam::local::MemoryReservation> metadata_lease = nullptr;
 };
 
 /// Stage 6 evidence captured directly from the one real runner invocation.
@@ -159,7 +142,6 @@ struct SamStage6ProductRunArtifacts final {
   std::optional<nlohmann::ordered_json> performance_profile = std::nullopt;
   std::vector<std::filesystem::path> performance_profile_details{};
   std::optional<std::string> performance_profile_sha256 = std::nullopt;
-  std::optional<SamStage6FactorProductArtifact> factor_artifact = std::nullopt;
   std::shared_ptr<const sam::distributed::NativeCheckpointV1Receipt> native_checkpoint = nullptr;
 };
 

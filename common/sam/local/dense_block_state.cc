@@ -358,11 +358,6 @@ std::uint64_t DenseBlockMps::working_state_revision() const noexcept {
   return working_state_revision_;
 }
 
-const CanonicalGaugeCertificate &DenseBlockMps::canonical_certificate()
-    const noexcept {
-  return mutation_tracker_->canonical_certificate();
-}
-
 StateStatus DenseBlockMps::status() const noexcept { return status_; }
 
 }  // namespace sam::local

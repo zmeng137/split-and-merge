@@ -179,11 +179,6 @@ def _validate_checkpoints(attempt, execution, layers, native_final=False):
 def validate_publication(ab, attempt, layers, external):
     """Check publication and independent event arithmetic, not full-state fidelity."""
     require(type(layers) is int and layers > 0, 'invalid layer count')
-    from .representation import read_selection
-    options = read_selection(attempt)
-    if options is not None and options['representation'] == 'factor':
-        from .factor_publication import validate
-        return validate(ab, attempt, layers, options)
     output = attempt/'result'
     require((output/'SUCCESS').is_file(), 'SAM success publication missing')
     status = read_json(output/'status.json')

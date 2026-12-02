@@ -84,7 +84,6 @@ class MutationTracker {
   MutationTracker() = default;
 
   void RecordMutableExposure() noexcept;
-  const CanonicalGaugeCertificate &canonical_certificate() const noexcept;
 
  private:
   friend class DenseBlockMps;

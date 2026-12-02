@@ -14,7 +14,7 @@ rm -rf "$G"
 python3 -B source_tree.py circuit --output build/gc/circuit >/dev/null
 python3 -B source_tree.py measurement --output build/gc/measurement >/dev/null
 export SAM_GC_LOG_DIR=$G/logs
-FLAGS='-std=c++17 -fno-fast-math -ffp-contract=off -I. -Isam -isystem third_party -DSAM_LOCAL_MATH_BACKEND_SYSTEM=1 -DOMPI_SKIP_MPICXX=1 -DSAM_JOB_ENTRY_NO_MAIN=1 -DSAM_PRODUCT_RUNTIME_DISABLE_DENSE_VALIDATION=1 -DSAM_PRODUCT_DISABLE_FACTOR_ARTIFACTS=1 -DSAM_CHECKPOINT_OPENSSL=1 -DSAM_MEASUREMENT_SCALAPACK_ENABLED=1 -fopenmp'
+FLAGS='-std=c++17 -fno-fast-math -ffp-contract=off -I. -Isam -isystem third_party -DSAM_LOCAL_MATH_BACKEND_SYSTEM=1 -DOMPI_SKIP_MPICXX=1 -DSAM_JOB_ENTRY_NO_MAIN=1 -DSAM_CHECKPOINT_OPENSSL=1 -DSAM_MEASUREMENT_SCALAPACK_ENABLED=1 -fopenmp'
 LIBS='SAM_PRODUCT_LOCAL_MATH_LDLIBS=-llapacke -lopenblas'
 MPI_LIBS='SAM_GENERIC_MPI_PRODUCT_LDLIBS=-lscalapack-openmpi -lopenblas'
 cd "$G/circuit"

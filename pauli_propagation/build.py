@@ -20,8 +20,7 @@ FLAGS = ['-std=c++17', '-O3', '-fno-fast-math', '-ffp-contract=off',
          '-ffunction-sections', '-fdata-sections', '-DOMPI_SKIP_MPICXX=1',
          '-DSAM_LOCAL_MATH_BACKEND_SYSTEM=1', '-DSAM_LINGSHENG_SCALAPACK_ENABLED=1',
          '-DSAM_MEASUREMENT_SCALAPACK_ENABLED=1', '-DSAM_MPO_LIVE_PRODUCT=1',
-         '-DSAM_JOB_ENTRY_NO_MAIN=1', '-DSAM_PRODUCT_RUNTIME_DISABLE_DENSE_VALIDATION=1',
-         '-DSAM_PRODUCT_DISABLE_FACTOR_ARTIFACTS=1', '-DSAM_CHECKPOINT_OPENSSL=1']
+         '-DSAM_JOB_ENTRY_NO_MAIN=1', '-DSAM_CHECKPOINT_OPENSSL=1']
 
 
 def sha(path):
