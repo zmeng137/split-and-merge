@@ -118,8 +118,8 @@ NativeZnMomentEnvironment InitializeScalapackZnMoments(
 // collectively sum the three right environments. Larger columns route
 // bounded batches of physical slices to distinct workers and reuse the
 // left environments across all batches. Native distributed GEMMs are used
-// if this workspace cannot be admitted. Distributed Gram reuse is enabled
-// by default (SAM_ZN_MOMENT_REUSE=0 disables it).
+// if this workspace cannot be admitted. The distributed Gram A* E A is
+// reused for all target moments when its square workspace can be admitted.
 NativeZnMomentEnvironment AdvanceScalapackZnMoments(
     const ScalapackNativeGemm&,const symmetry::ZnTensorLayout&,
     const std::vector<NativeGemmMatrixView>& tensors,

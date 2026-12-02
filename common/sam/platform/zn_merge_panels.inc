@@ -10,24 +10,18 @@ S MergeLocalCount(S n,S tile,S process,S processes){
 bool MergePanels(const ScalapackNativeGemm& s,const NativeZnTensor& a,
                  const NativeZnTensor& b,NativeZnTwoColumn& out,
                  S selected=std::numeric_limits<S>::max()){
-  const auto comm=s.borrowed_communicator();S limit=S{512}<<20,panel_k=std::numeric_limits<S>::max();bool enabled=true,streaming=true;
+  const auto comm=s.borrowed_communicator();S limit=S{512}<<20,panel_k=std::numeric_limits<S>::max();
   Phase(comm,[&]{
-    if(const char* x=std::getenv("SAM_ZN_MERGE_PANELS")){
-      Require(std::string(x)=="0"||std::string(x)=="1","SAM_ZN_MERGE_PANELS must be 0 or 1");enabled=std::string(x)=="1";
-    }
     if(const char* x=std::getenv("SAM_ZN_MERGE_PANEL_BYTES")){
       const std::string text(x);S used=0;limit=std::stoull(text,&used);
       Require(used==text.size()&&!text.empty()&&text[0]!='-'&&limit<=(S{1}<<30),"merge panel budget must be at most 1 GiB");
-    }
-    if(const char* x=std::getenv("SAM_ZN_MERGE_STREAMING")){
-      Require(std::string(x)=="0"||std::string(x)=="1","SAM_ZN_MERGE_STREAMING must be 0 or 1");streaming=std::string(x)=="1";
     }
     if(const char* x=std::getenv("SAM_ZN_MERGE_PANEL_K")){
       const std::string text(x);S used=0;panel_k=std::stoull(text,&used);
       Require(used==text.size()&&!text.empty()&&text[0]!='-'&&panel_k>0,"invalid merge K panel size");
     }
   });
-  Agree(comm,4,[&](S i){return U(i==0?limit:i==1?panel_k:i==2?enabled:streaming);});if(!enabled||!limit)return false;
+  Agree(comm,2,[&](S i){return U(i==0?limit:panel_k);});if(!limit)return false;
   const S peers=s.logical_size();const auto grid=s.grid();
   const auto groups=s.BorrowRowColumnCommunicators();
   std::optional<local::MemoryReservation> metadata;
@@ -43,7 +37,7 @@ bool MergePanels(const ScalapackNativeGemm& s,const NativeZnTensor& a,
     // Start with the original all-K panel. If collective admission fails,
     // halve K before allocating any output contribution. All later slabs use
     // the admitted width; the final short slab is checked independently.
-    S first=0,width=streaming?std::min(inner,panel_k):inner;
+    S first=0,width=std::min(inner,panel_k);
     while(first<inner){
     const S span=std::min(width,inner-first);
     const S na=Mul(l.local_rows,span),nb=Mul(span,l.local_columns),nc=Mul(l.local_rows,std::min(panel_columns,l.local_columns));
@@ -92,7 +86,7 @@ bool MergePanels(const ScalapackNativeGemm& s,const NativeZnTensor& a,
     });
     Mpi(MPI_Allreduce(&ready,&all,1,MPI_INT,MPI_MIN,comm));
     if(!all){
-      if(!streaming||span==1)return false; // Caller recomputes the selected output before publication.
+      if(span==1)return false; // Caller recomputes the selected output before publication.
       width=std::max<S>(1,span/2);continue;
     }
     Phase(comm,[&]{cursor=offsets;visit([&](S rank,U offset,N value){send[cursor[rank]++]={offset,value};});});

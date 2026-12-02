@@ -8,5 +8,5 @@
     {"name": "A", "columns": [[1],[2],[3],[4]]},
     {"name": "B", "columns": [[1],[2],[3],[4]]}
   ],
-  "numerics": {"chi_max": 8, "trunc_tol": 0.0}
+  "numerics": {"chi_max": 4, "trunc_tol": 0.0}
 }

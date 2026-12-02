@@ -49,7 +49,7 @@ SCIENCE = {
     'torus-3x3': ('torus-3x3.json', 'torus', False),
     'torus-4x3-auto': ('torus-4x3-auto.json', 'torus', False),
     'torus-3x4-zn': ('torus-3x4-zn.json', 'torus-zn', False),
-    'torus-3x4-zn-chi8': ('torus-3x4-zn-chi8.json', 'torus-zn', False),
+    'torus-3x4-zn-chi4': ('torus-3x4-zn-chi4.json', 'torus-zn', False),
 }
 ZN_BINARY = BUILD / 'circuit-source/sam.out'  # LingSheng product build (zn-swap-run)
 ZN_RANKS = 4

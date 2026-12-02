@@ -390,12 +390,7 @@ NativeZnMomentEnvironment AdvanceMomentsImpl(const ScalapackNativeGemm& s,
   FlushEnvironment(s,left,work,out.statistics);
   out.statistics.worker_ranks=s.logical_size();out.statistics.active_worker=true;
   ScopedNativeGemmStatisticsCapture capture(&out.statistics.distributed_gemm);
-  bool reuse_gram=true;
-  Phase(comm,[&]{if(const char* x=std::getenv("SAM_ZN_MOMENT_REUSE")){
-    const std::string value(x);Require(value=="0"||value=="1","SAM_ZN_MOMENT_REUSE must be 0 or 1");
-    reuse_gram=value=="1";
-  }progress.Emit("native_gemm",0,true);});
-  Agree(comm,1,[&](S){return U(reuse_gram);});
+  Phase(comm,[&]{progress.Emit("native_gemm",0,true);});
   S completed_terms=0;
   for(S b=0;b<tensors.size();++b){
     const auto& block=layout.blocks()[b];NativeGemmMatrixView temporary,gram;
@@ -404,12 +399,10 @@ NativeZnMomentEnvironment AdvanceMomentsImpl(const ScalapackNativeGemm& s,
     // One A* E A serves every target moment. Admission is collective; use
     // the original path when the extra distributed square does not fit.
     int ready=0,all_ready=0;
-    if(reuse_gram){
-      try{gram=Allocate(s,{block.right_size,block.right_size},tile,true);ready=1;}
-      catch(const local::ResourceLimit&){}catch(const std::bad_alloc&){}
-      Mpi(MPI_Allreduce(&ready,&all_ready,1,MPI_INT,MPI_MIN,comm));
-      if(!all_ready)gram={};
-    }
+    try{gram=Allocate(s,{block.right_size,block.right_size},tile,true);ready=1;}
+    catch(const local::ResourceLimit&){}catch(const std::bad_alloc&){}
+    Mpi(MPI_Allreduce(&ready,&all_ready,1,MPI_INT,MPI_MIN,comm));
+    if(!all_ready)gram={};
     for(S p=0;p<block.physical_size;++p){
       // A_p remains a submatrix of the actual distributed block allocation.
       auto a=tensors[b];a.origin={Mul(p,block.left_size),0};a.shape={block.left_size,block.right_size};

@@ -195,11 +195,14 @@ the world-to-sector-group transfer for equal Z7 physical spaces and eligible
 still return from the subgroup to the world before the output scatter.
 Set either switch to0 to restore its legacy route; propagate switches to all MPI ranks.
 
-`SAM_ZN_MERGE_STREAMING=1` keeps full contracted-dimension panels when they
-fit, and otherwise halves their width before falling back to distributed PBLAS.
-`SAM_ZN_MERGE_PANEL_K` optionally limits this width for diagnostics; forcing
-small panels when full panels fit can be slower. The existing scratch budget
-is unchanged. Setting streaming to0 restores immediate PBLAS fallback.
+Merge panels always stream: they keep full contracted-dimension panels when
+they fit, and otherwise halve their width before falling back to distributed
+PBLAS. `SAM_ZN_MERGE_PANEL_K` optionally limits this width for diagnostics;
+forcing small panels when full panels fit can be slower.
+`SAM_ZN_MERGE_PANEL_BYTES` sets the scratch budget (default 512 MiB, at most
+1 GiB; 0 uses distributed PBLAS directly). The former `SAM_ZN_MERGE_PANELS`,
+`SAM_ZN_MERGE_STREAMING` and `SAM_ZN_MOMENT_REUSE` switches were removed: their
+default-on routes are unconditional, with the same budget fallbacks.
 
 `SAM_ZN_SVD_BOUNDARY_REFINE=1` is an experimental, default-off effort policy.
 It allows at most two extra cutoff-resolution rounds without changing any
