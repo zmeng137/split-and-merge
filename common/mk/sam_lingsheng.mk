@@ -7,7 +7,7 @@ ifeq ($(filter $(SAM_LINGSHENG_OPT_LEVEL),0 1 2 3),)
 $(error SAM_LINGSHENG_OPT_LEVEL must be 0, 1, 2 or 3)
 endif
 SAM_LINGSHENG_SOURCE_COMMIT ?= $(shell git -c safe.directory="$(CURDIR)" rev-parse --verify HEAD 2>/dev/null)
-SAM_LINGSHENG_EXTRA_SOURCES := $(filter-out sam_lingsheng/factor%.cc,$(wildcard sam_lingsheng/*.cc)) sam/benchmark/lingsheng_benchmark_inputs.cc
+SAM_LINGSHENG_EXTRA_SOURCES := $(wildcard sam_lingsheng/*.cc) sam/benchmark/lingsheng_benchmark_inputs.cc
 SAM_LINGSHENG_NATIVE_SOURCES := \
   sam/platform/scalapack_native_tensor.cc sam/platform/scalapack_native_factorization.cc \
   sam/platform/scalapack_native_gemm.cc sam/platform/scalapack_native_mps.cc \

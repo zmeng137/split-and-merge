@@ -1,8 +1,8 @@
 {
   "schema": "sam.source-freeze-manifest.v1",
-  "revision": "refactor-ci",
+  "revision": "refactor-final",
   "date": "2026-12-02",
-  "parent_commit": "122020885b75190e33cb2acdd530fe650a61e8f1",
+  "parent_commit": "2d32933a89ed2fcd56d4ac0b38adc82b74aaa4ce",
   "scope": "LOCAL_SOURCE",
   "hash_algorithm": "SHA256",
   "self_excluded": "SOURCE-MANIFEST.json",
@@ -2303,8 +2303,8 @@
     },
     {
       "path": "common/mk/sam_lingsheng.mk",
-      "bytes": 4396,
-      "sha256": "8d9d8fd8edeb34c792226f51dc819db2d397df1109ad710c38ab03f0517203a8"
+      "bytes": 4357,
+      "sha256": "5922c4f94327a8e44dce01f6071310e32e555eda51b7d933f9699b16c4eecdcd"
     },
     {
       "path": "common/mk/sam_x86.mk",
@@ -3795,11 +3795,6 @@
       "path": "common/sam/local/exact_regrouping.h",
       "bytes": 2904,
       "sha256": "606d5bad1af369d34542a0911d3faa026947644956251956f5e65c74daedb2f1"
-    },
-    {
-      "path": "common/sam/local/factored_svd_retention.h",
-      "bytes": 3312,
-      "sha256": "172cbfef83685781512774bf498617f71c192edf44f75d5d8c91f4decee9b2fd"
     },
     {
       "path": "common/sam/local/factorization_memory.h",
@@ -9218,8 +9213,8 @@
     },
     {
       "path": "tools/check.py",
-      "bytes": 13494,
-      "sha256": "db0d56d7f8f8b951acf3c4009e6ed3b557a2bd2877f2250307bb0c185f79e876"
+      "bytes": 13583,
+      "sha256": "346f606ae79222ed15187c3f89955c02b72018ae0cae7d6bdd0f7c096bdf9027"
     },
     {
       "path": "tools/dead_functions.py",
@@ -9393,7 +9388,7 @@
     }
   ],
   "publication": {
-    "scope": "refactor-ci",
+    "scope": "refactor-final",
     "merge_gate": "Successful complete Gitea CI for the exact current PR head",
     "scientific_validation": "See retained records; build CI is not an HPC trajectory validation"
   }

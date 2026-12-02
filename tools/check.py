@@ -86,9 +86,10 @@ def check_cxx_ci_tests():
         [f'-I{CIRCUIT}', f'-I{CIRCUIT}/sam', '-isystem', f'{CIRCUIT}/third_party'])]
     out.append(compile_and_run('sha256', ['common/tests/sha256_test.cc',
                                           'common/sam/contracts/sha256.cc'], ['-Icommon/sam']))
-    for test in ('effort_policy', 'reconstruction_check', 'tolerance_policy'):
-        out.append(compile_and_run(test, [f'circuit/tools/sam_z7_kernel_bench/{test}_test.cc'],
-                                   [f'-I{CIRCUIT}/sam']))
+    for test in ('circuit/tools/sam_z7_kernel_bench/effort_policy_test.cc',
+                 'circuit/tools/sam_z7_kernel_bench/reconstruction_check_test.cc',
+                 'circuit/tools/sam_z7_kernel_bench/tolerance_policy_test.cc'):
+        out.append(compile_and_run(Path(test).stem, [test], [f'-I{CIRCUIT}/sam']))
     return ''.join(out)
 
 
