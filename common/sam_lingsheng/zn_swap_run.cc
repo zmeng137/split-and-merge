@@ -86,16 +86,17 @@ struct Configuration {
   std::optional<fs::path> checkpoint_root;
   bool checkpoint_async_io=true;
   S checkpoint_keep_last=1;
+  BlasThreadApi thread_api=BlasThreadApi::kKml;
 };
 Configuration Decode(const std::string& bytes,S world){
   ParseStrictJson(bytes);const auto doc=Json::parse(bytes);
   Require(doc.is_object()&&doc.at("schema")=="sam.zn_swap_run.v1","Zn run config schema differs");
-  constexpr std::array<const char*,30> keys{"schema","program_path","program_sha256","output_root","grid","rank_order",
+  constexpr std::array<const char*,31> keys{"schema","program_path","program_sha256","output_root","grid","rank_order",
     "tile","threads","tensor_budget_bytes","workspace_budget_bytes","total_budget_bytes","factor_workspace_limit_bytes",
     "frame_elements","reflection_partners","source_commit","source_sha256","input_metadata_budget_bytes","callback_budget_bytes",
     "provider_safety_bytes","export_metadata_budget_bytes","export_io_buffer_bytes","partner_rtol","partner_atol",
     "measurement_workspace_limit_bytes","measurement_max_workers","measurement_max_team_ranks","measurement_reuse_environment",
-    "measurement_parallel_route_mapping","resume","checkpoint"};
+    "measurement_parallel_route_mapping","resume","checkpoint","thread_api"};
   for(auto it=doc.begin();it!=doc.end();++it)
     Require(std::find(keys.begin(),keys.end(),it.key())!=keys.end(),"Zn run config has an unknown key");
   Configuration c;c.program_path=Path(doc,"program_path");c.output_root=Path(doc,"output_root");
@@ -136,6 +137,11 @@ Configuration Decode(const std::string& bytes,S world){
   if(doc.contains("measurement_parallel_route_mapping"))
     c.measurement.parallel_route_mapping=doc.at("measurement_parallel_route_mapping").get<bool>();
   c.reflection=doc.at("reflection_partners").get<bool>();
+  if(doc.contains("thread_api")){
+    const auto api=doc.at("thread_api").get<std::string>();
+    Require(api=="kml"||api=="openblas","Zn thread_api must be kml or openblas");
+    c.thread_api=api=="kml"?BlasThreadApi::kKml:BlasThreadApi::kOpenBlas;
+  }
   if(doc.contains("partner_rtol"))c.partner_rtol=doc.at("partner_rtol").get<double>();
   if(doc.contains("partner_atol"))c.partner_atol=doc.at("partner_atol").get<double>();
   Require(c.tile&&c.tile<=INT_MAX&&c.threads&&c.threads<=INT_MAX&&c.frame,"Zn tile/thread/frame invalid");
@@ -541,7 +547,7 @@ class Body final:public app::SamProductMpiBody {
     });
     Require(validation::AllRanksEqualStrings(comm,binary_sha)&&validation::AllRanksEqualStrings(comm,compiled_commit),"Zn members run different binary/build identities");
     std::unique_ptr<ScopedThreadPolicy> threads;
-    CollectivePrepare(comm,"zn thread policy",[&]{threads=ApplyThreadPolicy(BlasThreadApi::kKml,config.threads);
+    CollectivePrepare(comm,"zn thread policy",[&]{threads=ApplyThreadPolicy(config.thread_api,config.threads);
       if(const char* planned=std::getenv("SAM_ZN_RESOURCE_THREADS"))
         Require(std::string(planned)==std::to_string(config.threads),"Zn resource planner threads differ from actual config");
       Require(threads->applied_threads()==config.threads,"Zn actual BLAS/OpenMP threads differ from config");});

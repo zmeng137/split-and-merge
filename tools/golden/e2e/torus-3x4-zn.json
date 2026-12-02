@@ -1,0 +1,12 @@
+{
+  "schema": "sam.swap_ising.v1",
+  "grid": {"rows": 3, "columns": 4},
+  "hamiltonian": {"J": -1.0, "h": -2.0},
+  "evolution": {"dt": 0.05, "steps": 4},
+  "initial_state": {"kind": "uniform_ry", "theta": 0.25},
+  "partitions": [
+    {"name": "A", "columns": [[1],[2],[3],[4]]},
+    {"name": "B", "columns": [[1],[2],[3],[4]]}
+  ],
+  "numerics": {"chi_max": 64, "trunc_tol": 0.0}
+}

@@ -70,14 +70,7 @@ def exact_moments(rows, columns, j, h):
 def build_fixture_cli(view, out):
     src = Path(__file__).with_name('checkpoint_fixture.cc')
     binary = out/'checkpoint-fixture.out'
-    # The standalone Zn CLI fixes its BLAS thread API to KML. Use the host
-    # OpenBLAS thread setter for fixture generation; the exported state writer
-    # and all propagation/measurement objects come from the unmodified build.
-    cli_text = (view/'core/sam_lingsheng/zn_swap_run.cc').read_text()
-    old = 'ApplyThreadPolicy(BlasThreadApi::kKml,config.threads)'
-    assert cli_text.count(old)==1
-    cli = out/'zn_fixture_run.cc'
-    cli.write_text(cli_text.replace(old,'ApplyThreadPolicy(BlasThreadApi::kOpenBlas,config.threads)'))
+    cli = view/'core/sam_lingsheng/zn_swap_run.cc'
     flags = read(view/'build/result.json')['recipe']['flags']
     subprocess.run(['mpicxx',*flags,*['-I'+str(p) for p in (view/'overlay',view/'core',view/'core/sam',view/'core/third_party')],
                     src,cli,view/'build/overlay__native_gemm_runtime.cc.o',view/'build/libsam.a','-Wl,--gc-sections',
@@ -102,7 +95,7 @@ def make_fixture(view, out, cpu, grid, j, h, binary):
                   output_root=str(out/'ordinary'),grid=[1,1],rank_order=[0],tile=2,threads=1,
                   tensor_budget_bytes=512*MIB,workspace_budget_bytes=512*MIB,total_budget_bytes=768*MIB,
                   factor_workspace_limit_bytes=128*MIB,frame_elements=64,reflection_partners=False,
-                  measurement_max_team_ranks=1,
+                  measurement_max_team_ranks=1,thread_api='openblas',
                   input_metadata_budget_bytes=64*MIB,callback_budget_bytes=32*MIB,
                   source_commit=read(authority)['source_commit'],source_sha256=digest(authority),
                   checkpoint=dict(every_steps=1,root=str(out/'checkpoints'),async_io=True,keep_last=4))

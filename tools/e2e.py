@@ -4,7 +4,8 @@
 Every case runs the installed `sam-submit --cluster local` exactly as a user
 would. Three kinds of evidence are produced:
 
-  reference   Independent truth. Torus results are compared with an exact
+  reference   Independent truth. Torus results (dense path and the Z_n
+              row-symmetric zn-swap-run backend) are compared with an exact
               state-vector simulation (tools/reference/torus_exact.py); the
               parallel and serial circuit implementations must agree on an
               untruncated state. These checks never use stored outputs.
@@ -18,6 +19,7 @@ Usage: python3 tools/e2e.py [--update-golden] [--update-benchmark] [--only NAME]
 """
 import argparse
 import csv
+import hashlib
 import io
 import json
 import os
@@ -46,7 +48,11 @@ SCIENCE = {
     'qasm-8': (ROOT / 'docs/params/qasm.json', 'circuit', False),
     'torus-3x3': ('torus-3x3.json', 'torus', False),
     'torus-4x3-auto': ('torus-4x3-auto.json', 'torus', False),
+    'torus-3x4-zn': ('torus-3x4-zn.json', 'torus-zn', False),
+    'torus-3x4-zn-chi8': ('torus-3x4-zn-chi8.json', 'torus-zn', False),
 }
+ZN_BINARY = BUILD / 'circuit-source/sam.out'  # LingSheng product build (zn-swap-run)
+ZN_RANKS = 4
 BENCHMARK = {
     'bench-torus-5x5': ('bench-torus-5x5.json', 'torus', False),
     'bench-circuit-21': ('bench-circuit-21.json', 'circuit', False),
@@ -138,13 +144,38 @@ def torus_science(attempt):
     return {f'step{r["step"]}/{k}': float(r[k]) for r in rows for k in ('norm2', 'mz', 'mz2')}
 
 
+def zn_science(attempt, root):
+    """Run the Z_n backend on the program the dense Torus run compiled."""
+    program = attempt / 'result/program.json'
+    config = dict(schema='sam.zn_swap_run.v1', program_path=str(program),
+                  program_sha256=hashlib.sha256(program.read_bytes()).hexdigest(),
+                  output_root=str(root / 'output'), grid=[2, 2], rank_order=list(range(ZN_RANKS)),
+                  tile=4, threads=1, thread_api='openblas', tensor_budget_bytes=1 << 30,
+                  workspace_budget_bytes=1 << 30, total_budget_bytes=2 << 30,
+                  factor_workspace_limit_bytes=1 << 30, frame_elements=4096,
+                  reflection_partners=False, measurement_max_team_ranks=1,
+                  input_metadata_budget_bytes=1 << 26, callback_budget_bytes=1 << 24,
+                  source_commit='0' * 40, source_sha256='0' * 64)
+    root.mkdir(parents=True)
+    (root / 'config.json').write_text(json.dumps(config))
+    sh('mpirun', '--oversubscribe', '-np', ZN_RANKS, ZN_BINARY, 'zn-swap-run',
+       '--config', root / 'config.json')
+    values = {}
+    for line in (root / 'output/moments.jsonl').read_text().splitlines():
+        row = json.loads(line)
+        values.update({f'zn/step{row["step"]}/{k}': float(row[k]) for k in ('norm2', 'mz', 'mz2')})
+    return values
+
+
 def run_case(name, spec):
     source, kind, measure = spec
     params = Path(source) if Path(source).is_absolute() else CASES / source
     attempt, seconds = submit(params, RUNS / name)
     result = {'seconds': seconds, 'attempt': str(attempt), 'samples': []}
-    if kind == 'torus':
+    if kind.startswith('torus'):
         result['values'] = torus_science(attempt)
+        if kind == 'torus-zn':
+            result['values'].update(zn_science(attempt, RUNS / (name + '-zn')))
     else:
         result['values'] = circuit_science(attempt)
         if measure:
@@ -167,17 +198,21 @@ def close(a, b, atol, rtol=0.0):
 
 def reference_checks(results):
     failures = []
-    for name in ('torus-3x3', 'torus-4x3-auto'):
+    for name in ('torus-3x3', 'torus-4x3-auto', 'torus-3x4-zn'):
         if name not in results:
             continue
         exact = subprocess.run([sys.executable, str(ROOT / 'tools/reference/torus_exact.py'),
                                 str(CASES / SCIENCE[name][0])], capture_output=True, text=True,
                                check=True, env=env()).stdout
         for row in csv.DictReader(io.StringIO(exact)):
-            for key in ('norm2', 'mz', 'mz2'):
-                got = results[name]['values'][f'step{row["step"]}/{key}']
-                if not close(got, float(row[key]), REFERENCE_ATOL):
-                    failures.append(f'{name} step {row["step"]} {key}: sam={got!r} exact={row[key]}')
+            for prefix in ('', 'zn/'):
+                for key in ('norm2', 'mz', 'mz2'):
+                    got = results[name]['values'].get(f'{prefix}step{row["step"]}/{key}')
+                    if got is None and prefix:
+                        continue
+                    if not close(got, float(row[key]), REFERENCE_ATOL):
+                        failures.append(f'{name} {prefix}step {row["step"]} {key}: '
+                                        f'sam={got!r} exact={row[key]}')
     a, b = results.get('circuit-parallel-exact'), results.get('circuit-serial-exact')
     if a and b:
         for key, value in a['values'].items():

@@ -1,8 +1,8 @@
 {
   "schema": "sam.source-freeze-manifest.v1",
-  "revision": "refactor-step-b",
+  "revision": "refactor-zn-e2e",
   "date": "2026-12-01",
-  "parent_commit": "d753b98c9e6e194cdaf6f6a644b07dc88e25c854",
+  "parent_commit": "f2eab61b902b4575e072e8235798706fe9b0c456",
   "scope": "LOCAL_SOURCE",
   "hash_algorithm": "SHA256",
   "self_excluded": "SOURCE-MANIFEST.json",
@@ -5968,8 +5968,8 @@
     },
     {
       "path": "common/sam_lingsheng/zn_swap_run.cc",
-      "bytes": 54895,
-      "sha256": "01b23002485912c3c2e5074190bbbbbd656642c77945270f6bba0c8fea38a67d"
+      "bytes": 55208,
+      "sha256": "56e5ab055ca13249a6e52b10796e667c799e06823f6092dbc0e368a594c2c80d"
     },
     {
       "path": "common/sam_lingsheng/zn_swap_run.h",
@@ -6528,8 +6528,8 @@
     },
     {
       "path": "docs/Z7-SAM.md",
-      "bytes": 15048,
-      "sha256": "749a530be65f3634b8f176924579d44daaaeda763c2f92198d73ae29994faac9"
+      "bytes": 15158,
+      "sha256": "24d6f448ce5023c65cab20c9b2546b4c749a2e6e761f9c1c67067564da0c7aee"
     },
     {
       "path": "docs/Z7-TFIM-CHI8192-2088719.md",
@@ -7653,8 +7653,8 @@
     },
     {
       "path": "pauli_propagation/tests/native_saved_steps.py",
-      "bytes": 13491,
-      "sha256": "e1872ed126cf1fb8f0aa3d3bf2b01006c2992ac7bef4c5724c0c919ea7e01479"
+      "bytes": 13025,
+      "sha256": "84f5cc7d5f477b7ce3a79f69f45b890c80c65dfd8c8e04a0b81cbb5cba1a238b"
     },
     {
       "path": "pauli_propagation/tests/test_matched_steps.py",
@@ -9523,8 +9523,8 @@
     },
     {
       "path": "tools/e2e.py",
-      "bytes": 11684,
-      "sha256": "73ce3ff918925edda55b828d634078d33c30d3d45dcb515bf17a539e1463cdd2"
+      "bytes": 13667,
+      "sha256": "cb3e1f8c499b5075be14ba7b8d24d898132ce0795dbb36b08aa06f6922a159c1"
     },
     {
       "path": "tools/find_dead_functions.sh",
@@ -9548,8 +9548,8 @@
     },
     {
       "path": "tools/golden/e2e/benchmark-baseline.json",
-      "bytes": 82,
-      "sha256": "a3547ac940dfaca9bc66d4a4f1275eae99528c4b82fb60a952d46e3222cc9570"
+      "bytes": 160,
+      "sha256": "03006e80cdaa5718307a813cdb001f005812a24473c9ca919ddbb1d5d771893e"
     },
     {
       "path": "tools/golden/e2e/circuit-parallel-chi4.json",
@@ -9573,8 +9573,8 @@
     },
     {
       "path": "tools/golden/e2e/expected.json",
-      "bytes": 29926,
-      "sha256": "2fd1757ae8e0a45eb343d439f37c14944710453f31e388da56d424df2476bf18"
+      "bytes": 32308,
+      "sha256": "b80a59412579cddab1deb3ee3c66db03aa7abb1784011b0548560e841994fd9f"
     },
     {
       "path": "tools/golden/e2e/measure-circuit-9site.json",
@@ -9585,6 +9585,16 @@
       "path": "tools/golden/e2e/torus-3x3.json",
       "bytes": 370,
       "sha256": "3a0d1c33be0d5caac14508bc7169280d50dc425ba7ead18e7566bbe614ec9f5f"
+    },
+    {
+      "path": "tools/golden/e2e/torus-3x4-zn-chi8.json",
+      "bytes": 381,
+      "sha256": "e0ed2dbd128046a1f0822e1d79d58e408a9a9c600c3689454917855571c7e1e7"
+    },
+    {
+      "path": "tools/golden/e2e/torus-3x4-zn.json",
+      "bytes": 382,
+      "sha256": "1bd4c75a8e8bfb05fc304b02e21ff9befb133f15594543cbbc9c36954c663097"
     },
     {
       "path": "tools/golden/e2e/torus-4x3-auto.json",
@@ -9678,7 +9688,7 @@
     }
   ],
   "publication": {
-    "scope": "refactor-step-b",
+    "scope": "refactor-zn-e2e",
     "merge_gate": "Successful complete Gitea CI for the exact current PR head",
     "scientific_validation": "See retained records; build CI is not an HPC trajectory validation"
   }

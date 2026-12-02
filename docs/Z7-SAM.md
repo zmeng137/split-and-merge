@@ -8,7 +8,7 @@ The configuration is strict JSON with schema `sam.zn_swap_run.v1`. Required
 fields are `program_path`, `program_sha256`, `output_root`, `grid`, `rank_order`,
 `tile`, `threads`, `tensor_budget_bytes`, `workspace_budget_bytes`,
 `total_budget_bytes`, `factor_workspace_limit_bytes`, `frame_elements`,
-`reflection_partners`, `source_commit`, and `source_sha256`. Paths must be
+`reflection_partners`, `measurement_max_team_ranks`, `source_commit`, and `source_sha256`. Paths must be
 absolute and normalized; output_root must not exist, and its parent must exist.
 Grid and rank_order must match the actual MPI communicator.
 
@@ -44,6 +44,7 @@ Optional fields and defaults:
 | export_io_buffer_bytes | 1048576 |
 | partner_rtol | 1e-10 |
 | partner_atol | 1e-14 |
+| thread_api | `kml`; `openblas` for OpenBLAS builds (used by `tools/e2e.py`) |
 
 Each rank uses distinct finite numerical, input, callback, and bootstrap
 ledgers. The recorded configured ceiling is
