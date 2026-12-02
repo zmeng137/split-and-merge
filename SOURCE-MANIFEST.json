@@ -1,8 +1,8 @@
 {
   "schema": "sam.source-freeze-manifest.v1",
-  "revision": "refactor-step-c",
+  "revision": "refactor-step-d",
   "date": "2026-12-01",
-  "parent_commit": "c962b29cb6dcc2f3de7b31276f1851477cb5446a",
+  "parent_commit": "dae779747c5dc98d1453177edafc1e84a2657153",
   "scope": "LOCAL_SOURCE",
   "hash_algorithm": "SHA256",
   "self_excluded": "SOURCE-MANIFEST.json",
@@ -1902,56 +1902,6 @@
       "sha256": "ef82f1ec05d27b347b77ebb5e49ead5b5111fa5576fa6ee94546a6ee6680877e"
     },
     {
-      "path": "circuit/sam/measurement/born_sampling.cc",
-      "bytes": 19721,
-      "sha256": "2048d4b1442b818efdc4b30848ab34bd838b415030dfc8b16aecb62524693b32"
-    },
-    {
-      "path": "circuit/sam/measurement/distributed_transfer.cc",
-      "bytes": 86919,
-      "sha256": "b1d1a7eea984cea8f6c9c242ca6b38e662eefd96aa38216ad27979cdcf449250"
-    },
-    {
-      "path": "circuit/sam/measurement/distributed_transfer.h",
-      "bytes": 9387,
-      "sha256": "a3970797df8a5a1615dd936ba73032a3bf21af0ef3edffd41258f461d9814581"
-    },
-    {
-      "path": "circuit/sam/measurement/measurement_session.cc",
-      "bytes": 14408,
-      "sha256": "a184ed8985710af55565906d1989d63eabe20096b45adb1b376aa8e515a9857b"
-    },
-    {
-      "path": "circuit/sam/measurement/numerical_progress.h",
-      "bytes": 4240,
-      "sha256": "ff379d1aeeb9cf9b313f5210033c4a767d8254038f970d5cd5df0b930b4e9d88"
-    },
-    {
-      "path": "circuit/sam/measurement/sampling_execution_plan.cc",
-      "bytes": 13077,
-      "sha256": "44efbcfd7b27dfa49fd3e34d420f49b4aaef26470650715b1c52246312246453"
-    },
-    {
-      "path": "circuit/sam/measurement/transfer_backend.h",
-      "bytes": 5881,
-      "sha256": "b211cd48678a5118b78c4e2eec19bedc7c2c740983f0cb1e8a85ce0b35cc3c1a"
-    },
-    {
-      "path": "circuit/sam/platform/mpi_measurement_backend.cc",
-      "bytes": 65630,
-      "sha256": "861d5323c5ec213af601d6a747a052d5609f2d8cf810c2d2e1e3e5ece4a7faff"
-    },
-    {
-      "path": "circuit/sam/platform/scalapack_distributed_svd_provider.h",
-      "bytes": 3203,
-      "sha256": "f201fcccb5722854e32f3a163d7f8cb6799de5df572ad463cc01ee246febb508"
-    },
-    {
-      "path": "circuit/sam/platform/scalapack_svd_route.h",
-      "bytes": 3143,
-      "sha256": "d1167448734d31368f781c5202e3a7886ee99c58a61dcd864f3738ac163ab098"
-    },
-    {
       "path": "circuit/sam_lingsheng/validation/host_inventory.py",
       "bytes": 1695,
       "sha256": "74c7d2f6f77f7539829a5e0a4aa502d5b9dc3b29ca225c93de6a3097620738bf"
@@ -2165,31 +2115,6 @@
       "path": "circuit/tools/sam_large_resources.py",
       "bytes": 13488,
       "sha256": "25ac91dab8d443eec615fe13e46ad4c8a047710c001a09431ad1df31c4879014"
-    },
-    {
-      "path": "circuit/tools/sam_measure_bench/README.md",
-      "bytes": 9148,
-      "sha256": "5a27509b83aabd3349f5b9f261c5fc24212414f90215cd9e4940d9560d7ad379"
-    },
-    {
-      "path": "circuit/tools/sam_measure_bench/benchmark.cc",
-      "bytes": 33958,
-      "sha256": "3e2b607256c1f6f44e42cbb083b64423c19ccf12e906e906bdd841b03b6ce034"
-    },
-    {
-      "path": "circuit/tools/sam_measure_bench/build.mk",
-      "bytes": 2258,
-      "sha256": "8250d2529a1f91f5a659503895aca184d36c5b54afe2a944306e230c04ff6deb"
-    },
-    {
-      "path": "circuit/tools/sam_measure_bench/campaign.py",
-      "bytes": 19848,
-      "sha256": "60b262601d2c4b1e24f86e738a06fb4584b090e4e189bac7a1c6f55cdb6bd054"
-    },
-    {
-      "path": "circuit/tools/sam_measure_bench/suite.py",
-      "bytes": 9744,
-      "sha256": "65fe1e3f9f50581a630469a20d5489e00c77caec327b0aa587c85795b7a244e6"
     },
     {
       "path": "circuit/tools/sam_measurement_adaptive/empty_sector_test.cc",
@@ -4427,6 +4352,16 @@
       "sha256": "160cd89e4bebf5eab4e501abbd09ff2092b0694b7919af422d7af9fd416f4801"
     },
     {
+      "path": "common/sam/measurement/async_progress_output.h",
+      "bytes": 3217,
+      "sha256": "8d58fae939e14efc270d96d1b6f950e4c411e0472552bc2feb0ec7e4d23d936f"
+    },
+    {
+      "path": "common/sam/measurement/born_sampling.cc",
+      "bytes": 19957,
+      "sha256": "a3e09f703f0d1d4f4e176ca685aec52b2835ea02066c05895340dd5f239677a5"
+    },
+    {
       "path": "common/sam/measurement/born_sampling.h",
       "bytes": 2766,
       "sha256": "958423e6fd765cbcc8168b9265e489cc30bf795618afc0ac0f209bb6c03a0be8"
@@ -4440,6 +4375,36 @@
       "path": "common/sam/measurement/connected_correlators.h",
       "bytes": 1989,
       "sha256": "700d9c66af35323e6d8b8577517a4a49d8777ac2f1be2f545713ada309b8b9b1"
+    },
+    {
+      "path": "common/sam/measurement/contraction_graph_execution.inc",
+      "bytes": 16939,
+      "sha256": "4d8c121ef062bb7e5c86c364f63ea295cc5523d38862f12c532f4727f7f72f6c"
+    },
+    {
+      "path": "common/sam/measurement/contraction_query_graph.h",
+      "bytes": 7966,
+      "sha256": "4e13fa0a6fe5bacb82df13f0c4ec47270c55a0b58dfe5b2e5702556bf5c28480"
+    },
+    {
+      "path": "common/sam/measurement/distributed_transfer.cc",
+      "bytes": 95634,
+      "sha256": "f8251d2665e7dc98da615d96f5c8369c2b8725b7bc24165e261fdc832cd72992"
+    },
+    {
+      "path": "common/sam/measurement/distributed_transfer.h",
+      "bytes": 10635,
+      "sha256": "970c51be6ec7757fdd4f35fda49fc05d4e54b95475bb4b68e9db7c94b8798203"
+    },
+    {
+      "path": "common/sam/measurement/fixed_environment_plan.h",
+      "bytes": 3765,
+      "sha256": "606e434f633db662de199a7ed26e6b73a9ada24e3d9615039ce8cd854e5380f2"
+    },
+    {
+      "path": "common/sam/measurement/initial_distribution_cache.h",
+      "bytes": 2705,
+      "sha256": "31f79a82a7cff430cde82e98422423424e0deb02d773b3105b402088a5b4c2cd"
     },
     {
       "path": "common/sam/measurement/measurement_contracts.cc",
@@ -4472,6 +4437,11 @@
       "sha256": "fb302b256b948d02a1b22f77b9949fb54bd266d0083dfcbb31f2dfba9edc85bb"
     },
     {
+      "path": "common/sam/measurement/measurement_session.cc",
+      "bytes": 14738,
+      "sha256": "fd95d684d770c965f1ef732f7fe305cefd108ab4a8c303f63c89eb5052cd8b80"
+    },
+    {
       "path": "common/sam/measurement/measurement_session.h",
       "bytes": 1606,
       "sha256": "167218f9736e88a95d0a03b8e8a74813cd654b16d2841a795c8f9b9d4a8fafe9"
@@ -4487,9 +4457,29 @@
       "sha256": "ade94da27cb802ba3a779fbdbbde40b657b0ae725d78788f494bfeed49f82e17"
     },
     {
+      "path": "common/sam/measurement/numerical_progress.h",
+      "bytes": 9777,
+      "sha256": "3a8b4737d1b1210f0e439cf1217ca528041ec6e7750b53fe5ea8e0fcc2c0c9eb"
+    },
+    {
+      "path": "common/sam/measurement/progress_snapshot.h",
+      "bytes": 1163,
+      "sha256": "71f75086cab2195ac2244fe8d60c60e0a582863b2af62f8a5240a74aac928b7b"
+    },
+    {
+      "path": "common/sam/measurement/sampling_execution_plan.cc",
+      "bytes": 13138,
+      "sha256": "261af7d243f091eea206e822ea480949b057c9d1a3f97e4997a0c073183b7d0c"
+    },
+    {
       "path": "common/sam/measurement/sampling_execution_plan.h",
       "bytes": 3524,
       "sha256": "33fedb098190a7bcb4df997fb475a16c9ec7133ff45e122dd33164d17ccfc1b2"
+    },
+    {
+      "path": "common/sam/measurement/sampling_shared_prefix.inc",
+      "bytes": 3118,
+      "sha256": "c2d2a2405589401540e3eab8c0b44c074fa985c3e3c8729e8b1d840ab7da4d40"
     },
     {
       "path": "common/sam/measurement/spin_observables.cc",
@@ -4505,6 +4495,11 @@
       "path": "common/sam/measurement/streaming_conditional_cdf.h",
       "bytes": 5512,
       "sha256": "458d73575a5e86f8b4f61644eb768e7d903e0d711d7fd7201ee6b8f8e2051a44"
+    },
+    {
+      "path": "common/sam/measurement/transfer_backend.h",
+      "bytes": 12914,
+      "sha256": "866238f5755ce515d7ba83aacfe88222d71dfae9d21fe8d48362cc4fb2b23dd8"
     },
     {
       "path": "common/sam/measurement/transfer_kernels.h",
@@ -4697,6 +4692,96 @@
       "sha256": "955bcc5776fa9a460be43d9e3930842bf0dc055e9fb3dc07be3266956365829f"
     },
     {
+      "path": "common/sam/platform/measurement_closed_cache.inc",
+      "bytes": 7070,
+      "sha256": "f95a38e7c01db66b8264616f47cae3e642708c7aa10c3caed4974ed90f7266be"
+    },
+    {
+      "path": "common/sam/platform/measurement_group_source.h",
+      "bytes": 1963,
+      "sha256": "16f2ba7865ab21552327fbe7a36699a8dba7c66fd26c0452094487e751bbc0f4"
+    },
+    {
+      "path": "common/sam/platform/measurement_panel_permutation.h",
+      "bytes": 3760,
+      "sha256": "c057d65a84a9a465b25a263dccf523c389f85576ddd66a4d8c6370c1842ad3ff"
+    },
+    {
+      "path": "common/sam/platform/measurement_panel_xor.h",
+      "bytes": 1056,
+      "sha256": "14c41ebe7e04871d0b6840ef13c3ee7f3272bd0c24a91fb7107e8099be2e4556"
+    },
+    {
+      "path": "common/sam/platform/measurement_probability_panel.h",
+      "bytes": 4603,
+      "sha256": "53f56057ec4f874523e71a1643ec1b7df79b26fe8c7f92648746a2b148d8516b"
+    },
+    {
+      "path": "common/sam/platform/measurement_ready_coalesce.h",
+      "bytes": 3518,
+      "sha256": "bd940a626a8fd6281cbf594ca69f2923a79707006e97ed39876db9bf908065ef"
+    },
+    {
+      "path": "common/sam/platform/measurement_ready_cost.h",
+      "bytes": 4994,
+      "sha256": "9b8e62298a364caf634b3d95738e0ebb3d9aafff76b6cf476ff9f4a228c85723"
+    },
+    {
+      "path": "common/sam/platform/measurement_ready_groups.inc",
+      "bytes": 37345,
+      "sha256": "599e02900e10bf473f44491ab7759ad2e8b40e89b47c903e59bfd60ceda299b6"
+    },
+    {
+      "path": "common/sam/platform/measurement_ready_plan.h",
+      "bytes": 5297,
+      "sha256": "b6d497e5393418878bed71bf4979e59ff0b7939cdbb9f384940cb141cfe1385b"
+    },
+    {
+      "path": "common/sam/platform/measurement_right_window.h",
+      "bytes": 2110,
+      "sha256": "9b265e11605286846e2fb7e601315bd50dc35f819e2eb596581e01c85324d548"
+    },
+    {
+      "path": "common/sam/platform/measurement_right_window.inc",
+      "bytes": 2060,
+      "sha256": "c6942e5caa79737881db6901ed3f007a849f381443a15da3ade14fd91fefb7cb"
+    },
+    {
+      "path": "common/sam/platform/measurement_sampling_plan.inc",
+      "bytes": 11409,
+      "sha256": "037db56ddb42aab017677ad60a81ca2530f29b0bf761e47911e69aed9eab8762"
+    },
+    {
+      "path": "common/sam/platform/measurement_selected_prefix.inc",
+      "bytes": 5638,
+      "sha256": "33350cb3870147cae1169f45f42352a84369f76b81a02ed61b0bf6cf55291a20"
+    },
+    {
+      "path": "common/sam/platform/measurement_spin_copy_cost.h",
+      "bytes": 413,
+      "sha256": "776d1870e64fd2c6e39edba68d99d16ff566c1ed7ea53bcdad9be68f10558500"
+    },
+    {
+      "path": "common/sam/platform/measurement_spin_plan.inc",
+      "bytes": 4984,
+      "sha256": "69cb89cc1fd5f9cfb630b5a3536799445ebe83e93015c673cfbe87b09985c9d5"
+    },
+    {
+      "path": "common/sam/platform/measurement_spin_prefix.inc",
+      "bytes": 12003,
+      "sha256": "a464e63e5d664c2e4f93aa0617f44b22a870fd2edeb08343bdfc29914a4c8fef"
+    },
+    {
+      "path": "common/sam/platform/measurement_suffix_cache.inc",
+      "bytes": 20040,
+      "sha256": "05f156a759d1420e980d86b9aa8e0f1f0918dc21be6fb0d23f3d94f26171ea5e"
+    },
+    {
+      "path": "common/sam/platform/measurement_terminal_cache.inc",
+      "bytes": 9968,
+      "sha256": "2dffd6e3c53397f249755ee1323a1e14989f6732ff7c063fa3d8f5542978f7ca"
+    },
+    {
       "path": "common/sam/platform/mpi_collective_transport.cc",
       "bytes": 153468,
       "sha256": "3fa343fcafcb9e67b2f8306022fb4a6cd3ad5b596b10b7e2e48f9bb9498d2b00"
@@ -4725,6 +4810,11 @@
       "path": "common/sam/platform/mpi_distributed_core_construction_provider.h",
       "bytes": 1118,
       "sha256": "862114daa296acaa09b5f5659cc89129bca52edf869f4df4e4ff0e64e55d13d2"
+    },
+    {
+      "path": "common/sam/platform/mpi_measurement_backend.cc",
+      "bytes": 101374,
+      "sha256": "6a0af8d864f4f11918aa2f6ac19a5a2fe3e5ddf4c68a548c8666da7302d10205"
     },
     {
       "path": "common/sam/platform/mpi_measurement_backend.h",
@@ -4937,6 +5027,11 @@
       "sha256": "0696b65b579626ba7ab26401c0e2e8d7eb6e95770c4afd3aa6effd05139a518b"
     },
     {
+      "path": "common/sam/platform/scalapack_distributed_svd_provider.h",
+      "bytes": 3203,
+      "sha256": "f201fcccb5722854e32f3a163d7f8cb6799de5df572ad463cc01ee246febb508"
+    },
+    {
       "path": "common/sam/platform/scalapack_lp64_abi.h",
       "bytes": 5653,
       "sha256": "6adfa4ba28ac78a6e9fef78ac3229f3c1e24da3d0f0525901c60fc06d14f4a92"
@@ -4985,6 +5080,11 @@
       "path": "common/sam/platform/scalapack_small_svd.h",
       "bytes": 9863,
       "sha256": "45923b6272e8f49f206117a90ad394fad9780d6177d3f9209c691139f6805833"
+    },
+    {
+      "path": "common/sam/platform/scalapack_svd_route.h",
+      "bytes": 3143,
+      "sha256": "d1167448734d31368f781c5202e3a7886ee99c58a61dcd864f3738ac163ab098"
     },
     {
       "path": "common/sam/platform/scalapack_zn_columns.cc",
@@ -6302,6 +6402,26 @@
       "sha256": "33a767fa2e8cc549527b27fbc84a933192f948d8f2b80bdf97854d0ba08a2d06"
     },
     {
+      "path": "common/tools/sam_measure_bench/README.md",
+      "bytes": 13776,
+      "sha256": "2387cb4acbf0b6b60f613db33c4384e218b48cec3c6b970890c52e4c58d8490e"
+    },
+    {
+      "path": "common/tools/sam_measure_bench/benchmark.cc",
+      "bytes": 45543,
+      "sha256": "8a779dd1ef547f1165f704f239caf8a2c4d756c60f09570977678dcb2360e2ca"
+    },
+    {
+      "path": "common/tools/sam_measure_bench/build.mk",
+      "bytes": 2320,
+      "sha256": "83a988784345bfb20a5a96e21e9eaeb892b511d94a363ad335e8557b6de75d69"
+    },
+    {
+      "path": "common/tools/sam_measure_bench/campaign.py",
+      "bytes": 43531,
+      "sha256": "12d32cf2996f68679f37e5a4b51679793dabced1fded46374bb602de157f4ecb"
+    },
+    {
       "path": "common/tools/sam_measure_bench/checkpoint_norm.h",
       "bytes": 2339,
       "sha256": "5af5f44020cafe437413911b58119984da45f26a40ab2136a59e473fc6a9dc20"
@@ -6312,9 +6432,24 @@
       "sha256": "260b848f540b18172704da9d296c636075f15c51aa5927d83fb413e97157c94d"
     },
     {
+      "path": "common/tools/sam_measure_bench/delivery_build.py",
+      "bytes": 2567,
+      "sha256": "f13bd0c3e6816fc134e8ae9e5137d1a026ae60889ee5ff72355f4fd42e0f7e00"
+    },
+    {
+      "path": "common/tools/sam_measure_bench/json_params.py",
+      "bytes": 7726,
+      "sha256": "09782a3ceeba34c966252afb1dc2567e6ba34434e94d09640603f2f8c104e5cd"
+    },
+    {
       "path": "common/tools/sam_measure_bench/lingsheng.mk",
       "bytes": 544,
       "sha256": "962e6705d44dd3d5d1602c9545dae90eb0e0c7e695a01fe3b4589a5b2e44c481"
+    },
+    {
+      "path": "common/tools/sam_measure_bench/node_admission.py",
+      "bytes": 5179,
+      "sha256": "fdba95f4592773b59848b65b6183d500589fa4ee35db80d9a2881078d2d27359"
     },
     {
       "path": "common/tools/sam_measure_bench/numerical_progress.h",
@@ -6327,14 +6462,59 @@
       "sha256": "b5a8e6a0c0294fa27e7e34034b2e9f8a02b69dd86092ae42c003dc5293680f71"
     },
     {
+      "path": "common/tools/sam_measure_bench/profile_stream.py",
+      "bytes": 5610,
+      "sha256": "a43cb0be648b3dba19a2a4bf7f3e355daafad7db8c103202e8ec034b0cf29674"
+    },
+    {
+      "path": "common/tools/sam_measure_bench/profile_summary.py",
+      "bytes": 12441,
+      "sha256": "fbdb93dea410ca7053318f4c13927d0b009edcbd2b9d3571e19c104591153c84"
+    },
+    {
+      "path": "common/tools/sam_measure_bench/queue_hardware.py",
+      "bytes": 887,
+      "sha256": "9d4d1734278cd42d37bf9ed1ef404f9c6a8f7eeb943e3fe727cff7b89c7705e5"
+    },
+    {
+      "path": "common/tools/sam_measure_bench/replay.py",
+      "bytes": 18045,
+      "sha256": "179f8915e492247240a39ffdf93d879b4f3da28c4439de3852175bdcdf3174e6"
+    },
+    {
       "path": "common/tools/sam_measure_bench/run_once.sh",
       "bytes": 2547,
       "sha256": "fab95ff8a8bf74acb73caeb53ad38245a0bb955eab8296908957d12e9552c431"
     },
     {
+      "path": "common/tools/sam_measure_bench/snapshot_lite.py",
+      "bytes": 14834,
+      "sha256": "5e9f78dad7b5b73ef74ba9811da576de2bc50a1e006c6bf0b757793e913f68b4"
+    },
+    {
+      "path": "common/tools/sam_measure_bench/start-replay.sh",
+      "bytes": 1178,
+      "sha256": "7dd5cb3bb27df8cdbb0e606183fcc00a6485a76742cd072108dbf5507f6fb686"
+    },
+    {
+      "path": "common/tools/sam_measure_bench/submit.py",
+      "bytes": 1049,
+      "sha256": "2b76ec1a31d16ecfae45c45b9f261215f1928a4c22cd5a37852b66b106edf357"
+    },
+    {
+      "path": "common/tools/sam_measure_bench/suite.py",
+      "bytes": 17235,
+      "sha256": "abd77e64caccb2ce6cc1c414c773bd56923c1a81aaab0454e1dfb9e45f446f10"
+    },
+    {
       "path": "common/tools/sam_measure_bench/verify_provider.py",
       "bytes": 1386,
       "sha256": "cfa7049276f8bb1a18f0b483a73259ba89f2803a31b19ccff4168c376409b0df"
+    },
+    {
+      "path": "common/tools/sam_measure_bench/workload_cases.py",
+      "bytes": 2128,
+      "sha256": "9eca46051122f821253fc3a11a3e74802828b70202b2157991a42d7caee84564"
     },
     {
       "path": "common/tools/sam_submit/__init__.py",
@@ -6652,181 +6832,6 @@
       "sha256": "11d0683ce7425ea0e6a9d8446f0cb12f2b2011be361aa0a0164eb3ba32adf10f"
     },
     {
-      "path": "measurement/sam/measurement/async_progress_output.h",
-      "bytes": 3217,
-      "sha256": "8d58fae939e14efc270d96d1b6f950e4c411e0472552bc2feb0ec7e4d23d936f"
-    },
-    {
-      "path": "measurement/sam/measurement/born_sampling.cc",
-      "bytes": 19957,
-      "sha256": "a3e09f703f0d1d4f4e176ca685aec52b2835ea02066c05895340dd5f239677a5"
-    },
-    {
-      "path": "measurement/sam/measurement/contraction_graph_execution.inc",
-      "bytes": 16939,
-      "sha256": "4d8c121ef062bb7e5c86c364f63ea295cc5523d38862f12c532f4727f7f72f6c"
-    },
-    {
-      "path": "measurement/sam/measurement/contraction_query_graph.h",
-      "bytes": 7966,
-      "sha256": "4e13fa0a6fe5bacb82df13f0c4ec47270c55a0b58dfe5b2e5702556bf5c28480"
-    },
-    {
-      "path": "measurement/sam/measurement/distributed_transfer.cc",
-      "bytes": 95634,
-      "sha256": "f8251d2665e7dc98da615d96f5c8369c2b8725b7bc24165e261fdc832cd72992"
-    },
-    {
-      "path": "measurement/sam/measurement/distributed_transfer.h",
-      "bytes": 10635,
-      "sha256": "970c51be6ec7757fdd4f35fda49fc05d4e54b95475bb4b68e9db7c94b8798203"
-    },
-    {
-      "path": "measurement/sam/measurement/fixed_environment_plan.h",
-      "bytes": 3765,
-      "sha256": "606e434f633db662de199a7ed26e6b73a9ada24e3d9615039ce8cd854e5380f2"
-    },
-    {
-      "path": "measurement/sam/measurement/initial_distribution_cache.h",
-      "bytes": 2705,
-      "sha256": "31f79a82a7cff430cde82e98422423424e0deb02d773b3105b402088a5b4c2cd"
-    },
-    {
-      "path": "measurement/sam/measurement/measurement_session.cc",
-      "bytes": 14738,
-      "sha256": "fd95d684d770c965f1ef732f7fe305cefd108ab4a8c303f63c89eb5052cd8b80"
-    },
-    {
-      "path": "measurement/sam/measurement/numerical_progress.h",
-      "bytes": 9777,
-      "sha256": "3a8b4737d1b1210f0e439cf1217ca528041ec6e7750b53fe5ea8e0fcc2c0c9eb"
-    },
-    {
-      "path": "measurement/sam/measurement/progress_snapshot.h",
-      "bytes": 1163,
-      "sha256": "71f75086cab2195ac2244fe8d60c60e0a582863b2af62f8a5240a74aac928b7b"
-    },
-    {
-      "path": "measurement/sam/measurement/sampling_execution_plan.cc",
-      "bytes": 13138,
-      "sha256": "261af7d243f091eea206e822ea480949b057c9d1a3f97e4997a0c073183b7d0c"
-    },
-    {
-      "path": "measurement/sam/measurement/sampling_shared_prefix.inc",
-      "bytes": 3118,
-      "sha256": "c2d2a2405589401540e3eab8c0b44c074fa985c3e3c8729e8b1d840ab7da4d40"
-    },
-    {
-      "path": "measurement/sam/measurement/transfer_backend.h",
-      "bytes": 12914,
-      "sha256": "866238f5755ce515d7ba83aacfe88222d71dfae9d21fe8d48362cc4fb2b23dd8"
-    },
-    {
-      "path": "measurement/sam/platform/measurement_closed_cache.inc",
-      "bytes": 7070,
-      "sha256": "f95a38e7c01db66b8264616f47cae3e642708c7aa10c3caed4974ed90f7266be"
-    },
-    {
-      "path": "measurement/sam/platform/measurement_group_source.h",
-      "bytes": 1963,
-      "sha256": "16f2ba7865ab21552327fbe7a36699a8dba7c66fd26c0452094487e751bbc0f4"
-    },
-    {
-      "path": "measurement/sam/platform/measurement_panel_permutation.h",
-      "bytes": 3760,
-      "sha256": "c057d65a84a9a465b25a263dccf523c389f85576ddd66a4d8c6370c1842ad3ff"
-    },
-    {
-      "path": "measurement/sam/platform/measurement_panel_xor.h",
-      "bytes": 1056,
-      "sha256": "14c41ebe7e04871d0b6840ef13c3ee7f3272bd0c24a91fb7107e8099be2e4556"
-    },
-    {
-      "path": "measurement/sam/platform/measurement_probability_panel.h",
-      "bytes": 4603,
-      "sha256": "53f56057ec4f874523e71a1643ec1b7df79b26fe8c7f92648746a2b148d8516b"
-    },
-    {
-      "path": "measurement/sam/platform/measurement_ready_coalesce.h",
-      "bytes": 3518,
-      "sha256": "bd940a626a8fd6281cbf594ca69f2923a79707006e97ed39876db9bf908065ef"
-    },
-    {
-      "path": "measurement/sam/platform/measurement_ready_cost.h",
-      "bytes": 4994,
-      "sha256": "9b8e62298a364caf634b3d95738e0ebb3d9aafff76b6cf476ff9f4a228c85723"
-    },
-    {
-      "path": "measurement/sam/platform/measurement_ready_groups.inc",
-      "bytes": 37345,
-      "sha256": "599e02900e10bf473f44491ab7759ad2e8b40e89b47c903e59bfd60ceda299b6"
-    },
-    {
-      "path": "measurement/sam/platform/measurement_ready_plan.h",
-      "bytes": 5297,
-      "sha256": "b6d497e5393418878bed71bf4979e59ff0b7939cdbb9f384940cb141cfe1385b"
-    },
-    {
-      "path": "measurement/sam/platform/measurement_right_window.h",
-      "bytes": 2110,
-      "sha256": "9b265e11605286846e2fb7e601315bd50dc35f819e2eb596581e01c85324d548"
-    },
-    {
-      "path": "measurement/sam/platform/measurement_right_window.inc",
-      "bytes": 2060,
-      "sha256": "c6942e5caa79737881db6901ed3f007a849f381443a15da3ade14fd91fefb7cb"
-    },
-    {
-      "path": "measurement/sam/platform/measurement_sampling_plan.inc",
-      "bytes": 11409,
-      "sha256": "037db56ddb42aab017677ad60a81ca2530f29b0bf761e47911e69aed9eab8762"
-    },
-    {
-      "path": "measurement/sam/platform/measurement_selected_prefix.inc",
-      "bytes": 5638,
-      "sha256": "33350cb3870147cae1169f45f42352a84369f76b81a02ed61b0bf6cf55291a20"
-    },
-    {
-      "path": "measurement/sam/platform/measurement_spin_copy_cost.h",
-      "bytes": 413,
-      "sha256": "776d1870e64fd2c6e39edba68d99d16ff566c1ed7ea53bcdad9be68f10558500"
-    },
-    {
-      "path": "measurement/sam/platform/measurement_spin_plan.inc",
-      "bytes": 4984,
-      "sha256": "69cb89cc1fd5f9cfb630b5a3536799445ebe83e93015c673cfbe87b09985c9d5"
-    },
-    {
-      "path": "measurement/sam/platform/measurement_spin_prefix.inc",
-      "bytes": 12003,
-      "sha256": "a464e63e5d664c2e4f93aa0617f44b22a870fd2edeb08343bdfc29914a4c8fef"
-    },
-    {
-      "path": "measurement/sam/platform/measurement_suffix_cache.inc",
-      "bytes": 20040,
-      "sha256": "05f156a759d1420e980d86b9aa8e0f1f0918dc21be6fb0d23f3d94f26171ea5e"
-    },
-    {
-      "path": "measurement/sam/platform/measurement_terminal_cache.inc",
-      "bytes": 9968,
-      "sha256": "2dffd6e3c53397f249755ee1323a1e14989f6732ff7c063fa3d8f5542978f7ca"
-    },
-    {
-      "path": "measurement/sam/platform/mpi_measurement_backend.cc",
-      "bytes": 101374,
-      "sha256": "6a0af8d864f4f11918aa2f6ac19a5a2fe3e5ddf4c68a548c8666da7302d10205"
-    },
-    {
-      "path": "measurement/sam/platform/scalapack_distributed_svd_provider.h",
-      "bytes": 3097,
-      "sha256": "c4f2384a302bc25befe64e248e678d8504a17edc9a7f26963dc8e449d46196f4"
-    },
-    {
-      "path": "measurement/sam/platform/scalapack_svd_route.h",
-      "bytes": 1032,
-      "sha256": "377f6c1a9d390f468bb0e8c8b5f001bc644e7b55decbb807538e945841a8d67d"
-    },
-    {
       "path": "measurement/sam_lingsheng/validation/allocated_hardware.py",
       "bytes": 2833,
       "sha256": "ca7eae92a30f3a729d4d52c0cdfd72133d1c36a3a8e68450270a43f5c485e3fe"
@@ -6905,86 +6910,6 @@
       "path": "measurement/tools/sam_integrated/watch.py",
       "bytes": 5491,
       "sha256": "e265308509d367a9590e1cc4d6a3b16b162fcb9d661d61d5dd749481f9b7386f"
-    },
-    {
-      "path": "measurement/tools/sam_measure_bench/README.md",
-      "bytes": 13776,
-      "sha256": "2387cb4acbf0b6b60f613db33c4384e218b48cec3c6b970890c52e4c58d8490e"
-    },
-    {
-      "path": "measurement/tools/sam_measure_bench/benchmark.cc",
-      "bytes": 45543,
-      "sha256": "8a779dd1ef547f1165f704f239caf8a2c4d756c60f09570977678dcb2360e2ca"
-    },
-    {
-      "path": "measurement/tools/sam_measure_bench/build.mk",
-      "bytes": 2320,
-      "sha256": "83a988784345bfb20a5a96e21e9eaeb892b511d94a363ad335e8557b6de75d69"
-    },
-    {
-      "path": "measurement/tools/sam_measure_bench/campaign.py",
-      "bytes": 43531,
-      "sha256": "12d32cf2996f68679f37e5a4b51679793dabced1fded46374bb602de157f4ecb"
-    },
-    {
-      "path": "measurement/tools/sam_measure_bench/delivery_build.py",
-      "bytes": 2567,
-      "sha256": "f13bd0c3e6816fc134e8ae9e5137d1a026ae60889ee5ff72355f4fd42e0f7e00"
-    },
-    {
-      "path": "measurement/tools/sam_measure_bench/json_params.py",
-      "bytes": 7726,
-      "sha256": "09782a3ceeba34c966252afb1dc2567e6ba34434e94d09640603f2f8c104e5cd"
-    },
-    {
-      "path": "measurement/tools/sam_measure_bench/node_admission.py",
-      "bytes": 5179,
-      "sha256": "fdba95f4592773b59848b65b6183d500589fa4ee35db80d9a2881078d2d27359"
-    },
-    {
-      "path": "measurement/tools/sam_measure_bench/profile_stream.py",
-      "bytes": 5610,
-      "sha256": "a43cb0be648b3dba19a2a4bf7f3e355daafad7db8c103202e8ec034b0cf29674"
-    },
-    {
-      "path": "measurement/tools/sam_measure_bench/profile_summary.py",
-      "bytes": 12441,
-      "sha256": "fbdb93dea410ca7053318f4c13927d0b009edcbd2b9d3571e19c104591153c84"
-    },
-    {
-      "path": "measurement/tools/sam_measure_bench/queue_hardware.py",
-      "bytes": 887,
-      "sha256": "9d4d1734278cd42d37bf9ed1ef404f9c6a8f7eeb943e3fe727cff7b89c7705e5"
-    },
-    {
-      "path": "measurement/tools/sam_measure_bench/replay.py",
-      "bytes": 18045,
-      "sha256": "179f8915e492247240a39ffdf93d879b4f3da28c4439de3852175bdcdf3174e6"
-    },
-    {
-      "path": "measurement/tools/sam_measure_bench/snapshot_lite.py",
-      "bytes": 14834,
-      "sha256": "5e9f78dad7b5b73ef74ba9811da576de2bc50a1e006c6bf0b757793e913f68b4"
-    },
-    {
-      "path": "measurement/tools/sam_measure_bench/start-replay.sh",
-      "bytes": 1178,
-      "sha256": "7dd5cb3bb27df8cdbb0e606183fcc00a6485a76742cd072108dbf5507f6fb686"
-    },
-    {
-      "path": "measurement/tools/sam_measure_bench/submit.py",
-      "bytes": 1049,
-      "sha256": "2b76ec1a31d16ecfae45c45b9f261215f1928a4c22cd5a37852b66b106edf357"
-    },
-    {
-      "path": "measurement/tools/sam_measure_bench/suite.py",
-      "bytes": 17235,
-      "sha256": "abd77e64caccb2ce6cc1c414c773bd56923c1a81aaab0454e1dfb9e45f446f10"
-    },
-    {
-      "path": "measurement/tools/sam_measure_bench/workload_cases.py",
-      "bytes": 2128,
-      "sha256": "9eca46051122f821253fc3a11a3e74802828b70202b2157991a42d7caee84564"
     },
     {
       "path": "measurement/tools/sam_node_admission/node_candidates.py",
@@ -9688,7 +9613,7 @@
     }
   ],
   "publication": {
-    "scope": "refactor-step-c",
+    "scope": "refactor-step-d",
     "merge_gate": "Successful complete Gitea CI for the exact current PR head",
     "scientific_validation": "See retained records; build CI is not an HPC trajectory validation"
   }
