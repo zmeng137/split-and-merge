@@ -38,7 +38,7 @@ void Setting(const char* name, const char* value) {
 }
 Json Configure() {
   Json flags;
-  for (const auto* key : {"SAM_ZN_OWNER_SVD", "SAM_ZN_SELECTIVE_SVD", "SAM_LOCAL_CORE_SVD",
+  for (const auto* key : {"SAM_LOCAL_CORE_SVD",
        "SAM_ZN_SVD_CHECKED_NO_FALLBACK"}) {
     Setting(key, "0"); flags[key] = "0";
   }

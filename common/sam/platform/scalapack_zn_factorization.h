@@ -59,11 +59,10 @@ struct NativeZnSvdResult {
 // by SVD and must be treated as unusable after the first provider call, including
 // failure. Caller ownership/leases are retained, not silently released.
 //
-// The default solves sectors sequentially using balanced ScaLAPACK SVD.
-// SAM_ZN_OWNER_SVD=1 allows compact sectors (short side <=1024, long side <=8192,
+// Compact sectors (short side <=1024, long side <=8192,
 // admitted against a conservative per-element workspace budget) to
 // gather to distinct ranks and solve concurrently with singleton LAPACK
-// ZGESDD in batches. SAM_ZN_SELECTIVE_SVD=1 permits a single bidiagonalization
+// ZGESDD in batches; other sectors use balanced ScaLAPACK SVD. A single bidiagonalization
 // with dqds full spectrum and selected vectors on sufficiently large owners
 // with zero truncation tolerance and no reflection pairing. Unresolved cuts
 // are solved again with ZGESDD on fresh copies of the original inputs.
@@ -89,7 +88,7 @@ struct NativeZnSvdResult {
 // If normalize_retained, every lambda uses ONE global 1/sqrt(kept_weight) scale;
 // otherwise lambda remains raw. U/VH are never rescaled. The original complete-
 // spectrum weights and log norms remain available in the returned statistics.
-// SAM_ZN_PARTIAL_SVD=1 explicitly enables the adaptive distributed prefix
+// By default (SAM_ZN_PARTIAL_SVD=0 forces complete) the adaptive distributed prefix
 // backend for large fixed-chi, unpaired splits. This backend records an
 // incomplete projected spectrum, input Frobenius weights, independent
 // posterior tail checks and retained-vector residuals. In that mode the

@@ -1,8 +1,8 @@
 {
   "schema": "sam.source-freeze-manifest.v1",
-  "revision": "refactor-contract-switches",
+  "revision": "refactor-svd-defaults",
   "date": "2026-12-02",
-  "parent_commit": "fc9a45d611587cc2a6570151ee4278b59335e8fc",
+  "parent_commit": "b5f2f810236260b22c8b674cc46a733993dbd5a0",
   "scope": "LOCAL_SOURCE",
   "hash_algorithm": "SHA256",
   "self_excluded": "SOURCE-MANIFEST.json",
@@ -2328,8 +2328,8 @@
     },
     {
       "path": "circuit/tools/sam_zn_validation/native_sector_completion_test.cc",
-      "bytes": 28175,
-      "sha256": "b7f9e2377ba92a4648028cc8450b0b5e4ecca66b4361511f5a70ad7fd172e37c"
+      "bytes": 28131,
+      "sha256": "a8f13283c30bb0f87085a906ecd377cf47064ba483f918230c24a09b8a16c15d"
     },
     {
       "path": "circuit/tools/sam_zn_validation/optimization_compatibility.h",
@@ -2358,8 +2358,8 @@
     },
     {
       "path": "circuit/tools/sam_zn_validation/optimization_compatibility_support.cc",
-      "bytes": 9435,
-      "sha256": "5885c8651cc6b506b9e995cd0a43fbdb0a4a736562095a9b003badcca8473dbf"
+      "bytes": 9391,
+      "sha256": "80d73ff701d46c8ca7fae63947938d83f7ed5a375e53eb73ab357a1dc9b3a792"
     },
     {
       "path": "circuit/tools/sam_zn_validation/optimization_compatibility_svd.cc",
@@ -2438,8 +2438,8 @@
     },
     {
       "path": "common/benchmark/zn_matched_resume.cc",
-      "bytes": 31146,
-      "sha256": "dcbb575896e89d8806c3e33fe95c3d2a528ea80739b3d5f3f0e64c5cf9bd954a"
+      "bytes": 31104,
+      "sha256": "6e396fc06a28f0143ee0f2bc288592e4329e4e94ac063747bbd48c037caa277f"
     },
     {
       "path": "common/benchmark/zn_matched_resume.h",
@@ -5083,13 +5083,13 @@
     },
     {
       "path": "common/sam/platform/scalapack_zn_factorization.cc",
-      "bytes": 22792,
-      "sha256": "5ff27427e8c299b427e4db3fa7f7695e69f6efade45f171b7fcb8417d2f80581"
+      "bytes": 22324,
+      "sha256": "b933754eac3bff16362d92af667c464da55ca9617e7c66e81c4cf8bc82a48589"
     },
     {
       "path": "common/sam/platform/scalapack_zn_factorization.h",
-      "bytes": 8659,
-      "sha256": "d3cc68f7091fcda26b5b6e5a85b30babb71def70fa21792ba2cc9714f55d78c9"
+      "bytes": 8581,
+      "sha256": "fc36471e7112dfb01cdbc67443956473cfdf82a27318f877875121bd896ec6f3"
     },
     {
       "path": "common/sam/platform/scalapack_zn_gates.cc",
@@ -6058,8 +6058,8 @@
     },
     {
       "path": "common/sam_lingsheng/zn_swap_run.cc",
-      "bytes": 55208,
-      "sha256": "56e5ab055ca13249a6e52b10796e667c799e06823f6092dbc0e368a594c2c80d"
+      "bytes": 55209,
+      "sha256": "1e231648ebce193130642fcd836095071c67b2d5c7d68a694c5d8b9e7e32cf9d"
     },
     {
       "path": "common/sam_lingsheng/zn_swap_run.h",
@@ -6583,8 +6583,8 @@
     },
     {
       "path": "common/tools/zn_resource_launch.py",
-      "bytes": 7200,
-      "sha256": "e20deb3e9a5482fb7eac0e1f5cc55b6fd5371208284eb9bef53c247ebcb2b462"
+      "bytes": 7205,
+      "sha256": "d135e378dace68aed0abab616f0e455a4f245435b8627161f750ef60e59c527f"
     },
     {
       "path": "common/tools/zn_resource_plan.cc",
@@ -6713,8 +6713,8 @@
     },
     {
       "path": "docs/Z7-SAM.md",
-      "bytes": 14361,
-      "sha256": "2e96e26d9806b6b640d185c51a8e0ff479f66579aca1dfe39193d025f28bf07c"
+      "bytes": 14603,
+      "sha256": "8f6ddc89b50d2d3da9a59da1e354cdf6fadd657009c13231f8f6500804d3d617"
     },
     {
       "path": "docs/Z7-TFIM-CHI8192-2088719.md",
@@ -6933,8 +6933,8 @@
     },
     {
       "path": "pauli_propagation/core/benchmark/zn_matched_resume.cc",
-      "bytes": 24588,
-      "sha256": "a7e6b1f72333aafbbbd265fa6e7f8379f3c129ff90bb2066e07da118f38c48db"
+      "bytes": 24546,
+      "sha256": "fcfd91b87543117e396694347353aae734cea3d676b438592012515eff13d2d4"
     },
     {
       "path": "pauli_propagation/core/benchmark/zn_matched_resume.h",
@@ -9583,7 +9583,7 @@
     }
   ],
   "publication": {
-    "scope": "refactor-contract-switches",
+    "scope": "refactor-svd-defaults",
     "merge_gate": "Successful complete Gitea CI for the exact current PR head",
     "scientific_validation": "See retained records; build CI is not an HPC trajectory validation"
   }

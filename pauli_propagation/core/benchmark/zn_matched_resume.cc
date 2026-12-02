@@ -300,8 +300,8 @@ Json EnvironmentValue(const char* key){
 }
 torus::Json ZnMatchedNumericsPolicy(){
   Json result=Json::object();
-  for(const char* key:{"SAM_ZN_BOUNDARY_CERT","SAM_ZN_OWNER_SVD","SAM_ZN_PARTIAL_SVD",
-                       "SAM_ZN_SELECTIVE_SVD","SAM_ZN_SVD_BOUNDED_RETRY",
+  for(const char* key:{"SAM_ZN_BOUNDARY_CERT","SAM_ZN_PARTIAL_SVD",
+                       "SAM_ZN_SVD_BOUNDED_RETRY",
                        "SAM_ZN_SVD_CHECKED_NO_FALLBACK","SAM_ZN_SVD_CUTOFF_MILLI",
                        "SAM_ZN_SVD_EARLY_EXIT","SAM_LOCAL_CORE_SVD"})
     result[key]=EnvironmentValue(key);

@@ -93,10 +93,14 @@ Validation evidence and the immutable source-file manifest are in
 The accepted 56-spin run is not a proof of late-time physical convergence.
 No whole-trajectory chi4096 or 30x speedup follows from that baseline evidence.
 
-## Opt-in adaptive partial SVD
+## Adaptive partial SVD
 
-Set and propagate `SAM_ZN_PARTIAL_SVD=1` to every MPI rank. The default is `0`;
-only `0` and `1` are accepted, and ranks must agree. The adaptive path is used
+The adaptive backend is the default; `SAM_ZN_PARTIAL_SVD=0` forces the
+complete backend for reference/diagnostic runs (only `0` and `1` are accepted,
+and ranks must agree). Owner-rank batched ZGESDD for compact sectors and
+selective bidiagonalization for large zero-tolerance sectors are always
+eligible (the former `SAM_ZN_OWNER_SVD`/`SAM_ZN_SELECTIVE_SVD` switches were
+removed). The adaptive path is used
 for fixed global chi (`trunc_tol=0`), without reflection-paired truncation,
 when a charge matrix has physical rank at least 2048. Other cases retain the
 complete backend. Chi remains the sum of retained vectors across charges.

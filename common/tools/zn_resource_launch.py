@@ -70,7 +70,7 @@ def prepare(plan, config, environment, program_bytes):
     require(type(total) is int and total > 0 and overhead >= 0 and
             r*(total+overhead) <= hw['memory_per_node_bytes']-hw['reserve_per_node_bytes'],
             'existing per-rank limits do not fit planned node memory; prepare an admitted config')
-    require(environment.get('SAM_ZN_PARTIAL_SVD') == '1', 'existing job must enable randomized SVD')
+    require(environment.get('SAM_ZN_PARTIAL_SVD', '1') == '1', 'existing job must enable randomized SVD')
     distance = float(environment.get('SAM_ZN_SVD_STATE_DISTANCE_TOL',
         '0.001' if environment.get('SAM_ZN_SVD_CUTOFF_MILLI') == '1' else '0.00001'))
     require(math.isfinite(distance) and distance == plan['state_distance_tolerance'], 'state distance differs')

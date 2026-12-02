@@ -82,9 +82,11 @@ void ValidateInput(const ScalapackNativeGemm& session,const NativeGemmMatrixView
   Require(!v.data||reinterpret_cast<std::uintptr_t>(v.data)%alignof(ScalapackComplex128)==0,
           "Zn input storage is misaligned");
 }
+// The adaptive partial backend is the default; SAM_ZN_PARTIAL_SVD=0 forces
+// the complete backend (reference/diagnostic runs only).
 U PartialSvdMode() {
   const char* option=std::getenv("SAM_ZN_PARTIAL_SVD");
-  return (!option||std::strcmp(option,"0")==0)?0:(std::strcmp(option,"1")==0?1:2);
+  return (!option||std::strcmp(option,"1")==0)?1:(std::strcmp(option,"0")==0?0:2);
 }
 bool HasPartialShape(const std::vector<NativeGemmMatrixView>& inputs,
                      const local::ZnTruncationConfig& cfg){
@@ -154,25 +156,17 @@ static NativeZnSvdResult FactorizeZnImpl(
   const auto config=TruncationWithClusterPolicy(requested);
   const auto comm=session.borrowed_communicator();
   const S n=inputs.size();
-  const char* owner_option=std::getenv("SAM_ZN_OWNER_SVD");
-  const U owner_mode=(!owner_option||std::strcmp(owner_option,"0")==0)?0:
-      (std::strcmp(owner_option,"1")==0?1:2);
-  const char* selective_option=std::getenv("SAM_ZN_SELECTIVE_SVD");
-  const U selective_mode=(!selective_option||std::strcmp(selective_option,"0")==0)?0:
-      (std::strcmp(selective_option,"1")==0?1:2);
   const U partial_mode=PartialSvdMode();
   // Fixed-length exact agreement occurs before n-dependent loops or branches.
-  const std::array<U,14> options{n,config.dmax,Bits(config.trunc_tol),
+  const std::array<U,12> options{n,config.dmax,Bits(config.trunc_tol),
       config.reflection_partners?1ULL:0ULL,Bits(config.partner_rtol),
       Bits(config.partner_atol),workspace_limit,normalize?1ULL:0ULL,static_cast<U>(wide_route),
-      retain_complete_spectra?1ULL:0ULL,owner_mode,selective_mode,partial_mode,Bits(config.cluster_gap_multiplier)};
+      retain_complete_spectra?1ULL:0ULL,partial_mode,Bits(config.cluster_gap_multiplier)};
   Agree(comm,options.size(),[&](S i){return options[i];});
   S full_rank=0,temporary_bytes=0,selector_bytes=0;
   Phase(comm,[&] {
     Require(local::ValidZnClusterGapMultiplier(config.cluster_gap_multiplier),
             "SAM_ZN_SVD_CLUSTER_GAP_MULTIPLIER must be finite in [1,64]");
-    Require(owner_mode<=1,"SAM_ZN_OWNER_SVD must be 0 or 1");
-    Require(selective_mode<=1,"SAM_ZN_SELECTIVE_SVD must be 0 or 1");
     Require(partial_mode<=1,"SAM_ZN_PARTIAL_SVD must be 0 or 1");
     Require(n&&config.dmax,"Zn factorization requires sectors and positive total chi");
     Require(wide_route==NativeWideSvdRoute::kNativeLq||wide_route==NativeWideSvdRoute::kAdjointQr,
@@ -229,13 +223,13 @@ static NativeZnSvdResult FactorizeZnImpl(
     Require(out.sectors.capacity()==n&&factors.capacity()==n&&spectra.capacity()==n,
             "Zn metadata capacity exceeds reservation");
   });
-  const bool use_owners=owner_mode==1&&OwnerSvdEligible(session,inputs,workspace_limit-temporary_bytes);
+  const bool use_owners=OwnerSvdEligible(session,inputs,workspace_limit-temporary_bytes);
   // One-based on each process, including splits ineligible for the owner path.
   // In a single scheduled run this is the line number in rank-*/splits.jsonl.
   static std::atomic<S> audit_splits{0};
-  const S split_number=selective_mode==1 ? audit_splits.fetch_add(1,std::memory_order_relaxed)+1 : 0;
+  const S split_number=audit_splits.fetch_add(1,std::memory_order_relaxed)+1;
   if(use_owners) {
-    const bool selective = selective_mode==1 && !config.reflection_partners && config.trunc_tol==0 &&
+    const bool selective = !config.reflection_partners && config.trunc_tol==0 &&
         std::any_of(inputs.begin(),inputs.end(),[&](const auto& v){return SelectiveShape(v,config.dmax);});
     FactorizeOnSectorOwners(session,inputs,config.dmax,workspace_limit-temporary_bytes,selective,
                             factors,out.sectors,split_number,false);

@@ -579,7 +579,7 @@ class Body final:public app::SamProductMpiBody {
           "experimental_native_Zn_auto_pairs_original_SAM_schedule":
           symmetry::ZnSwapUsesGroupedColumns(program->spec)?"experimental_native_Zn_fixed_PQ_original_SAM_schedule":
           "experimental_native_Zn_single_columns_original_SAM_schedule"},
-        {"partial_svd_requested",std::getenv("SAM_ZN_PARTIAL_SVD")&&std::string_view(std::getenv("SAM_ZN_PARTIAL_SVD"))=="1"},
+        {"partial_svd_requested",!std::getenv("SAM_ZN_PARTIAL_SVD")||std::string_view(std::getenv("SAM_ZN_PARTIAL_SVD"))!="0"},
         {"measurement",MeasurementPolicyJson(config.measurement)},
         {"measurement_profile",{{"rank_local_file","measurement-profile.jsonl"},{"progress_scope","execution_boundaries"},
           {"library_gemm_wall_time","opaque_includes_internal_MPI"},{"library_internal_mpi_time","unavailable"},
