@@ -165,6 +165,7 @@ def native_measurement_build():
 
 def native_pauli_propagation_build():
     """Opt-in Pauli/MPO programs: assemble their source view and build all targets."""
+    shutil.rmtree(ROOT / 'build/pauli-propagation', ignore_errors=True)  # assembly is append-only
     run(*PY, 'pauli_propagation/assemble.py')
     return run(*PY, 'pauli_propagation/build.py', 'build/pauli-propagation',
                '--workers', str(min(32, len(os.sched_getaffinity(0)))))

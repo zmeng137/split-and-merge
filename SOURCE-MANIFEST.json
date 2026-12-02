@@ -1,8 +1,8 @@
 {
   "schema": "sam.source-freeze-manifest.v1",
-  "revision": "refactor-step-d",
+  "revision": "refactor-py-dead",
   "date": "2026-12-01",
-  "parent_commit": "dae779747c5dc98d1453177edafc1e84a2657153",
+  "parent_commit": "f7c482b02758ffa82e7234d02a058f45df409522",
   "scope": "LOCAL_SOURCE",
   "hash_algorithm": "SHA256",
   "self_excluded": "SOURCE-MANIFEST.json",
@@ -6472,11 +6472,6 @@
       "sha256": "fbdb93dea410ca7053318f4c13927d0b009edcbd2b9d3571e19c104591153c84"
     },
     {
-      "path": "common/tools/sam_measure_bench/queue_hardware.py",
-      "bytes": 887,
-      "sha256": "9d4d1734278cd42d37bf9ed1ef404f9c6a8f7eeb943e3fe727cff7b89c7705e5"
-    },
-    {
       "path": "common/tools/sam_measure_bench/replay.py",
       "bytes": 18045,
       "sha256": "179f8915e492247240a39ffdf93d879b4f3da28c4439de3852175bdcdf3174e6"
@@ -7012,11 +7007,6 @@
       "sha256": "a2facfe119064c4f2ef4ac59a4d53999c50bb68288e4bfb7a3e761c065df853f"
     },
     {
-      "path": "pauli_propagation/platform/x86/memory_trace.py",
-      "bytes": 4798,
-      "sha256": "825243991ff23d1f0b5a8633caf363ab2192f4d1e5b0d33e5e45a5fa6172efc2"
-    },
-    {
       "path": "pauli_propagation/platform/x86/platform_support.py",
       "bytes": 1995,
       "sha256": "63d856b7e270558305aaff5d9e188740dcf281f055d947810f506b2acc3468c7"
@@ -7542,11 +7532,6 @@
       "sha256": "17873d9bcfe3a484390a181b09608946e5f86fde4e8927ca7c593d3ea2958847"
     },
     {
-      "path": "pauli_propagation/runtime/saved_preparation.py",
-      "bytes": 2913,
-      "sha256": "bd3b201e1e323a22200722401c87b3e7a1bf76dd9d1137fedbb54a78606d32b2"
-    },
-    {
       "path": "pauli_propagation/runtime/scheduling.py",
       "bytes": 6433,
       "sha256": "26f93be35328dbea346944a8dceeeeb5d68d35694249c5fd21b83fff8758d6a4"
@@ -7560,11 +7545,6 @@
       "path": "pauli_propagation/runtime/timeline_plan.py",
       "bytes": 10457,
       "sha256": "91ffb553665a76adb2dc87b3ef0ca0e3973bfb3a0c96115586a250596d7d5b7a"
-    },
-    {
-      "path": "pauli_propagation/runtime/workflow_donau.py",
-      "bytes": 7952,
-      "sha256": "50eb10820f435bd2e76ef62e4c88768fd08e30a75774f4e2d505e3cb2a6a1c3d"
     },
     {
       "path": "pauli_propagation/runtime/workflow_resources.py",
@@ -9438,8 +9418,8 @@
     },
     {
       "path": "tools/check.py",
-      "bytes": 13145,
-      "sha256": "fcef9b19aeb417764f808f0898516f80b68ee6f91bb363fa6ca23b533a96a366"
+      "bytes": 13244,
+      "sha256": "e1e3201f23124f09e0b7a811a188ee5fae8521dbe9145f86e05bd2e58df9b150"
     },
     {
       "path": "tools/dead_functions.py",
@@ -9602,18 +9582,13 @@
       "sha256": "a3edac38a59cf822a9e58a5f8cdbc11d7940f0313626e6638e4121cffb9d5f04"
     },
     {
-      "path": "tools/strip_test_hooks.py",
-      "bytes": 7304,
-      "sha256": "e2c8646c89b53120b09169292564e54f144c31a1e3be3b8b493c2d1b62480fc3"
-    },
-    {
       "path": "tools/update_source_manifest.py",
       "bytes": 3786,
       "sha256": "9f567f2dc87ad63485735a6f9253785a4180e0feb14f3b9bcbaa0df5b53de8aa"
     }
   ],
   "publication": {
-    "scope": "refactor-step-d",
+    "scope": "refactor-py-dead",
     "merge_gate": "Successful complete Gitea CI for the exact current PR head",
     "scientific_validation": "See retained records; build CI is not an HPC trajectory validation"
   }
