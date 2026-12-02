@@ -1,8 +1,8 @@
 {
   "schema": "sam.source-freeze-manifest.v1",
-  "revision": "refactor-partial-e2e",
+  "revision": "study",
   "date": "2026-12-02",
-  "parent_commit": "6f43c5034e28440aabf1276a8b1bee1357814554",
+  "parent_commit": "21d7269d817d5037c9f1d7ea56a8a9b826d3f039",
   "scope": "LOCAL_SOURCE",
   "hash_algorithm": "SHA256",
   "self_excluded": "SOURCE-MANIFEST.json",
@@ -6562,6 +6562,11 @@
       "sha256": "10bcb277581b0d7749a6dc00eb09f27d85cd1dbbb7d4d21f37657edc8aa1e1a7"
     },
     {
+      "path": "docs/STUDY-REPORT.md",
+      "bytes": 6411,
+      "sha256": "bfdfeaa9aa65d5ff2b48a6f71341b47244e246d4ce0a74dba76fc2c951cd2171"
+    },
+    {
       "path": "docs/SUBMISSION-FLOW.md",
       "bytes": 8997,
       "sha256": "1e91073d1ea11602840c29a23904085beff6cb985d8e4627830d37aa05b00650"
@@ -9387,13 +9392,23 @@
       "sha256": "a3edac38a59cf822a9e58a5f8cdbc11d7940f0313626e6638e4121cffb9d5f04"
     },
     {
+      "path": "tools/study.py",
+      "bytes": 12772,
+      "sha256": "c5bb3e38edbd9b6567f56b70b1e1755f100726dcadee0a2a6a9981ef71d28758"
+    },
+    {
+      "path": "tools/study_report.py",
+      "bytes": 2956,
+      "sha256": "725d38baa69a3d0fe4df6d564849ecf4839646b640e83c012b3958f787393ebd"
+    },
+    {
       "path": "tools/update_source_manifest.py",
       "bytes": 3786,
       "sha256": "9f567f2dc87ad63485735a6f9253785a4180e0feb14f3b9bcbaa0df5b53de8aa"
     }
   ],
   "publication": {
-    "scope": "refactor-partial-e2e",
+    "scope": "study",
     "merge_gate": "Successful complete Gitea CI for the exact current PR head",
     "scientific_validation": "See retained records; build CI is not an HPC trajectory validation"
   }
