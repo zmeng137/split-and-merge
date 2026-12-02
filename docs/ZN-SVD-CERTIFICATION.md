@@ -25,11 +25,7 @@ Timing excludes solve, loading and input hash re-checks. The max difference over
 
 ## Development controls
 
-`circuit/tools/sam_zn_validation/certificate/integration_control.cc` is the R4×T8 development entry point, using the project's strict MPI/KML compile configuration. The accompanying fixture is for development only and must not be packaged into production computation.
-
-Coverage: analytic finite-χ positive cases, wrong subspace rotation, hidden dominant singular value, NaN, invalid consumer diagnostics and invalid certificate distances, collective rejection when a single rank runs out of memory, overflow and ledger release; the four combinations of grouped/ungrouped and fast/additional certification for public decomposition consumers, independently checking the exported λ/U/V reconstruction matrices. The 2051×2049 test size crosses the production randomized algorithm's order-2048 admission threshold.
-
-`norm_control.h` additionally covers weights/adjoints, empty owners, non-whole-block sizes, padding, actual eight threads and cache lifecycle. Independent controls for full evolution use the current mainline Z_n native entry point, 12 sites two steps and a dense reference; the Z2-specific measurement driver is not part of the mainline randomized SVD module.
+The R4×T8 development controls (`circuit/tools/sam_zn_validation/certificate/`) that covered analytic finite-χ positive cases, wrong subspace rotation, hidden dominant singular values, NaN, invalid diagnostics, collective out-of-memory rejection and grouped/ungrouped fast/additional certification were hand-linked MPI programs outside every build; they were removed from the product tree and remain in git history.
 
 2026-11-19: the OP92 false rejection was fixed by tightening normalization and the weak-spectral-cluster error bound; the precision threshold is unchanged. Independent full reference 2172812 measured normalized distances of the final candidates of about 1.73e-13/2.29e-13; mainline 2172855 and the Z2-compatible build 2172914 passed. New timings for the full ten steps still await production results.
 

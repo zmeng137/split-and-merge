@@ -16,7 +16,6 @@
 **/tests/
 **/test_*
 **/test-*
-!circuit/tools/sam_qr_experiment/test_suite.py
 !records/hpc-qr-mpi-20261113/test_analyze.py
 **/__pycache__/
 *.o

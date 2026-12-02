@@ -1,8 +1,8 @@
 {
   "schema": "sam.source-freeze-manifest.v1",
-  "revision": "refactor-strip-test-hooks",
+  "revision": "refactor-step-a",
   "date": "2026-12-01",
-  "parent_commit": "56ac045d1f6141a6d2120a99b47486fc3489bdc7",
+  "parent_commit": "bb0d7728243b16d0395b39da8fba87801b29c8ec",
   "scope": "LOCAL_SOURCE",
   "hash_algorithm": "SHA256",
   "self_excluded": "SOURCE-MANIFEST.json",
@@ -1863,8 +1863,8 @@
     },
     {
       "path": ".gitignore",
-      "bytes": 578,
-      "sha256": "850e20483c130de8a87e4f12865357ef2139bf18dbc372f8e80973c813999eff"
+      "bytes": 531,
+      "sha256": "d4b5e33c100b3d5c298ee65244a684764875ca02fa9c5eabbd4e68ea9fd7daf7"
     },
     {
       "path": "CLAUDE.md",
@@ -2207,96 +2207,6 @@
       "sha256": "6436f999a2a13db777b92a7229f316258fdbf945417e284ad19974e5e4e9ef4c"
     },
     {
-      "path": "circuit/tools/sam_qr_experiment/COMMUNICATION.md",
-      "bytes": 7562,
-      "sha256": "0d0e8734f73c5e80640a6acf3eb74bf7d3a8bc6c669455d2f304ed7ef1daed61"
-    },
-    {
-      "path": "circuit/tools/sam_qr_experiment/README.md",
-      "bytes": 8253,
-      "sha256": "c6ab363235fe73b90af0836fe0e1abbcb1158376deee06176ab7acb261818c2f"
-    },
-    {
-      "path": "circuit/tools/sam_qr_experiment/analyze.py",
-      "bytes": 9738,
-      "sha256": "4acec1cc23806a84ee41621e0ab657788051cba251ec193c7e48367138f18001"
-    },
-    {
-      "path": "circuit/tools/sam_qr_experiment/benchmark.cc",
-      "bytes": 8618,
-      "sha256": "9af7649f33bedb9f9c9464247a00cbe29187d46350f7539c0059972741c42ac1"
-    },
-    {
-      "path": "circuit/tools/sam_qr_experiment/build.py",
-      "bytes": 2256,
-      "sha256": "b2157a2480d9afe316c9bff5a9099f55bfc773f1c0230eb3a75366f237cb9eed"
-    },
-    {
-      "path": "circuit/tools/sam_qr_experiment/capture.h",
-      "bytes": 3614,
-      "sha256": "d981e646fab0e61690803d1971808ddb6b79d6c6a6847cea6492645692877434"
-    },
-    {
-      "path": "circuit/tools/sam_qr_experiment/capture.sh",
-      "bytes": 543,
-      "sha256": "10485b760d2676a246f2c6d22d45a3247b55f6ffac770d1ee0d70295ee0943fd"
-    },
-    {
-      "path": "circuit/tools/sam_qr_experiment/collect.py",
-      "bytes": 1863,
-      "sha256": "853a46c49f1efadab3152b650329216b2545e8d3d730c6886c411ad1187310c3"
-    },
-    {
-      "path": "circuit/tools/sam_qr_experiment/linalg.h",
-      "bytes": 6551,
-      "sha256": "272b61489bb3262b3751bee67b141cc4becc7daca0525fbaf91c84ba5363fe78"
-    },
-    {
-      "path": "circuit/tools/sam_qr_experiment/make_controls.py",
-      "bytes": 2016,
-      "sha256": "c7a0ded3d3185cf03f74a1e5910c8f2751e327890b3c515a53f45db527b90220"
-    },
-    {
-      "path": "circuit/tools/sam_qr_experiment/mgs2.h",
-      "bytes": 1327,
-      "sha256": "dc860fa19902f194a2e09b7c6bd147aa54c63d4642186c52abfc30497da331b6"
-    },
-    {
-      "path": "circuit/tools/sam_qr_experiment/prepare_capture.py",
-      "bytes": 2246,
-      "sha256": "3799ce846969c34b355f5879d4497eab57c7cc17a8d123ea0e45e68900cbdb70"
-    },
-    {
-      "path": "circuit/tools/sam_qr_experiment/qualify_build.sh",
-      "bytes": 1097,
-      "sha256": "40747d5529d4523eca09fe732278a8147146599b319d7a23a8b5d307e112896e"
-    },
-    {
-      "path": "circuit/tools/sam_qr_experiment/run_capture.py",
-      "bytes": 2927,
-      "sha256": "a4b91bc07083c3025b40d814061090ea9ca2f8662ff475a2eb8ae080ef348810"
-    },
-    {
-      "path": "circuit/tools/sam_qr_experiment/run_suite.py",
-      "bytes": 4708,
-      "sha256": "1d9a7dd3233f9c262141b3cd12517551f4fe7f98519ea30fecf4904738fd1169"
-    },
-    {
-      "path": "circuit/tools/sam_qr_experiment/run_suite.sh",
-      "bytes": 488,
-      "sha256": "d6cb97a04bc330467b3c60e1ba7619b46322caabac70d6b8f88467bc203adb96"
-    },
-    {
-      "path": "circuit/tools/sam_qr_experiment/test_suite.py",
-      "bytes": 4259,
-      "sha256": "3cf6566a9c65cbbaf63c2ae99de1e23b189c9ea718195622acee9fbb2ee2feee"
-    },
-    {
-      "path": "circuit/tools/sam_qr_experiment/tsqr.h",
-      "bytes": 2558,
-      "sha256": "a19725e22ebab60b80e9027f8774ad802981961ee71778aee04706fce75c1379"
-    },
-    {
       "path": "circuit/tools/sam_resources.py",
       "bytes": 15679,
       "sha256": "17288534efb133b56451ff908c9751b28cac3ff1c3e6791104b7ef17a7d05948"
@@ -2308,8 +2218,8 @@
     },
     {
       "path": "circuit/tools/sam_z7_kernel_bench/README.md",
-      "bytes": 3756,
-      "sha256": "28ac8c3777fea01ef88cbecc897168e5c52ee0cc292c023fc3ab0dd5c374f999"
+      "bytes": 905,
+      "sha256": "cb5a2a4e80da3b9a21480cda02cf3aef26c2d6ed33822a21e64b2318f5f4b343"
     },
     {
       "path": "circuit/tools/sam_z7_kernel_bench/bounded_retry_policy_test.cc",
@@ -2317,79 +2227,14 @@
       "sha256": "8f9fe0110ed9e291747447d6f7adae54173992c0755297da96c89f466e746dca"
     },
     {
-      "path": "circuit/tools/sam_z7_kernel_bench/checked_fallback_test.cc",
-      "bytes": 6032,
-      "sha256": "0aab6f71ddf50cde58e695d74cd099cf16ceadfaedeae56573f7be0b8ecc9748"
-    },
-    {
-      "path": "circuit/tools/sam_z7_kernel_bench/effort_bench.cc",
-      "bytes": 2341,
-      "sha256": "daf437377842babbbcca02faa033e9515df8b3a548da59f390a737ce3e06a353"
-    },
-    {
-      "path": "circuit/tools/sam_z7_kernel_bench/effort_compare.h",
-      "bytes": 4029,
-      "sha256": "30fc88b9b3ad2f0eb8beab388f4b9577e3d9a73448e6063f25ec01698783f833"
-    },
-    {
       "path": "circuit/tools/sam_z7_kernel_bench/effort_policy_test.cc",
       "bytes": 2790,
       "sha256": "3e9c676d181b3503b336f6815684e8271a2f601d619dc4089854ff0141298a1f"
     },
     {
-      "path": "circuit/tools/sam_z7_kernel_bench/merge_bench.cc",
-      "bytes": 7859,
-      "sha256": "49d076c96209806e6d46a98eec62a8711441057f38542f5af58cbd361359816a"
-    },
-    {
-      "path": "circuit/tools/sam_z7_kernel_bench/moment_bench.cc",
-      "bytes": 7762,
-      "sha256": "a12c1dbbda0d97c66b8793dc44bdba263aefd255e8560da094bdf06fe265c146"
-    },
-    {
       "path": "circuit/tools/sam_z7_kernel_bench/reconstruction_check_test.cc",
       "bytes": 1390,
       "sha256": "829cfb2110d6e4ee604b3cc1d7577fe7a92c0240de61da9b015de5aef4dccf26"
-    },
-    {
-      "path": "circuit/tools/sam_z7_kernel_bench/retry_bench.cc",
-      "bytes": 6574,
-      "sha256": "5556143866477732843fd055ec98de98bcc36a562f3f340468e1388a3d0eaa92"
-    },
-    {
-      "path": "circuit/tools/sam_z7_kernel_bench/scaling_matrix_io.h",
-      "bytes": 69,
-      "sha256": "bc724b0461d4c17e416db221f0187558dd5f9c43fac5c6a4a708e128203609bb"
-    },
-    {
-      "path": "circuit/tools/sam_z7_kernel_bench/split_bench.cc",
-      "bytes": 8327,
-      "sha256": "edc635046c5b765a57c355c6c16f17ccfb8be200b9f7d3a2e49bb56162c1d3cc"
-    },
-    {
-      "path": "circuit/tools/sam_z7_kernel_bench/streamed_merge_bench.cc",
-      "bytes": 7981,
-      "sha256": "f618c9da6afbcfefc7cb3a26b7f3024a9c68670dc71986c773a4d61ead50888c"
-    },
-    {
-      "path": "circuit/tools/sam_z7_kernel_bench/subspace_profile.cc",
-      "bytes": 11744,
-      "sha256": "8f29d867a2d200c42b7b6cb972cd481107166841ccd7626c1ac8f4eb91bbcda6"
-    },
-    {
-      "path": "circuit/tools/sam_z7_kernel_bench/subspace_profile.h",
-      "bytes": 2904,
-      "sha256": "32d585e57fe8162b4df8593de98e89916ae9bd4a5f19e34411c7a9b5d2b59a6b"
-    },
-    {
-      "path": "circuit/tools/sam_z7_kernel_bench/swap_bench.cc",
-      "bytes": 7535,
-      "sha256": "0ceb5480edc11565171ab1608ce41a7c1f84f69a96d12804762c6881b02d6b96"
-    },
-    {
-      "path": "circuit/tools/sam_z7_kernel_bench/threads_bench.cc",
-      "bytes": 7268,
-      "sha256": "b74df10e7b567569cc49e475e1c6c0912a0fc9e1b4958143a5d4f039e0f757a6"
     },
     {
       "path": "circuit/tools/sam_z7_kernel_bench/tolerance_policy_test.cc",
@@ -2415,16 +2260,6 @@
       "path": "circuit/tools/sam_z7_sector_bench/sector_grid_plan_test.cc",
       "bytes": 3918,
       "sha256": "65e4767e99b79b63276fe6e92fd130897fb4baeeadbf027faedcc0cf64762bf3"
-    },
-    {
-      "path": "circuit/tools/sam_z7_sector_bench/sector_parallel_benchmark.h",
-      "bytes": 8905,
-      "sha256": "4a6e3028c9a0d033e0f375176aa2780dbe947c4c6fb5ea8a55d8c3f912eb6b57"
-    },
-    {
-      "path": "circuit/tools/sam_z7_sector_bench/sector_parallel_smoke.cc",
-      "bytes": 2128,
-      "sha256": "7e3b04f2eb70e5eb78ed526ce680d5cc0abcf1a4ad2d4b061b907d88ccf73a91"
     },
     {
       "path": "circuit/tools/sam_z7_sector_bench/sector_session_plan_test.cc",
@@ -2467,11 +2302,6 @@
       "sha256": "3a4101322f61faf119827520e079a2cc6f91b5beddbbf1689fcc54585a3dfbc2"
     },
     {
-      "path": "circuit/tools/sam_zn_center_bench/main.cc",
-      "bytes": 8624,
-      "sha256": "08c28f189a5940b46e7c01548302a1dfbef0175205f7da778ffb43fe4a70f983"
-    },
-    {
       "path": "circuit/tools/sam_zn_center_bench/oracle.h",
       "bytes": 3420,
       "sha256": "fc49467b50b2ce5fb02b1f50b1f3f3f489c65191060b1b27dca56febea711929"
@@ -2485,21 +2315,6 @@
       "path": "circuit/tools/sam_zn_center_bench/suite.cc",
       "bytes": 22299,
       "sha256": "5c65da952b13a1a1a690801f6f89aa010e08d18da7468fcb8ab9aedd5df19689"
-    },
-    {
-      "path": "circuit/tools/sam_zn_validation/certificate/candidate_control.h",
-      "bytes": 5511,
-      "sha256": "9993fafae303769fe56c6123b7c31b223aa062fc82ac15615bb004d0a2aa93cc"
-    },
-    {
-      "path": "circuit/tools/sam_zn_validation/certificate/integration_control.cc",
-      "bytes": 7791,
-      "sha256": "d0f0ef0a702db175d2c941fdcea38265a765534e8d33a0f0b83fe58461412266"
-    },
-    {
-      "path": "circuit/tools/sam_zn_validation/certificate/norm_control.h",
-      "bytes": 3764,
-      "sha256": "677cb4676a6bde55b67ce264f2435a68383828b67cbf254061c94b8a1d1562b9"
     },
     {
       "path": "circuit/tools/sam_zn_validation/cluster_native_control.h",
@@ -2555,11 +2370,6 @@
       "path": "circuit/tools/sam_zn_validation/local_route_threading_coordinates_test.cc",
       "bytes": 5744,
       "sha256": "e8addd3c2435964a467770359d001ece876ce3988ffde33e918b9f642924bd54"
-    },
-    {
-      "path": "circuit/tools/sam_zn_validation/local_route_threading_test.cc",
-      "bytes": 15632,
-      "sha256": "77d65b669ed9f1dcd3c350625985bc176d59d882847337623ef4f3dee413a255"
     },
     {
       "path": "circuit/tools/sam_zn_validation/local_threaded_scan_test.cc",
@@ -2660,11 +2470,6 @@
       "path": "circuit/tools/sam_zn_validation/projected_core_native_test.cc",
       "bytes": 10883,
       "sha256": "d784a84b7af9d40cd28be8c0ea4a942ec886112de8849b49b60bc7ab6d7bda53"
-    },
-    {
-      "path": "circuit/tools/sam_zn_validation/projected_core_policy_test.cc",
-      "bytes": 3833,
-      "sha256": "da2557c426553c169c77e32593ac333794cc83cc20665d68b5632581f02c5ee6"
     },
     {
       "path": "circuit/tools/sam_zn_validation/projected_width_limits_test.cc",
@@ -6248,8 +6053,8 @@
     },
     {
       "path": "common/tests/zn/run_portable.py",
-      "bytes": 1445,
-      "sha256": "3d41eb8c80599e666ca5359c3fe86ab06d9601315b3ac8bf1bdf42c72bdb0201"
+      "bytes": 1475,
+      "sha256": "15598ca42c31b9a853212116eb8d5b2ab1c197c9740ee66f176d029b6127c552"
     },
     {
       "path": "common/tests/zn/zn_column_basis_test.cc",
@@ -6748,8 +6553,8 @@
     },
     {
       "path": "docs/ZN-SVD-CERTIFICATION.md",
-      "bytes": 8980,
-      "sha256": "0f9a8a5f309df810968328556d1a42704eb57385ad45481a1e61a04e20365681"
+      "bytes": 8223,
+      "sha256": "76f22b5f32edad365272876755cddd587c78eeb2b0691605308935ffad4550b0"
     },
     {
       "path": "docs/ZN-SVD-COMMUNICATION.md",
@@ -9848,7 +9653,7 @@
     }
   ],
   "publication": {
-    "scope": "refactor-strip-test-hooks",
+    "scope": "refactor-step-a",
     "merge_gate": "Successful complete Gitea CI for the exact current PR head",
     "scientific_validation": "See retained records; build CI is not an HPC trajectory validation"
   }
