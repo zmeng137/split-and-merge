@@ -406,18 +406,6 @@ DistributedLayerWaveTransaction DistributedLayerWaveTransaction::Assemble(
       current.commit_control_);
 }
 
-DistributedLayerWaveTransaction BuildDistributedLayerWaveTransaction(
-    const DistributedBlockMps &current,
-    const std::vector<std::size_t> &replaced_block_ids,
-    std::vector<DistributedLayerWaveReplacementInput> replacements,
-    const std::vector<std::uint64_t> &successor_manifest_checksums,
-    std::uint64_t wave_fingerprint,
-    const std::shared_ptr<sam::local::MemoryLedger> &ledger) {
-  return DistributedLayerWaveTransaction::Assemble(
-      current, replaced_block_ids, std::move(replacements),
-      successor_manifest_checksums, wave_fingerprint, ledger);
-}
-
 void CommitDistributedLayerWaveTransaction(
     DistributedBlockMps *state, DistributedLayerWaveTransaction &&transaction,
     CollectiveTransport &transport, std::uint64_t commit_event_id) {

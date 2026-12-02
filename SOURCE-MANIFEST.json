@@ -1,8 +1,8 @@
 {
   "schema": "sam.source-freeze-manifest.v1",
-  "revision": "refactor-dead-tus",
+  "revision": "refactor-dead6",
   "date": "2026-12-02",
-  "parent_commit": "da1168c7460028b08638f6a1188fe170c3e337ea",
+  "parent_commit": "b73ecd376976bd93787ca45ff109c6f312c047be",
   "scope": "LOCAL_SOURCE",
   "hash_algorithm": "SHA256",
   "self_excluded": "SOURCE-MANIFEST.json",
@@ -2988,13 +2988,13 @@
     },
     {
       "path": "common/sam/distributed/canonical_distributed_checkpoint.cc",
-      "bytes": 19038,
-      "sha256": "ca7163aa09f8fc3bc17ec084e5bbdef9c5428cf969adfb6088ecef085dfbba54"
+      "bytes": 7544,
+      "sha256": "cbc3dedf5a374087ac76546b4e317a69ffa55493d951dddf11f8462a7bc09f1a"
     },
     {
       "path": "common/sam/distributed/canonical_distributed_checkpoint.h",
-      "bytes": 4640,
-      "sha256": "736f76d59ea0802c3c9784d83353cc633c37b525f51abbb35785cb3259242a06"
+      "bytes": 4091,
+      "sha256": "f93016fd3555d665fdcf5a2089ca981692e064903e249d867e6a93fbe2d8c80b"
     },
     {
       "path": "common/sam/distributed/canonical_distributed_checkpoint_v2.cc",
@@ -3173,23 +3173,23 @@
     },
     {
       "path": "common/sam/distributed/distributed_layer_session.cc",
-      "bytes": 16120,
-      "sha256": "4c572bc04ef17ea2249420d44f7cb0be8bc25a7d2fad9c51004fea8f732cfd41"
+      "bytes": 16009,
+      "sha256": "3dbecd45effad0661a263fc0ba029a74fcc69d2fd23c50b3f9abd55acd4e0e09"
     },
     {
       "path": "common/sam/distributed/distributed_layer_session.h",
-      "bytes": 8181,
-      "sha256": "fcc09b34c04c78ad415c03ad52b54880a073db9d9d4573ec01f9f0fc17fec820"
+      "bytes": 8128,
+      "sha256": "3a491af56c69b8341ee2eb04f7325c5863d49f88415f60ae7fa53bf2f844de05"
     },
     {
       "path": "common/sam/distributed/distributed_layer_wave_transaction.cc",
-      "bytes": 18554,
-      "sha256": "0b56a61115f732b5f5e10888eea7c2f7d9af361bc7d090b3e27652aa5f03c3e7"
+      "bytes": 17975,
+      "sha256": "658fddd26d546565e020d807ebec0d90aa0afdfebd424c72ca10e6733b68337a"
     },
     {
       "path": "common/sam/distributed/distributed_layer_wave_transaction.h",
-      "bytes": 6394,
-      "sha256": "0e9db4a215875a85dc72747d1d898ef2d1b1304835f891e56ed4acfa523d7a7d"
+      "bytes": 5599,
+      "sha256": "520afd3e450beb077b4f4f38d830fca7e7fe4c24cdca44ca260237df4dc66130"
     },
     {
       "path": "common/sam/distributed/distributed_logical_layer_tasks.cc",
@@ -3268,13 +3268,13 @@
     },
     {
       "path": "common/sam/distributed/distributed_publication_types.cc",
-      "bytes": 25771,
-      "sha256": "b65415c08499aae4520fca580de2dbf6cf8e2e38b849b6451ba9f047ba5ae0ac"
+      "bytes": 25431,
+      "sha256": "308eecb818cec6fba78e3c44454b5232c4c9ae08a07c359c145fe7a16b5f73fa"
     },
     {
       "path": "common/sam/distributed/distributed_publication_types.h",
-      "bytes": 12728,
-      "sha256": "7e99cb1eba0b3fc91cbcb95ccaf38b6889cf7d7774e09bb4c869a52f8560f831"
+      "bytes": 12602,
+      "sha256": "da1597fd98852f1e826e8de6fb3553ae817b04723381922ef45fb44eea27dcb2"
     },
     {
       "path": "common/sam/distributed/distributed_redistribution_executor.cc",
@@ -9448,8 +9448,8 @@
     },
     {
       "path": "tools/remove_dead_functions.py",
-      "bytes": 10537,
-      "sha256": "bf43be52e068f9e906953aeb7877df95edfa6f2581ea14bb513bc79a0f09bedd"
+      "bytes": 11219,
+      "sha256": "142f9af50e287b12694471342ef68b99e41594ebe8d4421a55fb9a002b406699"
     },
     {
       "path": "tools/source_reachability.py",
@@ -9463,7 +9463,7 @@
     }
   ],
   "publication": {
-    "scope": "refactor-dead-tus",
+    "scope": "refactor-dead6",
     "merge_gate": "Successful complete Gitea CI for the exact current PR head",
     "scientific_validation": "See retained records; build CI is not an HPC trajectory validation"
   }

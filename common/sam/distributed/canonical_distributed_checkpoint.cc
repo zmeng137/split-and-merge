@@ -20,29 +20,6 @@ constexpr std::uint64_t kFnvOffset = 1469598103934665603ULL;
 constexpr std::uint64_t kFnvPrime = 1099511628211ULL;
 constexpr std::uint64_t kNormAlgorithmIdentity = 0x53414d4e4f524d31ULL;
 
-std::uint64_t CheckedU64Add(std::uint64_t left, std::uint64_t right) {
-  if (left > std::numeric_limits<std::uint64_t>::max() - right) {
-    throw sam::local::ResourceLimit("checkpoint byte offset overflows");
-  }
-  return left + right;
-}
-
-std::uint64_t CheckedU64Multiply(std::uint64_t left, std::uint64_t right) {
-  if (left != 0 && right > std::numeric_limits<std::uint64_t>::max() / left) {
-    throw sam::local::ResourceLimit("checkpoint byte count overflows");
-  }
-  return left * right;
-}
-
-std::uint64_t ToU64(std::size_t value) {
-  if constexpr (sizeof(std::size_t) > sizeof(std::uint64_t)) {
-    if (value > std::numeric_limits<std::uint64_t>::max()) {
-      throw sam::local::ResourceLimit("checkpoint size is not representable");
-    }
-  }
-  return static_cast<std::uint64_t>(value);
-}
-
 std::size_t ToSize(std::uint64_t value) {
   if (value > std::numeric_limits<std::size_t>::max()) {
     throw sam::local::ResourceLimit("checkpoint size_t conversion overflows");
@@ -58,24 +35,12 @@ std::uint64_t DoubleBits(double value) noexcept {
 
 class ByteWriter final {
  public:
-  void WriteU32(std::uint32_t value) {
-    for (unsigned shift = 0; shift != 32; shift += 8) {
-      bytes_.push_back(static_cast<std::uint8_t>(value >> shift));
-    }
-  }
   void WriteU64(std::uint64_t value) {
     for (unsigned shift = 0; shift != 64; shift += 8) {
       bytes_.push_back(static_cast<std::uint8_t>(value >> shift));
     }
   }
-  void WriteString(const std::string &value) {
-    WriteU64(ToU64(value.size()));
-    bytes_.insert(bytes_.end(), value.begin(), value.end());
-  }
   void WriteDouble(double value) { WriteU64(DoubleBits(value)); }
-  void WriteRaw(const std::uint8_t *begin, std::size_t count) {
-    bytes_.insert(bytes_.end(), begin, begin + count);
-  }
   std::vector<std::uint8_t> Take() && { return std::move(bytes_); }
 
  private:
@@ -134,7 +99,6 @@ class ByteReader final {
 
 using Sha256 = ::sam::detail::Sha256State;
 
-
 struct BlockMetadata {
   std::size_t block_id;
   std::vector<std::size_t> sites;
@@ -142,127 +106,6 @@ struct BlockMetadata {
   std::uint64_t payload_offset = 0;
   std::uint64_t element_count = 0;
 };
-
-std::vector<BlockMetadata> BuildBlocks(const DistributedBlockMps &state) {
-  std::vector<BlockMetadata> blocks;
-  for (const auto &partition_block :
-       state.partition_identity()->ordered_blocks()) {
-    const LogicalTensorShard *first = nullptr;
-    for (const auto &shard : state.manifest()) {
-      if (shard.block_id() == partition_block.block_id) {
-        first = &shard;
-        break;
-      }
-    }
-    if (first == nullptr || first->global_shape().rank() != 3) {
-      throw sam::local::LocalInputError(
-          "checkpoint requires rank-three block tensors");
-    }
-    const auto &extent = first->global_shape().extents();
-    blocks.push_back(
-        {partition_block.block_id, partition_block.physical_site_ids,
-         {extent[0], extent[1], extent[2]}, 0,
-         ToU64(first->global_shape().element_count())});
-  }
-  return blocks;
-}
-
-void WriteRecord(ByteWriter *writer, const CanonicalOccurrenceRecord &record) {
-  writer->WriteU64(ToU64(record.layer_ordinal()));
-  writer->WriteU64(ToU64(record.gate_ordinal()));
-  writer->WriteU64(ToU64(record.occurrence_ordinal()));
-  writer->WriteU64(record.source_generation());
-  writer->WriteU64(record.successor_generation());
-  writer->WriteU64(record.logical_task_fingerprint());
-  writer->WriteU32(static_cast<std::uint32_t>(record.decision_kind()));
-  const auto &decision = record.decision();
-  writer->WriteU64(ToU64(decision.full_rank()));
-  writer->WriteU64(ToU64(decision.retained_rank()));
-  writer->WriteU64(ToU64(decision.source_spectrum_bits().size()));
-  for (const auto bits : decision.source_spectrum_bits()) writer->WriteU64(bits);
-  writer->WriteDouble(static_cast<double>(decision.total_weight()));
-  writer->WriteDouble(static_cast<double>(decision.kept_weight()));
-  writer->WriteDouble(static_cast<double>(decision.discarded_weight()));
-  writer->WriteDouble(decision.relative_discarded_weight());
-  writer->WriteDouble(static_cast<double>(decision.renormalization_factor()));
-  writer->WriteDouble(decision.minimum_retained_singular_value());
-  writer->WriteU32(decision.tolerance_satisfied() ? 1U : 0U);
-  writer->WriteU32(decision.hit_dmax() ? 1U : 0U);
-  writer->WriteDouble(record.reconstruction_residual());
-  writer->WriteU32(static_cast<std::uint32_t>(record.publication_class()));
-  writer->WriteU64(record.canonical_fingerprint());
-}
-
-std::vector<std::uint8_t> SerializeHeader(
-    const DistributedBlockMps &state, const VerifiedDistributedNorm &norm,
-    const CanonicalOccurrenceJournal &journal,
-    DistributedPublicationClass publication_class,
-    const std::vector<BlockMetadata> &blocks, std::uint64_t header_bytes) {
-  ByteWriter writer;
-  writer.WriteRaw(kSamDistributedCheckpointMagic.data(),
-                  kSamDistributedCheckpointMagic.size());
-  writer.WriteU32(kSamDistributedCheckpointVersion);
-  writer.WriteU64(header_bytes);
-  writer.WriteString(state.source_circuit_fingerprint());
-  writer.WriteU64(state.partition_identity()->partition_fingerprint());
-  writer.WriteU64(state.partition_generation());
-  writer.WriteU64(state.state_generation());
-  writer.WriteU64(ToU64(blocks.size()));
-  for (const auto &block : blocks) {
-    writer.WriteU64(ToU64(block.block_id));
-    writer.WriteU64(ToU64(block.sites.size()));
-    for (const auto site : block.sites) writer.WriteU64(ToU64(site));
-    writer.WriteU32(static_cast<std::uint32_t>(
-        DistributedScalarType::kComplex128));
-    for (const auto extent : block.extent) writer.WriteU64(ToU64(extent));
-    writer.WriteU64(block.payload_offset);
-    writer.WriteU64(block.element_count);
-  }
-  writer.WriteU64(ToU64(state.bonds().size()));
-  for (const auto &bond : state.bonds()) {
-    writer.WriteU64(ToU64(bond.left_block_id()));
-    writer.WriteU64(ToU64(bond.right_block_id()));
-    writer.WriteU64(ToU64(bond.singular_values().size()));
-    for (const auto value : bond.singular_values()) writer.WriteDouble(value);
-  }
-  writer.WriteU64(norm.algorithm_identity());
-  writer.WriteU64(norm.arithmetic_fingerprint());
-  writer.WriteDouble(norm.norm2());
-  writer.WriteDouble(norm.imaginary_residual());
-  writer.WriteU32(static_cast<std::uint32_t>(publication_class));
-  writer.WriteU64(journal.first_generation());
-  writer.WriteU64(journal.final_generation());
-  writer.WriteU64(journal.fingerprint());
-  writer.WriteU64(ToU64(journal.records().size()));
-  for (const auto &record : journal.records()) WriteRecord(&writer, record);
-  return std::move(writer).Take();
-}
-
-std::uint64_t HashBytes(const std::vector<std::uint8_t> &bytes) noexcept {
-  std::uint64_t hash = kFnvOffset;
-  for (const auto byte : bytes) {
-    hash ^= byte;
-    hash *= kFnvPrime;
-  }
-  return hash;
-}
-
-std::size_t BlockOrdinal(const std::vector<BlockMetadata> &blocks,
-                         std::size_t block_id) {
-  for (std::size_t index = 0; index < blocks.size(); ++index) {
-    if (blocks[index].block_id == block_id) return index;
-  }
-  throw sam::local::InternalFault("checkpoint shard block is unknown");
-}
-
-bool PublicationClassAccepts(DistributedPublicationClass aggregate,
-                             DistributedPublicationClass record) noexcept {
-  if (aggregate == DistributedPublicationClass::kDiagnosticOnly) return true;
-  if (aggregate == DistributedPublicationClass::kExactPublishable) {
-    return record == DistributedPublicationClass::kExactPublishable;
-  }
-  return record != DistributedPublicationClass::kDiagnosticOnly;
-}
 
 }  // namespace
 
@@ -303,110 +146,6 @@ std::uint64_t CanonicalDistributedCheckpointPlan::fingerprint() const noexcept {
 const std::vector<CanonicalPayloadInterval> &
 CanonicalDistributedCheckpointPlan::local_intervals() const noexcept {
   return local_intervals_;
-}
-
-CanonicalDistributedCheckpointPlan PlanCanonicalDistributedCheckpoint(
-    const CommittedGenerationSnapshot &snapshot,
-    const VerifiedDistributedNorm &norm,
-    const CanonicalOccurrenceJournal &journal,
-    DistributedPublicationClass publication_class,
-    std::uint64_t native_offset_max) {
-  if (!norm.valid() || norm.generation() != snapshot.generation() ||
-      norm.snapshot_fingerprint() !=
-          snapshot.canonical_identity_fingerprint() ||
-      !std::isfinite(norm.norm2()) || norm.norm2() <= 0.0 ||
-      !std::isfinite(norm.imaginary_residual()) ||
-      journal.final_generation() != snapshot.generation() ||
-      (journal.records().empty() &&
-       journal.first_generation() != journal.final_generation())) {
-    throw sam::local::LocalInputError(
-        "canonical checkpoint authority binding is invalid");
-  }
-  for (const auto &record : journal.records()) {
-    if (!PublicationClassAccepts(publication_class,
-                                 record.publication_class())) {
-      throw sam::local::LocalInputError(
-          "canonical checkpoint publication class is inconsistent");
-    }
-  }
-  auto blocks = BuildBlocks(snapshot.state());
-  auto provisional = SerializeHeader(snapshot.state(), norm, journal,
-                                     publication_class, blocks, 0);
-  const auto header_bytes = ToU64(provisional.size());
-  std::uint64_t payload_cursor = header_bytes;
-  for (auto &block : blocks) {
-    block.payload_offset = payload_cursor;
-    payload_cursor = CheckedU64Add(
-        payload_cursor,
-        CheckedU64Multiply(block.element_count, kComplex128Bytes));
-  }
-  auto encoded_header = SerializeHeader(snapshot.state(), norm, journal,
-                                        publication_class, blocks,
-                                        header_bytes);
-  if (encoded_header.size() != provisional.size()) {
-    throw sam::local::InternalFault(
-        "canonical checkpoint header length is unstable");
-  }
-  const auto total_bytes = CheckedU64Add(payload_cursor, kSha256Bytes);
-  if (payload_cursor > std::numeric_limits<std::uint64_t>::max() / 8 ||
-      total_bytes > native_offset_max) {
-    throw sam::local::ResourceLimit(
-        "canonical checkpoint exceeds native offset range");
-  }
-
-  std::vector<CanonicalPayloadInterval> local_intervals;
-  for (const auto &local : snapshot.state().local_shards()) {
-    const auto &logical = local.logical();
-    const auto block_index = BlockOrdinal(blocks, logical.block_id());
-    const auto &range = logical.logical_range();
-    const auto &shape = logical.global_shape().extents();
-    for (std::size_t first = 0; first < range.extent()[0]; ++first) {
-      for (std::size_t second = 0; second < range.extent()[1]; ++second) {
-        const auto global_first = range.begin()[0] + first;
-        const auto global_second = range.begin()[1] + second;
-        const auto global_element = CheckedU64Add(
-            CheckedU64Multiply(
-                CheckedU64Add(CheckedU64Multiply(ToU64(global_first),
-                                                 ToU64(shape[1])),
-                              ToU64(global_second)),
-                ToU64(shape[2])),
-            ToU64(range.begin()[2]));
-        const auto local_element = sam::local::CheckedAdd(
-            {sam::local::CheckedMultiply(
-                 {sam::local::CheckedAdd(
-                      {sam::local::CheckedMultiply(
-                           {first, range.extent()[1]}),
-                       second}),
-                  range.extent()[2]})});
-        const auto count = range.extent()[2];
-        local_intervals.push_back(
-            {block_index,
-             CheckedU64Add(
-                 blocks[block_index].payload_offset,
-                 CheckedU64Multiply(global_element, kComplex128Bytes)),
-             CheckedU64Multiply(ToU64(count), kComplex128Bytes),
-             logical.shard_id(), local_element, count});
-      }
-    }
-  }
-  std::sort(local_intervals.begin(), local_intervals.end(),
-            [](const auto &left, const auto &right) {
-              return left.file_offset < right.file_offset;
-            });
-  for (std::size_t index = 1; index < local_intervals.size(); ++index) {
-    if (CheckedU64Add(local_intervals[index - 1].file_offset,
-                      local_intervals[index - 1].byte_count) >
-        local_intervals[index].file_offset) {
-      throw sam::local::InternalFault(
-          "rank-local canonical checkpoint intervals overlap");
-    }
-  }
-  const auto fingerprint = HashBytes(encoded_header);
-  return CanonicalDistributedCheckpointPlan(
-      snapshot.canonical_identity_fingerprint(), snapshot.generation(),
-      norm.arithmetic_fingerprint(), journal.fingerprint(), publication_class,
-      std::move(encoded_header), std::move(local_intervals), payload_cursor,
-      total_bytes, fingerprint);
 }
 
 std::vector<std::uint8_t> EncodeCanonicalDistributedCheckpointHeader(

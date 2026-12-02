@@ -204,7 +204,19 @@ def main():
             for path, span in candidates[name]:
                 blank[str(Path(path).resolve())].append(span)
         counts = name_counts(blank)
-        kept = {name for name in removable if counts[name] > 0}
+
+        def referenced(name):
+            files = {path for path, _ in candidates[name]}
+            if len(files) == 1 and (next(iter(files)), name) in local:
+                # internal linkage: only this file can refer to it
+                path = next(iter(files))
+                text = Path(path).read_text(encoding='latin-1')
+                for begin, end in sorted(blank.get(str(Path(path).resolve()), ()), reverse=True):
+                    text = text[:begin] + ' ' + text[end:]
+                text = re.sub(r'//[^\n]*|/\*.*?\*/', ' ', text, flags=re.S)
+                return re.search(r'\b%s\b' % re.escape(name), text) is not None
+            return counts[name] > 0
+        kept = {name for name in removable if referenced(name)}
         if not kept:
             break
         removable -= kept

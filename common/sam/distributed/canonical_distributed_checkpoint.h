@@ -61,11 +61,6 @@ class CanonicalDistributedCheckpointPlan final {
       std::vector<CanonicalPayloadInterval> local_intervals,
       std::uint64_t pre_trailer_bytes, std::uint64_t total_bytes,
       std::uint64_t fingerprint);
-  friend CanonicalDistributedCheckpointPlan
-  PlanCanonicalDistributedCheckpoint(
-      const CommittedGenerationSnapshot &, const VerifiedDistributedNorm &,
-      const CanonicalOccurrenceJournal &, DistributedPublicationClass,
-      std::uint64_t);
   friend std::vector<std::uint8_t>
   EncodeCanonicalDistributedCheckpointHeader(
       const CanonicalDistributedCheckpointPlan &);
@@ -90,13 +85,6 @@ class CanonicalDistributedCheckpointPlan final {
   std::uint64_t total_bytes_;
   std::uint64_t fingerprint_;
 };
-
-CanonicalDistributedCheckpointPlan PlanCanonicalDistributedCheckpoint(
-    const CommittedGenerationSnapshot &snapshot,
-    const VerifiedDistributedNorm &norm,
-    const CanonicalOccurrenceJournal &journal,
-    DistributedPublicationClass publication_class,
-    std::uint64_t native_offset_max);
 
 std::vector<std::uint8_t> EncodeCanonicalDistributedCheckpointHeader(
     const CanonicalDistributedCheckpointPlan &plan);

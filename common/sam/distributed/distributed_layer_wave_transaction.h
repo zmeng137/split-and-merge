@@ -104,11 +104,6 @@ class DistributedLayerWaveTransaction final {
   bool Matches(const DistributedBlockMps &state) const noexcept;
   void CommitInto(DistributedBlockMps *state) noexcept;
   void Release() noexcept;
-  friend DistributedLayerWaveTransaction BuildDistributedLayerWaveTransaction(
-      const DistributedBlockMps &, const std::vector<std::size_t> &,
-      std::vector<DistributedLayerWaveReplacementInput>,
-      const std::vector<std::uint64_t> &, std::uint64_t,
-      const std::shared_ptr<sam::local::MemoryLedger> &);
   friend void CommitDistributedLayerWaveTransaction(
       DistributedBlockMps *, DistributedLayerWaveTransaction &&,
       CollectiveTransport &, std::uint64_t);
@@ -123,15 +118,6 @@ class DistributedLayerWaveTransaction final {
   std::uint64_t wave_fingerprint_;
   std::size_t local_new_resident_bytes_;
 };
-
-/// Builds a complete successor while sharing every unchanged allocation.
-DistributedLayerWaveTransaction BuildDistributedLayerWaveTransaction(
-    const DistributedBlockMps &current,
-    const std::vector<std::size_t> &replaced_block_ids,
-    std::vector<DistributedLayerWaveReplacementInput> replacements,
-    const std::vector<std::uint64_t> &successor_manifest_checksums,
-    std::uint64_t wave_fingerprint,
-    const std::shared_ptr<sam::local::MemoryLedger> &ledger);
 
 /// Commits after one final rank-wide identity agreement.
 void CommitDistributedLayerWaveTransaction(

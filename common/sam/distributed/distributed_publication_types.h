@@ -143,7 +143,6 @@ class CanonicalOccurrenceJournal final {
                              std::uint64_t fingerprint);
   static CanonicalOccurrenceJournal ValidateAndCreate(
       std::vector<CanonicalOccurrenceRecord> records);
-  static CanonicalOccurrenceJournal Bootstrap(std::uint64_t generation);
   friend class DistributedPublicationSession;
   friend class CanonicalDistributedCheckpointDecoder;
 
@@ -201,7 +200,6 @@ class VerifiedDistributedNorm final {
   std::uint64_t arithmetic_fingerprint() const noexcept;
   double norm2() const noexcept;
   double imaginary_residual() const noexcept;
-  std::uint64_t algorithm_identity() const noexcept;
   bool valid() const noexcept;
 
  private:

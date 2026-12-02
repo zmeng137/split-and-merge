@@ -245,13 +245,6 @@ CanonicalOccurrenceJournal CanonicalOccurrenceJournal::ValidateAndCreate(
   return CanonicalOccurrenceJournal(std::move(records), first, final, hash);
 }
 
-CanonicalOccurrenceJournal CanonicalOccurrenceJournal::Bootstrap(
-    std::uint64_t generation) {
-  std::uint64_t hash = kFnvOffset;
-  HashWord(0, &hash);
-  return CanonicalOccurrenceJournal({}, generation, generation, hash);
-}
-
 CanonicalOccurrenceRecord::CanonicalOccurrenceRecord(
     CanonicalOccurrenceRecordInput input, std::uint64_t fingerprint)
     : input_(std::move(input)), fingerprint_(fingerprint) {}
@@ -454,9 +447,6 @@ std::uint64_t VerifiedDistributedNorm::arithmetic_fingerprint() const noexcept {
 double VerifiedDistributedNorm::norm2() const noexcept { return norm2_; }
 double VerifiedDistributedNorm::imaginary_residual() const noexcept {
   return imaginary_residual_;
-}
-std::uint64_t VerifiedDistributedNorm::algorithm_identity() const noexcept {
-  return 0x53414d4e4f524d31ULL;
 }
 bool VerifiedDistributedNorm::valid() const noexcept { return valid_; }
 

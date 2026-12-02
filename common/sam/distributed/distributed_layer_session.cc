@@ -48,9 +48,6 @@ std::uint64_t DistributedLayerSession::layer_plan_fingerprint()
     const noexcept {
   return layer_plan_fingerprint_;
 }
-std::size_t DistributedLayerSession::current_wave_ordinal() const noexcept {
-  return current_wave_ordinal_;
-}
 std::size_t DistributedLayerSession::completed_occurrence_prefix()
     const noexcept {
   return completed_occurrence_prefix_;
