@@ -1,4 +1,5 @@
 """Donau transport adapter; reuse the original SAM placement and payload checks."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -10,6 +11,8 @@ from sam_lingsheng.launcher import (EXPORT_NAMES, HMPI_PREFIX, HMPI_SHA256,
 from sam_lingsheng.validation.bundle import sha256
 from execution_overlay import run_step, write_new
 from sam_lingsheng.validation.site_launch import assignments, PLACEMENT_POLICY
+from tools.sam_donau_validation.startup_control import load_policy, validate_hosts, memory_rows
+from tools.sam_donau_validation import resource_policy
 from sam_lingsheng.validation.allocated_hardware import validate_allocated_hardware
 from sam_lingsheng.validation import node_selection
 
@@ -34,7 +37,9 @@ def find_drun():
 
 
 def require_step(attempt, name, argv, env):
-    result = run_step(attempt, name, argv, None, env=env, cwd=attempt)
+    policy = load_policy(env)
+    timeout = policy['inventory_timeout_seconds'] if policy else None
+    result = run_step(attempt, name, argv, timeout, env=env, cwd=attempt)
     if result['status'] != 'passed':
         raise RuntimeError(name + ' failed; inspect ' + str(attempt / (name + '.log')))
 
@@ -67,9 +72,22 @@ def prepare(root, attempt, resources, inherited):
         raise ValueError('requires a current Donau allocation')
     allocation = read_bounded(inherited['CCS_ALLOC_FILE'])
     hosts, ordered = ordered_allocation(allocation, resources['required_nodes'])
-    selection = node_selection.from_environment(inherited)
+    policy = load_policy(inherited)
+    if policy: validate_hosts(policy, hosts)
+    # Without a startup policy, admission uses explicit node selection and the
+    # allocated cgroup CPU/NUMA/live-memory checks instead.
+    selection = None if policy else node_selection.from_environment(inherited)
     if selection is not None:
         node_selection.validate_hosts(selection, hosts)
+    resource_mode=policy and policy.get('schema')==resource_policy.SCHEMA
+    if resource_mode:
+        resource_policy.validate_resources(policy,resources)
+        from tools.sam_donau_heavy.driver import validate_allocation
+        validate_allocation(allocation,resources)
+        write_new(attempt/'allocated-resources.json',dict(selection_mode='scheduler_resources',
+            job_id=inherited['CCS_JOB_ID'],hosts=hosts,requirements=policy['requirements'],
+            allocation_sha256=hashlib.sha256(allocation.encode()).hexdigest(),
+            hardware_admission='pending'))
     prefix = Path(HMPI_PREFIX).resolve()
     mpi = regular_file((prefix / 'bin/mpirun').resolve(), executable=True)
     if (inherited.get('OPAL_PREFIX') != str(prefix) or mpi.parent != prefix / 'bin'
@@ -85,6 +103,8 @@ def prepare(root, attempt, resources, inherited):
     # Native HMPI also reads this historical variable for its drun executable.
     env['OMPI_MCA_plm_rsh_agent'] = drun
     env['OMPI_MCA_plm_donau_args'] = '-N %d' % len(hosts)
+    if policy:
+        env['OMPI_MCA_routed_radix'] = str(policy['routed_radix'])
     env['PATH'] = str(Path(drun).parent) + ':' + env['PATH']
     for name in ('OMP_NUM_THREADS', 'BLAS_NUM_THREADS', 'KML_BLAS_NUM_THREADS',
                  'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
@@ -112,13 +132,31 @@ def prepare(root, attempt, resources, inherited):
                      str(root / 'sam_lingsheng/validation/host_inventory.py'),
                      '--expected-host', host, '--output-dir', str(inventory)], env)
         observations[host] = json.loads(read_bounded(str(inventory / (host.split('.')[0] + '.json'))))
-    hardware = validate_allocated_hardware(resources, hosts, observations)
+        print('NODE_INVENTORY %d/%d %s MemAvailable=%.2f GiB' %
+              (index+1, len(hosts), host, observations[host]['mem_available_bytes']/(1 << 30)), flush=True)
+    if resource_mode:
+        hardware=resource_policy.hardware_rows(policy,hosts,resources,observations)
+        failed_hardware=[r['host'] for r in hardware if not r['passed']]
+        write_new(attempt/'hardware-admission.json',dict(status='HARDWARE_REJECTED' if failed_hardware else 'passed',
+            nodes=hardware,job_id=inherited['CCS_JOB_ID'],scope='actual node identity and architecture'))
+        if failed_hardware:raise ValueError('HARDWARE_REJECTED: '+', '.join(failed_hardware))
+    if policy:
+        rows = memory_rows(policy, hosts, resources, observations)
+        failed = [row['host'] for row in rows if not row['passed']]
+        write_new(attempt / 'memory-admission.json', dict(
+            status='MEMORY_REJECTED' if failed else 'passed', nodes=rows,
+            job_id=inherited['CCS_JOB_ID'], failed_hosts=failed,
+            policy_sha256=inherited['SAM_STARTUP_POLICY_SHA256'], memory_status='NOT_VERIFIED',
+            scope='node MemAvailable admission; not a verified cgroup peak'))
+        if failed: raise ValueError('MEMORY_REJECTED: ' + ', '.join(failed))
+    else:
+        hardware = validate_allocated_hardware(resources, hosts, observations)
+        if selection is not None:
+            write_new(attempt / 'memory-admission.json',
+                      node_selection.validate_memory(selection, hosts, resources, observations))
+        # Publish only after existing cgroup CPU, NUMA and live available-memory checks pass.
+        write_new(attempt / 'allocated-hardware.json', hardware)
     selected = assignments(resources, hosts, observations)
-    if selection is not None:
-        memory = node_selection.validate_memory(selection, hosts, resources, observations)
-        write_new(attempt / 'memory-admission.json', memory)
-    # Publish only after existing cgroup CPU, NUMA and live available-memory checks pass.
-    write_new(attempt / 'allocated-hardware.json', hardware)
     lines = []
     for item in selected:
         cpus = item['cpu_ids']
@@ -132,9 +170,10 @@ def prepare(root, attempt, resources, inherited):
     with hmpi_allocation.open('x', encoding='utf-8') as stream:
         stream.write(ordered)
     env['CCS_ALLOC_FILE'] = str(hmpi_allocation)
-    write_new(attempt / 'native-launch-environment.json', {name: env[name] for name in (
+    write_new(attempt / 'native-launch-environment.json', dict({name: env[name] for name in (
         'OMPI_MCA_plm', 'OMPI_MCA_ras', 'OMPI_MCA_plm_rsh_agent',
-        'OMPI_MCA_plm_donau_args', 'CCS_ALLOC_FILE')})
+        'OMPI_MCA_plm_donau_args', 'CCS_ALLOC_FILE')},
+        **({'routed_radix': policy['routed_radix']} if policy else {})))
     write_new(attempt / 'placement.json', dict(schema='sam.lingsheng-validation-placement.v1',
         ccs_job_id=inherited['CCS_JOB_ID'], hosts=hosts, assignments=selected,
         rankfile_sha256=sha256(rankfile), hmpi_sha256=HMPI_SHA256,
@@ -155,4 +194,6 @@ def prepare(root, attempt, resources, inherited):
         if name in env:
             command += ['-x', name]
     command += ['-n', str(resources['world_ranks'])]
+    if policy:
+        command += ['--mca', 'routed_radix', str(policy['routed_radix'])]
     return command, env

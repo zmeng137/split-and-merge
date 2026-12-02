@@ -1,8 +1,8 @@
 {
   "schema": "sam.source-freeze-manifest.v1",
-  "revision": "refactor-status",
+  "revision": "refactor-merge-controllers",
   "date": "2026-12-02",
-  "parent_commit": "043269ce1b48b27d45810209bb3c0a9233466730",
+  "parent_commit": "eabb3858b9157576a5f0bf21c896d323ae72746b",
   "scope": "LOCAL_SOURCE",
   "hash_algorithm": "SHA256",
   "self_excluded": "SOURCE-MANIFEST.json",
@@ -1892,79 +1892,9 @@
       "sha256": "b5d31110d9003170402e030ccfadb1daa252f28d768f02f3aab244c30823fadc"
     },
     {
-      "path": "circuit/native_site.py",
-      "bytes": 10220,
-      "sha256": "ef82f1ec05d27b347b77ebb5e49ead5b5111fa5576fa6ee94546a6ee6680877e"
-    },
-    {
       "path": "circuit/tools/frontend_factor_stage_test.cc",
       "bytes": 2977,
       "sha256": "e96b69295418407236bc5c49fd51590aa611238ea8952ac6bf3796eada807d8a"
-    },
-    {
-      "path": "circuit/tools/sam_auto/__main__.py",
-      "bytes": 4229,
-      "sha256": "88de562c1714ec99ea90c375f852f226ff6a972c20f51166a6f15a11e10dde5c"
-    },
-    {
-      "path": "circuit/tools/sam_auto/controller.py",
-      "bytes": 16727,
-      "sha256": "4801e6f9b90783f27e425ce545620078660fafabb337634128a3e781e04ce7b9"
-    },
-    {
-      "path": "circuit/tools/sam_auto/grid_policy.py",
-      "bytes": 1684,
-      "sha256": "2bf1155d764267efb1f242d5c11c9cfc5537806c35cae37287647c446d589d41"
-    },
-    {
-      "path": "circuit/tools/sam_auto/planning.py",
-      "bytes": 12870,
-      "sha256": "daa62c2d7ce6213824f220fc9f8fbdfa2e825f972c24719054b413cdaacd3e69"
-    },
-    {
-      "path": "circuit/tools/sam_auto/resource_policy.py",
-      "bytes": 1877,
-      "sha256": "aaa7b3803656e02a3eada01f683861b883a8b3fc5606dec4d8b404cdb884ee86"
-    },
-    {
-      "path": "circuit/tools/sam_auto/runtime.py",
-      "bytes": 16050,
-      "sha256": "d61aa331f749a588531dfb46c741fef910ade05924b9015ad00961622b57eac8"
-    },
-    {
-      "path": "circuit/tools/sam_auto/site_env.sh",
-      "bytes": 4163,
-      "sha256": "fe4ba6468fecde7ca8b949f8397be88d62d8ebcd9ace5fd0bc8c71677182d41d"
-    },
-    {
-      "path": "circuit/tools/sam_auto/swap_backend.py",
-      "bytes": 21310,
-      "sha256": "1a5a86db620e70dc9963963c76187dbfa86d8e4ff3c5d8efad11887cedb27eda"
-    },
-    {
-      "path": "circuit/tools/sam_auto/swap_cpu_allowance.py",
-      "bytes": 4339,
-      "sha256": "553c92ef925ab8926d2679d4eaa1304301685864a20a7f883930a35867eb1fcb"
-    },
-    {
-      "path": "circuit/tools/sam_auto/swap_cpu_avoidance.py",
-      "bytes": 10383,
-      "sha256": "fa65e82dc80992bb600da0ece398fddc598c4dcbffef97665405f4093a08c73c"
-    },
-    {
-      "path": "circuit/tools/sam_auto/swap_placement.py",
-      "bytes": 13441,
-      "sha256": "8b69f349e8e27ecbfd1b546dd551fb9935796a3bc0ebf5f6da37931cdd9d7811"
-    },
-    {
-      "path": "circuit/tools/sam_auto/swap_pool_policy.py",
-      "bytes": 2696,
-      "sha256": "4af7451c43636fa9a3095a6f97b0fb96467805fc91dd0d720381aed960fc2223"
-    },
-    {
-      "path": "circuit/tools/sam_auto/swap_runtime.py",
-      "bytes": 2769,
-      "sha256": "ba8c188909bdbc5594d2ccc56385606396e5aa7f1ce2b70ce1df53aaf36f31ad"
     },
     {
       "path": "circuit/tools/sam_chi_pilot/boundary_accumulation_test.cc",
@@ -1995,71 +1925,6 @@
       "path": "circuit/tools/sam_cutoff_repair/retry_double_test.cc",
       "bytes": 910,
       "sha256": "039acfd6ea2f0f39095560251123076480d8103f3195d37c8efe746ccbb0040a"
-    },
-    {
-      "path": "circuit/tools/sam_donau_validation/communication_evidence.py",
-      "bytes": 3359,
-      "sha256": "a33771a5e74b7862943749ad21e3ecb812021d9ce7b990a2266e204607935271"
-    },
-    {
-      "path": "circuit/tools/sam_donau_validation/native_site.py",
-      "bytes": 10220,
-      "sha256": "ef82f1ec05d27b347b77ebb5e49ead5b5111fa5576fa6ee94546a6ee6680877e"
-    },
-    {
-      "path": "circuit/tools/sam_donau_validation/rank_entry.py",
-      "bytes": 4314,
-      "sha256": "358df5379cf0929857903d220d43558118f47714c33f551a9f1d77b7e8b6a7d0"
-    },
-    {
-      "path": "circuit/tools/sam_donau_validation/receipt.py",
-      "bytes": 1075,
-      "sha256": "8b1e826a1ddf81d13988d307e94a202eb319e554a3f2ad7783467e38bb90399b"
-    },
-    {
-      "path": "circuit/tools/sam_donau_validation/resource_policy.py",
-      "bytes": 3782,
-      "sha256": "dd1bd8ee2a38a7827da0d434b0f3d0db948af10fffb6f44a42060f7ded3c600a"
-    },
-    {
-      "path": "circuit/tools/sam_donau_validation/startup_control.py",
-      "bytes": 6678,
-      "sha256": "881f1dc972b00df23b7620f011a2204411f8f943124f6467141b515ff669369b"
-    },
-    {
-      "path": "circuit/tools/sam_integrated/admission.py",
-      "bytes": 8378,
-      "sha256": "85c15a044ec896a7c2d2e606be4a4aacc97c276edbc7b5c10d6b3b150eba29d9"
-    },
-    {
-      "path": "circuit/tools/sam_integrated/bulk_nodes.py",
-      "bytes": 3213,
-      "sha256": "a4a8b413d98d7263a54ce978554ed06fec9a0b4419bff71ea054da263b3fcf33"
-    },
-    {
-      "path": "circuit/tools/sam_integrated/bulk_pool.py",
-      "bytes": 2103,
-      "sha256": "a4402a365c9ec1325d9df5f8f35e8c43c5f117aa2550a7f03dfdd92ffdf5fa67"
-    },
-    {
-      "path": "circuit/tools/sam_integrated/candidate_pool.py",
-      "bytes": 5275,
-      "sha256": "7c5aa930b42120204d14d95bb984b720d73cb3e82c11ddd6da1f5ce94ffef292"
-    },
-    {
-      "path": "circuit/tools/sam_integrated/delivery.py",
-      "bytes": 19422,
-      "sha256": "4eb916c2b1b9f2c13618fc35423a646d117384767d35f68b0befdd988e9b9efd"
-    },
-    {
-      "path": "circuit/tools/sam_integrated/resource_request.py",
-      "bytes": 2656,
-      "sha256": "7bc257128e452aba94501104770f434820ca220234de39b59f7fbbda163a24f6"
-    },
-    {
-      "path": "circuit/tools/sam_integrated/start.sh",
-      "bytes": 1397,
-      "sha256": "5da21002139e35f5977cdd0b2f17761ef081b3530c874e819a2e8f379a5d8653"
     },
     {
       "path": "circuit/tools/sam_large_history.json",
@@ -2450,6 +2315,11 @@
       "path": "common/mk/sam_x86_measurement.mk",
       "bytes": 595,
       "sha256": "31d5f043f445059150c0f258f71afb56b0e69970ff84422c759452d23edc3ab9"
+    },
+    {
+      "path": "common/native_site.py",
+      "bytes": 11096,
+      "sha256": "2b47293093740adb348f9f9fc31b326f9070361a419b395be08d2e8be98f588f"
     },
     {
       "path": "common/run.sh",
@@ -5837,6 +5707,11 @@
       "sha256": "80296c65f885875f6a8e61da03a69d5c994d4976e471d2b1e3d54ccb17956d8a"
     },
     {
+      "path": "common/sam_lingsheng/validation/allocated_hardware.py",
+      "bytes": 2833,
+      "sha256": "ca7eae92a30f3a729d4d52c0cdfd72133d1c36a3a8e68450270a43f5c485e3fe"
+    },
+    {
       "path": "common/sam_lingsheng/validation/bundle.py",
       "bytes": 12000,
       "sha256": "ba96d95347fa8371f1a7f46a206e656b4b3cc3ec95dd14f279ba48dcdedd8e94"
@@ -5870,6 +5745,11 @@
       "path": "common/sam_lingsheng/validation/io_observer.cc",
       "bytes": 7956,
       "sha256": "6ee2fd641e8716bd549d0b4ad7a2f1c51f59e1ce0a9b582ca085c90b8d91d4a1"
+    },
+    {
+      "path": "common/sam_lingsheng/validation/node_selection.py",
+      "bytes": 3241,
+      "sha256": "30a21db0ae5a1f544c5d563646f883c8b039f79c701c5ba038e3d760b7bf91a0"
     },
     {
       "path": "common/sam_lingsheng/validation/observations.py",
@@ -6057,9 +5937,24 @@
       "sha256": "6cd6eea0336ea637e3de2b13f2bca6ec84a3e52b8033a71e30e9c7b34a566799"
     },
     {
+      "path": "common/tools/sam_auto/__main__.py",
+      "bytes": 4229,
+      "sha256": "88de562c1714ec99ea90c375f852f226ff6a972c20f51166a6f15a11e10dde5c"
+    },
+    {
+      "path": "common/tools/sam_auto/controller.py",
+      "bytes": 16727,
+      "sha256": "4801e6f9b90783f27e425ce545620078660fafabb337634128a3e781e04ce7b9"
+    },
+    {
       "path": "common/tools/sam_auto/discovery.py",
       "bytes": 13285,
       "sha256": "6824ec1caf67ab9e1b7986cbd6b8f1981a58e05193ee4da4d41e5244806c9414"
+    },
+    {
+      "path": "common/tools/sam_auto/grid_policy.py",
+      "bytes": 1684,
+      "sha256": "2bf1155d764267efb1f242d5c11c9cfc5537806c35cae37287647c446d589d41"
     },
     {
       "path": "common/tools/sam_auto/io.py",
@@ -6077,6 +5972,11 @@
       "sha256": "b80ffb020e6d8f4298debdb37757bda41a8531c4e81f1bacfb96389f97e7d579"
     },
     {
+      "path": "common/tools/sam_auto/planning.py",
+      "bytes": 12870,
+      "sha256": "daa62c2d7ce6213824f220fc9f8fbdfa2e825f972c24719054b413cdaacd3e69"
+    },
+    {
       "path": "common/tools/sam_auto/problem.py",
       "bytes": 4114,
       "sha256": "b78a8df7a2e84e515ac2f7816e5a828e46ab90d28477d76edad0447d48e05c1f"
@@ -6087,14 +5987,59 @@
       "sha256": "5fff0c16ede42411dac4b6f5a27bbae15f248fa7f35838b3ce96acb14996a823"
     },
     {
+      "path": "common/tools/sam_auto/resource_policy.py",
+      "bytes": 1877,
+      "sha256": "aaa7b3803656e02a3eada01f683861b883a8b3fc5606dec4d8b404cdb884ee86"
+    },
+    {
+      "path": "common/tools/sam_auto/runtime.py",
+      "bytes": 16050,
+      "sha256": "d61aa331f749a588531dfb46c741fef910ade05924b9015ad00961622b57eac8"
+    },
+    {
       "path": "common/tools/sam_auto/scientific.py",
       "bytes": 1751,
       "sha256": "f341e49da84f384305eb3552a9d58a53c80258e58483c233c47222f66cf81088"
     },
     {
+      "path": "common/tools/sam_auto/site_env.sh",
+      "bytes": 4163,
+      "sha256": "fe4ba6468fecde7ca8b949f8397be88d62d8ebcd9ace5fd0bc8c71677182d41d"
+    },
+    {
       "path": "common/tools/sam_auto/swap.py",
       "bytes": 24143,
       "sha256": "ba0983ba2018ccda94f6ff6ba1da647f1baf4c346e11244f5eb6587eaabe42fb"
+    },
+    {
+      "path": "common/tools/sam_auto/swap_backend.py",
+      "bytes": 21310,
+      "sha256": "1a5a86db620e70dc9963963c76187dbfa86d8e4ff3c5d8efad11887cedb27eda"
+    },
+    {
+      "path": "common/tools/sam_auto/swap_cpu_allowance.py",
+      "bytes": 4339,
+      "sha256": "553c92ef925ab8926d2679d4eaa1304301685864a20a7f883930a35867eb1fcb"
+    },
+    {
+      "path": "common/tools/sam_auto/swap_cpu_avoidance.py",
+      "bytes": 10383,
+      "sha256": "fa65e82dc80992bb600da0ece398fddc598c4dcbffef97665405f4093a08c73c"
+    },
+    {
+      "path": "common/tools/sam_auto/swap_placement.py",
+      "bytes": 13441,
+      "sha256": "8b69f349e8e27ecbfd1b546dd551fb9935796a3bc0ebf5f6da37931cdd9d7811"
+    },
+    {
+      "path": "common/tools/sam_auto/swap_pool_policy.py",
+      "bytes": 2696,
+      "sha256": "4af7451c43636fa9a3095a6f97b0fb96467805fc91dd0d720381aed960fc2223"
+    },
+    {
+      "path": "common/tools/sam_auto/swap_runtime.py",
+      "bytes": 2769,
+      "sha256": "ba8c188909bdbc5594d2ccc56385606396e5aa7f1ce2b70ce1df53aaf36f31ad"
     },
     {
       "path": "common/tools/sam_checkpoint_overlap/README.md",
@@ -6167,6 +6112,11 @@
       "sha256": "10dc3df49de77d5b8019722d926c99a9219275705625f6b7b1b8d9815b36ed83"
     },
     {
+      "path": "common/tools/sam_donau_validation/communication_evidence.py",
+      "bytes": 3359,
+      "sha256": "a33771a5e74b7862943749ad21e3ecb812021d9ce7b990a2266e204607935271"
+    },
+    {
       "path": "common/tools/sam_donau_validation/driver.py",
       "bytes": 17104,
       "sha256": "9aed45103d921adc6c6325c7b64defd8d272d18e6358a1782e44e76299161d38"
@@ -6187,14 +6137,39 @@
       "sha256": "ba4905ac6649d0b16c1c49c0d465642afe24e1b766c84728764623df84d887dc"
     },
     {
+      "path": "common/tools/sam_donau_validation/native_site.py",
+      "bytes": 11096,
+      "sha256": "2b47293093740adb348f9f9fc31b326f9070361a419b395be08d2e8be98f588f"
+    },
+    {
+      "path": "common/tools/sam_donau_validation/rank_entry.py",
+      "bytes": 4314,
+      "sha256": "358df5379cf0929857903d220d43558118f47714c33f551a9f1d77b7e8b6a7d0"
+    },
+    {
+      "path": "common/tools/sam_donau_validation/receipt.py",
+      "bytes": 1075,
+      "sha256": "8b1e826a1ddf81d13988d307e94a202eb319e554a3f2ad7783467e38bb90399b"
+    },
+    {
       "path": "common/tools/sam_donau_validation/report.py",
       "bytes": 6559,
       "sha256": "0ac543fe49e3469f679f41eb74c501c047d0bb81ad369c2d36168f8c07c4a2e8"
     },
     {
+      "path": "common/tools/sam_donau_validation/resource_policy.py",
+      "bytes": 3782,
+      "sha256": "dd1bd8ee2a38a7827da0d434b0f3d0db948af10fffb6f44a42060f7ded3c600a"
+    },
+    {
       "path": "common/tools/sam_donau_validation/run.sh",
       "bytes": 914,
       "sha256": "633395a57067f35f9d831e5ebb316c71d731390db2c3f18e4bc342a7f7a1bf79"
+    },
+    {
+      "path": "common/tools/sam_donau_validation/startup_control.py",
+      "bytes": 6678,
+      "sha256": "881f1dc972b00df23b7620f011a2204411f8f943124f6467141b515ff669369b"
     },
     {
       "path": "common/tools/sam_import_qsim_package.py",
@@ -6212,9 +6187,29 @@
       "sha256": "7cef0e50c310cd279b2dd36868e904549ec13e388fecbe2878727a1f175496f4"
     },
     {
+      "path": "common/tools/sam_integrated/admission.py",
+      "bytes": 8378,
+      "sha256": "85c15a044ec896a7c2d2e606be4a4aacc97c276edbc7b5c10d6b3b150eba29d9"
+    },
+    {
       "path": "common/tools/sam_integrated/build.py",
       "bytes": 4517,
       "sha256": "4d0ede8b3546cca5c9eb4ac1f3793baff1506a0fbbbbe8d0c24f2da2a27ff83d"
+    },
+    {
+      "path": "common/tools/sam_integrated/bulk_nodes.py",
+      "bytes": 3213,
+      "sha256": "a4a8b413d98d7263a54ce978554ed06fec9a0b4419bff71ea054da263b3fcf33"
+    },
+    {
+      "path": "common/tools/sam_integrated/bulk_pool.py",
+      "bytes": 2103,
+      "sha256": "a4402a365c9ec1325d9df5f8f35e8c43c5f117aa2550a7f03dfdd92ffdf5fa67"
+    },
+    {
+      "path": "common/tools/sam_integrated/candidate_pool.py",
+      "bytes": 5275,
+      "sha256": "7c5aa930b42120204d14d95bb984b720d73cb3e82c11ddd6da1f5ce94ffef292"
     },
     {
       "path": "common/tools/sam_integrated/circuit_progress.py",
@@ -6225,6 +6220,11 @@
       "path": "common/tools/sam_integrated/collect.py",
       "bytes": 3255,
       "sha256": "4e7dbc9b21805e3345c5c26ea9e8c5d4a2f1776568a6c3eda4401b28f8d393f4"
+    },
+    {
+      "path": "common/tools/sam_integrated/delivery.py",
+      "bytes": 19422,
+      "sha256": "4eb916c2b1b9f2c13618fc35423a646d117384767d35f68b0befdd988e9b9efd"
     },
     {
       "path": "common/tools/sam_integrated/measurement-lingsheng.mk",
@@ -6257,6 +6257,11 @@
       "sha256": "1b62916c90bb1c654def64ee14afd1e194632b1904f507a90e7c6cc4703784d4"
     },
     {
+      "path": "common/tools/sam_integrated/resource_request.py",
+      "bytes": 2656,
+      "sha256": "7bc257128e452aba94501104770f434820ca220234de39b59f7fbbda163a24f6"
+    },
+    {
       "path": "common/tools/sam_integrated/scheduler_queries.py",
       "bytes": 5055,
       "sha256": "1afaafdf786f5db6881e5326910a2636ac1d8e39a67ccefcce262767deef7f7e"
@@ -6270,6 +6275,11 @@
       "path": "common/tools/sam_integrated/source-list.mk",
       "bytes": 200,
       "sha256": "33a767fa2e8cc549527b27fbc84a933192f948d8f2b80bdf97854d0ba08a2d06"
+    },
+    {
+      "path": "common/tools/sam_integrated/start.sh",
+      "bytes": 1397,
+      "sha256": "5da21002139e35f5977cdd0b2f17761ef081b3530c874e819a2e8f379a5d8653"
     },
     {
       "path": "common/tools/sam_integrated/watch.py",
@@ -6700,61 +6710,6 @@
       "path": "docs/zn-resource-planning.md",
       "bytes": 14879,
       "sha256": "3507878cdaf0fec9a583f3d6151a2965587c5acaa707eefe5504db5211828ebb"
-    },
-    {
-      "path": "measurement/native_site.py",
-      "bytes": 8456,
-      "sha256": "11d0683ce7425ea0e6a9d8446f0cb12f2b2011be361aa0a0164eb3ba32adf10f"
-    },
-    {
-      "path": "measurement/sam_lingsheng/validation/allocated_hardware.py",
-      "bytes": 2833,
-      "sha256": "ca7eae92a30f3a729d4d52c0cdfd72133d1c36a3a8e68450270a43f5c485e3fe"
-    },
-    {
-      "path": "measurement/sam_lingsheng/validation/node_selection.py",
-      "bytes": 3241,
-      "sha256": "30a21db0ae5a1f544c5d563646f883c8b039f79c701c5ba038e3d760b7bf91a0"
-    },
-    {
-      "path": "measurement/tools/sam_auto/__main__.py",
-      "bytes": 3090,
-      "sha256": "aa3c8c2fdea45b0d99b8095d177d267aea097a815034a1301c36350a957d539c"
-    },
-    {
-      "path": "measurement/tools/sam_auto/controller.py",
-      "bytes": 14047,
-      "sha256": "e50f8430e7c742bde9cd3c43207f97825c0151e9cd075e771ce8c45b9d9ff089"
-    },
-    {
-      "path": "measurement/tools/sam_auto/planning.py",
-      "bytes": 8014,
-      "sha256": "4190e8c895cbecae25af2fd71bcb9c15350ec8dc6c07db639a60fc4fba1096d4"
-    },
-    {
-      "path": "measurement/tools/sam_auto/runtime.py",
-      "bytes": 15606,
-      "sha256": "8aa2f4d9f1995b5e8515b012b5a09ee79fd2b8d5f8f8d18b69f35e3f09f60c17"
-    },
-    {
-      "path": "measurement/tools/sam_donau_validation/native_site.py",
-      "bytes": 7767,
-      "sha256": "f3df18a4c568e7364c80403ccbbe2e04bd3f49da95ceaffcbbc43babdd2190c1"
-    },
-    {
-      "path": "measurement/tools/sam_donau_validation/rank_entry.py",
-      "bytes": 3648,
-      "sha256": "6b21aa0057ea4688b468049f183f76a0b18ec4eb2c74c30c6c9f33077d266bb6"
-    },
-    {
-      "path": "measurement/tools/sam_integrated/delivery.py",
-      "bytes": 17198,
-      "sha256": "91330ea19ba3723edea541651fce89496361a5588e3ab3ac779ed3a3b55043bf"
-    },
-    {
-      "path": "measurement/tools/sam_integrated/start.sh",
-      "bytes": 1287,
-      "sha256": "7b6cd56736ba8710793328c85af78cc089d5cbdede9497da39a0c7df74e2d1e1"
     },
     {
       "path": "pauli_propagation/README.md",
@@ -9253,8 +9208,8 @@
     },
     {
       "path": "source_tree.py",
-      "bytes": 7860,
-      "sha256": "dd030a3bcb167f41bf5bcf804c52070e2de6cb638c1fda1a8dbe29241ae96199"
+      "bytes": 7984,
+      "sha256": "f661ec295aa5b4146136f1895b622fdda50f5691dd898eb75f9de128641251db"
     },
     {
       "path": "tools/cascade_build.sh",
@@ -9438,7 +9393,7 @@
     }
   ],
   "publication": {
-    "scope": "refactor-status",
+    "scope": "refactor-merge-controllers",
     "merge_gate": "Successful complete Gitea CI for the exact current PR head",
     "scientific_validation": "See retained records; build CI is not an HPC trajectory validation"
   }

@@ -47,6 +47,8 @@ def inventory(root, component):
     files = {}
     for tree in ('common', component):
         base = root / tree
+        if tree == component and not base.exists():
+            continue  # component without specific sources: common only
         if not base.is_dir() or base.is_symlink():
             raise ValueError('missing or invalid source directory: ' + str(base))
         for path in sorted(base.rglob('*')):
