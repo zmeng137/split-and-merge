@@ -1,8 +1,8 @@
 {
   "schema": "sam.source-freeze-manifest.v1",
-  "revision": "refactor-status",
-  "date": "2026-12-01",
-  "parent_commit": "34b868e2a1d7c816f5b243128759ba5b211fece1",
+  "revision": "refactor-py-forks",
+  "date": "2026-12-02",
+  "parent_commit": "83ec7e7f4e4450904f10adec6502d747f1a74d61",
   "scope": "LOCAL_SOURCE",
   "hash_algorithm": "SHA256",
   "self_excluded": "SOURCE-MANIFEST.json",
@@ -1902,11 +1902,6 @@
       "sha256": "ef82f1ec05d27b347b77ebb5e49ead5b5111fa5576fa6ee94546a6ee6680877e"
     },
     {
-      "path": "circuit/sam_lingsheng/validation/host_inventory.py",
-      "bytes": 1695,
-      "sha256": "74c7d2f6f77f7539829a5e0a4aa502d5b9dc3b29ca225c93de6a3097620738bf"
-    },
-    {
       "path": "circuit/tools/frontend_factor_stage_test.cc",
       "bytes": 2977,
       "sha256": "e96b69295418407236bc5c49fd51590aa611238ea8952ac6bf3796eada807d8a"
@@ -2087,11 +2082,6 @@
       "sha256": "7bc257128e452aba94501104770f434820ca220234de39b59f7fbbda163a24f6"
     },
     {
-      "path": "circuit/tools/sam_integrated/scheduler_queries.py",
-      "bytes": 5055,
-      "sha256": "1afaafdf786f5db6881e5326910a2636ac1d8e39a67ccefcce262767deef7f7e"
-    },
-    {
       "path": "circuit/tools/sam_integrated/shared_queries.py",
       "bytes": 7283,
       "sha256": "517823cd8bc3a8b2e6f7f7db2261db2d2d5906edc030b3eac4f173a5c862fa63"
@@ -2125,11 +2115,6 @@
       "path": "circuit/tools/sam_measurement_adaptive/thin_policy_test.cc",
       "bytes": 2734,
       "sha256": "6bf1c1506ebb8018e4cf2f41bcfbd26a78dce86ee5f37f67e8026fc03e2d9e4a"
-    },
-    {
-      "path": "circuit/tools/sam_node_admission/node_candidates.py",
-      "bytes": 11281,
-      "sha256": "6436f999a2a13db777b92a7229f316258fdbf945417e284ad19974e5e4e9ef4c"
     },
     {
       "path": "circuit/tools/sam_resources.py",
@@ -6027,6 +6012,11 @@
       "sha256": "a028f63118cafe0b936f7647d88b20568947296f0610c643e0a286767de7ba05"
     },
     {
+      "path": "common/sam_lingsheng/validation/host_inventory.py",
+      "bytes": 1861,
+      "sha256": "0bae4ae4d56bd4fcfbd8b5357f7ddc4e0e53b5a14da325286e818f441dce85c0"
+    },
+    {
       "path": "common/sam_lingsheng/validation/io_observer.cc",
       "bytes": 7956,
       "sha256": "6ee2fd641e8716bd549d0b4ad7a2f1c51f59e1ce0a9b582ca085c90b8d91d4a1"
@@ -6402,6 +6392,11 @@
       "sha256": "87f55ca8827be193de25287e41dd9e053619026bf40af2f8a610b8d100a8084e"
     },
     {
+      "path": "common/tools/sam_integrated/scheduler_queries.py",
+      "bytes": 5055,
+      "sha256": "1afaafdf786f5db6881e5326910a2636ac1d8e39a67ccefcce262767deef7f7e"
+    },
+    {
       "path": "common/tools/sam_integrated/source-list.mk",
       "bytes": 200,
       "sha256": "33a767fa2e8cc549527b27fbc84a933192f948d8f2b80bdf97854d0ba08a2d06"
@@ -6517,6 +6512,11 @@
       "sha256": "9eca46051122f821253fc3a11a3e74802828b70202b2157991a42d7caee84564"
     },
     {
+      "path": "common/tools/sam_node_admission/node_candidates.py",
+      "bytes": 11281,
+      "sha256": "6436f999a2a13db777b92a7229f316258fdbf945417e284ad19974e5e4e9ef4c"
+    },
+    {
       "path": "common/tools/sam_submit/__init__.py",
       "bytes": 86,
       "sha256": "19e8ed043721d14d2b6071382dc9128db3954e1de2e8fed1e2140c72908bee42"
@@ -6595,6 +6595,11 @@
       "path": "common/tools/zn_resource_request.example.json",
       "bytes": 569,
       "sha256": "d90c3003e7bc7a1b79a0c38a32fa9e606e77672bbb78c9ed44dd8a6b79676b56"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "bytes": 4866,
+      "sha256": "56415fdf75ce13e349376beeab08153955591d46b6d1d098c03d892c9cc1b1b5"
     },
     {
       "path": "docs/BRANCHES.md",
@@ -6837,11 +6842,6 @@
       "sha256": "ca7eae92a30f3a729d4d52c0cdfd72133d1c36a3a8e68450270a43f5c485e3fe"
     },
     {
-      "path": "measurement/sam_lingsheng/validation/host_inventory.py",
-      "bytes": 1861,
-      "sha256": "0bae4ae4d56bd4fcfbd8b5357f7ddc4e0e53b5a14da325286e818f441dce85c0"
-    },
-    {
       "path": "measurement/sam_lingsheng/validation/node_selection.py",
       "bytes": 3241,
       "sha256": "30a21db0ae5a1f544c5d563646f883c8b039f79c701c5ba038e3d760b7bf91a0"
@@ -6897,11 +6897,6 @@
       "sha256": "dfef6724ad4e8fc3aec3583a7de2e10df8915a887087ca5b80d7cfea6e77e08c"
     },
     {
-      "path": "measurement/tools/sam_integrated/scheduler_queries.py",
-      "bytes": 4936,
-      "sha256": "093ab5d5e36534f799dcc5148d13d8da9d830a2d7247e65eace680b3943729e6"
-    },
-    {
       "path": "measurement/tools/sam_integrated/start.sh",
       "bytes": 1287,
       "sha256": "7b6cd56736ba8710793328c85af78cc089d5cbdede9497da39a0c7df74e2d1e1"
@@ -6910,11 +6905,6 @@
       "path": "measurement/tools/sam_integrated/watch.py",
       "bytes": 5491,
       "sha256": "e265308509d367a9590e1cc4d6a3b16b162fcb9d661d61d5dd749481f9b7386f"
-    },
-    {
-      "path": "measurement/tools/sam_node_admission/node_candidates.py",
-      "bytes": 10177,
-      "sha256": "38ca1a01dca508db154e25f82d2b6c694c7132ba8e1bfa96f4568bc3ea2b4f12"
     },
     {
       "path": "pauli_propagation/README.md",
@@ -9593,7 +9583,7 @@
     }
   ],
   "publication": {
-    "scope": "refactor-status",
+    "scope": "refactor-py-forks",
     "merge_gate": "Successful complete Gitea CI for the exact current PR head",
     "scientific_validation": "See retained records; build CI is not an HPC trajectory validation"
   }
