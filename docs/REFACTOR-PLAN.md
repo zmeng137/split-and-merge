@@ -73,6 +73,14 @@ Status of every item the original plan listed:
   launch record; `budget-upper-bound` is the parallel x86 memory-plan kind;
   native checkpoint v1 is what serial circuit runs write and canonical v2 what
   parallel runs write. The only dead format (factor SAMFPC1/SAMFCJ1) is removed.
+- Kept by owner decision (2026-12-02): the opt-in, default-off Z_n paths
+  `SECTOR_BALANCE`, `MERGE_CUT_HANDOFF`/`MERGE_CUT_STREAMING`, `SVD_ORIENTATION`,
+  `SVD_BOUNDED_RETRY`, `PROJECTED_CORE_*`, `CENTER_PARALLEL`, and the
+  matched-input benchmark knobs (`SVD_INITIAL_*`, `SVD_BENCHMARK_NO_COMPLETE`,
+  `SVD_REFUSE_COMPLETE_RETRY`). The other `SAM_ZN_*` variables are resource
+  limits, tolerances and trace switches (parameters, not variants).
+- Large translation units were not split: splitting moves code without
+  removing redundancy.
 - Not locally executable: Z_n partial SVD (sector rank >= 2048), the two-node
   native comparison programs, LingSheng/KML and Donau paths (compile-checked).
 - CI now runs `tools/check.py --tier all` (both tiers, e2e included) plus the
