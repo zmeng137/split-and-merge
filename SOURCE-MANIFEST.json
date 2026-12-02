@@ -1,8 +1,8 @@
 {
   "schema": "sam.source-freeze-manifest.v1",
-  "revision": "refactor-dead6",
+  "revision": "refactor-py-forks2",
   "date": "2026-12-02",
-  "parent_commit": "b73ecd376976bd93787ca45ff109c6f312c047be",
+  "parent_commit": "0acc9541b2e19207ef848c8ffd3e28d9b043d31c",
   "scope": "LOCAL_SOURCE",
   "hash_algorithm": "SHA256",
   "self_excluded": "SOURCE-MANIFEST.json",
@@ -1892,11 +1892,6 @@
       "sha256": "b5d31110d9003170402e030ccfadb1daa252f28d768f02f3aab244c30823fadc"
     },
     {
-      "path": "circuit/execution_overlay.py",
-      "bytes": 5593,
-      "sha256": "ba4905ac6649d0b16c1c49c0d465642afe24e1b766c84728764623df84d887dc"
-    },
-    {
       "path": "circuit/native_site.py",
       "bytes": 10220,
       "sha256": "ef82f1ec05d27b347b77ebb5e49ead5b5111fa5576fa6ee94546a6ee6680877e"
@@ -1915,11 +1910,6 @@
       "path": "circuit/tools/sam_auto/controller.py",
       "bytes": 16727,
       "sha256": "4801e6f9b90783f27e425ce545620078660fafabb337634128a3e781e04ce7b9"
-    },
-    {
-      "path": "circuit/tools/sam_auto/discovery.py",
-      "bytes": 13285,
-      "sha256": "6824ec1caf67ab9e1b7986cbd6b8f1981a58e05193ee4da4d41e5244806c9414"
     },
     {
       "path": "circuit/tools/sam_auto/grid_policy.py",
@@ -2012,11 +2002,6 @@
       "sha256": "a33771a5e74b7862943749ad21e3ecb812021d9ce7b990a2266e204607935271"
     },
     {
-      "path": "circuit/tools/sam_donau_validation/execution_overlay.py",
-      "bytes": 5593,
-      "sha256": "ba4905ac6649d0b16c1c49c0d465642afe24e1b766c84728764623df84d887dc"
-    },
-    {
       "path": "circuit/tools/sam_donau_validation/native_site.py",
       "bytes": 10220,
       "sha256": "ef82f1ec05d27b347b77ebb5e49ead5b5111fa5576fa6ee94546a6ee6680877e"
@@ -2062,19 +2047,9 @@
       "sha256": "7c5aa930b42120204d14d95bb984b720d73cb3e82c11ddd6da1f5ce94ffef292"
     },
     {
-      "path": "circuit/tools/sam_integrated/circuit_progress.py",
-      "bytes": 2072,
-      "sha256": "22e9a3743c4a5218556b3c04da60979f463405ef62c6024efd3d87ec76e2cfbb"
-    },
-    {
       "path": "circuit/tools/sam_integrated/delivery.py",
       "bytes": 19422,
       "sha256": "4eb916c2b1b9f2c13618fc35423a646d117384767d35f68b0befdd988e9b9efd"
-    },
-    {
-      "path": "circuit/tools/sam_integrated/query_pacing.py",
-      "bytes": 6346,
-      "sha256": "1b62916c90bb1c654def64ee14afd1e194632b1904f507a90e7c6cc4703784d4"
     },
     {
       "path": "circuit/tools/sam_integrated/resource_request.py",
@@ -2082,19 +2057,9 @@
       "sha256": "7bc257128e452aba94501104770f434820ca220234de39b59f7fbbda163a24f6"
     },
     {
-      "path": "circuit/tools/sam_integrated/shared_queries.py",
-      "bytes": 7283,
-      "sha256": "517823cd8bc3a8b2e6f7f7db2261db2d2d5906edc030b3eac4f173a5c862fa63"
-    },
-    {
       "path": "circuit/tools/sam_integrated/start.sh",
       "bytes": 1397,
       "sha256": "5da21002139e35f5977cdd0b2f17761ef081b3530c874e819a2e8f379a5d8653"
-    },
-    {
-      "path": "circuit/tools/sam_integrated/watch.py",
-      "bytes": 7264,
-      "sha256": "3bee4bf31ccecd7ec204852046d918edf75f379d5d5635e5834f333414d5b83f"
     },
     {
       "path": "circuit/tools/sam_large_history.json",
@@ -2460,6 +2425,11 @@
       "path": "common/config/x86.mk",
       "bytes": 370,
       "sha256": "2884007f7f2a7a99fa1a4e922e3fb6b04842f33e7a03d3b4074291d6481a2a38"
+    },
+    {
+      "path": "common/execution_overlay.py",
+      "bytes": 5593,
+      "sha256": "ba4905ac6649d0b16c1c49c0d465642afe24e1b766c84728764623df84d887dc"
     },
     {
       "path": "common/mk/product_sources.mk",
@@ -6087,6 +6057,11 @@
       "sha256": "6cd6eea0336ea637e3de2b13f2bca6ec84a3e52b8033a71e30e9c7b34a566799"
     },
     {
+      "path": "common/tools/sam_auto/discovery.py",
+      "bytes": 13285,
+      "sha256": "6824ec1caf67ab9e1b7986cbd6b8f1981a58e05193ee4da4d41e5244806c9414"
+    },
+    {
       "path": "common/tools/sam_auto/io.py",
       "bytes": 2418,
       "sha256": "a816028be6599104a12530bb276815d327cc67449606eeaebec807827506ccc2"
@@ -6207,6 +6182,11 @@
       "sha256": "9bf44948bd9af699f8cfec39c38b6048649ba62949f24505d7dc6e4851663cd8"
     },
     {
+      "path": "common/tools/sam_donau_validation/execution_overlay.py",
+      "bytes": 5593,
+      "sha256": "ba4905ac6649d0b16c1c49c0d465642afe24e1b766c84728764623df84d887dc"
+    },
+    {
       "path": "common/tools/sam_donau_validation/report.py",
       "bytes": 6559,
       "sha256": "0ac543fe49e3469f679f41eb74c501c047d0bb81ad369c2d36168f8c07c4a2e8"
@@ -6235,6 +6215,11 @@
       "path": "common/tools/sam_integrated/build.py",
       "bytes": 4517,
       "sha256": "4d0ede8b3546cca5c9eb4ac1f3793baff1506a0fbbbbe8d0c24f2da2a27ff83d"
+    },
+    {
+      "path": "common/tools/sam_integrated/circuit_progress.py",
+      "bytes": 2072,
+      "sha256": "22e9a3743c4a5218556b3c04da60979f463405ef62c6024efd3d87ec76e2cfbb"
     },
     {
       "path": "common/tools/sam_integrated/collect.py",
@@ -6267,14 +6252,29 @@
       "sha256": "87f55ca8827be193de25287e41dd9e053619026bf40af2f8a610b8d100a8084e"
     },
     {
+      "path": "common/tools/sam_integrated/query_pacing.py",
+      "bytes": 6346,
+      "sha256": "1b62916c90bb1c654def64ee14afd1e194632b1904f507a90e7c6cc4703784d4"
+    },
+    {
       "path": "common/tools/sam_integrated/scheduler_queries.py",
       "bytes": 5055,
       "sha256": "1afaafdf786f5db6881e5326910a2636ac1d8e39a67ccefcce262767deef7f7e"
     },
     {
+      "path": "common/tools/sam_integrated/shared_queries.py",
+      "bytes": 7283,
+      "sha256": "517823cd8bc3a8b2e6f7f7db2261db2d2d5906edc030b3eac4f173a5c862fa63"
+    },
+    {
       "path": "common/tools/sam_integrated/source-list.mk",
       "bytes": 200,
       "sha256": "33a767fa2e8cc549527b27fbc84a933192f948d8f2b80bdf97854d0ba08a2d06"
+    },
+    {
+      "path": "common/tools/sam_integrated/watch.py",
+      "bytes": 7264,
+      "sha256": "3bee4bf31ccecd7ec204852046d918edf75f379d5d5635e5834f333414d5b83f"
     },
     {
       "path": "common/tools/sam_measure_bench/README.md",
@@ -6702,11 +6702,6 @@
       "sha256": "3507878cdaf0fec9a583f3d6151a2965587c5acaa707eefe5504db5211828ebb"
     },
     {
-      "path": "measurement/execution_overlay.py",
-      "bytes": 2912,
-      "sha256": "a028f63118cafe0b936f7647d88b20568947296f0610c643e0a286767de7ba05"
-    },
-    {
       "path": "measurement/native_site.py",
       "bytes": 8456,
       "sha256": "11d0683ce7425ea0e6a9d8446f0cb12f2b2011be361aa0a0164eb3ba32adf10f"
@@ -6732,11 +6727,6 @@
       "sha256": "e50f8430e7c742bde9cd3c43207f97825c0151e9cd075e771ce8c45b9d9ff089"
     },
     {
-      "path": "measurement/tools/sam_auto/discovery.py",
-      "bytes": 12019,
-      "sha256": "1c60b467ff74778437b0d4bb7fd9cab91bce3ce4d071541751b55dccc3054c72"
-    },
-    {
       "path": "measurement/tools/sam_auto/planning.py",
       "bytes": 8014,
       "sha256": "4190e8c895cbecae25af2fd71bcb9c15350ec8dc6c07db639a60fc4fba1096d4"
@@ -6745,11 +6735,6 @@
       "path": "measurement/tools/sam_auto/runtime.py",
       "bytes": 15606,
       "sha256": "8aa2f4d9f1995b5e8515b012b5a09ee79fd2b8d5f8f8d18b69f35e3f09f60c17"
-    },
-    {
-      "path": "measurement/tools/sam_donau_validation/execution_overlay.py",
-      "bytes": 2912,
-      "sha256": "a028f63118cafe0b936f7647d88b20568947296f0610c643e0a286767de7ba05"
     },
     {
       "path": "measurement/tools/sam_donau_validation/native_site.py",
@@ -6767,19 +6752,9 @@
       "sha256": "91330ea19ba3723edea541651fce89496361a5588e3ab3ac779ed3a3b55043bf"
     },
     {
-      "path": "measurement/tools/sam_integrated/query_pacing.py",
-      "bytes": 4146,
-      "sha256": "dfef6724ad4e8fc3aec3583a7de2e10df8915a887087ca5b80d7cfea6e77e08c"
-    },
-    {
       "path": "measurement/tools/sam_integrated/start.sh",
       "bytes": 1287,
       "sha256": "7b6cd56736ba8710793328c85af78cc089d5cbdede9497da39a0c7df74e2d1e1"
-    },
-    {
-      "path": "measurement/tools/sam_integrated/watch.py",
-      "bytes": 5491,
-      "sha256": "e265308509d367a9590e1cc4d6a3b16b162fcb9d661d61d5dd749481f9b7386f"
     },
     {
       "path": "pauli_propagation/README.md",
@@ -9463,7 +9438,7 @@
     }
   ],
   "publication": {
-    "scope": "refactor-dead6",
+    "scope": "refactor-py-forks2",
     "merge_gate": "Successful complete Gitea CI for the exact current PR head",
     "scientific_validation": "See retained records; build CI is not an HPC trajectory validation"
   }
