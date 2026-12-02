@@ -19,9 +19,7 @@ SAM_JOB_PRODUCTION_SOURCES := \
   sam/app/sam_job_profile_session.cc \
   sam/app/sam_job_result.cc \
   sam/app/sam_local_product_backend_builder.cc \
-  sam/app/sam_measure_options.cc \
   sam/app/sam_measure_product_service.cc \
-  sam/app/sam_product_recovery_placement.cc \
   sam/app/sam_stage6_product_service.cc \
   sam/benchmark/exclusive_interval_ledger.cc \
   sam/benchmark/performance_profile.cc \
@@ -34,7 +32,6 @@ SAM_JOB_PRODUCTION_SOURCES := \
   sam/contracts/gate_matrix.cc \
   sam/contracts/resolved_circuit.cc \
   sam/contracts/sha256.cc \
-  sam/contracts/stage6_experiment.cc \
   sam/contracts/strict_json.cc \
   sam/contracts/topology.cc \
   sam/distributed/adaptive_core_svd_orchestrator.cc \
@@ -63,7 +60,6 @@ SAM_JOB_PRODUCTION_SOURCES := \
   sam/distributed/distributed_norm.cc \
   sam/distributed/distributed_orthogonalization.cc \
   sam/distributed/distributed_product_state_bootstrap.cc \
-  sam/distributed/distributed_publication.cc \
   sam/distributed/distributed_publication_types.cc \
   sam/distributed/distributed_redistribution_executor.cc \
   sam/distributed/distributed_runner_contracts.cc \
@@ -118,7 +114,6 @@ SAM_JOB_PRODUCTION_SOURCES := \
   sam/local/authenticated_gate_factory.cc \
   sam/local/batched_matrix4_kernel.cc \
   sam/local/block_mps_norm.cc \
-  sam/local/canonical_gauge_certificate.cc \
   sam/local/complex_gemm_backend.cc \
   sam/local/cross_block_gate_plan.cc \
   sam/local/dense_block_state.cc \
@@ -128,7 +123,6 @@ SAM_JOB_PRODUCTION_SOURCES := \
   sam/local/factorization_method_catalog.cc \
   sam/local/factorization_planner.cc \
   sam/local/fixed_partition_layer_schedule.cc \
-  sam/local/fixed_partition_layout_sequence.cc \
   sam/local/fixed_partition_state.cc \
   sam/local/lapack_factorization_backend.cc \
   sam/local/memory_budget.cc \
