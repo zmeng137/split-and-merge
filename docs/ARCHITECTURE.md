@@ -41,6 +41,11 @@ listed here is pinned by a check in `tools/check.py` (column "Guarded by").
 
 ## Benchmarks
 
+A broader accuracy/performance/memory study across lattice sizes, field
+strengths, chi and circuit depth is in [STUDY-REPORT.md](STUDY-REPORT.md)
+(`tools/study.py`).
+
+
 `tools/e2e.py` times every case and compares with
 `tools/golden/e2e/benchmark-baseline.json` (reported, not gating; >1.25× is
 flagged `SLOWER`). Dedicated benchmark cases: `bench-torus-5x5` (dense Torus,

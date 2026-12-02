@@ -2,7 +2,7 @@
   "schema": "sam.source-freeze-manifest.v1",
   "revision": "study",
   "date": "2026-12-02",
-  "parent_commit": "21d7269d817d5037c9f1d7ea56a8a9b826d3f039",
+  "parent_commit": "3b25e7aa130df393594d51a71624561100331aec",
   "scope": "LOCAL_SOURCE",
   "hash_algorithm": "SHA256",
   "self_excluded": "SOURCE-MANIFEST.json",
@@ -6478,8 +6478,8 @@
     },
     {
       "path": "docs/ARCHITECTURE.md",
-      "bytes": 4910,
-      "sha256": "2ccdca7841f59d109020bb78a7d667382e7cc4e99add6bf8d0de4c2e0f42c13f"
+      "bytes": 5078,
+      "sha256": "88f6eb2e7de55eb3d4d0b7061edc281ce990bf80a8b7b7afc4253ee7d83b3ba2"
     },
     {
       "path": "docs/BRANCHES.md",
