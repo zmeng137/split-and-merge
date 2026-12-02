@@ -54,5 +54,4 @@ Errors Verify(const Session&, const Dimensions&, Size seed,
               bool move_right, bool full, std::vector<Wide>& coefficients);
 
 Json Correctness(int world_rank, int world_size);
-Json Performance(const Arguments&, int world_size);
 }  // namespace center_bench

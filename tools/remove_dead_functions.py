@@ -140,7 +140,9 @@ def name_counts():
     counts = collections.Counter()
     for name in files:
         if name.endswith(('.cc', '.h', '.hpp', '.inc')):
-            counts.update(re.findall(r'[A-Za-z_]\w*', (ROOT / name).read_text(encoding='latin-1')))
+            text = (ROOT / name).read_text(encoding='latin-1')
+            text = re.sub(r'//[^\n]*|/\*.*?\*/', ' ', text, flags=re.S)  # comments call nothing
+            counts.update(re.findall(r'[A-Za-z_]\w*', text))
     return counts
 
 

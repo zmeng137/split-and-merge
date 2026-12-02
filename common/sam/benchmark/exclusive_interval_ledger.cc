@@ -344,10 +344,6 @@ bool ExclusiveIntervalLedger::overflowed() const noexcept {
   return overflowed_;
 }
 
-ExclusiveLedgerError ExclusiveIntervalLedger::recording_error() const noexcept {
-  return recording_error_;
-}
-
 ExclusiveLedgerAnalysis AnalyzeExclusiveIntervals(
     const RankProcessWindow &window, const ProfileIntervalRecord *records,
     std::size_t record_count) {

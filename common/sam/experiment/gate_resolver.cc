@@ -58,47 +58,6 @@ std::array<double, 3> NormalizedAxis(const GateDefinition &definition) {
   return {x / norm, y / norm, z / norm};
 }
 
-ordered_json MatrixJson(const Matrix2 &matrix) {
-  ordered_json result = ordered_json::array();
-  for (const Complex value : matrix) {
-    result.push_back(ordered_json::array({value.real() == 0.0 ? 0.0 : value.real(),
-                                         value.imag() == 0.0 ? 0.0 : value.imag()}));
-  }
-  return result;
-}
-
-ordered_json MatrixJson(const Matrix4 &matrix) {
-  ordered_json result = ordered_json::array();
-  for (const Complex value : matrix) {
-    result.push_back(ordered_json::array({value.real() == 0.0 ? 0.0 : value.real(),
-                                         value.imag() == 0.0 ? 0.0 : value.imag()}));
-  }
-  return result;
-}
-
-ordered_json GateDefinitionJson(const GateDefinition &definition) {
-  ordered_json axis = nullptr;
-  if (definition.axis.has_value()) {
-    axis = ordered_json::array({Finite((*definition.axis)[0], "axis[0]"),
-                                Finite((*definition.axis)[1], "axis[1]"),
-                                Finite((*definition.axis)[2], "axis[2]")});
-  }
-  return {{"name", definition.name},
-          {"theta", definition.theta.has_value()
-                        ? ordered_json(Finite(*definition.theta, "theta"))
-                        : ordered_json(nullptr)},
-          {"phi", definition.phi.has_value()
-                      ? ordered_json(Finite(*definition.phi, "phi"))
-                      : ordered_json(nullptr)},
-          {"axis", std::move(axis)},
-          {"matrix2", definition.matrix2.has_value()
-                          ? MatrixJson(*definition.matrix2)
-                          : ordered_json(nullptr)},
-          {"matrix4", definition.matrix4.has_value()
-                          ? MatrixJson(*definition.matrix4)
-                          : ordered_json(nullptr)}};
-}
-
 struct OneSiteResolution {
   Matrix2 matrix;
   ordered_json parameters;
@@ -263,25 +222,6 @@ ResolvedTwoSiteGate ResolveTwoSiteGate(
   return {std::move(gate_id), sites, definition.name,
           std::move(resolved.parameters), resolved.matrix,
           AugmentReceipt(std::move(receipt), definition)};
-}
-
-std::string ComputeGateCatalogFingerprint(
-    const SeededCatalogPolicy &policy, std::size_t arity) {
-  if (policy.policy_version != kFiniteCatalogPolicyVersion) {
-    Invalid("seeded catalog policy version is unsupported");
-  }
-  if (policy.catalog.empty()) Invalid("seeded catalog must be nonempty");
-  ordered_json definitions = ordered_json::array();
-  for (const GateDefinition &definition : policy.catalog) {
-    ValidateGateDefinition(definition, arity);
-    definitions.push_back(GateDefinitionJson(definition));
-  }
-  const ordered_json canonical{{"policy_version", policy.policy_version},
-                               {"arity", arity},
-                               {"definitions", std::move(definitions)}};
-  const std::string bytes = canonical.dump();
-  return Sha256Hex(ComputeSha256(
-      reinterpret_cast<const std::uint8_t *>(bytes.data()), bytes.size()));
 }
 
 }  // namespace sam

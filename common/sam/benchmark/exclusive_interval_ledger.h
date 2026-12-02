@@ -196,8 +196,6 @@ class ExclusiveIntervalLedger final {
   std::size_t record_count() const noexcept;
   /** Reports whether a recording operation exhausted fixed storage. */
   bool overflowed() const noexcept;
-  /** Returns the first typed recorder structural error. */
-  ExclusiveLedgerError recording_error() const noexcept;
   ExclusiveCapturePolicy capture_policy() const noexcept { return policy_; }
   /// Exact accounting; online mode retains totals, not an event timeline.
   ExclusiveLedgerAnalysis Analyze() const;

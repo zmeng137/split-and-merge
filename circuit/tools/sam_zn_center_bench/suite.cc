@@ -391,37 +391,4 @@ Json Correctness(int world_rank, int world_size) {
   return results;
 }
 
-Json Performance(const Arguments& args, int world_size) {
-  Check(world_size > 4, "performance requires at least five parent ranks for a distributed Z4 subgroup");
-  return OnSession(MPI_COMM_WORLD, false, false, [&](const Session& session) {
-    Json results = Json::array();
-    const auto options = Options(args.tile, 65536);
-    constexpr Size seed = 277;
-    for (bool wide : {false, true}) {
-      const auto spec = PerformanceDimensions(args, wide);
-      const auto input = MakeInput(session, spec, args.tile, seed);
-      for (bool right : {true, false}) {
-        Context context;
-        auto first = Move(session, spec, seed, input, right, options, false, nullptr, false).observed;
-        auto repeat = Move(session, spec, seed, input, right, options, false, nullptr, false).observed;
-        auto cold = Move(session, spec, seed, input, right, options, true, &context, false).observed;
-        auto warm = Move(session, spec, seed, input, right, options, true, &context, false).observed;
-        Check(context.session_builds == 1 && context.session_hits == 1, "performance cold/warm context failed");
-        const auto membership = warm.evidence.at("parent_members_by_group").get<std::vector<Sizes>>();
-        Check(membership.size() > 1 &&
-              std::any_of(membership.begin(), membership.end(), [](const auto& group) { return group.size() > 1; }),
-              "performance did not exercise both multiple groups and a distributed child factorization");
-        const double cold_difference = CompareStates(first, cold), warm_difference = CompareStates(repeat, warm);
-        results.push_back({{"label", wide ? "z4_single_double" : "z4_single_single"},
-                           {"direction", Direction(right)}, {"geometry", Geometry(spec)},
-                           {"tile", options.tile}, {"frame_elements", options.frame_elements},
-                           {"baseline_cold", std::move(first.evidence)}, {"baseline_warm", std::move(repeat.evidence)},
-                           {"grouped_cold", std::move(cold.evidence)}, {"grouped_warm", std::move(warm.evidence)},
-                           {"cold_candidate_vs_baseline_relative_frobenius", cold_difference},
-                           {"warm_candidate_vs_baseline_relative_frobenius", warm_difference}});
-      }
-    }
-    return results;
-  });
-}
 }  // namespace center_bench

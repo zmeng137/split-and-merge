@@ -190,21 +190,6 @@ ExclusiveRankQuota MakeQuota(const ResourceInventory &inventory,
           true};
 }
 
-[[maybe_unused]] sam::platform::GenericMpiQualificationExpectation Expectation(
-    const sam::platform::GenericMpiQualificationInput &input) {
-  return {input.provider_version,
-          input.build_manifest,
-          input.compiler_id,
-          input.mpi_library,
-          input.blas_lapack,
-          input.scalapack_abi,
-          input.complex128_bytes,
-          input.complex128_alignment,
-          input.rank_count,
-          input.process_grid,
-          input.qualification_test_digest};
-}
-
 constexpr std::size_t Matrix2Index(const std::size_t input,
                                    const std::size_t output) {
   return input * 2 + output;

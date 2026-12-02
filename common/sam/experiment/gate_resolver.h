@@ -33,10 +33,6 @@ ResolvedTwoSiteGate ResolveTwoSiteGate(
     const GateDefinition &definition, std::string gate_id, OrderedEdge sites,
     nlohmann::ordered_json receipt);
 
-/// SHA-256 identity of the ordered, semantically validated finite catalog.
-std::string ComputeGateCatalogFingerprint(
-    const SeededCatalogPolicy &policy, std::size_t arity);
-
 }  // namespace sam
 
 #endif  // SAM_EXPERIMENT_GATE_RESOLVER_H_

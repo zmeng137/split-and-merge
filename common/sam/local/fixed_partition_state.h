@@ -84,9 +84,6 @@ class MutationTracker {
   MutationTracker() = default;
 
   void RecordMutableExposure() noexcept;
-  std::uint64_t epoch() const noexcept;
-  bool epoch_exhausted() const noexcept;
-  bool shape_dirty() const noexcept;
   const CanonicalGaugeCertificate &canonical_certificate() const noexcept;
 
  private:
@@ -108,8 +105,6 @@ class PayloadMutationTracker {
   PayloadMutationTracker() = default;
 
   void RecordMutableExposure() noexcept;
-  bool mutable_exposed() const noexcept;
-  bool IsBoundTo(const std::shared_ptr<MutationTracker> &owner) const noexcept;
 
  private:
   friend class DenseBlockTensor;

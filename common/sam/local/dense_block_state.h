@@ -300,9 +300,6 @@ class DenseBlockMps {
 
  private:
 
-  bool PayloadsAreCertifiableForVerification() const noexcept;
-  std::uint64_t MutationEpochForVerification() const noexcept;
-
   DenseBlockMps(std::string source_circuit_fingerprint,
                 std::vector<DenseBlockTensor> blocks,
                 std::vector<SchmidtBond> bonds,

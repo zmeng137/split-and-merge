@@ -363,32 +363,6 @@ const CanonicalGaugeCertificate &DenseBlockMps::canonical_certificate()
   return mutation_tracker_->canonical_certificate();
 }
 
-bool DenseBlockMps::PayloadsAreCertifiableForVerification() const noexcept {
-  if (mutation_tracker_ == nullptr || mutation_tracker_->epoch_exhausted() ||
-      mutation_tracker_->shape_dirty()) {
-    return false;
-  }
-  for (const DenseBlockTensor &block : blocks_) {
-    if (block.mutation_tracker_ == nullptr ||
-        block.mutation_tracker_->mutable_exposed() ||
-        !block.mutation_tracker_->IsBoundTo(mutation_tracker_)) {
-      return false;
-    }
-  }
-  for (const SchmidtBond &bond : bonds_) {
-    if (bond.mutation_tracker_ == nullptr ||
-        bond.mutation_tracker_->mutable_exposed() ||
-        !bond.mutation_tracker_->IsBoundTo(mutation_tracker_)) {
-      return false;
-    }
-  }
-  return true;
-}
-
-std::uint64_t DenseBlockMps::MutationEpochForVerification() const noexcept {
-  return mutation_tracker_->epoch();
-}
-
 StateStatus DenseBlockMps::status() const noexcept { return status_; }
 
 }  // namespace sam::local

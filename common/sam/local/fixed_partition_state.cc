@@ -111,14 +111,6 @@ void MutationTracker::RecordMutableExposure() noexcept {
   ++epoch_;
 }
 
-std::uint64_t MutationTracker::epoch() const noexcept { return epoch_; }
-
-bool MutationTracker::epoch_exhausted() const noexcept {
-  return epoch_exhausted_;
-}
-
-bool MutationTracker::shape_dirty() const noexcept { return shape_dirty_; }
-
 const CanonicalGaugeCertificate &MutationTracker::canonical_certificate()
     const noexcept {
   return canonical_certificate_;
@@ -129,15 +121,6 @@ void PayloadMutationTracker::RecordMutableExposure() noexcept {
   if (const std::shared_ptr<MutationTracker> parent = parent_.lock()) {
     parent->RecordMutableExposure();
   }
-}
-
-bool PayloadMutationTracker::mutable_exposed() const noexcept {
-  return mutable_exposed_;
-}
-
-bool PayloadMutationTracker::IsBoundTo(
-    const std::shared_ptr<MutationTracker> &owner) const noexcept {
-  return parent_.lock().get() == owner.get();
 }
 
 void PayloadMutationTracker::BindParent(
