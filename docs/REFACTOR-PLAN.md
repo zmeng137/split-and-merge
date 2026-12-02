@@ -81,8 +81,11 @@ Status of every item the original plan listed:
   limits, tolerances and trace switches (parameters, not variants).
 - Large translation units were not split: splitting moves code without
   removing redundancy.
-- Not locally executable: Z_n partial SVD (sector rank >= 2048), the two-node
-  native comparison programs, LingSheng/KML and Donau paths (compile-checked).
+- The default Z_n partial SVD is now executed locally: e2e case
+  `zn-5x6-partial` (sector rank >= 512, 11 partial splits) matches the complete
+  backend (`SAM_ZN_PARTIAL_SVD=0`) golden; measured agreement 2e-15, 2.7x faster.
+- Not locally executable: the two-node native comparison programs and the
+  LingSheng/KML and Donau paths (compile-checked and import-checked only).
 - CI now runs `tools/check.py --tier all` (both tiers, e2e included) plus the
   clang syntax check; the hand-copied steps and the unrunnable
   `verify_records.py` step (needs commit bf21f5ea) were removed. Goldens were

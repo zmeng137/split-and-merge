@@ -102,7 +102,7 @@ selective bidiagonalization for large zero-tolerance sectors are always
 eligible (the former `SAM_ZN_OWNER_SVD`/`SAM_ZN_SELECTIVE_SVD` switches were
 removed). The adaptive path is used
 for fixed global chi (`trunc_tol=0`), without reflection-paired truncation,
-when a charge matrix has physical rank at least 2048. Other cases retain the
+when a charge matrix has physical rank at least 512 (`kZnPartialMinimumRank`). Other cases retain the
 complete backend. Chi remains the sum of retained vectors across charges.
 At least one initial subspace must actually fit the partial policy (width
 less than half the physical rank, and at most 8192); otherwise the existing

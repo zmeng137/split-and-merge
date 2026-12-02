@@ -50,6 +50,10 @@ SCIENCE = {
     'torus-4x3-auto': ('torus-4x3-auto.json', 'torus', False),
     'torus-3x4-zn': ('torus-3x4-zn.json', 'torus-zn', False),
     'torus-3x4-zn-chi4': ('torus-3x4-zn-chi4.json', 'torus-zn', False),
+    # Sector ranks >= 512: exercises the default adaptive partial SVD. The dense
+    # path refuses this size at preflight, after it has written program.json.
+    # Golden values come from the complete backend (SAM_ZN_PARTIAL_SVD=0).
+    'zn-5x6-partial': ('zn-5x6-partial.json', 'zn-only', False),
 }
 ZN_BINARY = BUILD / 'circuit-source/sam.out'  # LingSheng product build (zn-swap-run)
 ZN_RANKS = 4
@@ -64,9 +68,9 @@ def env():
     return dict(os.environ, SAM_X86_MEMORY_BYTES=memory)
 
 
-def sh(*command, **kwargs):
+def sh(*command, env_extra=None, **kwargs):
     result = subprocess.run([str(c) for c in command], capture_output=True, text=True,
-                            env=env(), **kwargs)
+                            env=dict(env(), **(env_extra or {})), **kwargs)
     if result.returncode:
         raise RuntimeError(f'{" ".join(map(str, command))} exited {result.returncode}\n'
                            f'{result.stdout[-2000:]}{result.stderr[-2000:]}')
@@ -144,32 +148,55 @@ def torus_science(attempt):
     return {f'step{r["step"]}/{k}': float(r[k]) for r in rows for k in ('norm2', 'mz', 'mz2')}
 
 
-def zn_science(attempt, root):
+def zn_science(attempt, root, ranks=ZN_RANKS, grid=(2, 2), tile=4, environment=None):
     """Run the Z_n backend on the program the dense Torus run compiled."""
     program = attempt / 'result/program.json'
+    budget = (4 << 30) if ranks > ZN_RANKS else (1 << 30)
     config = dict(schema='sam.zn_swap_run.v1', program_path=str(program),
                   program_sha256=hashlib.sha256(program.read_bytes()).hexdigest(),
-                  output_root=str(root / 'output'), grid=[2, 2], rank_order=list(range(ZN_RANKS)),
-                  tile=4, threads=1, thread_api='openblas', tensor_budget_bytes=1 << 30,
-                  workspace_budget_bytes=1 << 30, total_budget_bytes=2 << 30,
-                  factor_workspace_limit_bytes=1 << 30, frame_elements=4096,
+                  output_root=str(root / 'output'), grid=list(grid), rank_order=list(range(ranks)),
+                  tile=tile, threads=1, thread_api='openblas', tensor_budget_bytes=budget,
+                  workspace_budget_bytes=budget, total_budget_bytes=2 * budget,
+                  factor_workspace_limit_bytes=budget, frame_elements=4096,
                   reflection_partners=False, measurement_max_team_ranks=1,
                   input_metadata_budget_bytes=1 << 26, callback_budget_bytes=1 << 24,
                   source_commit='0' * 40, source_sha256='0' * 64)
     root.mkdir(parents=True)
     (root / 'config.json').write_text(json.dumps(config))
-    sh('mpirun', '--oversubscribe', '-np', ZN_RANKS, ZN_BINARY, 'zn-swap-run',
-       '--config', root / 'config.json')
+    extra = [a for k, v in (environment or {}).items() for a in ('-x', f'{k}={v}')]
+    sh('mpirun', '--oversubscribe', '-np', ranks, *extra, ZN_BINARY, 'zn-swap-run',
+       '--config', root / 'config.json', env_extra=environment)
     values = {}
     for line in (root / 'output/moments.jsonl').read_text().splitlines():
         row = json.loads(line)
         values.update({f'zn/step{row["step"]}/{k}': float(row[k]) for k in ('norm2', 'mz', 'mz2')})
+    splits = [json.loads(line) for line in (root / 'output/rank-000000/splits.jsonl').read_text().splitlines()]
+    values['zn/partial_svd_splits'] = float(sum(s['partial_svd_used'] for s in splits))
     return values
+
+
+def compiled_program(params, root):
+    """Attempt whose result/program.json holds the compiled swap program, even
+    when the dense path refuses the size after writing it."""
+    root.mkdir(parents=True, exist_ok=True)
+    result = subprocess.run([str(INSTALL / 'bin/sam-submit'), '--cluster', 'local', '--params', str(params),
+                             '--state-root', str(root), '--foreground'], capture_output=True, text=True, env=env())
+    attempt = Path([l for l in result.stdout.splitlines() if l.startswith('Attempt: ')][-1][9:])
+    if not (attempt / 'result/program.json').is_file():
+        raise RuntimeError(f'{params}: no compiled program\n{result.stdout[-2000:]}{result.stderr[-2000:]}')
+    return attempt
 
 
 def run_case(name, spec):
     source, kind, measure = spec
     params = Path(source) if Path(source).is_absolute() else CASES / source
+    if kind == 'zn-only':
+        import time
+        attempt = compiled_program(params, RUNS / name)
+        start = time.monotonic()
+        values = zn_science(attempt, RUNS / (name + '-zn'), ranks=8, grid=(2, 4), tile=32)
+        return {'seconds': time.monotonic() - start, 'attempt': str(attempt), 'samples': [],
+                'values': values}
     attempt, seconds = submit(params, RUNS / name)
     result = {'seconds': seconds, 'attempt': str(attempt), 'samples': []}
     if kind.startswith('torus'):
