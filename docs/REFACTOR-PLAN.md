@@ -61,17 +61,22 @@ end-to-end exact references and pre-refactor goldens).
 
 Owner decisions applied (2026-12-02): old Z_n checkpoints are not resumable
 after the contract-key removal; default Z_n SVD routes changed; factor
-format dropped; Python forks merged where one side was a superset.
+format dropped; all Python forks merged.
 
-Remaining, by design:
+Status of every item the original plan listed:
 
 - Python controllers: all merged into `common/` (the measurement copies were
   older snapshots of the circuit controllers); `native_site.py` unions both
   admission policies. The measurement overlay no longer exists.
-- `kLegacyGeneric`, `launch.v1`, `budget-upper-bound`, native checkpoint v1 and
-  canonical checkpoint v2 are current formats/kinds despite their names.
+- Checked and kept because they are current, not legacy: `kLegacyGeneric` is the
+  identity of every non-LingSheng (x86) build; `sam.x86.launch.v1` is the x86
+  launch record; `budget-upper-bound` is the parallel x86 memory-plan kind;
+  native checkpoint v1 is what serial circuit runs write and canonical v2 what
+  parallel runs write. The only dead format (factor SAMFPC1/SAMFCJ1) is removed.
 - Not locally executable: Z_n partial SVD (sector rank >= 2048), the two-node
   native comparison programs, LingSheng/KML and Donau paths (compile-checked).
-- CI (`.gitea/workflows/sam.yml`) hand-duplicates part of `check.py`, does not
-  run the e2e tier, and its `verify_records.py` step needs commit bf21f5ea,
-  absent from this repository's history.
+- CI now runs `tools/check.py --tier all` (both tiers, e2e included) plus the
+  clang syntax check; the hand-copied steps and the unrunnable
+  `verify_records.py` step (needs commit bf21f5ea) were removed. Goldens were
+  recorded with OpenBLAS 0.3.26; a different BLAS may require re-recording
+  Born samples (values have 1e-10 tolerance).

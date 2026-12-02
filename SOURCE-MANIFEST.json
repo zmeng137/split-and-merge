@@ -1,8 +1,8 @@
 {
   "schema": "sam.source-freeze-manifest.v1",
-  "revision": "refactor-status",
+  "revision": "refactor-ci",
   "date": "2026-12-02",
-  "parent_commit": "5d7b0783867f6c568d7c1d8c48fe3fea6842a278",
+  "parent_commit": "122020885b75190e33cb2acdd530fe650a61e8f1",
   "scope": "LOCAL_SOURCE",
   "hash_algorithm": "SHA256",
   "self_excluded": "SOURCE-MANIFEST.json",
@@ -1858,8 +1858,8 @@
     },
     {
       "path": ".gitea/workflows/sam.yml",
-      "bytes": 7979,
-      "sha256": "4bd05a140fbf2094ff4b76ba5c4e93a13421093a30598ffc9f9407613575d8c7"
+      "bytes": 2552,
+      "sha256": "069fc77e6e9982b31c63343f1e487ddcf0ccedcac9d2cdd2fb64de294eccedb1"
     },
     {
       "path": ".gitignore",
@@ -6548,8 +6548,8 @@
     },
     {
       "path": "docs/REFACTOR-PLAN.md",
-      "bytes": 5539,
-      "sha256": "261924da296f3c6cece744a36e47286775f2bd75820ade67829a649f5cbad11a"
+      "bytes": 5924,
+      "sha256": "c16c57253d9a79b1f990d44db59d0cc5feb0a00a0e68197e727b5fdf79683a58"
     },
     {
       "path": "docs/RESOURCE-POLICY.md",
@@ -9218,8 +9218,8 @@
     },
     {
       "path": "tools/check.py",
-      "bytes": 13235,
-      "sha256": "0878b1bfde437907619dd6604bc7067805556d631d810e3e82b8fd5df75f4cb3"
+      "bytes": 13494,
+      "sha256": "db0d56d7f8f8b951acf3c4009e6ed3b557a2bd2877f2250307bb0c185f79e876"
     },
     {
       "path": "tools/dead_functions.py",
@@ -9393,7 +9393,7 @@
     }
   ],
   "publication": {
-    "scope": "refactor-status",
+    "scope": "refactor-ci",
     "merge_gate": "Successful complete Gitea CI for the exact current PR head",
     "scientific_validation": "See retained records; build CI is not an HPC trajectory validation"
   }

@@ -135,6 +135,9 @@ PORTABLE = [
               unittest('circuit/tools/sam_zn_validation', 'test_resource_launch.py'))[1]),
     ('sam_auto CLI loads',
      lambda: run(*PY, '-m', 'sam_auto', '--help', env={'PYTHONPATH': f'{CIRCUIT}/tools'})),
+    ('shell script syntax', lambda: [run('bash', '-n', str(s)) for view in
+                                     ('build/circuit-source', 'build/measurement-source')
+                                     for s in sorted((ROOT / view).rglob('*.sh'))] and 'ok'),
 ]
 
 CI_PRODUCT_FLAGS = (
