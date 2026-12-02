@@ -1,8 +1,8 @@
 {
   "schema": "sam.source-freeze-manifest.v1",
-  "revision": "refactor-py-dead",
+  "revision": "refactor-sha256",
   "date": "2026-12-01",
-  "parent_commit": "f7c482b02758ffa82e7234d02a058f45df409522",
+  "parent_commit": "9507816c405639f24fba4dcca7cccdda8c8d3e55",
   "scope": "LOCAL_SOURCE",
   "hash_algorithm": "SHA256",
   "self_excluded": "SOURCE-MANIFEST.json",
@@ -2933,8 +2933,8 @@
     },
     {
       "path": "common/sam/contracts/sha256.cc",
-      "bytes": 8393,
-      "sha256": "d57d52c0c43667d1bc24d73a36c184b88e43ccb5f08003667ee11623b55bef21"
+      "bytes": 3447,
+      "sha256": "dad6a5ba240986651243d3917935f655f7b92c3adb5f6ed3b7107b750f481b83"
     },
     {
       "path": "common/sam/contracts/sha256.h",
@@ -3028,8 +3028,8 @@
     },
     {
       "path": "common/sam/distributed/canonical_distributed_checkpoint.cc",
-      "bytes": 23781,
-      "sha256": "cf6b2cba94dab9d90df0eb5fca8655dc54dd5b4d679dac7f1998f6c01a97a068"
+      "bytes": 19038,
+      "sha256": "ca7163aa09f8fc3bc17ec084e5bbdef9c5428cf969adfb6088ecef085dfbba54"
     },
     {
       "path": "common/sam/distributed/canonical_distributed_checkpoint.h",
@@ -3038,8 +3038,8 @@
     },
     {
       "path": "common/sam/distributed/canonical_distributed_checkpoint_v2.cc",
-      "bytes": 125788,
-      "sha256": "5e17b9c2b023b19f7da88cf81d1ae786a7628d3f39698a533e36d5a7af1bf0ed"
+      "bytes": 121044,
+      "sha256": "cf8ed0c3be438db3ce16e50fd33ddb63e3e33349666460f9d65378ea659ee417"
     },
     {
       "path": "common/sam/distributed/canonical_distributed_checkpoint_v2.h",
@@ -3968,8 +3968,8 @@
     },
     {
       "path": "common/sam/experiment/stage6_result_bundle.cc",
-      "bytes": 108706,
-      "sha256": "38cfa6af079204722ea50ac225b922bdb6366ca870fc7d451b4b00258a84364b"
+      "bytes": 103924,
+      "sha256": "5231bed2de524211357e7003c7c1230147119f9f5c02021cf24190c6dad7e35e"
     },
     {
       "path": "common/sam/experiment/stage6_result_bundle.h",
@@ -6150,6 +6150,11 @@
       "path": "common/sam_x86/swap_adapter.h",
       "bytes": 456,
       "sha256": "ac475ddc5727cb7cc81f1c3c0ea19dc3547bde9b965e8286989fe82d725d5c79"
+    },
+    {
+      "path": "common/tests/sha256_test.cc",
+      "bytes": 1875,
+      "sha256": "73d4511d48f770c2630e86ffe2543e9cace5c34d75118d51877587801b2f8117"
     },
     {
       "path": "common/tests/zn/run_portable.py",
@@ -9418,8 +9423,8 @@
     },
     {
       "path": "tools/check.py",
-      "bytes": 13244,
-      "sha256": "e1e3201f23124f09e0b7a811a188ee5fae8521dbe9145f86e05bd2e58df9b150"
+      "bytes": 13413,
+      "sha256": "669a9cbdac0076dfb48cfe70dfcfd0c2d00863d7c0f531d1a6eb3b4349d27635"
     },
     {
       "path": "tools/dead_functions.py",
@@ -9588,7 +9593,7 @@
     }
   ],
   "publication": {
-    "scope": "refactor-py-dead",
+    "scope": "refactor-sha256",
     "merge_gate": "Successful complete Gitea CI for the exact current PR head",
     "scientific_validation": "See retained records; build CI is not an HPC trajectory validation"
   }
