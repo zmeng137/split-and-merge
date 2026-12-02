@@ -1,8 +1,8 @@
 {
   "schema": "sam.source-freeze-manifest.v1",
-  "revision": "refactor-dead3",
+  "revision": "refactor-status",
   "date": "2026-12-02",
-  "parent_commit": "6e7082967eb5776c5cafbf38a71ed3bd5de7c21a",
+  "parent_commit": "18bbf3fc94ebb3c1bcf1ac44c74bda18f5e3fc94",
   "scope": "LOCAL_SOURCE",
   "hash_algorithm": "SHA256",
   "self_excluded": "SOURCE-MANIFEST.json",
@@ -6663,8 +6663,8 @@
     },
     {
       "path": "docs/REFACTOR-PLAN.md",
-      "bytes": 5471,
-      "sha256": "1699f1ab08f5487b64cfb520d1d807f84b1d1b9a0eb715e4a4f577db140fdb48"
+      "bytes": 5703,
+      "sha256": "a817d521e378cac4eea798b5f7ef405161996ea450fef9a0ab8cbf688b2f72c0"
     },
     {
       "path": "docs/RESOURCE-POLICY.md",
@@ -9583,7 +9583,7 @@
     }
   ],
   "publication": {
-    "scope": "refactor-dead3",
+    "scope": "refactor-status",
     "merge_gate": "Successful complete Gitea CI for the exact current PR head",
     "scientific_validation": "See retained records; build CI is not an HPC trajectory validation"
   }

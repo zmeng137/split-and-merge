@@ -56,8 +56,10 @@ Done; every step kept `python3 tools/check.py --tier all` green (18 checks):
 | 4 (C++) | f7c482b | measurement stack + SVD route merged into `common/` (−5.9k lines); measurement overlay 70 → 19 files |
 | dead Python | 9507816 | 5 unimported modules |
 | duplicates | 34b868e | 4 SHA-256 implementations → 1, with FIPS test |
+| inventory, Python forks | 6e70829 | `docs/ARCHITECTURE.md` (workloads, outputs, guards, benchmark record); 3 superset Python forks merged |
+| 2, round 3 | 18bbf3f | dead functions after the fork merge |
 
-Total since bb0d772: −16.6k lines (−14.6k C/C++).
+Total since bb0d772: −17.1k lines. Benchmarks unchanged (see ARCHITECTURE.md).
 
 Remaining, each needing a decision or cluster validation that cannot be done locally:
 
