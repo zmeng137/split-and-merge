@@ -56,7 +56,7 @@ end-to-end exact references and pre-refactor goldens).
 | dead translation units | b73ecd3 | `tools/dead_objects.py`: 7 sources no binary reaches |
 | switches | dae7797, b5f2f81, 2c7f61f | MERGE_PANELS/STREAMING, MOMENT_REUSE, SVD_REUSE, FUSE_SWAP_SVD unconditional; SPLIT_DIRECT (non-placement), COMPACT_WIDTH, BOUNDARY_REFINE removed; OWNER/SELECTIVE always on; PARTIAL default on (`=0` forces complete for reference runs) |
 | formats | da1168c | factor-MPS representation (SAMFPC1/SAMFCJ1) and dead build-macro branches removed |
-| forks | f7c482b, 6e70829, 043269c | measurement stack, SVD route, sam_measure_bench and 8 Python modules merged into `common/` |
+| forks | f7c482b, 6e70829, 043269c, 5d7b078 | measurement stack, SVD route, sam_measure_bench and all Python controllers merged into `common/`; measurement overlay removed |
 | duplicates | 34b868e | 4 SHA-256 implementations → 1 |
 
 Owner decisions applied (2026-12-02): old Z_n checkpoints are not resumable
@@ -65,14 +65,9 @@ format dropped; Python forks merged where one side was a superset.
 
 Remaining, by design:
 
-- Product-specific Python controllers stay per component, because the two
-  copies implement different products, not old/new versions:
-  `sam_auto/{__main__,controller,planning,runtime}.py` (circuit dispatches Torus
-  swap jobs via circuit-only modules), `sam_integrated/delivery.py` (circuit
-  requires `--circuit-only`), `sam_integrated/start.sh` (blocking vs fail-fast
-  build lock, memory wait), `native_site.py` x2 and `rank_entry.py` (startup
-  policy vs allocated-hardware/node-selection admission). Unifying them means
-  new parameterised controllers that only a Donau run can validate.
+- Python controllers: all merged into `common/` (the measurement copies were
+  older snapshots of the circuit controllers); `native_site.py` unions both
+  admission policies. The measurement overlay no longer exists.
 - `kLegacyGeneric`, `launch.v1`, `budget-upper-bound`, native checkpoint v1 and
   canonical checkpoint v2 are current formats/kinds despite their names.
 - Not locally executable: Z_n partial SVD (sector rank >= 2048), the two-node

@@ -37,7 +37,7 @@ listed here is pinned by a check in `tools/check.py` (column "Guarded by").
 | `common/sam/experiment` | Circuit sources: QASM, QSIM, circuit IR, materialization | 5.0k |
 | `common/sam/resource`, `planning`, `contracts`, `symmetry` | Resource planning, hashing/contracts, Z_n bases | 10.7k |
 | `common/sam_lingsheng`, `common/sam_x86` | Cluster (Kunpeng/KML) and x86 platform adapters | |
-| `circuit/`, `measurement/` | Component overlays: product-specific Python controllers (see REFACTOR-PLAN.md) and circuit-only tests | |
+| `circuit/` | Overlay with circuit-only tests and tools; the measurement view is `common/` alone | |
 
 ## Benchmarks
 

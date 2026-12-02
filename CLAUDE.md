@@ -11,9 +11,10 @@
   correlators, samples), operations/profile JSON. See docs/TORUS-ISING.md, docs/PLATFORM-PARAMS.md.
 
 ## Layout (overlay model)
-- `common/` shared source; `circuit/` and `measurement/` are overlays with component-specific files.
-  Never build in these dirs: `python3 source_tree.py circuit|measurement` assembles
-  `build/<component>-source/` (a path may exist in common OR a component, never both).
+- `common/` holds all product source; `circuit/` is an overlay with circuit-only tests and tools
+  (the measurement component has no overlay). Never build in these dirs:
+  `python3 source_tree.py circuit|measurement` assembles `build/<component>-source/`
+  (a path may exist in common OR the overlay, never both). See docs/ARCHITECTURE.md.
 - C++: `common/sam/{distributed,platform,local,symmetry,measurement,app,...}` numerics;
   `common/sam_lingsheng/` Huawei Kunpeng/KML cluster platform; `common/sam_x86/` x86 platform.
   Main binary `sam.out` subcommands: science-plan, plan, run, verify-plan, zn-swap-run, swap-plan/run.
