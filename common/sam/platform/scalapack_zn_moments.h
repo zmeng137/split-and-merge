@@ -152,13 +152,6 @@ struct NativeZnMoments {
   std::array<double,3> imaginary_relative_residual{};
 };
 
-// Requires a singleton right boundary, not an uncontracted bond trace.
-// Returns mz=<sum Z>/N and mz2=<(sum Z)^2>/N^2; rejects nonfinite values,
-// nonpositive norm, or imaginary residual above the supplied tolerance.
-NativeZnMoments FinalizeScalapackZnMoments(
-    const ScalapackNativeGemm&,const NativeZnMomentEnvironment&,
-    std::size_t total_sites,double imaginary_tolerance=1e-11);
-
 // Owns the environment so a cached replicated value cannot become stale through
 // externally mutable matrix views. Session and input views must outlive calls.
 // All session members construct, advance, finalize and destroy together.

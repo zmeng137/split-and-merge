@@ -12,10 +12,6 @@ namespace sam::platform {
 inline constexpr char kLinuxProcStatusVmHwmAdapterId[] =
     "linux.proc-status-vmhwm.v1";
 
-/// Parses exactly one strict VmHWM field and normalizes kB to bytes.
-sam::distributed::ProcessPeakMemorySample ParseLinuxProcStatusVmHwm(
-    std::string_view proc_status);
-
 /// Builds the Linux process-status peak-memory adapter.
 std::unique_ptr<sam::distributed::ProcessPeakMemoryTelemetry>
 BuildLinuxProcessPeakMemoryTelemetry();

@@ -55,9 +55,6 @@ std::size_t DistributedLayerSession::completed_occurrence_prefix()
     const noexcept {
   return completed_occurrence_prefix_;
 }
-bool DistributedLayerSession::numerical_payload_started() const noexcept {
-  return numerical_payload_started_;
-}
 const std::vector<std::uint64_t> &
 DistributedLayerSession::committed_generations() const noexcept {
   return committed_generations_;

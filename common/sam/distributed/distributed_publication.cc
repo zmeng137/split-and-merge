@@ -192,9 +192,6 @@ std::uint64_t DistributedPublicationSession::durable_generation()
     const noexcept {
   return durable_generation_;
 }
-bool DistributedPublicationSession::mutation_allowed() const noexcept {
-  return mutation_allowed_;
-}
 PublicationSessionStatus DistributedPublicationSession::status()
     const noexcept {
   return status_;
@@ -235,67 +232,6 @@ DurableDiagnosticArtifact DistributedPublicationSession::MakeDiagnostic(
   }
   return DurableDiagnosticArtifact(checkpoint.generation(),
                                    checkpoint.sha256());
-}
-
-DistributedBootstrapPublicationResult BootstrapAndPublishDistributedState(
-    const DistributedBlockMps &state, CollectiveTransport &transport,
-    DistributedCheckpointIo &io,
-    const DistributedPublicationOptions &options) {
-  if (options.publication_class !=
-          DistributedPublicationClass::kExactPublishable ||
-      options.ledger == nullptr || options.readback_tile_bytes == 0 ||
-      options.native_offset_max == 0) {
-    throw sam::local::LocalInputError(
-        "distributed bootstrap publication arguments are invalid");
-  }
-  auto snapshot = BindCommittedGenerationSnapshot(state, transport);
-  const auto journal = DistributedPublicationSession::BuildJournal(
-      {}, snapshot.generation());
-  const auto norm_plan = PlanDistributedNorm(snapshot, options.norm,
-                                             transport);
-  auto norm = ComputeDistributedNorm(snapshot, norm_plan, transport,
-                                     options.ledger);
-  const auto checkpoint_plan = PlanCanonicalDistributedCheckpoint(
-      snapshot, norm, journal, options.publication_class,
-      options.native_offset_max);
-  auto checkpoint = PublishDistributedCheckpoint(
-      snapshot, norm, checkpoint_plan, journal, options.publication_class,
-      transport, io, options.readback_tile_bytes);
-  auto anchor = DistributedPublicationSession::MakeAnchor(checkpoint);
-  DistributedPublicationSession session(checkpoint.generation(),
-                                        checkpoint.snapshot_fingerprint());
-  return {{0,
-           checkpoint.generation(),
-           norm.norm2(),
-           norm.imaginary_residual(),
-           checkpoint.request_identity(),
-           checkpoint.sha256(),
-           journal.fingerprint(),
-           options.publication_class,
-           std::optional<DurableGenerationAnchor>(std::move(anchor)),
-           std::nullopt,
-           {transport.process_group_fingerprint(),
-            norm_plan.runtime_fingerprint(), transport.logical_rank(),
-            transport.logical_size()}},
-          std::move(session)};
-}
-
-DistributedPublicationSession BeginDistributedPublicationSession(
-    const DistributedBlockMps &state,
-    const DurableGenerationAnchor &anchor,
-    CollectiveTransport &transport) {
-  if (!anchor.valid() || anchor.generation() != state.state_generation()) {
-    throw sam::local::LocalInputError(
-        "distributed publication anchor generation is invalid");
-  }
-  auto snapshot = BindCommittedGenerationSnapshot(state, transport);
-  if (anchor.snapshot_fingerprint() !=
-      snapshot.canonical_identity_fingerprint()) {
-    throw sam::local::LocalInputError(
-        "distributed publication anchor snapshot is invalid");
-  }
-  return DistributedPublicationSession(
-      anchor.generation(), anchor.snapshot_fingerprint());
 }
 
 DistributedRangePublicationResult

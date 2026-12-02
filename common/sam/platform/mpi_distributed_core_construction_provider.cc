@@ -555,13 +555,4 @@ BuildMpiDistributedCoreConstructionProviderForAssembly(
   return {std::move(*candidate), state};
 }
 
-sam::distributed::DistributedCoreConstructionBackend
-BuildMpiDistributedCoreConstructionProvider(
-    const MpiCollectiveTransport &transport,
-    MpiCoreConstructionOptions options) {
-  auto assembly = BuildMpiDistributedCoreConstructionProviderForAssembly(
-      transport, std::move(options));
-  return assembly.TakeBackend();
-}
-
 }  // namespace sam::platform

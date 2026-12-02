@@ -34,10 +34,6 @@ using RetentionPolicy =
 /// Validates a retention policy without translating it to sentinel values.
 RetentionPolicy ValidateRetentionPolicy(RetentionPolicy policy);
 
-/// Returns the concrete mathematical cap for the current spectrum size.
-std::size_t ResolveMaximumRetainedRank(const RetentionPolicy &policy,
-                                       std::size_t spectrum_size);
-
 /// Products derived from the truncation events of one completed layer.
 struct LayerTruncationProductSummary final {
   std::size_t layer_ordinal;

@@ -297,105 +297,6 @@ void DistributedGemmBackend::SetPlanningGuard(
   planning_agreement_ = std::move(agreement);
 }
 
-DistributedGemmPlan PlanDistributedGemm(
-    const DistributedGemmBackend &backend,
-    const BlockCyclicMatrixLayoutV1 &left_layout,
-    const BlockCyclicMatrixLayoutV1 &right_layout,
-    const BlockCyclicMatrixLayoutV1 &output_layout,
-    std::size_t per_rank_budget_bytes) {
-  return PlanDistributedGemmWithOperations(
-      backend, DistributedGemmOperation::kNoTranspose,
-      DistributedGemmOperation::kNoTranspose, left_layout, right_layout,
-      output_layout, per_rank_budget_bytes);
-}
-
-DistributedGemmPlan PlanDistributedGemmWithOperations(
-    const DistributedGemmBackend &backend,
-    DistributedGemmOperation left_operation,
-    DistributedGemmOperation right_operation,
-    const BlockCyclicMatrixLayoutV1 &left_layout,
-    const BlockCyclicMatrixLayoutV1 &right_layout,
-    const BlockCyclicMatrixLayoutV1 &output_layout,
-    std::size_t per_rank_budget_bytes) {
-  DistributedGemmEstimateRequest request{};
-  std::exception_ptr preparation_failure;
-  try {
-    RequireCompatibleLayouts(left_operation, right_operation, left_layout,
-                             right_layout, output_layout);
-    if (per_rank_budget_bytes == 0) {
-      throw sam::local::ResourceLimit(
-          "distributed GEMM has no per-rank memory budget");
-    }
-    if (backend.capabilities_.integer_abi == DistributedGemmIntegerAbi::kLp64) {
-      const auto limit =
-          static_cast<std::size_t>(std::numeric_limits<int>::max());
-      const auto effective_left =
-          EffectiveShape(left_layout.global_shape(), left_operation);
-      const auto effective_right =
-          EffectiveShape(right_layout.global_shape(), right_operation);
-      for (const auto value : {effective_left[0], effective_left[1],
-                               effective_right[1],
-                               left_layout.tile_shape()[0],
-                               left_layout.tile_shape()[1]}) {
-        if (value > limit) {
-          throw sam::local::ResourceLimit(
-              "distributed GEMM shape exceeds LP64");
-        }
-      }
-    }
-    request = {
-        left_layout.global_shape(), right_layout.global_shape(),
-        output_layout.global_shape(), left_layout.process_grid(),
-        left_layout.tile_shape(), left_layout.rank_order(),
-        MaximumLocalElements(left_layout), MaximumLocalElements(right_layout),
-        MaximumLocalElements(output_layout), per_rank_budget_bytes,
-        left_operation, right_operation};
-  } catch (...) {
-    preparation_failure = std::current_exception();
-  }
-  if (backend.planning_agreement_) backend.planning_agreement_(preparation_failure);
-  if (preparation_failure) std::rethrow_exception(preparation_failure);
-  std::optional<DistributedGemmPlan> result;
-  std::exception_ptr result_failure;
-  try {
-    const auto estimate = backend.functions_.estimate(request);
-    if (backend.maximum_planned_peak_bytes_ != 0 &&
-        estimate.total_peak_bytes_per_rank > backend.maximum_planned_peak_bytes_) {
-      throw sam::local::ResourceLimit("GEMM estimate exceeds frozen task allowance");
-    }
-    const auto required = sam::local::CheckedAdd(
-        {estimate.temporary_bytes_per_rank, estimate.output_bytes_per_rank,
-         estimate.safety_reserve_bytes_per_rank});
-    if (required != estimate.total_peak_bytes_per_rank ||
-        estimate.output_bytes_per_rank <
-            sam::local::CheckedMultiply(
-                {request.maximum_output_elements_per_rank,
-                 sizeof(sam::Complex)})) {
-      throw sam::local::InternalFault(
-          "distributed GEMM resource estimate is inconsistent");
-    }
-    if (estimate.total_peak_bytes_per_rank > per_rank_budget_bytes) {
-      throw sam::local::ResourceLimit(
-          "distributed GEMM exceeds its per-rank memory budget");
-    }
-    result.emplace(DistributedGemmPlan(
-        backend.capabilities_, left_layout, right_layout, output_layout,
-        estimate, DistributedGemmInputLifetime::kBorrowed,
-        left_operation, right_operation,
-        per_rank_budget_bytes,
-        PlanFingerprint(backend.capabilities_, left_layout, right_layout,
-                        output_layout, estimate,
-                        DistributedGemmInputLifetime::kBorrowed,
-                        left_operation, right_operation,
-                        per_rank_budget_bytes)));
-  } catch (...) {
-    result_failure = std::current_exception();
-  }
-  if (backend.planning_agreement_) backend.planning_agreement_(result_failure);
-  if (result_failure) std::rethrow_exception(result_failure);
-  return std::move(*result);
-}
-
 DistributedGemmPlan PlanDistributedGemmConsuming(
     const DistributedGemmBackend &backend,
     const BlockCyclicMatrixLayoutV1 &left_layout,
@@ -483,30 +384,6 @@ DistributedGemmPlan PlanDistributedGemmConsuming(
   if (backend.planning_agreement_) backend.planning_agreement_(result_failure);
   if (result_failure) std::rethrow_exception(result_failure);
   return std::move(*result);
-}
-
-void ExecuteDistributedGemm(
-    const DistributedGemmBackend &backend, const DistributedGemmPlan &plan,
-    std::size_t logical_rank,
-    const std::vector<sam::Complex> &left_payload,
-    const std::vector<sam::Complex> &right_payload,
-    LeasedBuffer<sam::Complex> *output_payload) {
-  if (output_payload == nullptr ||
-      !SameCapabilities(plan.capabilities(), backend.capabilities_) ||
-      plan.input_lifetime() != DistributedGemmInputLifetime::kBorrowed ||
-      logical_rank >= plan.left_layout().process_group_size() ||
-      output_payload->memory_kind() != sam::local::MemoryKind::kResident) {
-    throw sam::local::LocalInputError(
-        "distributed GEMM execution input is invalid");
-  }
-  const DistributedGemmExecutionView view(
-      &plan, logical_rank, &left_payload, &right_payload,
-      &output_payload->values());
-  backend.functions_.multiply(view);
-  if (!Finite(output_payload->values())) {
-    throw sam::local::NumericalFailure(
-        "distributed GEMM provider returned a nonfinite output");
-  }
 }
 
 void ExecuteDistributedGemmConsuming(

@@ -893,14 +893,6 @@ DistributedMpsSuccessorCandidate BuildDistributedMpsSuccessorCandidate(
   return std::move(*candidate);
 }
 
-void CommitDistributedMpsSuccessor(
-    DistributedBlockMps *state,
-    DistributedMpsSuccessorCandidate &&candidate,
-    const FixedPartitionExecutionSchedule &schedule,
-    CollectiveTransport &transport) {
-  candidate.CommitAfterFinalAgreement(state, schedule, transport);
-}
-
 DistributedOccurrencePublicationReceipt
 CommitDistributedMpsSuccessorForPublication(
     DistributedBlockMps *state,

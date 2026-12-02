@@ -157,11 +157,6 @@ class SvdErrorRecord {
   friend class LayerExecutionTransaction;
   friend class TruncationLedger;
 
-  static SvdErrorRecord MakeCompletedCrossBlockRecord(
-      const SvdAttemptMetadata &, ExactFactorizationMethod, std::size_t,
-      std::size_t, std::size_t, const TruncationDecision &,
-      const PlannedSvdMetrics &);
-
   SvdErrorRecord(
       SvdEventContext context, SvdEventKind event_kind,
       ExactFactorizationMethod method, std::size_t rows, std::size_t columns,
@@ -212,8 +207,6 @@ SvdErrorRecord MakeFailedSvdRecord(
 class LayerTruncationSummary {
  public:
   std::size_t svd_count() const;
-  double sum_relative_discarded_weight() const;
-  double max_relative_discarded_weight() const;
   double estimated_truncation_fidelity() const;
 
  private:
@@ -332,11 +325,6 @@ class TruncationLedger {
   TruncationLedger(TruncationLedger &&) = delete;
   TruncationLedger &operator=(TruncationLedger &&) = delete;
 
-  const std::vector<SvdErrorRecord> &committed_records() const;
-  const std::vector<SvdErrorRecord> &diagnostic_records() const;
-  PreparedLedgerCommit PrepareCommit(
-      std::size_t transaction_id,
-      const std::vector<SvdErrorRecord> &records);
   void RecordAbortedTransaction(std::size_t transaction_id,
                                 const std::vector<SvdErrorRecord> &records);
   void RecordFailedAttempt(const SvdErrorRecord &record);
@@ -355,40 +343,6 @@ class TruncationLedger {
   std::size_t outstanding_diagnostic_slots_ = 0;
   bool diagnostic_finalization_fault_ = false;
 
-  std::shared_ptr<const std::vector<SvdErrorRecord>>
-  CommittedRecordsForPublication() const noexcept;
-
-  /** @brief Reserves transaction-owned diagnostic capacity before BeginLayer.
-   * @warning Only LayerExecutionTransaction may acquire this capability.
-   */
-  PreparedDiagnosticSlots PrepareDiagnosticSlots(
-      std::size_t max_svd_attempts);
-  void RollbackPreparedDiagnosticSlots(
-      PreparedDiagnosticSlots &&) noexcept;
-  void ReleasePreparedDiagnosticSlots(
-      PreparedDiagnosticSlots &&) noexcept;
-  /** @brief Moves pending completed records into reserved diagnostics on abort.
-   * @return False if internal capacity or event-order invariants are broken.
-   */
-  bool FinalizeAbortedTransaction(
-      PreparedDiagnosticSlots *, const char *, std::size_t) noexcept;
-  static void ValidateObservedMetadata(const SvdAttemptMetadata &);
-  static bool IsValidPostSvdSemanticsUpdate(
-      const CrossBlockSvdSemantics &fixed,
-      const CrossBlockSvdSemantics &available) noexcept;
-  static void PrepareObservedFailure(
-      SvdAttemptRecordShell *, const SvdAttemptMetadata &,
-      ExactFactorizationMethod, std::size_t rows, std::size_t columns);
-  static void MarkObservedSvdReturned(SvdAttemptRecordShell *,
-                                     std::size_t full_rank) noexcept;
-  static void UpdateObservedPlannedMetrics(
-      SvdAttemptRecordShell *, const PlannedSvdMetrics &) noexcept;
-  static void UpdateObservedRetention(SvdAttemptRecordShell *,
-                                      const TruncationDecision &);
-  static bool UpdateObservedPostSvdSemantics(
-      SvdAttemptRecordShell *, const CrossBlockSvdSemantics &) noexcept;
-  bool FinalizeObservedFailure(SvdAttemptRecordShell &&,
-                               SvdRecordStatus) noexcept;
 };
 
 }  // namespace sam::local

@@ -67,7 +67,6 @@ struct PersistentRegroupFragment final {
       : owned(std::move(owned_value)), borrowed(std::move(borrowed_value)) {}
 };
 
-
 /// Owned results of the ordered cuts inside one source block.
 struct PersistentRegroupSplitResult final {
   std::vector<PersistentDistributedTensor> fragments;
@@ -138,13 +137,6 @@ PersistentDistributedTensor RelayoutPersistentRegroupTensor(
 PersistentDistributedTensor RelayoutPersistentRegroupFragment(
     PersistentRegroupFragment source,
     const PersistentTensorLayoutV1& target_layout, std::size_t operation_index,
-    const CollectiveReplicatedRegroupOptions& options,
-    CollectiveTransport& transport,
-    const std::shared_ptr<sam::local::MemoryLedger>& ledger);
-
-/// Selects a physical-axis final layout using the existing checked placement.
-PersistentDistributedTensor PlacePersistentRegroupFragment(
-    PersistentRegroupFragment source, std::size_t operation_index,
     const CollectiveReplicatedRegroupOptions& options,
     CollectiveTransport& transport,
     const std::shared_ptr<sam::local::MemoryLedger>& ledger);

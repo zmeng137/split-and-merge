@@ -793,15 +793,6 @@ bool PlacementLocallyValid(
 
 }  // namespace
 
-bool detail::MpiCheckpointParentSupportsFormalDurability(
-    const std::filesystem::path &parent) noexcept {
-  try {
-    return ProbeFormalDurability(parent.string());
-  } catch (...) {
-    return false;
-  }
-}
-
 std::unique_ptr<sam::distributed::DistributedCheckpointIo>
 BuildMpiDistributedCheckpointIo(
     MPI_Comm world,

@@ -98,9 +98,6 @@ using Stage6CircuitSource =
     std::variant<CustomCircuitSource, OfficialCircuitSource,
                  DirectCircuitIrV2Source>;
 
-/// Validates source-level semantics that do not require official package I/O.
-void ValidateStage6CircuitSource(const Stage6CircuitSource &source);
-
 }  // namespace sam
 
 #endif  // SAM_CONTRACTS_STAGE6_EXPERIMENT_H_

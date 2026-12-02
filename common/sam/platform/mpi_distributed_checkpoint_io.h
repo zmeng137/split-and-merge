@@ -25,8 +25,6 @@ inline constexpr CheckpointPayloadBackend kCompleteProductCheckpointPayloadBacke
     CheckpointPayloadBackend::kPosix;
 
 namespace detail {
-bool MpiCheckpointParentSupportsFormalDurability(
-    const std::filesystem::path &parent) noexcept;
 }  // namespace detail
 
 /// Builds a shared-filesystem checkpoint adapter for one MPI process group.

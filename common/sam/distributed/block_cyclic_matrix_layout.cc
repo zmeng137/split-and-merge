@@ -245,45 +245,6 @@ BlockCyclicMatrixLayoutV1 BuildBlockCyclicMatrixLayoutV1(
       std::move(rank_to_slot), std::move(locals), Nonzero(hash));
 }
 
-BlockCyclicMatrixLayoutV1 BuildTemporaryBlockCyclicMatrixLayoutV1(
-    const BlockCyclicMatrixLayoutV1 &reference,
-    std::array<std::size_t, 2> shape) {
-  const auto grid = reference.process_grid();
-  const auto tile = reference.tile_shape();
-  const auto &rank_order = reference.rank_order();
-  if (shape[0] == 0 || shape[1] == 0 || grid[0] == 0 || grid[1] == 0 ||
-      tile[0] == 0 || tile[1] == 0 || rank_order.empty() ||
-      sam::local::CheckedMultiply({grid[0], grid[1]}) != rank_order.size()) {
-    throw sam::local::LocalInputError("invalid temporary block-cyclic layout");
-  }
-  const std::size_t size = reference.process_group_size();
-  std::vector<std::size_t> rank_to_slot(size, rank_order.size());
-  for (std::size_t slot = 0; slot < rank_order.size(); ++slot) {
-    const auto rank = rank_order[slot];
-    if (rank >= size || rank_to_slot[rank] != rank_order.size()) {
-      throw sam::local::LocalInputError("temporary layout rank order is invalid");
-    }
-    rank_to_slot[rank] = slot;
-  }
-  std::vector<BlockCyclicMatrixLocalShapeV1> locals(size, {0, 0, 0});
-  for (std::size_t rank = 0; rank < size; ++rank) {
-    const auto slot = rank_to_slot[rank];
-    if (slot == rank_order.size()) continue;
-    const auto rows = AxisCount(shape[0], tile[0], slot / grid[1], grid[0]);
-    const auto columns = AxisCount(shape[1], tile[1], slot % grid[1], grid[1]);
-    locals[rank] = {rows, columns,
-                    sam::local::CheckedMultiply({rows, columns})};
-  }
-  std::uint64_t hash = kOffset;
-  HashText("sam.temporary-block-cyclic-layout.v1", &hash);
-  HashWord(reference.fingerprint(), &hash);
-  for (const auto value : shape) HashWord(value, &hash);
-  return BlockCyclicMatrixLayoutV1(
-      Nonzero(hash), shape, grid, tile, reference.process_group_id(), size,
-      reference.process_group_fingerprint(), rank_order,
-      std::move(rank_to_slot), std::move(locals), Nonzero(hash));
-}
-
 bool TryLocateBlockCyclicMatrixElementV1(
     const BlockCyclicMatrixLayoutV1 &layout, std::size_t global_row,
     std::size_t global_column,

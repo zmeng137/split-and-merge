@@ -45,27 +45,12 @@ struct NativeZnGateMatrices {
   double maximum_charge_leakage=0;
 };
 
-// Metadata-only local plans. Execution separately agrees all input metadata,
-// options and angles across the actual session communicator. Columns use full
-// matrices (dL*dP,dR), row=l+dL*p, in layout.blocks() order. Pair views use the
-// fused rows/columns of each q_mid, in charge order; empty sectors are default
-// views. All views use the session's actual block-cyclic grid and live ledger.
-NativeZnGateMemory PlanScalapackZnColumnGate(const ScalapackNativeGemm&,
-    const symmetry::ZnColumnBasis&,const symmetry::ZnTensorLayout&,
-    const std::vector<NativeGemmMatrixView>&,NativeZnGateOptions={});
-NativeZnGateMemory PlanScalapackZnHorizontalGate(const ScalapackNativeGemm&,
-    const symmetry::ZnColumnBasis&,const symmetry::ZnTwoColumnLayout&,
-    const std::vector<NativeGemmMatrixView>&,NativeZnGateOptions={});
-
 // Whole invariant groups only. Input storage is read-only, output is private
 // until successful return. All members call in identical order. RX(angle) is
 // exp(-i angle X/2) on EVERY row; ZZ uses exp(-i coupling_dt sum ZZ).
 NativeZnGateMatrices ApplyScalapackZnColumnRX(const ScalapackNativeGemm&,
     const symmetry::ZnColumnBasis&,const symmetry::ZnTensorLayout&,
     const std::vector<NativeGemmMatrixView>&,double angle,NativeZnGateOptions={});
-NativeZnGateMatrices ApplyScalapackZnColumnZZ(const ScalapackNativeGemm&,
-    const symmetry::ZnColumnBasis&,const symmetry::ZnTensorLayout&,
-    const std::vector<NativeGemmMatrixView>&,double coupling_dt,NativeZnGateOptions={});
 
 // External qL/qR and spectator indices identify one physical frame. Frames
 // are round-robin distributed among members; all q_mid contributions to each

@@ -777,10 +777,6 @@ NativeTensorLayout PlanScalapackNativeGateLayout(const NativeTensorLayout& sourc
   active.tile=tile>256?std::gcd(tile,S(256)):tile;
   NativeTensorMatrixShape(active);return active;
 }
-S NativeTensorCanonicalIndex(const NativeTensorLayout& l,S row,S col){
-  const auto shape=NativeTensorMatrixShape(l);Require(row<shape[0]&&col<shape[1],"native tensor coordinate exceeds shape");
-  const auto c=Coordinates(l,row,col);S n=0;for(S a=0;a<l.extents.size();++a)n=n*l.extents[a]+c[a];return n;
-}
 std::optional<NativeRightBondPanelPlan> PlanScalapackNativeRightBondPanels(
     const NativeTensorLayout& source,const NativeTensorLayout& output){
   const auto a=NativeTensorMatrixShape(source),c=NativeTensorMatrixShape(output);

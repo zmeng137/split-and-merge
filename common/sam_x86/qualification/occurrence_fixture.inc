@@ -137,15 +137,6 @@ enum class HostileMutation {
   kRetentionDecision,
 };
 
-[[maybe_unused]] HostileMutation ParseHostile(const std::string_view value) {
-  if (value == "owner") return HostileMutation::kOwner;
-  if (value == "block-cyclic") return HostileMutation::kBlockCyclicOffset;
-  if (value == "phase") return HostileMutation::kCollectivePhase;
-  if (value == "folded") return HostileMutation::kFoldedCoordinate;
-  if (value == "retention") return HostileMutation::kRetentionDecision;
-  throw std::invalid_argument("unknown Stage 4 hostile mutation");
-}
-
 std::vector<std::size_t> NonidentityWorldOrder(const std::size_t count) {
   std::vector<std::size_t> result(count);
   std::iota(result.begin(), result.end(), std::size_t{0});
@@ -212,15 +203,6 @@ ExclusiveRankQuota MakeQuota(const ResourceInventory &inventory,
           input.rank_count,
           input.process_grid,
           input.qualification_test_digest};
-}
-
-[[maybe_unused]] std::string DisableFoldedRow(std::string manifest) {
-  const std::string old_value = "\"folded_back_transform\":true";
-  const std::string new_value = "\"folded_back_transform\":false";
-  const std::size_t offset = manifest.find(old_value);
-  if (offset == std::string::npos) return {};
-  manifest.replace(offset, old_value.size(), new_value);
-  return manifest;
 }
 
 constexpr std::size_t Matrix2Index(const std::size_t input,

@@ -403,11 +403,6 @@ ResourceEnvelope ResolveResourceEnvelope(
       caps.progress_threads, hbm, ddr, caps.process_grid);
 }
 
-std::string DescribeResourceInventory(const ResourceInventory &inventory) {
-  return CanonicalInventoryBytes(inventory.version(), inventory.source(),
-                                 inventory.nodes());
-}
-
 std::string DescribeExclusiveRankQuota(const ExclusiveRankQuota &quota) {
   std::ostringstream output;
   output.imbue(std::locale::classic());

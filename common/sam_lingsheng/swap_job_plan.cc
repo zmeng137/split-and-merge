@@ -302,10 +302,6 @@ SwapJobPlan BuildWithMemoryPolicy(const distributed::SwapProgram& program,Resour
   return baseline;
 }
 }  // namespace
-SwapJobPlan BuildSwapJobResourcePlan(const distributed::SwapProgram& program,ResourcePlanRequest deployment,const std::filesystem::path& artifact,const std::filesystem::path& output) {
-  distributed::ValidateSwapProgram(program);
-  return BuildPreparedSwapJobResourcePlan(program,std::move(deployment),artifact,output);
-}
 SwapJobPlan BuildPreparedSwapJobResourcePlan(const distributed::SwapProgram& program,ResourcePlanRequest deployment,const std::filesystem::path& artifact,const std::filesystem::path& output) {
   return BuildWithMemoryPolicy(program,std::move(deployment),artifact,output,true);
 }

@@ -101,9 +101,6 @@ class DistributedMpsSuccessorCandidate final {
       const GateLayout &, const FactorizationToGateRedistributionPlan &,
       const FactorizationToGateRedistributionPlan &, CollectiveTransport &,
       const std::shared_ptr<sam::local::MemoryLedger> &);
-  friend void CommitDistributedMpsSuccessor(
-      DistributedBlockMps *, DistributedMpsSuccessorCandidate &&,
-      const FixedPartitionExecutionSchedule &, CollectiveTransport &);
   friend DistributedOccurrencePublicationReceipt
   CommitDistributedMpsSuccessorForPublication(
       DistributedBlockMps *, DistributedMpsSuccessorCandidate &&,
@@ -135,13 +132,6 @@ DistributedMpsSuccessorCandidate BuildDistributedMpsSuccessorCandidate(
     const FactorizationToGateRedistributionPlan &right_plan,
     CollectiveTransport &transport,
     const std::shared_ptr<sam::local::MemoryLedger> &ledger);
-
-/// Commits only after a final uniform readiness agreement.
-void CommitDistributedMpsSuccessor(
-    DistributedBlockMps *state,
-    DistributedMpsSuccessorCandidate &&candidate,
-    const FixedPartitionExecutionSchedule &schedule,
-    CollectiveTransport &transport);
 
 /// Additive publication bridge; the legacy void commit remains unchanged.
 DistributedOccurrencePublicationReceipt

@@ -456,22 +456,6 @@ MatrixViewPlanV1 BuildBoundaryMatrixViewPlanV1(
   return view;
 }
 
-std::array<std::size_t, 2> TensorCoordinateToMatrixCoordinate(
-    const MatrixViewPlanV1 &plan,
-    const std::array<std::size_t, 3> tensor_coordinate) {
-  const auto &shape = plan.source_tensor_shape().extents();
-  if (tensor_coordinate[0] >= shape[0] ||
-      tensor_coordinate[1] >= shape[1] ||
-      tensor_coordinate[2] >= shape[2]) {
-    throw sam::local::LocalInputError(
-        "tensor coordinate lies outside the matrix-view source");
-  }
-  return {FlattenAxis(plan.row_components(), plan.source_tensor_shape(),
-                      tensor_coordinate),
-          FlattenAxis(plan.column_components(), plan.source_tensor_shape(),
-                      tensor_coordinate)};
-}
-
 PreparedMatrixCoordinateMapperV1::PreparedMatrixCoordinateMapperV1(
     const MatrixViewPlanV1 &plan)
     : source_extents_{plan.source_tensor_shape().extents()[0],

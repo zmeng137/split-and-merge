@@ -352,14 +352,6 @@ const FactorizationLayout &ProductOccurrenceGeometry::core_layout()
     const noexcept {
   return impl_->core;
 }
-const GateLayout &ProductOccurrenceGeometry::left_successor_prototype()
-    const noexcept {
-  return impl_->left_successor;
-}
-const GateLayout &ProductOccurrenceGeometry::right_successor_prototype()
-    const noexcept {
-  return impl_->right_successor;
-}
 const std::vector<double> &ProductOccurrenceGeometry::middle_lambda()
     const noexcept {
   return impl_->middle_lambda;
@@ -758,17 +750,6 @@ PreparedProductOccurrence BuildPreparedProductOccurrence(
       std::make_unique<PreparedProductOccurrence::Impl>(
           geometry.BuildPlanInput(), mappings, registry,
           geometry.fingerprint(), fingerprint));
-}
-
-PreparedProductOccurrence PrepareProductOccurrence(
-    const sam::local::CrossBlockGateTask &task,
-    const DistributedBlockMps &state,
-    const ProductOccurrencePlanningConfig &config,
-    const FixedPartitionBackendFactory &backends,
-    std::size_t per_rank_budget_bytes) {
-  const auto geometry = PrepareProductOccurrenceGeometry(task, state, config);
-  return BuildPreparedProductOccurrence(geometry, backends,
-                                        per_rank_budget_bytes);
 }
 
 }  // namespace sam::distributed

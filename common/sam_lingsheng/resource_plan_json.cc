@@ -398,11 +398,6 @@ void ValidateResourcePlan(const ResourcePlan& plan) {
   }
 }
 
-ResourcePlan ResourcePlanFromJson(const Json& document) {
-  auto plan = detail::DecodeResourcePlanStructure(document);
-  ValidateResourcePlan(plan);
-  return plan;
-}
 ResourcePlan detail::DecodeResourcePlanStructure(const Json& document) {
   return document.get<ResourcePlan>();
 }

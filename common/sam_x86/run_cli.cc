@@ -8,23 +8,6 @@
 #include <limits>
 
 namespace sam::x86 {
-RunCli ParseRunCli(int argc, char** argv) {
-  const auto args = app::ParseSamRunArguments(argc, argv, 2, false, true);
-  const bool has_plan = args.values.count("--plan") != 0;
-  const bool has_job = args.values.count("--job") != 0;
-  if (has_plan == has_job)
-    throw std::invalid_argument("x86 run requires exactly one of --plan or --job");
-  RunCli result;
-  std::filesystem::path job;
-  if (has_plan) {
-    result.plan_path = std::filesystem::absolute(args.values.at("--plan")).lexically_normal();
-    job = result.plan_path->string() + ".job.json";
-  } else {
-    job = args.values.at("--job");
-  }
-  result.job_arguments = app::BuildSamJobRunArguments(args, job, false);
-  return result;
-}
 
 void ValidateLaunchPlan(const std::string& plan_bytes, const std::string& job_bytes,
                         const app::SamJobRequest& resolved_job) {

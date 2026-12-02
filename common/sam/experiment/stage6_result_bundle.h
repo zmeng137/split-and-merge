@@ -108,12 +108,6 @@ void VerifyStage6ResultBundleUnchanged(
     const VerifiedStage6BundleReceipt& receipt,
     const std::filesystem::path& final_directory);
 
-/// Publishes a new immutable same-parent directory; an existing destination is
-/// never replaced or merged.
-void PublishStage6ResultBundle(
-    const Stage6BundleInput &input,
-    const std::filesystem::path &final_directory);
-
 /// Rehashes the detached bundle manifest and validates status-marker rules.
 void VerifyStage6ResultBundle(
     const std::filesystem::path &final_directory,

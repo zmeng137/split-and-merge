@@ -252,9 +252,6 @@ ResourceEnvelope ResolveResourceEnvelope(
     const ExclusiveRankQuota &exclusive_quota,
     const ResourceCaps &caps);
 
-/// Returns a deterministic, locale-independent inventory description.
-std::string DescribeResourceInventory(const ResourceInventory &inventory);
-
 /// Returns a deterministic, locale-independent exclusive-quota description.
 std::string DescribeExclusiveRankQuota(const ExclusiveRankQuota &quota);
 

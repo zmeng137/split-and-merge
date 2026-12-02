@@ -123,10 +123,6 @@ class PersistentTensorLayoutV1 {
       std::size_t total_tile_count, std::uint64_t fingerprint);
   friend PersistentTensorLayoutV1 BuildPersistentTensorLayoutV1(
       const class PersistentTensorPlacementPlan &);
-  friend PersistentTensorLayoutV1 BuildExplicitPersistentTensorLayoutForTest(
-      PersistentMpsTensorIdentity, TensorShape,
-      std::array<std::size_t, 3>, std::array<std::size_t, 3>, std::string,
-      std::vector<std::size_t>);
   friend PersistentTensorLayoutV1 BuildCanonicalPersistentTensorLayoutV1(
       PersistentMpsTensorIdentity, TensorShape,
       std::array<std::size_t, 3>, std::array<std::size_t, 3>, std::string,
@@ -204,14 +200,6 @@ PersistentTensorLayoutV1 BuildPersistentTensorLayoutV1(
 /// Builds one exact formula layout selected by an authenticated production
 /// planner. Grid cardinality, rank order, shape, and tile coverage are checked.
 PersistentTensorLayoutV1 BuildCanonicalPersistentTensorLayoutV1(
-    PersistentMpsTensorIdentity identity, TensorShape global_shape,
-    std::array<std::size_t, 3> tile_shape,
-    std::array<std::size_t, 3> process_grid,
-    std::string process_group_id,
-    std::vector<std::size_t> rank_order);
-
-/// Test/backend qualification entry point with explicit grid and tile values.
-PersistentTensorLayoutV1 BuildExplicitPersistentTensorLayoutForTest(
     PersistentMpsTensorIdentity identity, TensorShape global_shape,
     std::array<std::size_t, 3> tile_shape,
     std::array<std::size_t, 3> process_grid,

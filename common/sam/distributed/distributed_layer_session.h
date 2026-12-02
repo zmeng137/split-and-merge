@@ -71,7 +71,6 @@ class DistributedLayerSession final : public AdaptiveOccurrenceObserver {
   std::uint64_t layer_plan_fingerprint() const noexcept;
   std::size_t current_wave_ordinal() const noexcept;
   std::size_t completed_occurrence_prefix() const noexcept;
-  bool numerical_payload_started() const noexcept;
   const std::vector<std::uint64_t> &committed_generations() const noexcept;
   const std::vector<DistributedLayerTaskDiagnostic> &diagnostics()
       const noexcept;

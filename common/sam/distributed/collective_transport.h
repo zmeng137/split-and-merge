@@ -151,10 +151,6 @@ TransferByteRange BuildTransferByteRange(std::size_t element_count,
                                          std::size_t complex_bytes,
                                          std::size_t maximum_mpi_byte_count,
                                          std::size_t ordinal);
-/// Materializes small-test byte subranges; production callers use the primitives.
-std::vector<TransferByteRange> PlanTransferByteRanges(
-    std::size_t element_count, std::size_t complex_bytes,
-    std::size_t maximum_mpi_byte_count);
 
 /// Identity carried by matching outbound and inbound synchronous frame views.
 struct TransferIdentity {

@@ -186,11 +186,6 @@ MatrixViewPlanV1 BuildGateEndpointMatrixViewPlanV1(
     const FactorizationLayout &factorization,
     std::size_t target_local_position);
 
-/// Maps one checked tensor coordinate to `(row, column)`.
-std::array<std::size_t, 2> TensorCoordinateToMatrixCoordinate(
-    const MatrixViewPlanV1 &plan,
-    std::array<std::size_t, 3> tensor_coordinate);
-
 /// Inverts one checked `(row, column)` coordinate.
 std::array<std::size_t, 3> MatrixCoordinateToTensorCoordinate(
     const MatrixViewPlanV1 &plan,

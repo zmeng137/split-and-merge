@@ -23,13 +23,6 @@ sam::local::TruncationConfig ResolveToleranceOnlyReferenceConfig(
     const ToleranceOnlyReferenceRetention &policy,
     std::size_t actual_spectrum_rank);
 
-/// Selects the smallest rank satisfying the user tolerance from one actual
-/// descending spectrum. Resource feasibility is checked by the caller after
-/// this decision and may never relax the tolerance.
-sam::local::TruncationDecision SelectToleranceOnlyReferenceRetention(
-    const std::vector<double> &singular_values,
-    const ToleranceOnlyReferenceRetention &policy);
-
 }  // namespace sam::distributed
 
 #endif  // SAM_DISTRIBUTED_TOLERANCE_ONLY_REFERENCE_RUN_H_

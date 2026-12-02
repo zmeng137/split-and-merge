@@ -286,10 +286,6 @@ class DurableGenerationAnchor final {
   DurableGenerationAnchor(
       std::uint64_t generation, std::uint64_t snapshot_fingerprint,
       std::array<std::uint8_t, 32> checkpoint_sha256) noexcept;
-  friend RecoveredDistributedCheckpoint RecoverDistributedCheckpoint(
-      DistributedCheckpointIo &, const RecoveryPlacementPlan &,
-      CollectiveTransport &,
-      const std::shared_ptr<sam::local::MemoryLedger> &, bool);
   friend class DistributedPublicationSession;
 
   std::uint64_t generation_;
@@ -316,10 +312,6 @@ class DurableDiagnosticArtifact final {
   DurableDiagnosticArtifact(
       std::uint64_t generation,
       std::array<std::uint8_t, 32> checkpoint_sha256) noexcept;
-  friend RecoveredDistributedCheckpoint RecoverDistributedCheckpoint(
-      DistributedCheckpointIo &, const RecoveryPlacementPlan &,
-      CollectiveTransport &,
-      const std::shared_ptr<sam::local::MemoryLedger> &, bool);
   friend class DistributedPublicationSession;
 
   std::uint64_t generation_;

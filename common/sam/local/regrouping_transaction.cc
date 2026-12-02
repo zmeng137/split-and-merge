@@ -388,23 +388,4 @@ RegroupingTransactionResult RegroupTruncated(
   }
 }
 
-void CommitRegroupingTransaction(DenseBlockMps *state,
-                                 TruncationLedger *ledger,
-                                 RegroupingTransactionResult result) {
-  if (state == nullptr || ledger == nullptr) {
-    throw LocalInputError(
-        "regrouping transaction commit requires state and ledger");
-  }
-  std::optional<PreparedLedgerCommit> prepared;
-  if (!result.records_.empty()) {
-    prepared.emplace(
-        ledger->PrepareCommit(result.transaction_id_, result.records_));
-  }
-  DenseBlockMps next_state = result.TakeState();
-  *state = std::move(next_state);
-  if (prepared.has_value()) {
-    std::move(*prepared).Commit();
-  }
-}
-
 }  // namespace sam::local

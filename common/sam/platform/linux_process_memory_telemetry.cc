@@ -156,13 +156,6 @@ class LinuxProcessPeakMemoryTelemetry final
 
 }  // namespace
 
-ProcessPeakMemorySample ParseLinuxProcStatusVmHwm(
-    const std::string_view proc_status) {
-  const ProcessPeakMemoryAdapterId adapter_id{
-      std::string(kLinuxProcStatusVmHwmAdapterId)};
-  return ParseLinuxProcStatusVmHwmWithIdentity(proc_status, adapter_id);
-}
-
 std::unique_ptr<ProcessPeakMemoryTelemetry>
 BuildLinuxProcessPeakMemoryTelemetry() {
 #if defined(__linux__)

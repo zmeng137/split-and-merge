@@ -53,7 +53,6 @@ class DistributedFoldedSvdBackTransformPlan {
       DistributedFoldedSvdBackTransformPlan &&) = delete;
 
   std::uint64_t schedule_fingerprint() const noexcept;
-  std::uint64_t source_svd_plan_fingerprint() const noexcept;
   std::uint64_t retention_plan_fingerprint() const noexcept;
   std::uint64_t left_plan_fingerprint() const noexcept;
   std::uint64_t right_plan_fingerprint() const noexcept;
@@ -74,8 +73,6 @@ class DistributedFoldedSvdBackTransformPlan {
   left_segments() const noexcept;
   const std::vector<DistributedFoldedSvdBackTransformSegment> &
   right_segments() const noexcept;
-  std::size_t left_segment_phase_count() const noexcept;
-  std::size_t right_segment_phase_count() const noexcept;
   const std::vector<DistributedFoldedSvdBackTransformRankMemory> &
   rank_memory() const noexcept;
   std::uint64_t fingerprint() const noexcept;
@@ -130,7 +127,6 @@ class DistributedSvdBackTransformPlan {
 
   std::uint64_t left_plan_fingerprint() const noexcept;
   std::uint64_t right_plan_fingerprint() const noexcept;
-  std::uint64_t source_svd_plan_fingerprint() const noexcept;
   std::uint64_t retention_plan_fingerprint() const noexcept;
   const std::vector<std::size_t> &left_elements_per_rank() const noexcept;
   const std::vector<std::size_t> &right_elements_per_rank() const noexcept;
@@ -147,10 +143,6 @@ class DistributedSvdBackTransformPlan {
       std::vector<std::size_t> right_elements_per_rank,
       std::vector<std::size_t> resident_bytes_per_rank,
       std::uint64_t fingerprint);
-  friend DistributedSvdBackTransformPlan PlanDistributedSvdBackTransform(
-      const OrthogonalizationPlan &, const OrthogonalizationPlan &,
-      const DistributedSvdExecutionPlan &,
-      const DistributedSvdRetentionPlan &);
   friend DistributedSvdBackTransformCandidate
   ExecuteDistributedSvdBackTransform(
       const DistributedRetainedSvdResult &,
@@ -178,13 +170,6 @@ class DistributedSvdBackTransformPlan {
   std::vector<std::size_t> resident_bytes_per_rank_;
   std::uint64_t fingerprint_;
 };
-
-/// Plans two provider-neutral rank-local back transforms.
-DistributedSvdBackTransformPlan PlanDistributedSvdBackTransform(
-    const OrthogonalizationPlan &left,
-    const OrthogonalizationPlan &right,
-    const DistributedSvdExecutionPlan &source_svd,
-    const DistributedSvdRetentionPlan &retention);
 
 /// Move-only rank-local candidate factors and their resident-memory lease.
 class DistributedSvdBackTransformCandidate {

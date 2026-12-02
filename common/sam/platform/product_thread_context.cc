@@ -111,40 +111,6 @@ OrderedJson Payload(const VerifiedProductPlatformContext &base_context,
   return value;
 }
 
-OrderedJson PayloadV2(const VerifiedThreadQualificationCatalog &catalog,
-                      const std::string_view environment_profile_sha256,
-                      const std::string_view benchmark_evidence_sha256,
-                      const std::string_view affinity_policy_sha256,
-                      const std::string_view qualification_run_id) {
-  if (catalog.schema() != ThreadQualificationCatalogSchema::kV2 ||
-      catalog.job_wide_records().size() != 1) {
-    Invalid("v2 thread context requires one catalog-v2 leaf record");
-  }
-  RequireCanonicalSha256(catalog.sha256(), "catalog_sha256");
-  RequireCanonicalSha256(environment_profile_sha256,
-                         "environment_profile_sha256");
-  RequireCanonicalSha256(benchmark_evidence_sha256,
-                         "benchmark_evidence_sha256");
-  RequireCanonicalSha256(affinity_policy_sha256,
-                         "affinity_policy_sha256");
-  if (!SafeRunId(qualification_run_id)) {
-    Invalid("qualification_run_id is not a safe token");
-  }
-  if (catalog.job_wide_records().front().key.environment_profile_sha256 !=
-      environment_profile_sha256) {
-    Invalid("environment profile is detached from catalog record");
-  }
-
-  OrderedJson value = OrderedJson::object();
-  value["schema"] = kSchemaV2;
-  value["catalog_sha256"] = catalog.sha256();
-  value["environment_profile_sha256"] = environment_profile_sha256;
-  value["benchmark_evidence_sha256"] = benchmark_evidence_sha256;
-  value["affinity_policy_sha256"] = affinity_policy_sha256;
-  value["qualification_run_id"] = qualification_run_id;
-  return value;
-}
-
 }  // namespace
 
 VerifiedProductThreadContext::VerifiedProductThreadContext(
@@ -280,72 +246,6 @@ VerifiedProductThreadContext VerifyProductThreadContextDocument(
   return VerifiedProductThreadContext(
       ProductThreadContextSchema::kV1, base_fingerprint, catalog_sha, {}, {},
       affinity_policy, run_id, expected, context_fingerprint);
-}
-
-std::string BuildProductThreadContextV2Document(
-    const VerifiedThreadQualificationCatalog &catalog,
-    const std::string_view environment_profile_sha256,
-    const std::string_view benchmark_evidence_sha256,
-    const std::string_view affinity_policy_sha256,
-    const std::string_view qualification_run_id) {
-  OrderedJson value =
-      PayloadV2(catalog, environment_profile_sha256,
-                benchmark_evidence_sha256, affinity_policy_sha256,
-                qualification_run_id);
-  value["fingerprint"] = HashBytes(value.dump());
-  return value.dump();
-}
-
-VerifiedProductThreadContext VerifyProductThreadContextV2Document(
-    const std::string_view document,
-    const VerifiedThreadQualificationCatalog &catalog,
-    const std::string_view expected_affinity_policy_sha256) {
-  Json value;
-  try {
-    value = sam::ParseStrictJson(document);
-  } catch (const std::exception &error) {
-    Invalid(std::string("v2 JSON parse failed: ") + error.what());
-  }
-  RequireExactKeys(value,
-                   {"schema", "catalog_sha256",
-                    "environment_profile_sha256",
-                    "benchmark_evidence_sha256", "affinity_policy_sha256",
-                    "qualification_run_id", "fingerprint"},
-                   "v2 document");
-  if (RequireString(value, "schema", "v2 document") != kSchemaV2) {
-    Invalid("v2 schema is unsupported");
-  }
-  const std::string catalog_sha =
-      RequireString(value, "catalog_sha256", "v2 document");
-  const std::string environment_sha =
-      RequireString(value, "environment_profile_sha256", "v2 document");
-  const std::string benchmark_sha =
-      RequireString(value, "benchmark_evidence_sha256", "v2 document");
-  const std::string affinity_policy =
-      RequireString(value, "affinity_policy_sha256", "v2 document");
-  const std::string run_id =
-      RequireString(value, "qualification_run_id", "v2 document");
-  const std::string fingerprint =
-      RequireString(value, "fingerprint", "v2 document");
-  RequireCanonicalSha256(catalog_sha, "catalog_sha256");
-  RequireCanonicalSha256(environment_sha, "environment_profile_sha256");
-  RequireCanonicalSha256(benchmark_sha, "benchmark_evidence_sha256");
-  RequireCanonicalSha256(affinity_policy, "affinity_policy_sha256");
-  RequireCanonicalSha256(fingerprint, "fingerprint");
-  if (!SafeRunId(run_id)) Invalid("qualification_run_id is not a safe token");
-  if (catalog_sha != catalog.sha256() ||
-      affinity_policy != expected_affinity_policy_sha256) {
-    Invalid("v2 context authority binding mismatch");
-  }
-  const std::string expected = BuildProductThreadContextV2Document(
-      catalog, environment_sha, benchmark_sha, expected_affinity_policy_sha256,
-      run_id);
-  if (document != expected) {
-    Invalid("v2 document is not canonical or fingerprinted");
-  }
-  return VerifiedProductThreadContext(
-      ProductThreadContextSchema::kV2, {}, catalog_sha, environment_sha,
-      benchmark_sha, affinity_policy, run_id, expected, fingerprint);
 }
 
 }  // namespace sam::platform

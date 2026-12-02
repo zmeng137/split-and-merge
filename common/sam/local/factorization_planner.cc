@@ -97,16 +97,6 @@ int MethodOrder(ExactFactorizationMethod method) {
   return 2;
 }
 
-const char *MethodName(ExactFactorizationMethod method) {
-  if (method == ExactFactorizationMethod::kDirectSvd) {
-    return "direct";
-  }
-  if (method == ExactFactorizationMethod::kQrCoreSvd) {
-    return "qr-core";
-  }
-  return "lq-core";
-}
-
 }  // namespace
 
 FactorizationCandidate::FactorizationCandidate(
@@ -243,15 +233,6 @@ const std::string &SvdFactorizationPlan::profile_version() const {
   return profile_version_;
 }
 
-bool SvdFactorizationPlan::HasMethod(
-    const ExactFactorizationMethod method) const {
-  return std::any_of(
-      candidates_.begin(), candidates_.end(),
-      [method](const SvdFactorizationCandidate &candidate) {
-        return candidate.method() == method;
-      });
-}
-
 const SvdFactorizationCandidate &SvdFactorizationPlan::Find(
     const ExactFactorizationMethod method) const {
   const auto found = std::find_if(
@@ -280,13 +261,6 @@ const std::vector<FactorizationCandidate> &FactorizationPlan::candidates()
 
 const std::string &FactorizationPlan::profile_version() const {
   return profile_version_;
-}
-
-bool FactorizationPlan::HasMethod(ExactFactorizationMethod method) const {
-  return std::any_of(candidates_.begin(), candidates_.end(),
-                     [method](const FactorizationCandidate &candidate) {
-                       return candidate.method() == method;
-                     });
 }
 
 const FactorizationCandidate &FactorizationPlan::Find(
@@ -391,120 +365,6 @@ FactorizationPlan PlanExactFactorization(
                            std::move(candidates), profile.version);
 }
 
-SvdFactorizationPlan PlanSvdFactorization(
-    const std::size_t rows, const std::size_t columns,
-    const std::size_t full_svd_rank,
-    const std::size_t retained_rank_upper_bound,
-    const FactorizationMemoryHeadroom headroom,
-    const FactorizationCapabilities &capabilities,
-    const AnalyticalMachineProfile &profile,
-    const ExactFactorizationBackend &backend) {
-  if (rows == 0 || columns == 0 ||
-      full_svd_rank != std::min(rows, columns) ||
-      retained_rank_upper_bound == 0 ||
-      retained_rank_upper_bound > full_svd_rank) {
-    throw LocalInputError("SVD factorization shape or rank is invalid");
-  }
-  ValidateProfile(profile);
-
-  const FactorizationProblem problem =
-      BuildFactorizationProblem(rows, columns, full_svd_rank);
-  const std::vector<ExactFactorizationMethod> methods =
-      EnumerateShapeLegalMethods(problem);
-  const SvdPayloadFootprint footprint = ComputeSvdPayloadFootprint(
-      rows, columns, full_svd_rank, retained_rank_upper_bound);
-
-  std::vector<SvdFactorizationCandidate> candidates;
-  candidates.reserve(methods.size());
-  for (const ExactFactorizationMethod method : methods) {
-    bool feasible = true;
-    std::string reason;
-    std::size_t temporary_workspace_bytes = 0;
-    std::size_t backend_peak_live_bytes = footprint.raw_resident_bytes;
-    const long double cost =
-        EstimateCost(method, rows, columns, full_svd_rank, profile);
-
-    if (method == ExactFactorizationMethod::kDirectSvd &&
-        !capabilities.direct_svd) {
-      feasible = false;
-      reason = "backend does not support direct SVD";
-    } else if (method == ExactFactorizationMethod::kQrCoreSvd &&
-               !capabilities.qr) {
-      feasible = false;
-      reason = "backend does not support QR";
-    } else if (method == ExactFactorizationMethod::kLqCoreSvd &&
-               !capabilities.lq) {
-      feasible = false;
-      reason = "backend does not support LQ";
-    } else if (method != ExactFactorizationMethod::kDirectSvd &&
-               capabilities.direct_has_native_rectangular_preconditioning) {
-      feasible = false;
-      reason = "direct backend already preconditions rectangular matrices";
-    }
-
-    if (feasible) {
-      try {
-        temporary_workspace_bytes =
-            backend.TemporaryWorkspaceBytes(method, rows, columns);
-        backend_peak_live_bytes = CheckedAdd(
-            {temporary_workspace_bytes, footprint.raw_resident_bytes});
-      } catch (const ResourceLimit &error) {
-        feasible = false;
-        reason = std::string("backend temporary workspace unavailable: ") +
-                 error.what();
-      } catch (const NumericalFailure &error) {
-        feasible = false;
-        reason = std::string("backend temporary workspace query failed: ") +
-                 error.what();
-      }
-    }
-    if (feasible && temporary_workspace_bytes >
-                        headroom.available_workspace_bytes) {
-      feasible = false;
-      reason = "candidate exceeds available workspace headroom";
-    } else if (feasible &&
-               footprint.retention_peak_resident_bytes >
-                   headroom.available_resident_bytes) {
-      feasible = false;
-      reason = "candidate exceeds available resident headroom";
-    } else if (feasible && (!std::isfinite(cost) || cost < 0.0L)) {
-      feasible = false;
-      reason = "candidate cost is not finite";
-    }
-
-    const SvdFactorizationCandidate candidate(
-        method, feasible, temporary_workspace_bytes,
-        footprint.raw_resident_bytes, footprint.final_resident_bytes,
-        backend_peak_live_bytes, footprint.retention_peak_resident_bytes,
-        cost, std::move(reason));
-    candidates.push_back(candidate);
-  }
-
-  const SvdFactorizationCandidate *selected = nullptr;
-  for (const SvdFactorizationCandidate &candidate : candidates) {
-    if (!candidate.feasible()) {
-      continue;
-    }
-    if (selected == nullptr ||
-        std::make_tuple(candidate.estimated_cost(),
-                        candidate.backend_peak_live_bytes(),
-                        candidate.retention_peak_resident_bytes(),
-                        MethodOrder(candidate.method())) <
-            std::make_tuple(selected->estimated_cost(),
-                            selected->backend_peak_live_bytes(),
-                            selected->retention_peak_resident_bytes(),
-                            MethodOrder(selected->method()))) {
-      selected = &candidate;
-    }
-  }
-  if (selected == nullptr) {
-    throw ResourceLimit("no SVD factorization candidate is feasible");
-  }
-  return SvdFactorizationPlan(
-      rows, columns, full_svd_rank, retained_rank_upper_bound,
-      selected->method(), std::move(candidates), profile.version);
-}
-
 FactorizationPlan PlanExactFactorization(
     std::size_t rows, std::size_t columns, std::size_t retained_rank,
     std::size_t workspace_limit,
@@ -578,23 +438,6 @@ ExactSvdResult ExecuteExactFactorization(
         "factorization plan does not match the input matrix shape");
   }
   return ExecuteExactFactorization(matrix, plan.method(), backend);
-}
-
-std::string DescribeFactorizationPlan(const FactorizationPlan &plan) {
-  std::ostringstream output;
-  output.imbue(std::locale::classic());
-  output << "profile=" << plan.profile_version() << ";shape=" << plan.rows()
-         << 'x' << plan.columns() << ";rank=" << plan.retained_rank()
-         << ";selected=" << MethodName(plan.method());
-  output << std::setprecision(20) << std::scientific;
-  for (const FactorizationCandidate &candidate : plan.candidates()) {
-    output << ";candidate=" << MethodName(candidate.method())
-           << ",feasible=" << (candidate.feasible() ? 1 : 0)
-           << ",workspace=" << candidate.peak_workspace_bytes()
-           << ",cost=" << candidate.estimated_cost()
-           << ",reason=" << candidate.rejection_reason();
-  }
-  return output.str();
 }
 
 }  // namespace sam::local

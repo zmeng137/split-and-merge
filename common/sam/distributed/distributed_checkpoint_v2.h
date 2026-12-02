@@ -78,14 +78,6 @@ struct VerifiedDistributedCheckpointV2Receipt final {
   CheckpointChecksumRecord checksums;
 };
 
-/// Encodes a self-contained SAMDPC2 document. Input offsets/checksums are
-/// ignored and recomputed from the supplied canonical payload vectors.
-EncodedCanonicalDistributedCheckpointV2
-EncodeCanonicalDistributedCheckpointV2(
-    CanonicalDistributedCheckpointV2Header header,
-    const std::vector<std::vector<sam::Complex>> &logical_chunk_payloads,
-    const std::vector<std::vector<double>> &schmidt_bond_payloads);
-
 /// Verifies both SHA-256 domains, semantic identities, and all payload records.
 DecodedCanonicalDistributedCheckpointV2
 DecodeCanonicalDistributedCheckpointV2(

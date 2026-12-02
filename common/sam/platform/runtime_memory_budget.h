@@ -56,12 +56,6 @@ std::optional<std::size_t> ParseMemAvailable(const std::string &text);
 /// Discovers supported scheduler, cgroup, and Linux available-memory facts.
 RuntimeMemoryFacts DiscoverRuntimeMemoryFacts();
 
-/// Collectively resolves injected node facts; used by deterministic MPI tests.
-ResolvedRuntimeMemoryBudget ResolveCollectiveRuntimeMemoryBudgetFromFacts(
-    MPI_Comm world, const RuntimeMemoryFacts &local_facts,
-    std::optional<std::size_t> requested_cap_bytes_per_rank,
-    RuntimeMemoryReservePolicy reserve_policy = RuntimeMemoryReservePolicy::kTenPercent);
-
 /// Production collective discovery and resolution entrypoint.
 ResolvedRuntimeMemoryBudget ResolveCollectiveRuntimeMemoryBudget(
     MPI_Comm world,

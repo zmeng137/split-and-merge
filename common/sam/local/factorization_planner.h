@@ -69,7 +69,6 @@ class FactorizationPlan {
   std::size_t retained_rank() const;
   const std::vector<FactorizationCandidate> &candidates() const;
   const std::string &profile_version() const;
-  bool HasMethod(ExactFactorizationMethod method) const;
   const FactorizationCandidate &Find(ExactFactorizationMethod method) const;
 
  private:
@@ -115,10 +114,6 @@ class SvdFactorizationCandidate {
 
  private:
   friend class SvdFactorizationPlan;
-  friend SvdFactorizationPlan PlanSvdFactorization(
-      std::size_t, std::size_t, std::size_t, std::size_t,
-      FactorizationMemoryHeadroom, const FactorizationCapabilities &,
-      const AnalyticalMachineProfile &, const ExactFactorizationBackend &);
 
   SvdFactorizationCandidate(
       ExactFactorizationMethod method, bool feasible,
@@ -154,15 +149,10 @@ class SvdFactorizationPlan {
   std::size_t retained_rank_upper_bound() const;
   const std::vector<SvdFactorizationCandidate> &candidates() const;
   const std::string &profile_version() const;
-  bool HasMethod(ExactFactorizationMethod method) const;
   const SvdFactorizationCandidate &Find(
       ExactFactorizationMethod method) const;
 
  private:
-  friend SvdFactorizationPlan PlanSvdFactorization(
-      std::size_t, std::size_t, std::size_t, std::size_t,
-      FactorizationMemoryHeadroom, const FactorizationCapabilities &,
-      const AnalyticalMachineProfile &, const ExactFactorizationBackend &);
 
   SvdFactorizationPlan(
       std::size_t rows, std::size_t columns, std::size_t full_svd_rank,
@@ -196,19 +186,9 @@ FactorizationPlan PlanExactFactorization(
     const AnalyticalMachineProfile &profile,
     const ExactFactorizationBackend &backend);
 
-SvdFactorizationPlan PlanSvdFactorization(
-    std::size_t rows, std::size_t columns, std::size_t full_svd_rank,
-    std::size_t retained_rank_upper_bound,
-    FactorizationMemoryHeadroom headroom,
-    const FactorizationCapabilities &capabilities,
-    const AnalyticalMachineProfile &profile,
-    const ExactFactorizationBackend &backend);
-
 ExactSvdResult ExecuteExactFactorization(
     const DenseMatrix &matrix, const FactorizationPlan &plan,
     ExactFactorizationBackend &backend);
-
-std::string DescribeFactorizationPlan(const FactorizationPlan &plan);
 
 }  // namespace sam::local
 

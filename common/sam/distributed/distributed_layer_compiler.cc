@@ -214,11 +214,4 @@ DistributedLayerPlan DistributedLayerCompiler::CompileMetadata(
       std::move(lowered.tasks),std::move(lowered.waves),std::move(retention_policy),std::move(norm_schedule),
       context.max_cross_block_occurrences,fingerprint,std::move(receipt));
 }
-std::size_t DistributedLayerCompiler::MetadataStorageBytes(const DistributedLayerPlan& p) {
-  auto n=sam::local::CheckedAdd({sizeof(p),detail::LogicalLayerStorageBytes(p.canonical_tasks_,p.waves_,p.compiled_receipt_.operations),
-      p.circuit_fingerprint_.capacity(),p.compiled_receipt_.circuit_fingerprint.capacity()});
-  if(const auto* selected=std::get_if<runner::SelectedLayers>(&p.norm_schedule_))
-    n=sam::local::CheckedAdd({n,sam::local::CheckedMultiply({selected->layer_ordinals.capacity(),sizeof(std::size_t)})});
-  return n;
-}
 } // namespace sam::distributed

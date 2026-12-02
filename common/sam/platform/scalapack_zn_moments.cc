@@ -516,11 +516,6 @@ NativeZnMoments FinalizeMomentsImpl(const ScalapackNativeGemm& s,
 }
 }  // namespace
 
-NativeZnMoments FinalizeScalapackZnMoments(const ScalapackNativeGemm& s,
-    const NativeZnMomentEnvironment& e,S sites,double tolerance){
-  return FinalizeMomentsImpl(s,e,sites,tolerance,0,0);
-}
-
 struct NativeZnMomentSweep::Impl {
   std::optional<local::MemoryReservation> lease;
   const ScalapackNativeGemm* session;

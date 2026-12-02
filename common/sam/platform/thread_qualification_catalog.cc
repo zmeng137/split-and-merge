@@ -505,11 +505,6 @@ VerifiedThreadQualificationCatalog BuildThreadQualificationCatalog(
       HashBytes(canonical));
 }
 
-std::string ComputeJobWideThreadQualificationFingerprint(
-    const JobWideThreadQualificationRecord &record) {
-  return HashBytes(JobWideRecordPayloadJson(record).dump());
-}
-
 VerifiedThreadQualificationCatalog BuildThreadQualificationCatalogV2(
     JobWideThreadQualificationRecord record) {
   ValidateJobWideRecord(record);

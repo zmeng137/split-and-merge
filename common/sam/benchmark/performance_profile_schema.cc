@@ -47,8 +47,6 @@ constexpr std::array<const char *, static_cast<std::size_t>(
                              "orchestration",
                              "unattributed"}};
 
-
-
 constexpr std::array<const char *, static_cast<std::size_t>(
                                        SemanticTransportOperation::kCount)>
     kSemanticNames{{"agree", "exchange", "exchange_fixed_words"}};
@@ -463,7 +461,6 @@ const char* ExclusiveActivityCategoryName(ExclusiveActivityCategory category) {
   return kExclusiveCategoryNames.at(static_cast<std::size_t>(category));
 }
 
-
 DurationNs ObservedDurationNs(const std::uint64_t value_ns) noexcept {
   return {ProfileObservationState::kObserved, value_ns,
           UnavailableReason::kNotApplicable};
@@ -471,27 +468,6 @@ DurationNs ObservedDurationNs(const std::uint64_t value_ns) noexcept {
 
 DurationNs UnavailableDurationNs(const UnavailableReason reason) noexcept {
   return {ProfileObservationState::kUnavailable, 0, reason};
-}
-
-ExactMedianNs ExactMedianNanoseconds(std::vector<std::uint64_t> values) {
-  if (values.empty()) {
-    throw std::invalid_argument("median requires at least one observation");
-  }
-  std::sort(values.begin(), values.end());
-  const std::size_t upper_index = values.size() / 2;
-  const std::size_t lower_index = (values.size() - 1) / 2;
-  const std::uint64_t lower = values[lower_index];
-  const std::uint64_t upper = values[upper_index];
-  std::string decimal;
-  if (values.size() % 2 != 0) {
-    decimal = std::to_string(upper);
-  } else {
-    const std::uint64_t floor_average =
-        lower / 2 + upper / 2 + (lower % 2 + upper % 2) / 2;
-    decimal = std::to_string(floor_average);
-    if ((lower % 2 + upper % 2) % 2 != 0) decimal += ".5";
-  }
-  return {lower, upper, std::move(decimal)};
 }
 
 ExclusiveTraceReceipt WriteExclusiveIntervalTrace(
@@ -718,7 +694,6 @@ ordered_json BuildRankProfileReceiptJson(
   return result;
 }
 
-
 ordered_json BuildRankProfileDiagnosticsJson(
     const PerformanceProfileSnapshot &snapshot) {
   const std::vector<PerformanceProfileSnapshot> ranks{snapshot};
@@ -731,49 +706,6 @@ ordered_json BuildRankProfileDiagnosticsJson(
           {"worker_arithmetic_semantics",
            "within_block_gate_arithmetic includes joined async worker walls; "
            "these can overlap MPI and are not additive to exclusive categories"}};
-}
-
-ordered_json BuildRunnerPerformanceProfileJson(
-    const RunnerPerformanceProfileInput &input) {
-  std::vector<PerformanceProfileSnapshot> ordered_snapshots =
-      input.rank_snapshots;
-  std::sort(ordered_snapshots.begin(), ordered_snapshots.end(),
-            [](const PerformanceProfileSnapshot &left,
-               const PerformanceProfileSnapshot &right) {
-              return left.logical_rank < right.logical_rank;
-            });
-  const ordered_json validated_v1 = BuildPerformanceProfileJson(
-      ordered_snapshots, input.job_fingerprint, input.circuit_fingerprint,
-      input.thread_decision);
-  ordered_json provider =
-      TypedRegionMetrics(ordered_snapshots, kProviderMetrics);
-  provider["internal_communication"] =
-      BuildUnobservedByDesignMetricJson();
-  ordered_json result{{"schema", "sam.performance_profile.v2"},
-                      {"job_fingerprint", input.job_fingerprint},
-                      {"circuit_fingerprint", input.circuit_fingerprint},
-                      {"rank_count", validated_v1.at("rank_count")},
-                      {"overflowed", validated_v1.at("overflowed")},
-                      {"nested_diagnostics",
-                       {{"runner",
-                         TypedRegionMetrics(ordered_snapshots,
-                                            kRunnerMetrics)},
-                        {"layer",
-                         TypedRegionMetrics(ordered_snapshots,
-                                            kLayerMetrics)},
-                        {"gate",
-                         TypedRegionMetrics(ordered_snapshots,
-                                            kGateMetrics)},
-                        {"provider", std::move(provider)},
-                        {"mpi",
-                         {{"semantic_transport",
-                           TypedSemanticMetrics(ordered_snapshots)},
-                          {"native_operations",
-                           TypedNativeMpiMetrics(ordered_snapshots)}}}}}};
-  if (input.thread_decision.has_value()) {
-    result["thread_decision"] = *input.thread_decision;
-  }
-  return result;
 }
 
 }  // namespace sam::benchmark

@@ -125,20 +125,6 @@ const PlannedSamJob& ConsumeAuthenticatedCircuitPlan(const PreparedLingShengLaun
   Require(static_cast<bool>(launch.authenticated_circuit_),"missing authenticated circuit launch");
   return launch.authenticated_circuit_->Consume(launch);
 }
-const SwapJobPlan& ConsumeAuthenticatedSwapPlan(const PreparedLingShengLaunch& launch,
-    std::optional<std::size_t> tile){
-  benchmark::RecordPostStartup(benchmark::PostStartupStage::kPlanConsumptionBegin,benchmark::PostStartupIdentity(launch.plan_bytes));
-  Require(static_cast<bool>(launch.authenticated_swap_),"missing authenticated swap launch");
-  const auto& plan=launch.authenticated_swap_->Consume(launch,tile);
-  benchmark::RecordPostStartup(benchmark::PostStartupStage::kPlanConsumptionEnd,benchmark::PostStartupIdentity(launch.plan_bytes));
-  return plan;
-}
-const AuthenticatedSwapResources& ConsumeAuthenticatedSwapResources(const PreparedLingShengLaunch& launch){
-  const auto& plan=ConsumeAuthenticatedSwapPlan(launch);
-  Require(launch.view.swap_resources && &launch.view.swap_resources->swap_plan()==&plan,
-      "authenticated resource capability does not own the launch plan");
-  return *launch.view.swap_resources;
-}
 LingShengLaunchArguments ParseLingShengRunArguments(int argc,char** argv,int first,bool torus) {
   return app::ParseSamRunArguments(argc,argv,first,torus);
 }

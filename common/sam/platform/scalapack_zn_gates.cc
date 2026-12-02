@@ -316,18 +316,6 @@ symmetry::ZnTwoColumnCoordinates PairCoordinates(const Geometry& g,
 }
 } // namespace
 
-NativeZnGateMemory PlanScalapackZnColumnGate(const ScalapackNativeGemm& s,
-    const symmetry::ZnColumnBasis& b,const symmetry::ZnTensorLayout& l,
-    const std::vector<NativeGemmMatrixView>& v,NativeZnGateOptions o){
-  auto g=ColumnGeometry(b,l);auto m=Memory(s,g,&b,o,false,true);PrepareShapes(s,g,v,o.output_tile,m);FinishMemory(m);return m;
-}
-NativeZnGateMemory PlanScalapackZnHorizontalGate(const ScalapackNativeGemm& s,
-    const symmetry::ZnColumnBasis& b,const symmetry::ZnTwoColumnLayout& l,
-    const std::vector<NativeGemmMatrixView>& v,NativeZnGateOptions o){
-  Require(l.first_physical()==symmetry::ZnChargeSpace::Physical(b)&&l.second_physical()==l.first_physical(),"Zn horizontal physical basis differs");
-  auto g=PairGeometry(l);auto m=Memory(s,g,&b,o,true,true);PrepareShapes(s,g,v,o.output_tile,m);FinishMemory(m);return m;
-}
-
 namespace {
 NativeZnGateMatrices ColumnGate(const ScalapackNativeGemm& s,const symmetry::ZnColumnBasis& basis,
     const symmetry::ZnTensorLayout& layout,const std::vector<NativeGemmMatrixView>& input,
@@ -395,9 +383,6 @@ NativeZnGateMatrices ColumnGate(const ScalapackNativeGemm& s,const symmetry::ZnC
 NativeZnGateMatrices ApplyScalapackZnColumnRX(const ScalapackNativeGemm& s,
     const symmetry::ZnColumnBasis& b,const symmetry::ZnTensorLayout& l,
     const std::vector<NativeGemmMatrixView>& v,double angle,NativeZnGateOptions o){return ColumnGate(s,b,l,v,angle,o,true);}
-NativeZnGateMatrices ApplyScalapackZnColumnZZ(const ScalapackNativeGemm& s,
-    const symmetry::ZnColumnBasis& b,const symmetry::ZnTensorLayout& l,
-    const std::vector<NativeGemmMatrixView>& v,double angle,NativeZnGateOptions o){return ColumnGate(s,b,l,v,angle,o,false);}
 
 namespace {
 bool ApplyPackedOrbitFrames(const symmetry::ZnColumnBasis& basis,double angle,double tolerance,

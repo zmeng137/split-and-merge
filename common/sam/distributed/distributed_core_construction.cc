@@ -262,10 +262,6 @@ const std::vector<sam::Complex> &DistributedCoreShard::local_payload()
     const noexcept {
   return *local_payload_;
 }
-const std::shared_ptr<const std::vector<sam::Complex>> &
-DistributedCoreShard::shared_local_payload() const noexcept {
-  return local_payload_;
-}
 std::uint64_t DistributedCoreShard::checksum() const noexcept {
   return checksum_;
 }
@@ -520,17 +516,6 @@ DistributedCoreConstructionBackend BuildDistributedCoreConstructionBackend(
   }
   return DistributedCoreConstructionBackend(
       std::move(capabilities), std::move(functions));
-}
-
-DistributedCoreConstructionBackend
-BuildInterfaceOnlyDistributedCoreConstructionBackend(
-    std::string backend_id, std::string provider_version,
-    std::string build_manifest) {
-  return BuildDistributedCoreConstructionBackend(
-      {std::move(backend_id), std::move(provider_version),
-       std::move(build_manifest), "",
-       CoreConstructionReadiness::kInterfaceOnly, true, true},
-      {nullptr, nullptr});
 }
 
 }  // namespace sam::distributed

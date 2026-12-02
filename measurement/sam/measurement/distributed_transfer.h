@@ -176,12 +176,6 @@ class DistributedTransfer final {
       const std::vector<ContractionQuery>& queries,
       std::size_t available_workspace_bytes =
           std::numeric_limits<std::size_t>::max()) const;
-  std::vector<double> ConditionalBlockWeights(
-      std::size_t block_ordinal,
-      const std::vector<sam::Complex> &left_prefix) const;
-  std::vector<sam::Complex> AdvanceBlockPrefix(
-      std::size_t block_ordinal, std::size_t physical_index,
-      const std::vector<sam::Complex> &left_prefix) const;
   /// Reports conservative geometry without reserving memory or communicating.
   SamplingWorkspaceProfile sampling_workspace_profile() const;
   std::vector<SamplingRankCapacity> RefreshSamplingCapacities(
@@ -206,12 +200,6 @@ class DistributedTransfer final {
       std::size_t batch_begin = 0) const;
   /// Owner responsible for a block's conditional contraction and choice.
   std::size_t block_owner_rank(std::size_t block_ordinal) const;
-  /// Advances independent prefix slots and delivers them to the next owner.
-  BatchedBlockPrefixes BatchedAdvanceBlockPrefixes(
-      std::size_t block_ordinal, std::size_t batch_size,
-      const std::vector<std::size_t> &physical_indices,
-      const std::vector<sam::Complex> &left_prefixes,
-      std::size_t threads_per_rank) const;
   /// Validates a Hermitian scalar and canonicalizes accepted roundoff to real.
   sam::Complex RequireHermitian(sam::Complex value) const;
 

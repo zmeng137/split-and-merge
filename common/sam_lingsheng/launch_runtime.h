@@ -27,17 +27,10 @@ struct PreparedLingShengLaunch {
   std::shared_ptr<const AuthenticatedCircuitLaunch> authenticated_circuit_;
   friend PreparedLingShengLaunch ReadLingShengLaunch(MPI_Comm,
       const LingShengLaunchArguments&,bool,benchmark::PerformanceProfileRecorder*);
-  friend const SwapJobPlan& ConsumeAuthenticatedSwapPlan(const PreparedLingShengLaunch&,
-      std::optional<std::size_t>);
   friend const PlannedSamJob& ConsumeAuthenticatedCircuitPlan(const PreparedLingShengLaunch&);
 };
 // Borrow the immutable result of this launch's full circuit authentication.
 const PlannedSamJob& ConsumeAuthenticatedCircuitPlan(const PreparedLingShengLaunch&);
-// Validates the exact prepared identity without rerunning deterministic planning.
-// The returned reference remains owned by launch; no new execution authority.
-const SwapJobPlan& ConsumeAuthenticatedSwapPlan(const PreparedLingShengLaunch&,
-    std::optional<std::size_t> expected_moment_tile=std::nullopt);
-const AuthenticatedSwapResources& ConsumeAuthenticatedSwapResources(const PreparedLingShengLaunch&);
 // Collective; agrees every option before variable-length manifest reads. Exact
 // bytes are retained for profile/output identities and real live receipt binding.
 PreparedLingShengLaunch ReadLingShengLaunch(MPI_Comm,

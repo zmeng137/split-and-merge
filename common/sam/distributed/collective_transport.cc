@@ -259,20 +259,6 @@ TransferByteRange BuildTransferByteRange(std::size_t element_count,
   return {offset, std::min(maximum_mpi_byte_count, total - offset), ordinal};
 }
 
-std::vector<TransferByteRange> PlanTransferByteRanges(
-    std::size_t element_count, std::size_t complex_bytes,
-    std::size_t maximum_mpi_byte_count) {
-  const std::size_t count = TransferByteRangeCount(
-      element_count, complex_bytes, maximum_mpi_byte_count);
-  std::vector<TransferByteRange> ranges;
-  ranges.reserve(count);
-  for (std::size_t ordinal = 0; ordinal < count; ++ordinal) {
-    ranges.push_back(BuildTransferByteRange(element_count, complex_bytes,
-                                            maximum_mpi_byte_count, ordinal));
-  }
-  return ranges;
-}
-
 std::uint64_t BitwiseComplexDigest(const sam::Complex *payload,
                                    std::size_t element_count) {
   const std::size_t bytes =

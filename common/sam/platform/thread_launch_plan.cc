@@ -546,18 +546,6 @@ std::string ComputeAffinityLayoutSha256(
   return HashBytes(value.dump());
 }
 
-std::string BuildThreadLaunchPlanDocument(const ThreadLaunchPlanInput &input) {
-  return BuildThreadLaunchPlanDocumentForSchema(
-      input, ThreadLaunchPlanSchema::kV2);
-}
-
-std::string BuildThreadLaunchPlanV3Document(
-    const ThreadLaunchPlanInput &input,
-    const std::string_view environment_profile_sha256) {
-  return BuildThreadLaunchPlanDocumentForSchema(
-      input, ThreadLaunchPlanSchema::kV3, environment_profile_sha256);
-}
-
 std::string HumanThreadSelectionLabel(
     const ThreadBudgetSelection &selection) {
   switch (selection.status) {

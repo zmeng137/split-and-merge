@@ -63,8 +63,6 @@ class ProductOccurrenceGeometry final {
   const FactorizationLayout &left_factorization_layout() const noexcept;
   const FactorizationLayout &right_factorization_layout() const noexcept;
   const FactorizationLayout &core_layout() const noexcept;
-  const GateLayout &left_successor_prototype() const noexcept;
-  const GateLayout &right_successor_prototype() const noexcept;
   const std::vector<double> &middle_lambda() const noexcept;
 
   /// Copies the immutable geometry into the existing Stage 3 input value.
@@ -118,15 +116,6 @@ class PreparedProductOccurrence final {
 /// the geometry/request fingerprint on every rank.
 PreparedProductOccurrence BuildPreparedProductOccurrence(
     const ProductOccurrenceGeometry &geometry,
-    const FixedPartitionBackendFactory &backends,
-    std::size_t per_rank_budget_bytes);
-
-/// Convenience entry for single-rank callers. Multi-rank product execution
-/// must use the two-step API so it can agree geometry before backend queries.
-PreparedProductOccurrence PrepareProductOccurrence(
-    const sam::local::CrossBlockGateTask &task,
-    const DistributedBlockMps &state,
-    const ProductOccurrencePlanningConfig &config,
     const FixedPartitionBackendFactory &backends,
     std::size_t per_rank_budget_bytes);
 

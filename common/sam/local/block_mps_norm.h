@@ -33,9 +33,6 @@ class TransactionNormPermit final {
 
  private:
   friend class LayerExecutionTransaction;
-  friend NormResult ComputeNorm2ForPublication(
-      const DenseBlockMps &, const TransactionNormPermit &,
-      const NumericalPolicy &, std::size_t);
 
   TransactionNormPermit(const DenseBlockMps *state,
                         std::size_t transaction_id,
@@ -60,11 +57,6 @@ class TransactionNormPermit final {
 NormResult ComputeNorm2(const DenseBlockMps &state,
                         NumericalPolicy numerical,
                         KernelExecutionPolicy execution);
-
-/** @brief Contracts an active incomplete layer through transaction authority. */
-NormResult ComputeNorm2ForPublication(
-    const DenseBlockMps &state, const TransactionNormPermit &permit,
-    const NumericalPolicy &numerical, std::size_t threads);
 
 }  // namespace sam::local
 

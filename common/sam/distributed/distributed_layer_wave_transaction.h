@@ -112,8 +112,6 @@ class DistributedLayerWaveTransaction final {
   friend void CommitDistributedLayerWaveTransaction(
       DistributedBlockMps *, DistributedLayerWaveTransaction &&,
       CollectiveTransport &, std::uint64_t);
-  friend void CommitDistributedLayerWaveTransactionForTest(
-      DistributedBlockMps *, DistributedLayerWaveTransaction &&) noexcept;
   friend class FinalNormalizationCandidate;
 
   DistributedBlockMps successor_;
@@ -139,11 +137,6 @@ DistributedLayerWaveTransaction BuildDistributedLayerWaveTransaction(
 void CommitDistributedLayerWaveTransaction(
     DistributedBlockMps *state, DistributedLayerWaveTransaction &&transaction,
     CollectiveTransport &transport, std::uint64_t commit_event_id);
-
-/// Test-only no-transport commit for focused storage/ledger ownership tests.
-void CommitDistributedLayerWaveTransactionForTest(
-    DistributedBlockMps *state,
-    DistributedLayerWaveTransaction &&transaction) noexcept;
 
 }  // namespace sam::distributed
 

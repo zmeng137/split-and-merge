@@ -1605,9 +1605,6 @@ PersistentMatrixRouteCursorState PersistentMatrixRouteCursor::Next(
     return PersistentMatrixRouteCursorState::kInvariantFailure;
   }
 }
-std::size_t PersistentMatrixRouteCursor::yielded_route_count() const noexcept {
-  return yielded_;
-}
 
 PersistentMatrixRedistributionPlan::PersistentMatrixRedistributionPlan(
     std::shared_ptr<const detail::PersistentMatrixRedistributionStorage>
@@ -1696,33 +1693,12 @@ PersistentMatrixRedistributionPlan::peer_summary(
   }
   return summaries[peer_rank];
 }
-std::size_t PersistentMatrixRedistributionPlan::local_route_count(
-    PersistentRedistributionDirection direction) const noexcept {
-  if (storage_ == nullptr) return 0;
-  return direction == PersistentRedistributionDirection::kTensorToMatrix
-             ? storage_->forward_totals[0]
-             : storage_->inverse_totals[0];
-}
-std::size_t PersistentMatrixRedistributionPlan::local_frame_count(
-    PersistentRedistributionDirection direction) const noexcept {
-  if (storage_ == nullptr) return 0;
-  return direction == PersistentRedistributionDirection::kTensorToMatrix
-             ? storage_->forward_totals[1]
-             : storage_->inverse_totals[1];
-}
 std::size_t PersistentMatrixRedistributionPlan::local_element_count(
     PersistentRedistributionDirection direction) const noexcept {
   if (storage_ == nullptr) return 0;
   return direction == PersistentRedistributionDirection::kTensorToMatrix
              ? storage_->forward_totals[2]
              : storage_->inverse_totals[2];
-}
-std::size_t PersistentMatrixRedistributionPlan::local_byte_count(
-    PersistentRedistributionDirection direction) const noexcept {
-  if (storage_ == nullptr) return 0;
-  return direction == PersistentRedistributionDirection::kTensorToMatrix
-             ? storage_->forward_totals[3]
-             : storage_->inverse_totals[3];
 }
 std::size_t PersistentMatrixRedistributionPlan::charged_metadata_bytes() const
     noexcept {

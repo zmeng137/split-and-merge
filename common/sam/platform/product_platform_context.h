@@ -85,11 +85,6 @@ class VerifiedProductPlatformContext final {
   std::string fingerprint_;
 };
 
-/// Computes the context fingerprint over canonical JSON with the fingerprint
-/// field omitted. Nested identities and the SAM qualification are validated.
-std::string ComputeProductPlatformContextFingerprint(
-    const ProductPlatformContextInput &input);
-
 /// Serializes one complete canonical context and checks its claimed digest.
 std::string BuildProductPlatformContextDocument(
     const ProductPlatformContextInput &input);
@@ -104,12 +99,6 @@ enum class ProductPlatformValidationKind {
   kProductPlatformContext,
   kCompleteProductPlatformContext,
 };
-
-/// Returns the exact legacy qualification bytes accepted by the current
-/// production runtime. Provider/build-only contexts fail closed until their
-/// resource, thread, and shared-filesystem subcontracts are implemented.
-std::string RequireFormalProductPlatformValidation(
-    std::string_view document, CompiledProductPlatformKind compiled_kind);
 
 /// Schema-dispatched validation input. Legacy manifest bytes are retained
 /// exactly so the existing generic-MPI verification path remains authoritative.

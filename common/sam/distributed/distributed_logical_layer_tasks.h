@@ -11,12 +11,5 @@ struct LoweredLogicalLayer final {
   std::vector<DistributedExecutionWave> waves;
   std::vector<CompiledOperationReceipt> operations;
 };
-// Pure storage accounting, with no logical Hilbert-space dimension. Scratch
-// covers canonical circuit validation/JSON and simultaneous lowering metadata.
-std::size_t CircuitMetadataStorageBytes(const CircuitIR&);
-std::size_t LogicalLayerScratchMetadataBytes(const CircuitIR&,std::size_t,
-    const std::vector<DistributedPartitionBlockInput>&,const CircuitLoweringLineage* = nullptr);
-std::size_t LogicalLayerStorageBytes(const std::vector<DistributedPlannedTask>&,
-    const std::vector<DistributedExecutionWave>&,const std::vector<CompiledOperationReceipt>&);
 }
 #endif

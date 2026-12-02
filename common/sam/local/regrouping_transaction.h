@@ -54,8 +54,6 @@ class RegroupingTransactionResult {
       const ExactPlannerContext &, const TruncationConfig &,
       const RegroupingEventMetadata &, ExactFactorizationBackend &,
       const std::shared_ptr<MemoryLedger> &, TruncationLedger *);
-  friend void CommitRegroupingTransaction(
-      DenseBlockMps *, TruncationLedger *, RegroupingTransactionResult);
 
   RegroupingTransactionResult(
       DenseBlockMps state, std::size_t transaction_id,
@@ -79,13 +77,6 @@ RegroupingTransactionResult RegroupTruncated(
     ExactFactorizationBackend &backend,
     const std::shared_ptr<MemoryLedger> &output_ledger,
     TruncationLedger *diagnostic_ledger = nullptr);
-
-/// Atomically replaces state and appends all transaction records. Every
-/// potentially throwing ledger validation/allocation happens before state is
-/// moved; the final state move and ledger swap are noexcept.
-void CommitRegroupingTransaction(DenseBlockMps *state,
-                                 TruncationLedger *ledger,
-                                 RegroupingTransactionResult result);
 
 }  // namespace sam::local
 

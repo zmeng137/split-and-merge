@@ -27,15 +27,6 @@ struct LingshengBenchmarkInputs final {
   std::string tolerance_text;
 };
 
-/// Strictly validates the immutable input-manifest and all four leaf files.
-///
-/// Only rank zero should set `verify_checkpoint_bytes`; streaming SAMDPC2
-/// recovery subsequently verifies the canonical checkpoint on every rank.
-LingshengBenchmarkInputs VerifyLingshengBenchmarkInputs(
-    const std::filesystem::path &input_manifest,
-    const std::filesystem::path &checkpoint,
-    bool verify_checkpoint_bytes);
-
 /// Read-only bounded adapter for an already-published immutable checkpoint.
 class LingshengReadOnlyCheckpointIo final
     : public sam::distributed::DistributedCheckpointIo {

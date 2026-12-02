@@ -307,7 +307,7 @@ void ChunkShards(const platform::ScalapackNativeGemm& target,const ZnMatchedResu
     Phase(comm,[&]{
       if(rank>=width)return;
       const S task=wave+rank;source_rank=Partition(tasks,task);
-      if(source_rank!=open_shard){reader.reset();reader.emplace(source,source_rank,request.state_root,stats);open_shard=source_rank;}
+      if(source_rank!=open_shard){reader.emplace(source,source_rank,request.state_root,stats);open_shard=source_rank;}
       if(!source.shards[source_rank].payload_bytes){reader->Finish();return;}
       const S chunk=task-tasks[source_rank];first_byte=Mul(chunk,chunk_bytes);
       count=reader->ReadChunk(chunk,bytes.data(),bytes.size())/kWordBytes;

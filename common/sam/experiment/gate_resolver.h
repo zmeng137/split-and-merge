@@ -37,11 +37,6 @@ ResolvedTwoSiteGate ResolveTwoSiteGate(
 std::string ComputeGateCatalogFingerprint(
     const SeededCatalogPolicy &policy, std::size_t arity);
 
-/// Traversal- and rank-independent finite-catalog selection.
-std::size_t SelectCatalogIndex(const SeededCatalogPolicy &policy,
-                               const GateResolutionContext &context,
-                               std::size_t arity);
-
 }  // namespace sam
 
 #endif  // SAM_EXPERIMENT_GATE_RESOLVER_H_

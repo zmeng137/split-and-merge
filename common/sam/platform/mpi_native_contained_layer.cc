@@ -214,11 +214,4 @@ void MpiNativeContainedLayer::Execute(DistributedBlockMps* state,const Distribut
       static_cast<unsigned long long>(totals[3]),static_cast<unsigned long long>(totals[5]),static_cast<unsigned long long>(totals[6]),static_cast<unsigned long long>(totals[4]),
       static_cast<unsigned long long>(totals[0]),static_cast<unsigned long long>(totals[1]),static_cast<unsigned long long>(totals[2]),maximum[0],maximum[1],maximum[2],maximum[3],maximum[4]);
 }
-std::shared_ptr<distributed::NativeContainedLayerExecutor> BuildMpiNativeContainedLayerExecutor(MPI_Comm comm,const std::shared_ptr<local::MemoryLedger>& ledger,S frame,S tile,std::shared_ptr<NativeContainedGroupPolicy> policy){
-  Require(comm!=MPI_COMM_NULL,"native layer communicator absent");Phase(comm,[&]{Require(ledger&&frame&&tile,"native layer factory options invalid");});
-  std::shared_ptr<MpiNativeContainedLayer> result;
-  Phase(comm,[&]{result=std::make_shared<MpiNativeContainedLayer>(ledger,frame,tile,std::move(policy));});
-  result->Duplicate(comm);
-  return result;
-}
 } // namespace sam::platform

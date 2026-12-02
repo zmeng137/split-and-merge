@@ -81,11 +81,6 @@ class PersistentStageReservation final {
   std::size_t workspace_bytes_;
 };
 
-/// Returns the exact algebraic upper bound min(chi*d, matrix rows, columns).
-std::size_t BoundPersistentNextBondDimension(
-    std::size_t current_chi, std::size_t physical_dimension,
-    std::size_t matrix_rows, std::size_t matrix_columns);
-
 PersistentStageMemoryPlan BuildPersistentStageMemoryPlan(
     std::vector<std::vector<PersistentStageRankMemory>> phase_rank_memory,
     std::vector<std::size_t> per_rank_budget_bytes);

@@ -67,23 +67,6 @@ RetentionPolicy ValidateRetentionPolicy(RetentionPolicy policy) {
   return policy;
 }
 
-std::size_t ResolveMaximumRetainedRank(const RetentionPolicy &policy,
-                                       std::size_t spectrum_size) {
-  if (spectrum_size == 0) {
-    throw sam::local::LocalInputError("SVD spectrum must not be empty");
-  }
-  const RetentionPolicy validated = ValidateRetentionPolicy(policy);
-  return std::visit(
-      [spectrum_size](const auto &value) {
-        using T = std::decay_t<decltype(value)>;
-        if constexpr (std::is_same_v<T, ToleranceWithCapRetention>) {
-          return std::min(spectrum_size, value.chi_max);
-        }
-        return spectrum_size;
-      },
-      validated);
-}
-
 TruncationProductSummary SummarizeTruncationJournal(
     const std::vector<TruncationJournalRecord> &journal) {
   std::map<std::size_t, TruncationProductAccumulator> layer_accumulators;

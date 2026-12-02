@@ -32,10 +32,6 @@ class SamJobExecutionAdapter {
       sam::benchmark::PerformanceProfileRecorder* recorder) const = 0;
 };
 
-/// Shared MPI/profile lifecycle. The adapter is borrowed through return.
-int RunSamJobMain(int argc, char** argv,
-                  const SamJobExecutionAdapter* adapter = nullptr,
-                  const SamJobInputGuard* input_guard = nullptr);
 /// Execute under an already established shared MPI/profile lifecycle.
 int RunSamJobInContext(const SamProductMpiContext&,
                       const SamJobExecutionAdapter* = nullptr,

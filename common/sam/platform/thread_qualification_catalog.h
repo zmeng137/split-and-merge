@@ -113,10 +113,6 @@ class VerifiedThreadQualificationCatalog final {
 VerifiedThreadQualificationCatalog BuildThreadQualificationCatalog(
     std::vector<ThreadQualificationRecord> records);
 
-/// Computes the normative record hash without its fingerprint field.
-std::string ComputeJobWideThreadQualificationFingerprint(
-    const JobWideThreadQualificationRecord &record);
-
 /// Builds one canonical single-record catalog-v2 leaf document.
 VerifiedThreadQualificationCatalog BuildThreadQualificationCatalogV2(
     JobWideThreadQualificationRecord record);

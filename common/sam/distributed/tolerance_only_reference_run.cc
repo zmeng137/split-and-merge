@@ -21,12 +21,4 @@ sam::local::TruncationConfig ResolveToleranceOnlyReferenceConfig(
   return {actual_spectrum_rank, policy.trunc_tol};
 }
 
-sam::local::TruncationDecision SelectToleranceOnlyReferenceRetention(
-    const std::vector<double> &singular_values,
-    const ToleranceOnlyReferenceRetention &policy) {
-  return sam::local::SelectTruncation(
-      singular_values,
-      ResolveToleranceOnlyReferenceConfig(policy, singular_values.size()));
-}
-
 }  // namespace sam::distributed

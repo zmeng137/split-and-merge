@@ -1407,17 +1407,6 @@ PersistentDistributedTensor RelayoutPersistentRegroupFragment(
       context.schedule, context.generation);
 }
 
-PersistentDistributedTensor PlacePersistentRegroupFragment(
-    PersistentRegroupFragment source, std::size_t operation_index,
-    const CollectiveReplicatedRegroupOptions& options,
-    CollectiveTransport& transport,
-    const std::shared_ptr<sam::local::MemoryLedger>& ledger) {
-  const auto context = PrepareFragmentOperation(source, operation_index, transport);
-  return PlaceFinalFragment(
-      std::move(source), operation_index, options, transport, ledger,
-      context.schedule, context.generation);
-}
-
 CollectiveReplicatedRegroupReceipt ExecutePersistentRegroupTransaction(
     DistributedBlockMps *state,
     const MaterializedColumnPartition &target_partition,

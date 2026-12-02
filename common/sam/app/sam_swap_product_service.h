@@ -21,12 +21,6 @@ struct SwapProductResult {
   double evolution_seconds=0,measurement_seconds=0,record_io_seconds=0;
   double final_export_seconds=0,total_seconds=0;
 };
-// All ranks call this on the evolution communicator. No state gathering is
-// performed: final tensor shards are exported in their existing distribution.
-// Fresh output directory only; a failed run retains its partial evidence.
-SwapProductResult RunSwapScientificProduct(MPI_Comm,
-    const distributed::SwapProgram&,platform::MpiSwapMpsRuntime&,
-    const SwapProductOutput&);
 // Program has passed the structural launch decoder; shares the numerical body.
 SwapProductResult RunDecodedSwapScientificProduct(MPI_Comm,
     const distributed::SwapProgram&,platform::MpiSwapMpsRuntime&,

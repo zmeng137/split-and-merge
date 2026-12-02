@@ -224,7 +224,6 @@ NativeDistributedTensor MergeScalapackNativeTensorsConsuming(
     const NativeTensorLayout& next,MPI_Comm,std::size_t frame_elements,
     NativeTensorStatistics* statistics=nullptr,NativeTensorRoutePolicy route_policy={});
 std::array<std::size_t,2> NativeTensorMatrixShape(const NativeTensorLayout&);
-std::size_t NativeTensorCanonicalIndex(const NativeTensorLayout&,std::size_t row,std::size_t column);
 NativeDistributedTensor AllocateScalapackNativeTensor(const ScalapackNativeGemm&,
     const NativeTensorLayout&,MPI_Comm);
 // Both sessions must use this actual communicator (rank maps may differ).

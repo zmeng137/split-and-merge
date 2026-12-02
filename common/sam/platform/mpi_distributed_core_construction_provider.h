@@ -19,17 +19,6 @@ struct MpiCoreConstructionOptions {
   std::size_t safety_reserve_bytes_per_rank;
 };
 
-/// Builds the generic MPI provider for a block-cyclic two-site core.
-///
-/// Every process-group member calls the factory in the same order. The
-/// returned backend owns a duplicate of the transport communicator and must
-/// be destroyed before MPI_Finalize. It exchanges bounded factor panels and
-/// never materializes either complete triangular factor on one rank.
-sam::distributed::DistributedCoreConstructionBackend
-BuildMpiDistributedCoreConstructionProvider(
-    const MpiCollectiveTransport &transport,
-    MpiCoreConstructionOptions options);
-
 /// Builds the same provider while retaining its shared MPI runtime in a
 /// caller-owned assembly handle until a later rank-wide factory agreement.
 MpiProviderAssemblyHandle<

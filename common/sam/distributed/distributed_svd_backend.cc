@@ -143,23 +143,6 @@ bool KnownReadiness(DistributedSvdReadiness readiness) {
          readiness == DistributedSvdReadiness::kPlatformVerified;
 }
 
-DistributedSvdCapabilities InterfaceCapabilities(
-    DistributedSvdProviderKind kind, std::string backend_id,
-    std::string provider_version, std::string build_manifest) {
-  return {kind,
-          std::move(backend_id),
-          std::move(provider_version),
-          std::move(build_manifest),
-          "",
-          DistributedSvdReadiness::kInterfaceOnly,
-          DistributedSvdIntegerAbi::kLp64,
-          sizeof(sam::Complex),
-          alignof(sam::Complex),
-          true,
-          true,
-          true};
-}
-
 }  // namespace
 
 DistributedMatrixShardView::DistributedMatrixShardView(
@@ -824,43 +807,6 @@ DistributedSvdBackend BuildDistributedSvdBackend(
         "verified distributed backend lacks platform evidence or functions");
   }
   return DistributedSvdBackend(std::move(capabilities), std::move(functions));
-}
-
-DistributedSvdBackend BuildScalapackDistributedSvdBackend(
-    std::string provider_version, std::string build_manifest) {
-  return BuildDistributedSvdBackend(
-      InterfaceCapabilities(DistributedSvdProviderKind::kScalapack,
-                            "scalapack", std::move(provider_version),
-                            std::move(build_manifest)),
-      {nullptr, nullptr});
-}
-
-DistributedSvdBackend BuildSlateDistributedSvdBackend(
-    std::string provider_version, std::string build_manifest) {
-  return BuildDistributedSvdBackend(
-      InterfaceCapabilities(DistributedSvdProviderKind::kSlate, "slate",
-                            std::move(provider_version),
-                            std::move(build_manifest)),
-      {nullptr, nullptr});
-}
-
-DistributedSvdBackend BuildNativeMpiKmlDistributedSvdBackend(
-    std::string provider_version, std::string build_manifest) {
-  return BuildDistributedSvdBackend(
-      InterfaceCapabilities(DistributedSvdProviderKind::kNativeMpiKml,
-                            "native-mpi-kml", std::move(provider_version),
-                            std::move(build_manifest)),
-      {nullptr, nullptr});
-}
-
-DistributedSvdBackend BuildCustomDistributedSvdBackend(
-    DistributedSvdCapabilities capabilities,
-    DistributedSvdProviderFunctions functions) {
-  if (capabilities.kind != DistributedSvdProviderKind::kCustom) {
-    throw sam::local::LocalInputError(
-        "custom distributed SVD adapter has the wrong provider kind");
-  }
-  return BuildDistributedSvdBackend(std::move(capabilities), functions);
 }
 
 DistributedSvdBackendSet BuildDistributedSvdBackendSet(

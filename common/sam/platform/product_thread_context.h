@@ -53,10 +53,6 @@ class VerifiedProductThreadContext final {
       const VerifiedThreadQualificationCatalog &catalog,
       std::string_view expected_affinity_policy_sha256,
       std::string_view expected_qualification_run_id);
-  friend VerifiedProductThreadContext VerifyProductThreadContextV2Document(
-      std::string_view document,
-      const VerifiedThreadQualificationCatalog &catalog,
-      std::string_view expected_affinity_policy_sha256);
 };
 
 /// Builds canonical `sam.product-thread-context.v1` bytes.
@@ -73,20 +69,6 @@ VerifiedProductThreadContext VerifyProductThreadContextDocument(
     const VerifiedThreadQualificationCatalog &catalog,
     std::string_view expected_affinity_policy_sha256,
     std::string_view expected_qualification_run_id);
-
-/// Builds canonical allocation-independent catalog-v2 evidence bindings.
-std::string BuildProductThreadContextV2Document(
-    const VerifiedThreadQualificationCatalog &catalog,
-    std::string_view environment_profile_sha256,
-    std::string_view benchmark_evidence_sha256,
-    std::string_view affinity_policy_sha256,
-    std::string_view qualification_run_id);
-
-/// Verifies catalog-v2 evidence without binding a later allocation identity.
-VerifiedProductThreadContext VerifyProductThreadContextV2Document(
-    std::string_view document,
-    const VerifiedThreadQualificationCatalog &catalog,
-    std::string_view expected_affinity_policy_sha256);
 
 }  // namespace sam::platform
 

@@ -443,14 +443,6 @@ RuntimeMemoryFacts DiscoverRuntimeMemoryFacts() {
   return {ParseSchedulerMemoryLimit(environment), cgroup, available};
 }
 
-ResolvedRuntimeMemoryBudget ResolveCollectiveRuntimeMemoryBudgetFromFacts(
-    MPI_Comm world, const RuntimeMemoryFacts &local_facts,
-    const std::optional<std::size_t> requested_cap_bytes_per_rank,
-    const RuntimeMemoryReservePolicy reserve_policy) {
-  return ResolveCollectiveImpl(world, &local_facts,
-                               requested_cap_bytes_per_rank, reserve_policy);
-}
-
 ResolvedRuntimeMemoryBudget ResolveCollectiveRuntimeMemoryBudget(
     MPI_Comm world,
     const std::optional<std::size_t> requested_cap_bytes_per_rank,

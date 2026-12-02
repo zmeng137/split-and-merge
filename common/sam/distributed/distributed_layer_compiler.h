@@ -41,7 +41,6 @@ class DistributedLayerCompiler final {
       const std::vector<DistributedPartitionBlockInput>&,std::uint64_t,std::uint64_t,
       runner::RetentionPolicy,runner::NormSchedule,const DistributedLayerCompilerContext&,
       const CircuitLoweringLineage*);
-  static std::size_t MetadataStorageBytes(const DistributedLayerPlan&);
   friend class detail::FactorLayerCompilerAccess;
   friend class detail::FactorGateAuthenticationAccess;
   friend class detail::FactorRunCompilerAccess;

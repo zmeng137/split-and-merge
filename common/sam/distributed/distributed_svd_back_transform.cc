@@ -469,11 +469,6 @@ DistributedFoldedSvdBackTransformPlan::schedule_fingerprint() const noexcept {
 }
 
 std::uint64_t DistributedFoldedSvdBackTransformPlan::
-source_svd_plan_fingerprint() const noexcept {
-  return impl_->source_svd.fingerprint();
-}
-
-std::uint64_t DistributedFoldedSvdBackTransformPlan::
 retention_plan_fingerprint() const noexcept {
   return impl_->retention.fingerprint();
 }
@@ -561,16 +556,6 @@ DistributedFoldedSvdBackTransformPlan::left_segments() const noexcept {
 const std::vector<DistributedFoldedSvdBackTransformSegment> &
 DistributedFoldedSvdBackTransformPlan::right_segments() const noexcept {
   return impl_->right_segments;
-}
-
-std::size_t DistributedFoldedSvdBackTransformPlan::
-left_segment_phase_count() const noexcept {
-  return impl_->left_segments.size();
-}
-
-std::size_t DistributedFoldedSvdBackTransformPlan::
-right_segment_phase_count() const noexcept {
-  return impl_->right_segments.size();
 }
 
 const std::vector<DistributedFoldedSvdBackTransformRankMemory> &
@@ -865,11 +850,6 @@ std::uint64_t DistributedSvdBackTransformPlan::right_plan_fingerprint()
   return right_plan_fingerprint_;
 }
 
-std::uint64_t
-DistributedSvdBackTransformPlan::source_svd_plan_fingerprint() const noexcept {
-  return source_svd_plan_fingerprint_;
-}
-
 std::uint64_t DistributedSvdBackTransformPlan::retention_plan_fingerprint()
     const noexcept {
   return retention_plan_fingerprint_;
@@ -892,74 +872,6 @@ DistributedSvdBackTransformPlan::resident_bytes_per_rank() const noexcept {
 
 std::uint64_t DistributedSvdBackTransformPlan::fingerprint() const noexcept {
   return fingerprint_;
-}
-
-DistributedSvdBackTransformPlan PlanDistributedSvdBackTransform(
-    const OrthogonalizationPlan &left,
-    const OrthogonalizationPlan &right,
-    const DistributedSvdExecutionPlan &source_svd,
-    const DistributedSvdRetentionPlan &retention) {
-  const auto expected_core_shape = std::array<std::size_t, 2>{
-      left.triangular_shape()[0], right.triangular_shape()[1]};
-  if (left.side() != FactorizationSide::kLeftBoundaryQr ||
-      right.side() != FactorizationSide::kRightBoundaryLq ||
-      left.process_group_id() != right.process_group_id() ||
-      left.process_grid() != right.process_grid() ||
-      left.tile_shape() != right.tile_shape() ||
-      left.rank_order() != right.rank_order() ||
-      source_svd.process_group_id() != left.process_group_id() ||
-      source_svd.global_shape() != expected_core_shape ||
-      source_svd.process_grid() != left.process_grid() ||
-      source_svd.tile_shape() != left.tile_shape() ||
-      source_svd.rank_order() != left.rank_order() ||
-      retention.source_plan_fingerprint() != source_svd.fingerprint() ||
-      retention.decision().full_rank() != source_svd.full_rank() ||
-      retention.decision().retained_rank() == 0 ||
-      retention.decision().retained_rank() > source_svd.full_rank()) {
-    throw sam::local::LocalInputError(
-        "distributed back-transform plans are incompatible");
-  }
-
-  const std::size_t retained_rank = retention.decision().retained_rank();
-  std::vector<std::size_t> left_elements(source_svd.rank_order().size());
-  std::vector<std::size_t> right_elements(source_svd.rank_order().size());
-  std::vector<std::size_t> resident_bytes(source_svd.rank_order().size());
-  for (const std::size_t logical_rank : source_svd.rank_order()) {
-    const auto left_shape = BuildBlockCyclicLocalMatrixShape(
-        {left.implicit_shape()[0], retained_rank}, source_svd.process_grid(),
-        source_svd.tile_shape(), source_svd.rank_order(), logical_rank);
-    const auto right_shape = BuildBlockCyclicLocalMatrixShape(
-        {retained_rank, right.implicit_shape()[1]}, source_svd.process_grid(),
-        source_svd.tile_shape(), source_svd.rank_order(), logical_rank);
-    left_elements[logical_rank] = sam::local::CheckedMultiply(
-        {left_shape.rows, left_shape.columns});
-    right_elements[logical_rank] = sam::local::CheckedMultiply(
-        {right_shape.rows, right_shape.columns});
-    resident_bytes[logical_rank] = sam::local::CheckedAdd({
-        sam::local::CheckedMultiply({
-            sam::local::CheckedAdd({left_elements[logical_rank],
-                                    right_elements[logical_rank]}),
-            sizeof(sam::Complex)}),
-        sam::local::CheckedMultiply({retained_rank, sizeof(double)})});
-  }
-
-  std::uint64_t fingerprint = kFnvOffset;
-  HashString(&fingerprint, "sam.distributed_svd_back_transform.v1");
-  HashU64(&fingerprint, left.fingerprint());
-  HashU64(&fingerprint, right.fingerprint());
-  HashU64(&fingerprint, source_svd.fingerprint());
-  HashU64(&fingerprint, retention.fingerprint());
-  HashString(&fingerprint, left.process_group_id());
-  for (const auto value : source_svd.process_grid()) HashSize(&fingerprint, value);
-  for (const auto value : source_svd.tile_shape()) HashSize(&fingerprint, value);
-  HashSizes(&fingerprint, source_svd.rank_order());
-  HashSize(&fingerprint, retained_rank);
-  HashSizes(&fingerprint, left_elements);
-  HashSizes(&fingerprint, right_elements);
-  HashSizes(&fingerprint, resident_bytes);
-  return DistributedSvdBackTransformPlan(
-      left, right, source_svd, retention, std::move(left_elements),
-      std::move(right_elements), std::move(resident_bytes), fingerprint);
 }
 
 DistributedSvdBackTransformCandidate::DistributedSvdBackTransformCandidate(

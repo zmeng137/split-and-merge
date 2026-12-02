@@ -18,10 +18,6 @@ struct SamMeasureOptions final {
   measurement::SamplingParallelismRequest sampling_parallelism;
 };
 
-/// Parses a complete argv vector without consulting the filesystem or runtime.
-SamMeasureOptions ParseSamMeasureOptions(
-    const std::vector<std::string> &arguments);
-
 }  // namespace sam::app
 
 #endif  // SAM_APP_SAM_MEASURE_OPTIONS_H_

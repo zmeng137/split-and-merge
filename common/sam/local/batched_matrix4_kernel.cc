@@ -23,75 +23,6 @@ bool IsFinite(const Complex &value) {
   return std::isfinite(value.real()) && std::isfinite(value.imag());
 }
 
-void ValidateArguments(const std::vector<FourAmplitudes> *batches,
-                       const Matrix4 &gate, std::size_t threads) {
-  if (batches == nullptr) {
-    throw LocalInputError("matrix4 batch kernel requires batches");
-  }
-  if (threads == 0) {
-    throw LocalInputError("matrix4 batch kernel requires positive threads");
-  }
-  if (threads > static_cast<std::size_t>(std::numeric_limits<int>::max())) {
-    throw ResourceLimit("requested OpenMP thread count is not representable");
-  }
-  for (const Complex &value : gate) {
-    if (!IsFinite(value)) {
-      throw NumericalFailure("matrix4 batch gate must be finite");
-    }
-  }
-  for (const FourAmplitudes &batch : *batches) {
-    for (const Complex &value : batch) {
-      if (!IsFinite(value)) {
-        throw NumericalFailure("matrix4 batch input must be finite");
-      }
-    }
-  }
-}
-
-Complex GateElement(const Matrix4 &gate, std::size_t input,
-                    std::size_t output
-                    ) {
-  return gate[4 * input + output];
-}
-
-void ApplyImpl(std::vector<FourAmplitudes> *batches, const Matrix4 &gate,
-               std::size_t threads
-               ) {
-  ValidateArguments(batches, gate, threads);
-  std::vector<FourAmplitudes> output(batches->size());
-
-  {
-  // The funneled thread times the complete OpenMP arithmetic and join.
-  sam::benchmark::ScopedExclusiveActivity arithmetic(
-      sam::benchmark::ActivePerformanceProfileRecorder(),
-      sam::benchmark::ExclusiveActivityCategory::kCoreNumerical,
-      sam::benchmark::ProfileSourceSite::kBatchedMatrix4Kernel);
-#pragma omp parallel for schedule(static) num_threads(static_cast<int>(threads))
-  for (long long signed_batch = 0;
-       signed_batch < static_cast<long long>(batches->size()); ++signed_batch) {
-    const FourAmplitudes &input = (*batches)[static_cast<std::size_t>(signed_batch)];
-    FourAmplitudes transformed{};
-    for (std::size_t input_index = 0; input_index < 4; ++input_index) {
-      for (std::size_t output_index = 0; output_index < 4; ++output_index) {
-        transformed[output_index] += input[input_index] * GateElement(
-            gate, input_index, output_index
-            );
-      }
-    }
-    output[static_cast<std::size_t>(signed_batch)] = transformed;
-  }
-  }
-
-  for (const FourAmplitudes &batch : output) {
-    for (const Complex &value : batch) {
-      if (!IsFinite(value)) {
-        throw NumericalFailure("matrix4 batch kernel produced a non-finite output");
-      }
-    }
-  }
-  batches->swap(output);
-}
-
 void ApplyContiguousImpl(
     const Matrix4 &gate, const Complex *group_inputs,
     const std::size_t group_count, Complex *group_outputs, bool serial) {
@@ -154,13 +85,6 @@ void ApplyInputMajorMatrix4ContiguousSerial(
     const Matrix4 &gate, const Complex *group_inputs,
     const std::size_t group_count, Complex *group_outputs) {
   ApplyContiguousImpl(gate, group_inputs, group_count, group_outputs, true);
-}
-
-void ApplyInputMajorMatrix4Batches(std::vector<FourAmplitudes> *batches,
-                                   const Matrix4 &gate,
-                                   std::size_t threads) {
-  ApplyImpl(batches, gate, threads
-            );
 }
 
 }  // namespace sam::local

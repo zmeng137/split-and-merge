@@ -62,17 +62,6 @@ class CanonicalGaugeCertificateData {
 
  private:
   friend class CheckpointCodec;
-  friend CanonicalGaugeCertificate VerifyCanonicalGauge(
-      DenseBlockMps &, CanonicalGaugeTolerance, const std::string &,
-      std::size_t);
-  friend PreparedSingleBlockReplacement VerifyAndFinalizeCanonicalSuccessor(
-      const CanonicalGaugeCertificate &, const DenseBlockMps &,
-      PreparedRawSingleBlockReplacement &&,
-      const ResidualTolerancePolicy &, std::size_t);
-  friend PreparedAdjacentBlockReplacement VerifyAndFinalizeCanonicalSuccessor(
-      const CanonicalGaugeCertificate &, const DenseBlockMps &,
-      PreparedRawAdjacentBlockReplacement &&,
-      const ResidualTolerancePolicy &, std::size_t);
 
   CanonicalGaugeCertificateData(
       std::string circuit_fingerprint, PartitionIdentity partition_identity,
@@ -93,54 +82,6 @@ class CanonicalGaugeCertificateData {
   double maximum_right_vidal_residual_;
   double maximum_bond_normalization_residual_;
 };
-
-/**
- * @brief Independently verifies and installs a certificate on a clean state.
- * @throws LocalInputError for invalid policy, state, version, or thread count.
- * @throws NumericalFailure when canonical or finite-value checks fail.
- * @note The current dense reference scan is serial and deterministic. The
- * positive `threads` value is retained as the backend-neutral API contract for
- * a future deterministic parallel scanner.
- */
-CanonicalGaugeCertificate VerifyCanonicalGauge(
-    DenseBlockMps &state, CanonicalGaugeTolerance tolerance,
-    const std::string &verifier_version, std::size_t threads);
-
-/**
- * @brief Consumes one raw block replacement and certifies its full successor.
- * @throws LocalInputError when the prior evidence, policy, ownership, or raw
- * binding is stale.
- * @throws NumericalFailure when the prospective state is not canonical.
- * @note `raw` is consumed on both success and failure.
- */
-PreparedSingleBlockReplacement VerifyAndFinalizeCanonicalSuccessor(
-    const CanonicalGaugeCertificate &prior_certificate,
-    const DenseBlockMps &prior_state,
-    PreparedRawSingleBlockReplacement &&raw,
-    const ResidualTolerancePolicy &effective_policy, std::size_t threads);
-
-/**
- * @brief Consumes an adjacent replacement and certifies its full successor.
- * @throws LocalInputError when the prior evidence, policy, ownership, or raw
- * binding is stale.
- * @throws NumericalFailure when the prospective state is not canonical.
- * @note `raw` is consumed on both success and failure.
- */
-PreparedAdjacentBlockReplacement VerifyAndFinalizeCanonicalSuccessor(
-    const CanonicalGaugeCertificate &prior_certificate,
-    const DenseBlockMps &prior_state,
-    PreparedRawAdjacentBlockReplacement &&raw,
-    const ResidualTolerancePolicy &effective_policy, std::size_t threads);
-
-/**
- * @brief Requires the exact installed certificate before formal truncation.
- * @throws LocalInputError when the certificate is absent, foreign, stale, or
- * bound to a different residual policy.
- */
-void RequireCertificateForTruncation(
-    const DenseBlockMps &state,
-    const CanonicalGaugeCertificate &certificate,
-    const ResidualTolerancePolicy &effective_policy);
 
 }  // namespace sam::local
 

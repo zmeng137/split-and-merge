@@ -210,17 +210,4 @@ NormResult ComputeNorm2(const DenseBlockMps &state,
       state, numerical, execution, StateStatus::kValid);
 }
 
-NormResult ComputeNorm2ForPublication(
-    const DenseBlockMps &state, const TransactionNormPermit &permit,
-    const NumericalPolicy &numerical, const std::size_t threads) {
-  if (permit.state_ == nullptr || permit.state_ != &state ||
-      permit.revision_ != state.working_state_revision() ||
-      state.status() != StateStatus::kIncompleteLayer) {
-    throw LocalInputError("transaction norm permit is stale or foreign");
-  }
-  return ComputeNorm2Impl(
-      state, numerical, KernelExecutionPolicy{threads},
-      StateStatus::kIncompleteLayer);
-}
-
 }  // namespace sam::local

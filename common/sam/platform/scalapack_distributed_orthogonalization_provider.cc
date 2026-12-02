@@ -1166,14 +1166,4 @@ BuildNetlibScalapackDistributedOrthogonalizationBackendForAssembly(
   return {std::move(*candidate), state};
 }
 
-sam::distributed::DistributedOrthogonalizationBackend
-BuildNetlibScalapackDistributedOrthogonalizationBackend(
-    const MpiCollectiveTransport &transport,
-    ScalapackOrthogonalizationOptions options) {
-  auto assembly =
-      BuildNetlibScalapackDistributedOrthogonalizationBackendForAssembly(
-          transport, std::move(options));
-  return assembly.TakeBackend();
-}
-
 }  // namespace sam::platform

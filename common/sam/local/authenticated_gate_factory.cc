@@ -100,21 +100,4 @@ FixedPartitionLayerSchedule FixedPartitionTaskFactory::BuildSchedule(
       std::move(tasks), cross_task_count);
 }
 
-CrossBlockGatePlan FixedPartitionTaskFactory::BuildCrossPlan(
-    const FixedPartitionLayerSchedule &schedule) {
-  std::vector<CrossBlockGateTask> cross_tasks;
-  cross_tasks.reserve(schedule.cross_task_count());
-  for (const FixedPartitionTask &task : schedule.tasks()) {
-    if (const auto *cross = std::get_if<CrossBlockGateTask>(&task)) {
-      cross_tasks.push_back(*cross);
-    }
-  }
-  if (cross_tasks.size() != schedule.cross_task_count()) {
-    throw InternalFault("fixed partition cross-task count is inconsistent");
-  }
-  return CrossBlockGatePlan(
-      schedule.circuit_fingerprint(), schedule.layer_index(),
-      schedule.partition_identity(), std::move(cross_tasks));
-}
-
 }  // namespace sam::local

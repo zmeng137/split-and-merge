@@ -80,8 +80,6 @@ class BlockCyclicMatrixLayoutV1 final {
       const MatrixViewPlanV1 &, const ProcessGroupPlacement &);
   friend BlockCyclicMatrixLayoutV1 BuildBlockCyclicMatrixLayoutV1(
       const FactorizationLayout &, const ProcessGroupPlacement &);
-  friend BlockCyclicMatrixLayoutV1 BuildTemporaryBlockCyclicMatrixLayoutV1(
-      const BlockCyclicMatrixLayoutV1 &, std::array<std::size_t, 2>);
 
   std::string version_;
   std::uint64_t matrix_view_fingerprint_;
@@ -108,12 +106,6 @@ BlockCyclicMatrixLayoutV1 BuildBlockCyclicMatrixLayoutV1(
 BlockCyclicMatrixLayoutV1 BuildBlockCyclicMatrixLayoutV1(
     const FactorizationLayout &layout,
     const ProcessGroupPlacement &placement);
-
-/// Builds a temporary matrix layout that inherits only an already-authenticated
-/// placement identity; it cannot introduce a communicator or rank order.
-BlockCyclicMatrixLayoutV1 BuildTemporaryBlockCyclicMatrixLayoutV1(
-    const BlockCyclicMatrixLayoutV1 &reference,
-    std::array<std::size_t, 2> global_shape);
 
 bool TryLocateBlockCyclicMatrixElementV1(
     const BlockCyclicMatrixLayoutV1 &layout, std::size_t global_row,

@@ -17,22 +17,11 @@ class FixedPartitionLayoutSequence {
   std::size_t transition_count() const noexcept;
 
  private:
-  friend FixedPartitionLayoutSequence NormalizeFixedPartitionLayouts(
-      const std::vector<std::size_t> &, const std::vector<std::size_t> &,
-      std::size_t);
 
   explicit FixedPartitionLayoutSequence(std::vector<std::size_t> layout);
 
   std::vector<std::vector<std::size_t>> layouts_;
 };
-
-/**
- * @brief Validates and folds an exact fixed-partition P-to-P request.
- * @throws LocalInputError for malformed or different layouts.
- */
-FixedPartitionLayoutSequence NormalizeFixedPartitionLayouts(
-    const std::vector<std::size_t> &source,
-    const std::vector<std::size_t> &target, std::size_t num_sites);
 
 }  // namespace sam::local
 

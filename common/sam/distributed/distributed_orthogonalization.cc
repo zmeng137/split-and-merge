@@ -863,11 +863,6 @@ std::size_t RankLocalBackTransformResult::local_element_count() const {
   for(const auto& p:output_pieces_) n=sam::local::CheckedAdd({n,p.size()});
   return n;
 }
-std::vector<std::vector<sam::Complex>> RankLocalBackTransformResult::TakeOutputPieces() && noexcept {
-  plan_fingerprint_=0;checksum_=0;output_layout_={};
-  logical_rank_=std::numeric_limits<std::size_t>::max();
-  return std::move(output_pieces_);
-}
 std::uint64_t ComputeBackTransformPiecesChecksum(const std::vector<std::vector<sam::Complex>>& pieces) {
   std::uint64_t hash=UINT64_C(14695981039346656037);
   const auto word=[&](std::uint64_t value){for(unsigned s=0;s<64;s+=8){hash^=(value>>s)&255;hash*=UINT64_C(1099511628211);}};
@@ -966,18 +961,6 @@ BuildDistributedOrthogonalizationBackend(
   }
   return DistributedOrthogonalizationBackend(
       std::move(capabilities), std::move(functions));
-}
-
-DistributedOrthogonalizationBackend
-BuildInterfaceOnlyDistributedOrthogonalizationBackend(
-    std::string backend_id, std::string provider_version,
-    std::string build_manifest) {
-  return BuildDistributedOrthogonalizationBackend(
-      {std::move(backend_id), std::move(provider_version),
-       std::move(build_manifest), "",
-       OrthogonalizationReadiness::kInterfaceOnly,
-       true, true, true, true},
-      {nullptr, nullptr, nullptr});
 }
 
 }  // namespace sam::distributed

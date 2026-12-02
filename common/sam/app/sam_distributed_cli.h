@@ -64,10 +64,6 @@ class SamDistributedCliRuntime {
 std::uint64_t SamDistributedCliCommandFingerprint(
     const SamDistributedCliCommand &command) noexcept;
 
-/// Shared local/MPI command semantics. Rank zero alone prints summaries.
-int RunSamDistributedCli(int argc, char **argv,
-                         SamDistributedCliRuntime *runtime) noexcept;
-
 }  // namespace sam::app
 
 #endif  // SAM_APP_SAM_DISTRIBUTED_CLI_H_

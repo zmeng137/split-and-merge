@@ -416,18 +416,6 @@ DistributedSvdBackend BuildDistributedSvdBackend(
     DistributedSvdCapabilities capabilities,
     DistributedSvdProviderFunctions functions);
 
-DistributedSvdBackend BuildScalapackDistributedSvdBackend(
-    std::string provider_version, std::string build_manifest);
-DistributedSvdBackend BuildSlateDistributedSvdBackend(
-    std::string provider_version, std::string build_manifest);
-DistributedSvdBackend BuildNativeMpiKmlDistributedSvdBackend(
-    std::string provider_version, std::string build_manifest);
-/// Build a platform-validated custom adapter, including a future native
-/// MPI+KML implementation, without exposing vendor symbols to this boundary.
-DistributedSvdBackend BuildCustomDistributedSvdBackend(
-    DistributedSvdCapabilities capabilities,
-    DistributedSvdProviderFunctions functions);
-
 DistributedSvdBackendSet BuildDistributedSvdBackendSet(
     std::vector<std::unique_ptr<DistributedSvdBackend>> backends);
 

@@ -205,28 +205,6 @@ Sha256Digest ComputeFileSha256(const std::filesystem::path &path) {
   return state.Final();
 }
 
-Sha256Digest ComputeFileDescriptorSha256(int fd, std::uint64_t expected_size) {
-  if (fd < 0 || expected_size > static_cast<std::uint64_t>(std::numeric_limits<off_t>::max()) ||
-      expected_size > std::numeric_limits<std::uint64_t>::max()/8U)
-    throw std::invalid_argument("invalid SHA-256 descriptor or byte count");
-  Sha256State state;
-  std::array<std::uint8_t, 64U * 1024U> buffer{};
-  std::uint64_t offset=0;
-  while (offset<expected_size) {
-    const auto count=static_cast<std::size_t>(std::min<std::uint64_t>(buffer.size(),expected_size-offset));
-    const auto got=::pread(fd,buffer.data(),count,static_cast<off_t>(offset));
-    if (got<0 && errno==EINTR) continue;
-    if (got<=0 || static_cast<std::size_t>(got)!=count)
-      throw std::runtime_error("SHA-256 descriptor read failed or short read");
-    state.Update(buffer.data(),static_cast<std::size_t>(got));
-    offset+=static_cast<std::uint64_t>(got);
-  }
-  ssize_t extra=0;
-  do { extra=::pread(fd,buffer.data(),1,static_cast<off_t>(offset)); } while(extra<0 && errno==EINTR);
-  if (extra!=0) throw std::runtime_error("SHA-256 descriptor size changed or final read failed");
-  return state.Final();
-}
-
 std::string Sha256Hex(const Sha256Digest &digest) {
   static constexpr char kHex[] = "0123456789abcdef";
   std::string result;

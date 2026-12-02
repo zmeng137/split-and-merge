@@ -347,11 +347,6 @@ std::string ReadValidationSchema(const std::string_view document) {
 
 }  // namespace
 
-std::string ComputeProductPlatformContextFingerprint(
-    const ProductPlatformContextInput &input) {
-  return HashCanonical(ContextPayload(input));
-}
-
 std::string BuildProductPlatformContextDocument(
     const ProductPlatformContextInput &input) {
   OrderedJson document = ContextPayload(input);
@@ -423,32 +418,6 @@ ProductPlatformValidation::complete_context() const {
         "platform validation does not contain a complete product context");
   }
   return std::get<2>(value_);
-}
-
-std::string RequireFormalProductPlatformValidation(
-    const std::string_view document,
-    const CompiledProductPlatformKind compiled_kind) {
-  const std::string schema = ReadValidationSchema(document);
-
-  if (schema == kLegacySchema) {
-    if (compiled_kind != CompiledProductPlatformKind::kLegacyGeneric) {
-      throw ProductPlatformUnavailable(
-          "LingSheng product build rejects legacy generic qualification");
-    }
-    const std::string legacy(document);
-    (void)ParseGenericMpiQualificationManifest(legacy);
-    return legacy;
-  }
-  if (schema == kContextSchema) {
-    throw ProductPlatformUnavailable(
-        "provider-build-only platform context cannot authorize formal "
-        "product execution");
-  }
-  if (schema == kCompleteContextSchema) {
-    throw ProductPlatformUnavailable(
-        "complete product platform context requires a prepared API");
-  }
-  Invalid("platform validation schema is unsupported");
 }
 
 ProductPlatformValidation VerifyProductPlatformValidationDocument(

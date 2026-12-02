@@ -155,7 +155,6 @@ class DenseBlockTensor {
    */
   MutableComplexView data();
   const std::vector<Complex> &data() const;
-  std::size_t LocalPosition(std::size_t site) const;
   std::size_t block_id() const;
   const std::vector<std::size_t> &physical_sites() const;
   std::size_t chi_left() const;
@@ -292,35 +291,17 @@ class DenseBlockMps {
   const ShapeSnapshot &shape_snapshot() const noexcept;
   const LayoutIdentity &layout_identity() const noexcept;
   std::uint64_t working_state_revision() const noexcept;
-  std::uint64_t layer_generation() const noexcept;
   /**
    * @brief Returns the current canonical-gauge certificate handle.
    * @pre This object is not moved-from; the shared mutation tracker must exist.
    */
   const CanonicalGaugeCertificate &canonical_certificate() const noexcept;
   StateStatus status() const noexcept;
-  void MarkTainted();
 
  private:
-  friend CanonicalGaugeCertificate VerifyCanonicalGauge(
-      DenseBlockMps &, CanonicalGaugeTolerance, const std::string &,
-      std::size_t);
-  friend void RequireCertificateForTruncation(
-      const DenseBlockMps &, const CanonicalGaugeCertificate &,
-      const ResidualTolerancePolicy &);
-  friend PreparedSingleBlockReplacement VerifyAndFinalizeCanonicalSuccessor(
-      const CanonicalGaugeCertificate &, const DenseBlockMps &,
-      PreparedRawSingleBlockReplacement &&,
-      const ResidualTolerancePolicy &, std::size_t);
-  friend PreparedAdjacentBlockReplacement VerifyAndFinalizeCanonicalSuccessor(
-      const CanonicalGaugeCertificate &, const DenseBlockMps &,
-      PreparedRawAdjacentBlockReplacement &&,
-      const ResidualTolerancePolicy &, std::size_t);
 
   bool PayloadsAreCertifiableForVerification() const noexcept;
   std::uint64_t MutationEpochForVerification() const noexcept;
-  void InstallVerifiedCertificate(
-      CanonicalGaugeCertificate certificate) noexcept;
 
   DenseBlockMps(std::string source_circuit_fingerprint,
                 std::vector<DenseBlockTensor> blocks,

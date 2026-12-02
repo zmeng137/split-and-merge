@@ -150,22 +150,6 @@ FactorizationResourceEvaluation EvaluateFactorizationResources(
     const ResourceEnvelope &resources,
     const CertifiedMappingTable &mapping_table);
 
-/// Returns an owned copy of the selected model-feasible candidate.
-///
-/// @throws sam::local::ResourceLimit when no candidate was selected. The
-/// diagnostic includes all resource/table versions, the inventory
-/// fingerprint, complete problem shape, and candidate count.
-FactorizationResourceCandidate RequireSelectedCandidate(
-    const FactorizationResourceEvaluation &evaluation);
-
-/// Returns the exact locale-independent v1 byte description.
-///
-/// Opaque string payloads are length-prefixed and emitted without escaping or
-/// transcoding. Numeric fields are integer-only. The description reports
-/// model feasibility and must not be interpreted as executable placement.
-std::string DescribeFactorizationResourceEvaluation(
-    const FactorizationResourceEvaluation &evaluation);
-
 }  // namespace sam::resource
 
 #endif  // SAM_RESOURCE_FACTORIZATION_RESOURCE_PLANNER_H_

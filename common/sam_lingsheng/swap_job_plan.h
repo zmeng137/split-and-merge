@@ -32,9 +32,6 @@ struct SwapJobPlan {
   bool prefer_resident_moments=false;
   std::size_t moment_frame_elements=4096;
 };
-SwapJobPlan BuildSwapJobResourcePlan(const distributed::SwapProgram&,
-    ResourcePlanRequest,const std::filesystem::path& artifact_path,
-    const std::filesystem::path& output_root);
 torus::Json SwapJobPlanToJson(const SwapJobPlan&);
 // Production consumes an already structurally decoded or freshly compiled program.
 SwapJobPlan BuildPreparedSwapJobResourcePlan(const distributed::SwapProgram&,

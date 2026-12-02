@@ -914,16 +914,6 @@ PersistentTensorLayoutV1 BuildPersistentTensorLayoutV1(
       plan.rank_order());
 }
 
-PersistentTensorLayoutV1 BuildExplicitPersistentTensorLayoutForTest(
-    PersistentMpsTensorIdentity identity, TensorShape global_shape,
-    std::array<std::size_t, 3> tile_shape,
-    std::array<std::size_t, 3> process_grid,
-    std::string process_group_id, std::vector<std::size_t> rank_order) {
-  return BuildCanonicalPersistentTensorLayoutV1(
-      identity, global_shape, tile_shape, process_grid,
-      std::move(process_group_id), std::move(rank_order));
-}
-
 PersistentTensorLayoutV1 BuildCanonicalPersistentTensorLayoutV1(
     PersistentMpsTensorIdentity identity, TensorShape global_shape,
     std::array<std::size_t, 3> tile_shape,

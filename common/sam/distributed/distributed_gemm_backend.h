@@ -90,21 +90,11 @@ class DistributedGemmPlan final {
       DistributedGemmOperation right_operation,
       std::size_t per_rank_budget_bytes, std::uint64_t fingerprint);
   friend class DistributedGemmBackend;
-  friend DistributedGemmPlan PlanDistributedGemm(
-      const class DistributedGemmBackend &,
-      const BlockCyclicMatrixLayoutV1 &,
-      const BlockCyclicMatrixLayoutV1 &,
-      const BlockCyclicMatrixLayoutV1 &, std::size_t);
   friend DistributedGemmPlan PlanDistributedGemmConsuming(
       const class DistributedGemmBackend &,
       const BlockCyclicMatrixLayoutV1 &,
       const BlockCyclicMatrixLayoutV1 &,
       const BlockCyclicMatrixLayoutV1 &, std::size_t);
-  friend DistributedGemmPlan PlanDistributedGemmWithOperations(
-      const class DistributedGemmBackend &, DistributedGemmOperation,
-      DistributedGemmOperation, const BlockCyclicMatrixLayoutV1 &,
-      const BlockCyclicMatrixLayoutV1 &, const BlockCyclicMatrixLayoutV1 &,
-      std::size_t);
 
   DistributedGemmCapabilities capabilities_;
   BlockCyclicMatrixLayoutV1 left_layout_;
@@ -160,10 +150,6 @@ class DistributedGemmExecutionView final {
       const std::vector<sam::Complex> *left_payload,
       const std::vector<sam::Complex> *right_payload,
       std::vector<sam::Complex> *output_payload) noexcept;
-  friend void ExecuteDistributedGemm(
-      const class DistributedGemmBackend &, const DistributedGemmPlan &,
-      std::size_t, const std::vector<sam::Complex> &,
-      const std::vector<sam::Complex> &, LeasedBuffer<sam::Complex> *);
   friend void ExecuteDistributedGemmConsuming(
       const class DistributedGemmBackend &, const DistributedGemmPlan &,
       std::size_t, LeasedBuffer<sam::Complex>, LeasedBuffer<sam::Complex>,
@@ -208,29 +194,15 @@ class DistributedGemmBackend final {
   void SetPlanningGuard(std::size_t maximum_peak_bytes,
                         std::function<void(std::exception_ptr)> agreement);
 
-
  private:
   DistributedGemmBackend(DistributedGemmCapabilities capabilities,
                          DistributedGemmProviderFunctions functions);
   friend DistributedGemmBackend BuildCustomDistributedGemmBackend(
       DistributedGemmCapabilities, DistributedGemmProviderFunctions);
-  friend DistributedGemmPlan PlanDistributedGemm(
-      const DistributedGemmBackend &, const BlockCyclicMatrixLayoutV1 &,
-      const BlockCyclicMatrixLayoutV1 &,
-      const BlockCyclicMatrixLayoutV1 &, std::size_t);
   friend DistributedGemmPlan PlanDistributedGemmConsuming(
       const DistributedGemmBackend &, const BlockCyclicMatrixLayoutV1 &,
       const BlockCyclicMatrixLayoutV1 &,
       const BlockCyclicMatrixLayoutV1 &, std::size_t);
-  friend DistributedGemmPlan PlanDistributedGemmWithOperations(
-      const DistributedGemmBackend &, DistributedGemmOperation,
-      DistributedGemmOperation, const BlockCyclicMatrixLayoutV1 &,
-      const BlockCyclicMatrixLayoutV1 &, const BlockCyclicMatrixLayoutV1 &,
-      std::size_t);
-  friend void ExecuteDistributedGemm(
-      const DistributedGemmBackend &, const DistributedGemmPlan &,
-      std::size_t, const std::vector<sam::Complex> &,
-      const std::vector<sam::Complex> &, LeasedBuffer<sam::Complex> *);
   friend void ExecuteDistributedGemmConsuming(
       const DistributedGemmBackend &, const DistributedGemmPlan &,
       std::size_t, LeasedBuffer<sam::Complex>, LeasedBuffer<sam::Complex>,
@@ -248,24 +220,6 @@ DistributedGemmBackend BuildCustomDistributedGemmBackend(
 
 DistributedGemmBackend BuildLocalReferenceDistributedGemmBackend();
 
-DistributedGemmPlan PlanDistributedGemm(
-    const DistributedGemmBackend &backend,
-    const BlockCyclicMatrixLayoutV1 &left_layout,
-    const BlockCyclicMatrixLayoutV1 &right_layout,
-    const BlockCyclicMatrixLayoutV1 &output_layout,
-    std::size_t per_rank_budget_bytes);
-
-/// Plans C = op(left) * op(right), where each operation is N or conjugate
-/// transpose. Input layouts always describe the stored, untransformed matrix.
-DistributedGemmPlan PlanDistributedGemmWithOperations(
-    const DistributedGemmBackend &backend,
-    DistributedGemmOperation left_operation,
-    DistributedGemmOperation right_operation,
-    const BlockCyclicMatrixLayoutV1 &left_layout,
-    const BlockCyclicMatrixLayoutV1 &right_layout,
-    const BlockCyclicMatrixLayoutV1 &output_layout,
-    std::size_t per_rank_budget_bytes);
-
 /// Plans a GEMM whose input leases are transferred to the provider. Providers
 /// without a consuming implementation retain the borrowed compatibility path.
 DistributedGemmPlan PlanDistributedGemmConsuming(
@@ -274,13 +228,6 @@ DistributedGemmPlan PlanDistributedGemmConsuming(
     const BlockCyclicMatrixLayoutV1 &right_layout,
     const BlockCyclicMatrixLayoutV1 &output_layout,
     std::size_t per_rank_budget_bytes);
-
-void ExecuteDistributedGemm(
-    const DistributedGemmBackend &backend, const DistributedGemmPlan &plan,
-    std::size_t logical_rank,
-    const std::vector<sam::Complex> &left_payload,
-    const std::vector<sam::Complex> &right_payload,
-    LeasedBuffer<sam::Complex> *output_payload);
 
 /// Executes a consuming plan. Both input leases are destroyed on return or
 /// exception; the output lease remains owned by the caller.

@@ -142,10 +142,6 @@ class DistributedCoreShard {
   std::size_t logical_rank() const noexcept;
   std::array<std::size_t, 2> global_shape() const noexcept;
   const std::vector<sam::Complex> &local_payload() const noexcept;
-  /// Shares immutable ownership with a lifetime-sensitive factorization call.
-  /// The vector storage is not copied.
-  const std::shared_ptr<const std::vector<sam::Complex>> &
-  shared_local_payload() const noexcept;
   std::uint64_t checksum() const noexcept;
 
  private:
@@ -232,11 +228,6 @@ DistributedCoreShard BuildDistributedCoreShard(
 DistributedCoreConstructionBackend BuildDistributedCoreConstructionBackend(
     CoreConstructionCapabilities capabilities,
     CoreConstructionProviderFunctions functions);
-
-DistributedCoreConstructionBackend
-BuildInterfaceOnlyDistributedCoreConstructionBackend(
-    std::string backend_id, std::string provider_version,
-    std::string build_manifest);
 
 }  // namespace sam::distributed
 

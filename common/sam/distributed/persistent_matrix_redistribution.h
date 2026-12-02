@@ -106,7 +106,6 @@ class PersistentMatrixRouteCursor final {
       PersistentMatrixRouteCursor &&) noexcept = default;
   void Reset() noexcept;
   PersistentMatrixRouteCursorState Next(PersistentMatrixRoute *route) noexcept;
-  std::size_t yielded_route_count() const noexcept;
 
  private:
   PersistentMatrixRouteCursor(
@@ -156,13 +155,7 @@ class PersistentMatrixRedistributionPlan final {
   const PersistentMatrixPeerSummary &peer_summary(
       PersistentRedistributionDirection direction,
       std::size_t peer_rank) const;
-  std::size_t local_route_count(
-      PersistentRedistributionDirection direction) const noexcept;
-  std::size_t local_frame_count(
-      PersistentRedistributionDirection direction) const noexcept;
   std::size_t local_element_count(
-      PersistentRedistributionDirection direction) const noexcept;
-  std::size_t local_byte_count(
       PersistentRedistributionDirection direction) const noexcept;
   std::size_t charged_metadata_bytes() const noexcept;
   std::size_t execution_workspace_bytes() const noexcept;

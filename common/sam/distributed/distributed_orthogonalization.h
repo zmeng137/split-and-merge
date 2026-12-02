@@ -322,7 +322,6 @@ class RankLocalBackTransformResult {
   BackTransformOutputLayout output_layout() const noexcept { return output_layout_; }
   const std::vector<std::vector<sam::Complex>>& output_pieces() const noexcept { return output_pieces_; }
   std::size_t local_element_count() const;
-  std::vector<std::vector<sam::Complex>> TakeOutputPieces() && noexcept;
   std::uint64_t checksum() const noexcept;
   // Moves the allocation without copying; invalidates plan/checksum and empties this result.
   std::vector<sam::Complex> TakeLocalPayload() && noexcept;
@@ -481,11 +480,6 @@ DistributedOrthogonalizationBackend
 BuildDistributedOrthogonalizationBackend(
     OrthogonalizationCapabilities capabilities,
     OrthogonalizationProviderFunctions functions);
-
-DistributedOrthogonalizationBackend
-BuildInterfaceOnlyDistributedOrthogonalizationBackend(
-    std::string backend_id, std::string provider_version,
-    std::string build_manifest);
 
 }  // namespace sam::distributed
 

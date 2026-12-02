@@ -106,18 +106,11 @@ EncodeLocalCanonicalPayloadFragments(
     const CommittedGenerationSnapshot &snapshot,
     const CanonicalDistributedCheckpointPlan &plan);
 
-std::array<std::uint8_t, 32> ComputeCanonicalCheckpointSha256(
-    const std::uint8_t *data, std::size_t size) noexcept;
-
 /// Computes SHA-256 through bounded positional reads without whole-file staging.
 std::array<std::uint8_t, 32> ComputeCanonicalCheckpointSha256Streaming(
     std::uint64_t size, std::size_t tile_bytes,
     const std::function<void(std::uint64_t, std::uint8_t *, std::size_t)> &
         read_exact);
-
-/// Full-buffer validator used by byte oracles; production recovery is streaming.
-void ValidateCanonicalDistributedCheckpointBytes(
-    const std::vector<std::uint8_t> &bytes);
 
 }  // namespace sam::distributed
 

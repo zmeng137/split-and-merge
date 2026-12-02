@@ -442,12 +442,4 @@ void CommitDistributedLayerWaveTransaction(
   transaction.CommitInto(state);
 }
 
-void CommitDistributedLayerWaveTransactionForTest(
-    DistributedBlockMps *state,
-    DistributedLayerWaveTransaction &&transaction) noexcept {
-  if (state != nullptr && transaction.Matches(*state)) {
-    transaction.CommitInto(state);
-  }
-}
-
 }  // namespace sam::distributed

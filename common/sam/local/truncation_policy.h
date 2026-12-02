@@ -58,9 +58,6 @@ class TruncationDecision {
  private:
   friend TruncationDecision SelectTruncation(
       const std::vector<double> &, const TruncationConfig &);
-  friend TruncationDecision SelectPartialTruncation(
-      const std::vector<double> &, std::size_t, long double,
-      const TruncationConfig &);
   friend TruncationDecision MakeExactRetentionDecision(
       const std::vector<double> &);
   friend class sam::distributed::CanonicalDistributedCheckpointDecoder;
@@ -107,14 +104,6 @@ class TruncationDecision {
 /// target, capped by dmax. A binding dmax is reported, not thrown.
 TruncationDecision SelectTruncation(
     const std::vector<double> &singular_values,
-    const TruncationConfig &config);
-
-/// Selects a normalized retained prefix from leading-only spectrum evidence.
-/// The supplied total weight authenticates the unevaluated tail without
-/// inventing singular values for it.
-TruncationDecision SelectPartialTruncation(
-    const std::vector<double> &leading_singular_values,
-    std::size_t full_rank, long double total_weight,
     const TruncationConfig &config);
 
 /// Builds the full-rank, scale-preserving retention decision used by the

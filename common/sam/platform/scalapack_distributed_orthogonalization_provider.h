@@ -23,17 +23,6 @@ struct ScalapackOrthogonalizationOptions {
   sam::benchmark::PerformanceProfileRecorder *performance_profile = nullptr;
 };
 
-/// Builds a verified Netlib-compatible ScaLAPACK QR/LQ backend.
-///
-/// Every process-group member must call this factory in the same order. The
-/// backend duplicates and owns the transport communicator and therefore must
-/// be destroyed before MPI_Finalize. Evidence strings are qualification
-/// inputs; this function does not infer a platform from host or vendor names.
-sam::distributed::DistributedOrthogonalizationBackend
-BuildNetlibScalapackDistributedOrthogonalizationBackend(
-    const MpiCollectiveTransport &transport,
-    ScalapackOrthogonalizationOptions options);
-
 /// Builds the same provider while retaining its shared MPI runtime through a
 /// later fallible owning-factory assembly and rank-wide status agreement.
 MpiProviderAssemblyHandle<

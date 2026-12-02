@@ -1,8 +1,8 @@
 {
   "schema": "sam.source-freeze-manifest.v1",
-  "revision": "refactor-step-a",
+  "revision": "refactor-step-b",
   "date": "2026-12-01",
-  "parent_commit": "bb0d7728243b16d0395b39da8fba87801b29c8ec",
+  "parent_commit": "d753b98c9e6e194cdaf6f6a644b07dc88e25c854",
   "scope": "LOCAL_SOURCE",
   "hash_algorithm": "SHA256",
   "self_excluded": "SOURCE-MANIFEST.json",
@@ -1908,13 +1908,13 @@
     },
     {
       "path": "circuit/sam/measurement/distributed_transfer.cc",
-      "bytes": 88101,
-      "sha256": "9cabdf2ef49e04901a401584931acfe741fb3945694f20e973715715778f4d63"
+      "bytes": 86919,
+      "sha256": "b1d1a7eea984cea8f6c9c242ca6b38e662eefd96aa38216ad27979cdcf449250"
     },
     {
       "path": "circuit/sam/measurement/distributed_transfer.h",
-      "bytes": 10033,
-      "sha256": "45260b3869fd816873c3a68c634b812955dda8c22364cc7c12034804ddd825af"
+      "bytes": 9387,
+      "sha256": "a3970797df8a5a1615dd936ba73032a3bf21af0ef3edffd41258f461d9814581"
     },
     {
       "path": "circuit/sam/measurement/measurement_session.cc",
@@ -2618,13 +2618,13 @@
     },
     {
       "path": "common/sam/app/sam_distributed_cli.cc",
-      "bytes": 13549,
-      "sha256": "9594323989311460753cfb4c57a759a2ba21b897cbd5ffeb53a8c6e90cf4a599"
+      "bytes": 3000,
+      "sha256": "c79f4cf31690583b4829f063e991d47a0006f21dac2e8b3bd0286aa70fc02bb7"
     },
     {
       "path": "common/sam/app/sam_distributed_cli.h",
-      "bytes": 2429,
-      "sha256": "ba5a0a08427e578c3a9f23d365934a1b36b51f64975a0851d6132dd4161a1d55"
+      "bytes": 2236,
+      "sha256": "91fd2fd54105fee64444c6cf29a1b5afdfeeb5bc1b0ce5ec3b435c5682718ae8"
     },
     {
       "path": "common/sam/app/sam_distributed_execution_extension.h",
@@ -2678,13 +2678,13 @@
     },
     {
       "path": "common/sam/app/sam_job_entry.h",
-      "bytes": 1929,
-      "sha256": "d08ed5925935c61f806c34c5fb9904c7b176b7ce3e5af8a8e1be2886a330d340"
+      "bytes": 1681,
+      "sha256": "0c82be75e2fc19c532e7138be8ddfa94360ff4eecfdbadc494e480ebf92e51c1"
     },
     {
       "path": "common/sam/app/sam_job_main.cc",
-      "bytes": 8208,
-      "sha256": "5d74d54c86444fd12cf32bc3d04e57d25ae7373cbc3023d6c43e8aa039013c43"
+      "bytes": 7974,
+      "sha256": "ed6d5262327c4874dc1a88aac0e58558f9f93078b3bd5a72059f608e6b40e698"
     },
     {
       "path": "common/sam/app/sam_job_product_service.cc",
@@ -2728,13 +2728,13 @@
     },
     {
       "path": "common/sam/app/sam_measure_options.cc",
-      "bytes": 3573,
-      "sha256": "9d1ca8e659a2960031bbdc8594dd7a111f24463caa8fea357cb6ac0c7bd7e598"
+      "bytes": 244,
+      "sha256": "d091748d2e8fe81e40f9f1e1ca06b55f711bb638464b3acf918ecda8a9ec4686"
     },
     {
       "path": "common/sam/app/sam_measure_options.h",
-      "bytes": 716,
-      "sha256": "68547ab81c47af2848c597028640b37b950687a030a9491f40120b2d7abb3390"
+      "bytes": 545,
+      "sha256": "e47bed6798389c5d3e3812c9573fd524cc35cec873333e3252ed984eeef0835f"
     },
     {
       "path": "common/sam/app/sam_measure_product_service.cc",
@@ -2768,13 +2768,13 @@
     },
     {
       "path": "common/sam/app/sam_product_recovery_placement.cc",
-      "bytes": 621,
-      "sha256": "f907eb26d770d661f2d485a26a99ea76e84b728b1c9c9de2abc850703a283668"
+      "bytes": 175,
+      "sha256": "0e0ab1ffa5fe8729b6ca2311175428b7250fe222c6263d78295082e6ab75f874"
     },
     {
       "path": "common/sam/app/sam_product_recovery_placement.h",
-      "bytes": 1217,
-      "sha256": "ad3ff5d8bb7d41fb25895eb50b818df4df9b11d9d2e403455b54f0806b33679f"
+      "bytes": 409,
+      "sha256": "07f1e971591f5d6c2dcede0f35a223da54bdf5c04f392eaa5811c2b1b42389df"
     },
     {
       "path": "common/sam/app/sam_product_stage.cc",
@@ -2818,13 +2818,13 @@
     },
     {
       "path": "common/sam/app/sam_swap_product_service.cc",
-      "bytes": 17179,
-      "sha256": "cf85bdc9b912f3d26119448d7af9b06e859b70ae894bd4517f2cf73bff322b8a"
+      "bytes": 16856,
+      "sha256": "84d6ff7b33245c7d2fd47b9190f05b5bc9d6348f3ed698fdb1ccdd909dcab5ea"
     },
     {
       "path": "common/sam/app/sam_swap_product_service.h",
-      "bytes": 1609,
-      "sha256": "5cbec8048c2b0b67399e069d1ebe40d82c977f92834d179610a1b79fea665eb5"
+      "bytes": 1229,
+      "sha256": "08d79582c4f99427ea47f973ef1853da54a63e0bd1c8527c56da4d8a8a7ab635"
     },
     {
       "path": "common/sam/benchmark/compute_probe.h",
@@ -2858,13 +2858,13 @@
     },
     {
       "path": "common/sam/benchmark/lingsheng_benchmark_inputs.cc",
-      "bytes": 15881,
-      "sha256": "417b76d0d7b2ee267c689135ceebe34e2687d734aec9bf654cfb5df46b28dc7f"
+      "bytes": 5719,
+      "sha256": "a8ceeb43410231721a9f642175d57b5184d5eb603414791910c3d4ed937d0cb8"
     },
     {
       "path": "common/sam/benchmark/lingsheng_benchmark_inputs.h",
-      "bytes": 2829,
-      "sha256": "d936fa676f4ec68b463c214d0388d7cdb26787932993226ca813053deecf8fbd"
+      "bytes": 2411,
+      "sha256": "c006a8f1ff78011612ccc79382a755bbbf212822f608672724fd7af9ec329542"
     },
     {
       "path": "common/sam/benchmark/live_probe.h",
@@ -2893,13 +2893,13 @@
     },
     {
       "path": "common/sam/benchmark/performance_profile_schema.cc",
-      "bytes": 32346,
-      "sha256": "f47d7fddc2aca477d2d1f028682c989f20f40940e16df0a1d46e5f52041666e1"
+      "bytes": 29447,
+      "sha256": "04a214674b4970a799f06410fafe942c48d1cdc51f84b1b638cd34ee563d445f"
     },
     {
       "path": "common/sam/benchmark/performance_profile_schema.h",
-      "bytes": 3650,
-      "sha256": "5995d054fa5a02954a93104ed6d321dd4b8a496d854cecc676c423315e5081f7"
+      "bytes": 3467,
+      "sha256": "69b498e50bda83c6ca7975a9771cd46f9dbeec682644586b6dc7bbe46f090593"
     },
     {
       "path": "common/sam/benchmark/post_startup_trace.h",
@@ -3008,8 +3008,8 @@
     },
     {
       "path": "common/sam/contracts/sha256.cc",
-      "bytes": 9568,
-      "sha256": "4d04e52fc0e54c25a82f4d23d4f00837721f773b3d2ba9d02ffb5f3c9b1c7195"
+      "bytes": 8393,
+      "sha256": "d57d52c0c43667d1bc24d73a36c184b88e43ccb5f08003667ee11623b55bef21"
     },
     {
       "path": "common/sam/contracts/sha256.h",
@@ -3018,8 +3018,8 @@
     },
     {
       "path": "common/sam/contracts/sha256_fd.h",
-      "bytes": 442,
-      "sha256": "6d77d4821e12028b3b591216ed27188f886eba01cae13d53b9fef258cdd81e2e"
+      "bytes": 125,
+      "sha256": "869c308a759a20637913a7884011866c71a788166d53265be02f0803bceec50c"
     },
     {
       "path": "common/sam/contracts/sha256_stream.h",
@@ -3028,13 +3028,13 @@
     },
     {
       "path": "common/sam/contracts/stage6_experiment.cc",
-      "bytes": 5160,
-      "sha256": "cececa9110dfb67ceca7856ad5172f3fe56bf1f4603b26fc33993185768bfc0f"
+      "bytes": 221,
+      "sha256": "110931e96fe8a83beeb1ef7190fb505e3b92386e393a4a776771c06ac91a9073"
     },
     {
       "path": "common/sam/contracts/stage6_experiment.h",
-      "bytes": 2563,
-      "sha256": "b788703148c19c3e3b162227fed6bd54c423f9dd0a689b339c6acb03a4b54eeb"
+      "bytes": 2414,
+      "sha256": "f20f6be214ac6cb588b72bb13a67b484e27c97de8744c57608654568da9af724"
     },
     {
       "path": "common/sam/contracts/strict_json.cc",
@@ -3093,28 +3093,28 @@
     },
     {
       "path": "common/sam/distributed/block_cyclic_matrix_layout.cc",
-      "bytes": 15705,
-      "sha256": "9e78157b47bd48fd5b14707f9aecaca70fbfbf8103d718ecf77079896c570cce"
+      "bytes": 13792,
+      "sha256": "ef0da172e7803979e3153b3d1188f95a039e6186e4e96ad417d2a29463a0a07e"
     },
     {
       "path": "common/sam/distributed/block_cyclic_matrix_layout.h",
-      "bytes": 5260,
-      "sha256": "0113dbf08a4c375851f6f4db89fa9f5f6fe12029c1c23ce1a2f1d27b3366b4cf"
+      "bytes": 4797,
+      "sha256": "aea366ea9dff429c159e7249da37558e79fe8a8085c23c4b3b6d3cfb79ddbd7b"
     },
     {
       "path": "common/sam/distributed/canonical_distributed_checkpoint.cc",
-      "bytes": 35881,
-      "sha256": "94ab64928a075bd2a32d1ed5d766b308dffe8bff9fa3e2f5f7cb5c9a3c12bcf9"
+      "bytes": 23781,
+      "sha256": "cf6b2cba94dab9d90df0eb5fca8655dc54dd5b4d679dac7f1998f6c01a97a068"
     },
     {
       "path": "common/sam/distributed/canonical_distributed_checkpoint.h",
-      "bytes": 4940,
-      "sha256": "dba4ea468bb927aae5b7de75a86c7fa5afdba9e07817e19fde80d86060345dce"
+      "bytes": 4640,
+      "sha256": "736f76d59ea0802c3c9784d83353cc633c37b525f51abbb35785cb3259242a06"
     },
     {
       "path": "common/sam/distributed/canonical_distributed_checkpoint_v2.cc",
-      "bytes": 130051,
-      "sha256": "af5e2181ba6dd5f582e3c3f1316051bc6ffbbec88c6a9539f6d5feb0d9736fbe"
+      "bytes": 125788,
+      "sha256": "5e17b9c2b023b19f7da88cf81d1ae786a7628d3f39698a533e36d5a7af1bf0ed"
     },
     {
       "path": "common/sam/distributed/canonical_distributed_checkpoint_v2.h",
@@ -3173,13 +3173,13 @@
     },
     {
       "path": "common/sam/distributed/collective_transport.cc",
-      "bytes": 14293,
-      "sha256": "4a6a4e008ed2a205515d7418fbd8fc67987756f4126aa589e15f2d1653ccbdde"
+      "bytes": 13720,
+      "sha256": "516dd41080d64904eab4f43cf9951334bb3add7f3ceecf71b1c82f17c3a00141"
     },
     {
       "path": "common/sam/distributed/collective_transport.h",
-      "bytes": 13626,
-      "sha256": "6be4417c207478aa68f40d21f7ec8933ed5b705bdc10030b8375b66d250b90d7"
+      "bytes": 13389,
+      "sha256": "a5b676142028dbedff6d0be53f6d7a00badf134bd4a9affdbca93746bf6d03fa"
     },
     {
       "path": "common/sam/distributed/distributed_block_mps.cc",
@@ -3193,13 +3193,13 @@
     },
     {
       "path": "common/sam/distributed/distributed_checkpoint.cc",
-      "bytes": 61847,
-      "sha256": "3a2332b2972575048aa649427254d6a08aa8d3c79cfd55cd31d379d69fab5304"
+      "bytes": 26601,
+      "sha256": "ff792a105aea6d16f1199ac0b965d90fdb6c46f557d404d0d5d004cebbcbc972"
     },
     {
       "path": "common/sam/distributed/distributed_checkpoint.h",
-      "bytes": 3689,
-      "sha256": "b45a444b97dca416733913b226759a1e22e68dd0641e085bbb81188490b37174"
+      "bytes": 3424,
+      "sha256": "59fc523151ce46c1cda945ceb81397042e10e64c27566fc6b8cc005665182ec2"
     },
     {
       "path": "common/sam/distributed/distributed_checkpoint_io.h",
@@ -3213,8 +3213,8 @@
     },
     {
       "path": "common/sam/distributed/distributed_checkpoint_v2.h",
-      "bytes": 9011,
-      "sha256": "b5504d70a7721fdd1b49d529eaae6fcbb7696d64ee75d4bcb9734b956fde28d9"
+      "bytes": 8590,
+      "sha256": "671e17fac3c69221e9e3b76a1ade6bd5ed50a45007c0ce8bf8ac8ddbb8527fc0"
     },
     {
       "path": "common/sam/distributed/distributed_circuit_runner.cc",
@@ -3228,13 +3228,13 @@
     },
     {
       "path": "common/sam/distributed/distributed_core_construction.cc",
-      "bytes": 21992,
-      "sha256": "36c40439177dd94130586858364f82b13816403d826c2cb2aa5f8565ebd31d75"
+      "bytes": 21425,
+      "sha256": "88b5d7ac314f7e387872c0901a7a8b990b1cde98759431c21b74ad41211ee528"
     },
     {
       "path": "common/sam/distributed/distributed_core_construction.h",
-      "bytes": 9896,
-      "sha256": "d3b15c48aac33260353aa828ded7b9db3aec654fd2269e659cade3d1d57e8f03"
+      "bytes": 9496,
+      "sha256": "704f688dcf8cb26abf6ab7872339f990cd6f7795b861ef083bac7c58bf289e81"
     },
     {
       "path": "common/sam/distributed/distributed_factor_block_mps.h",
@@ -3253,23 +3253,23 @@
     },
     {
       "path": "common/sam/distributed/distributed_gemm_backend.cc",
-      "bytes": 26413,
-      "sha256": "ed71f83fce2832d5fe2e049167a34dfc1f418213b78e1ad0c1b46b12b3a88ad9"
+      "bytes": 20844,
+      "sha256": "535c8b84bdfa1fa6657abdf383eecb90cbe90a02d7fa0e08944e18c636ce937c"
     },
     {
       "path": "common/sam/distributed/distributed_gemm_backend.h",
-      "bytes": 12695,
-      "sha256": "234aebc5d350b78531847f845f69432dc7e350f2256645af9b611de2ec49ea08"
+      "bytes": 10085,
+      "sha256": "8249a58d611545e565d2a8817b893942dea98b145aa8f9fa6877a4b362940f83"
     },
     {
       "path": "common/sam/distributed/distributed_layer_compiler.cc",
-      "bytes": 9397,
-      "sha256": "82d165c24c4feb28c9e2945027874b4f777e581fc17f1e6b0247b95ac816eef6"
+      "bytes": 8856,
+      "sha256": "4c51c25d8de91b7310c25ff5f08f3a9118e3bd314060319e0af1c176d0b83910"
     },
     {
       "path": "common/sam/distributed/distributed_layer_compiler.h",
-      "bytes": 2338,
-      "sha256": "2a4559a52c454e850112399ae4778d9e703ed59d064fae167e895d367baf4616"
+      "bytes": 2266,
+      "sha256": "c6ce24e2004e26bd48a26b4422727c6a2de12b79296badef554b5ac562a6c04e"
     },
     {
       "path": "common/sam/distributed/distributed_layer_executor.cc",
@@ -3293,43 +3293,43 @@
     },
     {
       "path": "common/sam/distributed/distributed_layer_session.cc",
-      "bytes": 16234,
-      "sha256": "034a199965426145f9dccd9a25e15917fa0b37a92e2cfa5c77f5bd48512628a7"
+      "bytes": 16120,
+      "sha256": "4c572bc04ef17ea2249420d44f7cb0be8bc25a7d2fad9c51004fea8f732cfd41"
     },
     {
       "path": "common/sam/distributed/distributed_layer_session.h",
-      "bytes": 8232,
-      "sha256": "c8649d8db7576246db32f135b1707a38931fed21f51da29f95cc74e792266de8"
+      "bytes": 8181,
+      "sha256": "fcc09b34c04c78ad415c03ad52b54880a073db9d9d4573ec01f9f0fc17fec820"
     },
     {
       "path": "common/sam/distributed/distributed_layer_wave_transaction.cc",
-      "bytes": 18798,
-      "sha256": "444a9286746eaa1ff91f4e0252bff946f68e46e525a2f2d96b49b37c1c1c9d4e"
+      "bytes": 18554,
+      "sha256": "0b56a61115f732b5f5e10888eea7c2f7d9af361bc7d090b3e27652aa5f03c3e7"
     },
     {
       "path": "common/sam/distributed/distributed_layer_wave_transaction.h",
-      "bytes": 6752,
-      "sha256": "8677880f44de82fe479ee2423817a2418d4a614eea01054465715abd33e008f8"
+      "bytes": 6394,
+      "sha256": "0e9db4a215875a85dc72747d1d898ef2d1b1304835f891e56ed4acfa523d7a7d"
     },
     {
       "path": "common/sam/distributed/distributed_logical_layer_tasks.cc",
-      "bytes": 24322,
-      "sha256": "8cb4f72360f62fd911948546be2ad57661331201f9ff83807c6fccf7ac637233"
+      "bytes": 20568,
+      "sha256": "10fd5d7ff3634b8618b94e888ef3681b12ccff87828a6e0de2a57bdfbc19a436"
     },
     {
       "path": "common/sam/distributed/distributed_logical_layer_tasks.h",
-      "bytes": 1206,
-      "sha256": "3dcde55446aac8229c39e1db38ac57dd84969dfa9df0532a56dadff0ab2fba46"
+      "bytes": 641,
+      "sha256": "5b1948792adae8682e951b328d4d41e8710b4177f84bbbec2d310f6f73e13e93"
     },
     {
       "path": "common/sam/distributed/distributed_mps_transaction.cc",
-      "bytes": 40328,
-      "sha256": "160010389a51abcf42e7e4712e4eb90579935b3aedb5e761f5c6c34777e87048"
+      "bytes": 40049,
+      "sha256": "067c269b39a1ac68f82f31ad359dc54d8bf215630cc271da23681fc89381ce35"
     },
     {
       "path": "common/sam/distributed/distributed_mps_transaction.h",
-      "bytes": 7060,
-      "sha256": "207151182baa6b2888961520de4dde7b55a91a47ce5b73def8035069d7e9a26b"
+      "bytes": 6609,
+      "sha256": "d9e17b15017c5c91b0feb204378e11d01ce8d012d41c16369bef33db128a58f0"
     },
     {
       "path": "common/sam/distributed/distributed_native_state_transaction.cc",
@@ -3358,13 +3358,13 @@
     },
     {
       "path": "common/sam/distributed/distributed_orthogonalization.cc",
-      "bytes": 42082,
-      "sha256": "1d16ca31a03aa31e9e14ed02b78363ae9af38d045b4f05b758781656646a266c"
+      "bytes": 41379,
+      "sha256": "ba4cdecd0c1a949a81104f1eb3f3f6c7866466c06cd6b4f5f8044250807d2088"
     },
     {
       "path": "common/sam/distributed/distributed_orthogonalization.h",
-      "bytes": 21679,
-      "sha256": "df6c501c9673277ca1901afb288e1e66530017a259d1c971a475fda189b59eea"
+      "bytes": 21423,
+      "sha256": "6a87139cf5582d56e4c5a033359f999748fefcdd02cd1cac2533b3341e85fa9a"
     },
     {
       "path": "common/sam/distributed/distributed_partition_fingerprint.h",
@@ -3383,13 +3383,13 @@
     },
     {
       "path": "common/sam/distributed/distributed_publication.cc",
-      "bytes": 20898,
-      "sha256": "11fbac7fb93f4045515a11a37a5bc51643db9a08bb9519ce2790d5e80fbd88a5"
+      "bytes": 17996,
+      "sha256": "03519c21cc737967ac40d674c659baca2d9b314dad0bf266d61c30a194503413"
     },
     {
       "path": "common/sam/distributed/distributed_publication.h",
-      "bytes": 7809,
-      "sha256": "b9e0c83251c0aee15b54119d1bf3efb18c99bcf28c751bb9efe499ea402be1ae"
+      "bytes": 6885,
+      "sha256": "a6be7e77c2ae4cb902f430d09a97bb8ca114067a708dff5fa9f78fbaf3d80e4e"
     },
     {
       "path": "common/sam/distributed/distributed_publication_types.cc",
@@ -3398,8 +3398,8 @@
     },
     {
       "path": "common/sam/distributed/distributed_publication_types.h",
-      "bytes": 13182,
-      "sha256": "e313b16aa7084e5f80fa438f72536fa2e826dd4fe3be0fdfdfad8ff8e04da1ba"
+      "bytes": 12728,
+      "sha256": "7e99cb1eba0b3fc91cbcb95ccaf38b6889cf7d7774e09bb4c869a52f8560f831"
     },
     {
       "path": "common/sam/distributed/distributed_redistribution_executor.cc",
@@ -3413,33 +3413,33 @@
     },
     {
       "path": "common/sam/distributed/distributed_runner_contracts.cc",
-      "bytes": 20949,
-      "sha256": "0de4fb2dd430acf3bea3fbd41502431393816fa8a14316fa49af8b6dbf007faf"
+      "bytes": 20327,
+      "sha256": "c2dad317fdf8e0af22fb652b306be0f9afc0b3519b8bd1ea30af17fde61217b8"
     },
     {
       "path": "common/sam/distributed/distributed_runner_contracts.h",
-      "bytes": 5961,
-      "sha256": "9cad87c3042f81d7333fa50865fad79dfc8f4d42430eeb7770cdbad5bec264e2"
+      "bytes": 5750,
+      "sha256": "3e74efde44f77012ee85eeeb382978c8f2d9198f3bc4a193d7e29863968190a3"
     },
     {
       "path": "common/sam/distributed/distributed_svd_back_transform.cc",
-      "bytes": 73728,
-      "sha256": "fbd544d12969bad08d6f9ed3c7cc2fa72835ea283ed408813a0a4085f9f09a1a"
+      "bytes": 69513,
+      "sha256": "d17b3d91a018c9aca61166a7212b69359fa846075ab7c1245f7a2ea7de42ab62"
     },
     {
       "path": "common/sam/distributed/distributed_svd_back_transform.h",
-      "bytes": 12872,
-      "sha256": "0e20cf33d6727bfe0a6f70d7154b9583978fe7b501ec2f97ea09dc2fcc06dfbd"
+      "bytes": 12098,
+      "sha256": "cad5711e753c0f80836f17772f63ba04e0b451cf5ebf5c134bffc2807354238b"
     },
     {
       "path": "common/sam/distributed/distributed_svd_backend.cc",
-      "bytes": 35893,
-      "sha256": "63a618a72da8de2fbf6c2f4ac17c6cd7c26845519ce0fc7aaf2c5f1b9d843a7c"
+      "bytes": 33811,
+      "sha256": "c65c0ac4660fe4646f05a3ace3ef491be56f172fd5a7da3df0906bc2e0a7d86b"
     },
     {
       "path": "common/sam/distributed/distributed_svd_backend.h",
-      "bytes": 18509,
-      "sha256": "60700671c2684f04c717afbbc2e4dff3b6a428e468bdc46f5da75b99d7d8c4fe"
+      "bytes": 17843,
+      "sha256": "d06e04985be1b921a496eebf07db4899395e4670959febc7bc326eaf13c0a1a9"
     },
     {
       "path": "common/sam/distributed/distributed_svd_retention.cc",
@@ -3638,13 +3638,13 @@
     },
     {
       "path": "common/sam/distributed/matrix_view_plan.cc",
-      "bytes": 23820,
-      "sha256": "bb95d3e46725d2dc1bd8c051cd0a807fe34a6063886872daae2a58a1f793a574"
+      "bytes": 23133,
+      "sha256": "b84398363fb562d11440851e4f3327f0111de80d7bf931d53621ede868a8c2c5"
     },
     {
       "path": "common/sam/distributed/matrix_view_plan.h",
-      "bytes": 7396,
-      "sha256": "549c29d0bc11c9f67796a28d705e8b84404d38f86b150747f5afa848ef047f36"
+      "bytes": 7188,
+      "sha256": "cbee0cc3a671e5e01a740fc9f3fc6d087313d4d3c334e01c2688e8c99f6bca0b"
     },
     {
       "path": "common/sam/distributed/mps_output_policy.h",
@@ -3713,13 +3713,13 @@
     },
     {
       "path": "common/sam/distributed/persistent_matrix_redistribution.cc",
-      "bytes": 138861,
-      "sha256": "ae15b5afd0af15ab129531d01804113d51872181054edff44e89eb92eae5ad42"
+      "bytes": 137765,
+      "sha256": "3b6c8d825d9cccebaa15f06c65913a5db1959b7a0831344e85d0e643051a8e94"
     },
     {
       "path": "common/sam/distributed/persistent_matrix_redistribution.h",
-      "bytes": 19702,
-      "sha256": "9fd1e865ba5733cc216967bca695c0db6ce375d43f252c26b3a8fbd042659bd5"
+      "bytes": 19351,
+      "sha256": "ce86f78da321274ec44dbc1de47a66fb55848980f2c3a317ee9b1a1a9c20e2cf"
     },
     {
       "path": "common/sam/distributed/persistent_mps_identity.cc",
@@ -3748,13 +3748,13 @@
     },
     {
       "path": "common/sam/distributed/persistent_regroup_operations.h",
-      "bytes": 8395,
-      "sha256": "203021f359d43d0b724d8c14176cfde073c29f11b6348caedc1bea02bec7c368"
+      "bytes": 8034,
+      "sha256": "fea9a18f4cbec2b9c551f83a009390d9ca3f051f15555bd3cf6f2e9f596f79bf"
     },
     {
       "path": "common/sam/distributed/persistent_regroup_transaction.cc",
-      "bytes": 88335,
-      "sha256": "b8b4f9461217186e691be43a173980b7ac26ed85bc010d8e05db0de780f16c03"
+      "bytes": 87822,
+      "sha256": "d4fbd90076084c5e601487ae9f16dc20dbdb07a0f33f7a2b3fa0e6c29a36b0d6"
     },
     {
       "path": "common/sam/distributed/persistent_regroup_transaction.h",
@@ -3763,23 +3763,23 @@
     },
     {
       "path": "common/sam/distributed/persistent_stage_memory_plan.cc",
-      "bytes": 11121,
-      "sha256": "fdff9adb11675fc1cf0d06f291dbc486573f9413ccad9192a4b07997f7567302"
+      "bytes": 10663,
+      "sha256": "5fff79e17b09c1103a9ba94b9a1dd53cbf16aa364106fd52532ae19f41f85bf3"
     },
     {
       "path": "common/sam/distributed/persistent_stage_memory_plan.h",
-      "bytes": 3951,
-      "sha256": "789c1c7c653bc5162119507b8c2d4b4ecb8bf3c9c88903632eba80cd31b7ade4"
+      "bytes": 3707,
+      "sha256": "f0ced1f57890fd82801e8ee15a18729f9c9cc8db6dcc18c2611c675acf1a3de6"
     },
     {
       "path": "common/sam/distributed/persistent_tensor_layout.cc",
-      "bytes": 48801,
-      "sha256": "df4eb5c96ad4b1d20010a721765a84d72d519276691706b2e18e9eda53a9f071"
+      "bytes": 48336,
+      "sha256": "94bb03e8d18245a72a9a62be07716428783085623ed99d6d43941a552fb437f3"
     },
     {
       "path": "common/sam/distributed/persistent_tensor_layout.h",
-      "bytes": 13755,
-      "sha256": "bc82eb3bc1adc7e44ab9eb45963a00baaa13eb319290d77501b4934bbfd3e83e"
+      "bytes": 13140,
+      "sha256": "b6351c1ac966469003c1e9577aec47296c8ee5fcdcb3d115eb23b3e36c1dc17f"
     },
     {
       "path": "common/sam/distributed/persistent_tensor_merge.cc",
@@ -3843,13 +3843,13 @@
     },
     {
       "path": "common/sam/distributed/product_occurrence_planning.cc",
-      "bytes": 32836,
-      "sha256": "5512bb79259808cfe95dbc3d0303ba9ce992f1e37972ff47d3d7a7776f0f50ac"
+      "bytes": 32094,
+      "sha256": "090caf6a960fd0e67f521f2c696a3f6cb7336aa0122e76126a74f423715f5608"
     },
     {
       "path": "common/sam/distributed/product_occurrence_planning.h",
-      "bytes": 5576,
-      "sha256": "925d746b07fc029909be08237ee4b3a123a802f04ecb7408bedc9c5ba34514cb"
+      "bytes": 5014,
+      "sha256": "39af0f8bb5540f283e037e06cd2158808009dda1d8868d8c64e9f1833d4da7bc"
     },
     {
       "path": "common/sam/distributed/profiling_collective_transport.cc",
@@ -3928,13 +3928,13 @@
     },
     {
       "path": "common/sam/distributed/tolerance_only_reference_run.cc",
-      "bytes": 1051,
-      "sha256": "910521d891f52be181bf19582cf17c9f3ec5b70cd9060bcad66d49f23384fac7"
+      "bytes": 739,
+      "sha256": "0999339c5b4a87c0bd78341f41503ba0b34c5094c1b222b4ac8d37b009d5ffdb"
     },
     {
       "path": "common/sam/distributed/tolerance_only_reference_run.h",
-      "bytes": 1310,
-      "sha256": "bcd502a52341b3b651a09da430fac38a4d42ad3074b7779218f6aa1e41cd02b6"
+      "bytes": 933,
+      "sha256": "1c593d519f04244cf6c28206444fd6dccac0ea0275b4870d240257a3252a952e"
     },
     {
       "path": "common/sam/distributed/within_block_gate_geometry.h",
@@ -3953,23 +3953,23 @@
     },
     {
       "path": "common/sam/experiment/circuit_materializer.cc",
-      "bytes": 11995,
-      "sha256": "5d38d32dae6c14f6bd2e65d3fdc75e2174ee94403920b572a9256e27649436af"
+      "bytes": 4272,
+      "sha256": "61aaca069cdda719ed3a5428f42e921952758b280272920d89fad144753fe938"
     },
     {
       "path": "common/sam/experiment/circuit_materializer.h",
-      "bytes": 760,
-      "sha256": "97206fa1d2881e85946caaa8cce8332659e556c341e8c5a8cc4502bb263f49ec"
+      "bytes": 597,
+      "sha256": "f07da0c0ab1add934e3b26d75257724a683532dd500260c94ed4fcf3ee5a0bb4"
     },
     {
       "path": "common/sam/experiment/gate_resolver.cc",
-      "bytes": 12714,
-      "sha256": "6c25586c0bb25dc947828651c30e739937d3d9aff0aedc115811ff24e6e69816"
+      "bytes": 11109,
+      "sha256": "8866e9e7aad354d3f32738584ef42aac53a38634489d3127982d4a3c631157e9"
     },
     {
       "path": "common/sam/experiment/gate_resolver.h",
-      "bytes": 1500,
-      "sha256": "3e1cacd8e347474aeb2b93f6d0502896db76941befe5a844e88a62a7c28b8aca"
+      "bytes": 1251,
+      "sha256": "81f786988236199a68b4243f019ca796e86e268ee0233528755dfa7bab77b6fd"
     },
     {
       "path": "common/sam/experiment/imported_topology.h",
@@ -4043,53 +4043,53 @@
     },
     {
       "path": "common/sam/experiment/stage6_result_bundle.cc",
-      "bytes": 108886,
-      "sha256": "a26d522aed056634f4203a263b4e59cbc889ac0a52f1b57d6e3b2cf2c184d389"
+      "bytes": 108706,
+      "sha256": "38cfa6af079204722ea50ac225b922bdb6366ca870fc7d451b4b00258a84364b"
     },
     {
       "path": "common/sam/experiment/stage6_result_bundle.h",
-      "bytes": 5776,
-      "sha256": "5ce02c6c36ed150dddf8ebab48587692d073caf50d0b7e6a50ec253e6b90cdb9"
+      "bytes": 5546,
+      "sha256": "2313e3e7d5250ea8b2b6936580c50a51dc635df6c3c3cbdf3f32a7af1186e7c7"
     },
     {
       "path": "common/sam/local/authenticated_gate_factory.cc",
-      "bytes": 4719,
-      "sha256": "6d2d952c55dcdbbfaefbd8b9efc855870e0f9cefaba9dfeae2037a68e70c1346"
+      "bytes": 4034,
+      "sha256": "21ab732ff8022ef5c724290e318731532bb56a35ba02d305c0d10c1d14ebde96"
     },
     {
       "path": "common/sam/local/authenticated_gate_factory.h",
-      "bytes": 794,
-      "sha256": "15d4a33ecacb44704aa14c30aac6206450c2dfde781f93b4ca540bbf1841ee05"
+      "bytes": 698,
+      "sha256": "654740681b7b3191b68efff9d2201bac90a46e7cda365ffcb392e144b4f9c11f"
     },
     {
       "path": "common/sam/local/batched_matrix4_kernel.cc",
-      "bytes": 6003,
-      "sha256": "28db42bda922fad55b95a70c0461ffa038f0835a033b28426f6a5e4640f517d8"
+      "bytes": 3270,
+      "sha256": "bb0105fa87cbf67b538fcce7cb7e63d5c5cce7046e8d28b118acdfaabc51ea5b"
     },
     {
       "path": "common/sam/local/batched_matrix4_kernel.h",
-      "bytes": 1267,
-      "sha256": "caddca299cd19baafb85d47fc6d37b3d895ae12985c1d63461b4f6998eefbe15"
+      "bytes": 1010,
+      "sha256": "00f151abba0f2cf7bf9dab796980dc76b0e87c957e728e24c14ecce0f696c779"
     },
     {
       "path": "common/sam/local/block_mps_norm.cc",
-      "bytes": 8345,
-      "sha256": "345d10434f2994cc25835855a8f31a32c7cd44eea509197c52a4d8eb430cd512"
+      "bytes": 7790,
+      "sha256": "0871f1ffa7f02aa3137db4686ed8bd5fb21ab4ec40224d59f2c4963bf29b0beb"
     },
     {
       "path": "common/sam/local/block_mps_norm.h",
-      "bytes": 2398,
-      "sha256": "150888010816b2d473aa722388194c77203a5c2c4b7d0149d1c8937d63d76fe3"
+      "bytes": 1994,
+      "sha256": "7f71aaf4ede763244b2ade8621feb4559a210bab64c4541e235a751dd499e76f"
     },
     {
       "path": "common/sam/local/canonical_gauge_certificate.cc",
-      "bytes": 22350,
-      "sha256": "6290b7dae5478ee4c5076a1e1b2fa05e4024d0631449d81114baafe5095968da"
+      "bytes": 4123,
+      "sha256": "0d52fc3e792868fc6ee43ff7e9564c7f043e25327e9fca5328ede8fd432d1e08"
     },
     {
       "path": "common/sam/local/canonical_gauge_certificate.h",
-      "bytes": 6024,
-      "sha256": "e78388e66590861bb0d348fbe50833538364ed22f4a238d355f9c52c35434992"
+      "bytes": 3211,
+      "sha256": "4bf503500ffc4cd3c3d845ad008eb6bf04564dfc2bf1a9b48c892352c22c380e"
     },
     {
       "path": "common/sam/local/complex_gemm_backend.cc",
@@ -4113,13 +4113,13 @@
     },
     {
       "path": "common/sam/local/dense_block_state.cc",
-      "bytes": 16038,
-      "sha256": "f28075f3de6f0841a62b04b1be1c5ea96bb5fb603ad3d96261eabff5245b9439"
+      "bytes": 14906,
+      "sha256": "e19ce4efcef4095c73b727134e2e9fac261d5030ea6a8a3dd865e7f766369358"
     },
     {
       "path": "common/sam/local/dense_block_state.h",
-      "bytes": 13638,
-      "sha256": "2660ea4ca2ef6277fc5fa325eae4fff7f0d626659cb086cbc898a1d5f2cb36e9"
+      "bytes": 12645,
+      "sha256": "6715461f70fe87a2e5b4a5ada6ff91b45b2ed364e60094227867486bfe9cf097"
     },
     {
       "path": "common/sam/local/dense_matrix.cc",
@@ -4143,13 +4143,13 @@
     },
     {
       "path": "common/sam/local/exact_regrouping.cc",
-      "bytes": 19362,
-      "sha256": "49337061db12097f778f06ab252d3f94999f56cf11d5a85fca7ed68f5bd3558a"
+      "bytes": 6983,
+      "sha256": "2ee6facc113289c17f595cd001f07bd3ae134ffffe49c500bcbc580de34cedbf"
     },
     {
       "path": "common/sam/local/exact_regrouping.h",
-      "bytes": 4183,
-      "sha256": "4c5b477497305e13c4832f13f59b151207e40c5580c8dcfcfce98a18203a36bb"
+      "bytes": 2904,
+      "sha256": "606d5bad1af369d34542a0911d3faa026947644956251956f5e65c74daedb2f1"
     },
     {
       "path": "common/sam/local/factored_svd_retention.h",
@@ -4173,13 +4173,13 @@
     },
     {
       "path": "common/sam/local/factorization_planner.cc",
-      "bytes": 22285,
-      "sha256": "88f213ab6ad39ecf16a20a87987dbddd9cc256d7904bf4ea25e93e22ff7b9573"
+      "bytes": 15974,
+      "sha256": "1be2dc92cbd9d560af2975dc0c6df66aa56184bf566510bf953dcf3f29eb2187"
     },
     {
       "path": "common/sam/local/factorization_planner.h",
-      "bytes": 7671,
-      "sha256": "115dcd83edf067666c31d635ace41c8c51ce7dfe6f0a3baf03a982b2d5820fb0"
+      "bytes": 6632,
+      "sha256": "27eabac35246cfea546759e7d7bb845029794072378613616a085c9504d7bc98"
     },
     {
       "path": "common/sam/local/fixed_partition_layer_schedule.cc",
@@ -4193,33 +4193,33 @@
     },
     {
       "path": "common/sam/local/fixed_partition_layout_sequence.cc",
-      "bytes": 1961,
-      "sha256": "adf742201c0d969021dc2ef6d4773d95cb210261285e626b461fa0b7746eb983"
+      "bytes": 594,
+      "sha256": "b64f79a240f3c8008d07d2909b0d6deaaf01d693c2a6c829952aba8a364672b7"
     },
     {
       "path": "common/sam/local/fixed_partition_layout_sequence.h",
-      "bytes": 1202,
-      "sha256": "6ada72c6cfd104b780b368155140bda8c61a63d036d3d9bb283f579664734fa3"
+      "bytes": 722,
+      "sha256": "442edf8db59bd81d2d229d55bd6f5cbf4413471a5910ecdb09642c4186cb4a80"
     },
     {
       "path": "common/sam/local/fixed_partition_state.cc",
-      "bytes": 26705,
-      "sha256": "b9dcbfcdc2b2baa817c7967996350e64afa433932ced88534b55453b41fbb8f4"
+      "bytes": 8772,
+      "sha256": "d8240afe740a975464988714e897940c154cb6c47e3332290c9c72e420006db8"
     },
     {
       "path": "common/sam/local/fixed_partition_state.h",
-      "bytes": 11763,
-      "sha256": "8569b8d2c971304ff03ce9f97a5f1b0f806ae6224fd932331ad51d604900bcb1"
+      "bytes": 9500,
+      "sha256": "72c78172c51500be1d9d3214703912d65a8c8c70708f814b1ea75c9b6518ffd4"
     },
     {
       "path": "common/sam/local/lapack_factorization_backend.cc",
-      "bytes": 21070,
-      "sha256": "7691a3c742492cb5692efacb7ae5009c31eb2f557d2fa63492538b7475ef3f59"
+      "bytes": 20929,
+      "sha256": "9a7e47429ed0f4f020815786e13a91635a02a4865c0863dc26d4999c4157b394"
     },
     {
       "path": "common/sam/local/lapack_factorization_backend.h",
-      "bytes": 1162,
-      "sha256": "50aece4d8e84d1f47bda13998d9ce521ea5e8eec90c1fd06858acfcf2435af51"
+      "bytes": 1089,
+      "sha256": "b7c6bde2fe9eca54d0555ff89fdca937f369159f138337ce45b2099d24b1f785"
     },
     {
       "path": "common/sam/local/local_errors.h",
@@ -4278,13 +4278,13 @@
     },
     {
       "path": "common/sam/local/regrouping_transaction.cc",
-      "bytes": 15662,
-      "sha256": "4dcce29bc37c1cb6dbeb9dd4c7f5577111e5cf39896a08be3ca77c74fd9f5b41"
+      "bytes": 14995,
+      "sha256": "c93b070d319328a3ca752b3c5016fa2c99cf3744e3a9731c7221fa3e0a63e479"
     },
     {
       "path": "common/sam/local/regrouping_transaction.h",
-      "bytes": 3297,
-      "sha256": "f865b01256a03be07b44677054b66736ac8f134e0ce53daa3232259398bcf315"
+      "bytes": 2783,
+      "sha256": "ceb62fdd34b80064b326300f54093f00b0a24fd35241d5dc659151f9a6aa2d86"
     },
     {
       "path": "common/sam/local/split_factor_assembly.cc",
@@ -4298,33 +4298,33 @@
     },
     {
       "path": "common/sam/local/truncated_factorization.cc",
-      "bytes": 22426,
-      "sha256": "703e055970d8e533628c50582c9fdd62ed71c03443db9aca50467541826d604b"
+      "bytes": 10553,
+      "sha256": "bea99dfa863a9b9f0e1d514a46ace06213ed85b588093bde0aa5898ddb5b0749"
     },
     {
       "path": "common/sam/local/truncated_factorization.h",
-      "bytes": 11053,
-      "sha256": "114691f082949207909ab1ee4e0f10247d490e3311e14a0d377181ae4a792913"
+      "bytes": 8861,
+      "sha256": "140ecd70dd4021eec0be91b3ecee9e78c5bfce1bd5d368fe510affd94a4eda3f"
     },
     {
       "path": "common/sam/local/truncation_ledger.cc",
-      "bytes": 34961,
-      "sha256": "eea0d2f1b668406059cd24e86808d88a9e76d4a0c20d5ee064bb4d729468461e"
+      "bytes": 14207,
+      "sha256": "8859acf07333e4377372b556d439f8a2f9c039aa8b5797740b0f2a1197999af0"
     },
     {
       "path": "common/sam/local/truncation_ledger.h",
-      "bytes": 15073,
-      "sha256": "92fd3415dac678217a62ec41990d163fae46f19c8ca0ca2fa9ddf5a5d31f0284"
+      "bytes": 12723,
+      "sha256": "2193a0aa2ce29cb5796a9737546c17efd6cf1cdf0f5686144dcd1a2af4e53e9b"
     },
     {
       "path": "common/sam/local/truncation_policy.cc",
-      "bytes": 15918,
-      "sha256": "a883fd5437adc8a2b5e6013490fda73025807d758f580a67dacfeabb330a37d2"
+      "bytes": 11463,
+      "sha256": "2a5c720622ce1bfce2bbef1e7906896854e3b8ebd7a4c3c8833ade3f331fc1ed"
     },
     {
       "path": "common/sam/local/truncation_policy.h",
-      "bytes": 4928,
-      "sha256": "858e220a2dcfe6a4bf6da81bc9aaf485e0c60d132599dcd5414eb5af8e9fd598"
+      "bytes": 4401,
+      "sha256": "0f435e8cd9276e05271a5f7464912c023cdf54411712b43aed39a0086944ab75"
     },
     {
       "path": "common/sam/local/zn_benchmark_initial_effort.h",
@@ -4673,13 +4673,13 @@
     },
     {
       "path": "common/sam/platform/linux_process_memory_telemetry.cc",
-      "bytes": 5517,
-      "sha256": "ec67a9e96e55bd4246f190a6aa2da08f92ebf38ed23123d74dff3d0685839775"
+      "bytes": 5249,
+      "sha256": "03ca00968b49b0e06832cc0f6a72354cc7e15ced9390581445bc8f805375e906"
     },
     {
       "path": "common/sam/platform/linux_process_memory_telemetry.h",
-      "bytes": 819,
-      "sha256": "034838408c74df64d61a6ef6a486bfc0d22d27499afad97cd23f6a5060bbd49e"
+      "bytes": 644,
+      "sha256": "2da1d8bb30b4a0040bc88c555469ed4414a742a248d1b4b639b04441693a1cdf"
     },
     {
       "path": "common/sam/platform/local_lapack_svd.inc",
@@ -4708,23 +4708,23 @@
     },
     {
       "path": "common/sam/platform/mpi_distributed_checkpoint_io.cc",
-      "bytes": 37795,
-      "sha256": "79cbfd933acbda0ebb6d8bac1c82a4e47c6a7dab7542ea9edd6f7cb471e1f0d3"
+      "bytes": 37583,
+      "sha256": "6a317695fda7157665683b2745496702dbdc083c2763b2c48af1a1de3ff5fdca"
     },
     {
       "path": "common/sam/platform/mpi_distributed_checkpoint_io.h",
-      "bytes": 1918,
-      "sha256": "48a4c030160233673ce81776e186da6ab948625f6a32782da50beb842d7654cf"
+      "bytes": 1817,
+      "sha256": "3666be260871b1e731462a6486d260317bf9b363d66a13dde08d6b04f2b5b985"
     },
     {
       "path": "common/sam/platform/mpi_distributed_core_construction_provider.cc",
-      "bytes": 24307,
-      "sha256": "5df63c391b2cc557af451c488eae6bedb24a504ea4972abf82cd96e00d51857f"
+      "bytes": 23974,
+      "sha256": "e15a14e5a2c5f774f00db3cfe56a32d2730cf15ea53568022fdf2e4a6eafff30"
     },
     {
       "path": "common/sam/platform/mpi_distributed_core_construction_provider.h",
-      "bytes": 1673,
-      "sha256": "253f3475e9e9f03227cec7cf818003dbee3945b38c72475cebdec4a5d92ee87c"
+      "bytes": 1118,
+      "sha256": "862114daa296acaa09b5f5659cc89129bca52edf869f4df4e4ff0e64e55d13d2"
     },
     {
       "path": "common/sam/platform/mpi_measurement_backend.h",
@@ -4738,13 +4738,13 @@
     },
     {
       "path": "common/sam/platform/mpi_native_contained_layer.cc",
-      "bytes": 24558,
-      "sha256": "262a3a7207bb503bad41d3da4a66fa6b194759ea59ee88af432116d2c102c3d3"
+      "bytes": 23972,
+      "sha256": "ca2f880a16561952196f51f7475c9371991593ed3e6739eca3f9a562836f172e"
     },
     {
       "path": "common/sam/platform/mpi_native_contained_layer.h",
-      "bytes": 2194,
-      "sha256": "0c80ebe1f3293990cd6758cdf3abf8f9cb9a4974f2982243be44e74a79c30227"
+      "bytes": 1723,
+      "sha256": "ada91324830b7194cd0acd28975386ccdd71afbdd0317cd6c478581838629ad4"
     },
     {
       "path": "common/sam/platform/mpi_native_incremental_regroup.inc",
@@ -4858,23 +4858,23 @@
     },
     {
       "path": "common/sam/platform/product_platform_context.cc",
-      "bytes": 19173,
-      "sha256": "0a9fc4c38d4199793a612d252121f1ff89aa860eafa37d5f24eda221cdd0611d"
+      "bytes": 18079,
+      "sha256": "fa0d6ceb199996ad03fcb1e3d656ec4463d912f7526b3984bf4c1ea6e628c9bf"
     },
     {
       "path": "common/sam/platform/product_platform_context.h",
-      "bytes": 6254,
-      "sha256": "fcf78008c656626df7909ce6ddd0b42515c4067305de0160c5bfdc0044a20e14"
+      "bytes": 5644,
+      "sha256": "fc57ce25da004588699d89bd3fe1a1c92c317acb319d97ee2eb83ca57c2b0dbd"
     },
     {
       "path": "common/sam/platform/product_thread_context.cc",
-      "bytes": 14277,
-      "sha256": "d67e294a1d7e56c79bf58ef3fcffca943e3d3f3950b4fe97c89fb27a8e919258"
+      "bytes": 9682,
+      "sha256": "8854c03de2d3a88ee6a4568a7cfed3f550d69da4047fa355e4c817fda2ffdb38"
     },
     {
       "path": "common/sam/platform/product_thread_context.h",
-      "bytes": 3968,
-      "sha256": "8d8a66a9e65ac540333442cc7d90d01d2dce8a91793170b1b532449be9872b32"
+      "bytes": 3093,
+      "sha256": "16557c11da03a6bf12d527b56a0e172a4fa294f5d7ff708c72b7670a6dfea4a0"
     },
     {
       "path": "common/sam/platform/rank_cpu_reservation.h",
@@ -4888,13 +4888,13 @@
     },
     {
       "path": "common/sam/platform/runtime_memory_budget.cc",
-      "bytes": 19034,
-      "sha256": "e89a19e0f678ffc99a9c9acea36f9e37e2677c985c4e73a0f114495969fbc520"
+      "bytes": 18645,
+      "sha256": "7673ad17d054f73f0cebd03570371e77a0488c61675e995eb47f04023e9ecc17"
     },
     {
       "path": "common/sam/platform/runtime_memory_budget.h",
-      "bytes": 2941,
-      "sha256": "eba07822021460cb8583abe5f7f2f0ca07f428be6993202b325955cdcc98d494"
+      "bytes": 2575,
+      "sha256": "f0cc327788680bf0a0cf80b2d36c15da16786f01a57835fdb0ba4442857b5be0"
     },
     {
       "path": "common/sam/platform/scalapack_block_cyclic_layout.cc",
@@ -4923,13 +4923,13 @@
     },
     {
       "path": "common/sam/platform/scalapack_distributed_orthogonalization_provider.cc",
-      "bytes": 51130,
-      "sha256": "c69cf1b058e1d6820581eed00928137a7abb2f12fcdc88d116eb98751cd94482"
+      "bytes": 50755,
+      "sha256": "3ba78b4c054392131c8c27064ffacdc757e822a83d7aebf328efbff84d818c0c"
     },
     {
       "path": "common/sam/platform/scalapack_distributed_orthogonalization_provider.h",
-      "bytes": 1861,
-      "sha256": "3c4fc49138ff035ca9c729e06e1cbb69bd3e9dba92affc3535764187cac8be7b"
+      "bytes": 1280,
+      "sha256": "a74abcc66884857e14eec9a949b61ab60239b80815c391010f66499f3f3f6464"
     },
     {
       "path": "common/sam/platform/scalapack_distributed_svd_provider.cc",
@@ -4973,13 +4973,13 @@
     },
     {
       "path": "common/sam/platform/scalapack_native_tensor.cc",
-      "bytes": 105239,
-      "sha256": "c0cc84b5997c82b0a377257914fc9691d01a06e35b60f873c95466da767d690d"
+      "bytes": 104933,
+      "sha256": "828128bbee3a0ff12ed7b65fa844ec13f9837a54f210b631d632d61df63a3e5d"
     },
     {
       "path": "common/sam/platform/scalapack_native_tensor.h",
-      "bytes": 14668,
-      "sha256": "c92533343ad9d5d9888b2a73bc1cb2d3f694dfd77998f1709347a226bbc50fae"
+      "bytes": 14566,
+      "sha256": "ef069fd927baf1f8252ab831f9845b696495f114e0613e8b9b2132f229fd2389"
     },
     {
       "path": "common/sam/platform/scalapack_small_svd.h",
@@ -5008,13 +5008,13 @@
     },
     {
       "path": "common/sam/platform/scalapack_zn_gates.cc",
-      "bytes": 35083,
-      "sha256": "02f3248ce04f414e5822aef5c59b799bfb70f79005af52672c80384a80fe640e"
+      "bytes": 33963,
+      "sha256": "ceaabff7be0df4cc4a0d618f452e623d5ce77a04a3170f6607c6ffb7b6ca6b1a"
     },
     {
       "path": "common/sam/platform/scalapack_zn_gates.h",
-      "bytes": 4985,
-      "sha256": "c7435bd19fc76bb3ab1aec6796a688d76fe17cc38c10d37a02d322bbedad748e"
+      "bytes": 3926,
+      "sha256": "8eb46b1d22c39f470d41a8dc89d36f95e98c56babdef3a8380a5ea3f0c30e53a"
     },
     {
       "path": "common/sam/platform/scalapack_zn_grouped_gates.cc",
@@ -5058,13 +5058,13 @@
     },
     {
       "path": "common/sam/platform/scalapack_zn_moments.cc",
-      "bytes": 29326,
-      "sha256": "c0529e9e15cb25f4bda1ff7c3cee101646a041dde11816a5ce5a67c1b7517a0f"
+      "bytes": 29129,
+      "sha256": "ac2dacd3e8c1f3aba522a14ebb79b7337220eef774973ab831ad9a13edbf641e"
     },
     {
       "path": "common/sam/platform/scalapack_zn_moments.h",
-      "bytes": 9823,
-      "sha256": "2a33845738e4b4a80d9a999061227243859a45ec294af36f2eda12a6e0e7debd"
+      "bytes": 9430,
+      "sha256": "c1d5717a2d946ee4b5809ffb0c69269a69dde6e9e7c0ba700b03504b8532a830"
     },
     {
       "path": "common/sam/platform/scalapack_zn_partial_factorization.cc",
@@ -5223,23 +5223,23 @@
     },
     {
       "path": "common/sam/platform/thread_launch_plan.cc",
-      "bytes": 27047,
-      "sha256": "d0485d55730a53add64e111f63a96fca6131825e5c2b0f60b2429f418782b878"
+      "bytes": 26607,
+      "sha256": "a96b0ce2514e87762bcf4c09f9fca06c9079108732e1ae749d43bf65633cad58"
     },
     {
       "path": "common/sam/platform/thread_launch_plan.h",
-      "bytes": 3895,
-      "sha256": "fcfc88fa1917763aa1848e2f3febe3534e2f54b0a61a3109f99afbc6a214e4e0"
+      "bytes": 3536,
+      "sha256": "11f087e0d99bc61630ab0e6d5065e5fbeed394fe9d19d5bb68bb5cf3ddec64f5"
     },
     {
       "path": "common/sam/platform/thread_qualification_catalog.cc",
-      "bytes": 22644,
-      "sha256": "9b6842eca8f7d5bde66e487228d7a028790cfd5bf184071a07f802b39fc0d175"
+      "bytes": 22468,
+      "sha256": "d231064efa0d46d3fcf59ce3b36720c12ae0659a1525ad7d798e23157ff2a145"
     },
     {
       "path": "common/sam/platform/thread_qualification_catalog.h",
-      "bytes": 4571,
-      "sha256": "766f02bfd11f40ed71bd11e4458ed4c21f7f8f31e62a133a7707dc0a572b3475"
+      "bytes": 4389,
+      "sha256": "6479350795263e52c4af411b9158cbb4f555fbbcf56036dcaf223feabee18c0b"
     },
     {
       "path": "common/sam/platform/thread_qualification_platform_facts.cc",
@@ -5488,23 +5488,23 @@
     },
     {
       "path": "common/sam/resource/factorization_resource_planner.cc",
-      "bytes": 14612,
-      "sha256": "1e6958e6bfd1b39cf31096c7d2a6ed9782474d0743f969b37c22bd13196014a1"
+      "bytes": 7328,
+      "sha256": "e07d455a2b21394614557f0e6da01bd7cea98df636ce6a9105509933ce3aaa0b"
     },
     {
       "path": "common/sam/resource/factorization_resource_planner.h",
-      "bytes": 7362,
-      "sha256": "b61b31e2b0bd8678c08d9ae6f804dd742b985139e4b0857e4120b3373904509e"
+      "bytes": 6569,
+      "sha256": "285693f68aa4e6ec1134580547b720a547e8651d49bab3361aeb1ad1bb4ef97a"
     },
     {
       "path": "common/sam/resource/resource_inventory.cc",
-      "bytes": 17351,
-      "sha256": "5a1546b7112f9d7ce62bc33bf05d8866b45a5b0bfab38a17cb968c4d63320b66"
+      "bytes": 17145,
+      "sha256": "f12f1ec5e9180ac6ee2b1eae34c6b0a35abbe3b6fd5eb64757b9e4480965ced0"
     },
     {
       "path": "common/sam/resource/resource_inventory.h",
-      "bytes": 10885,
-      "sha256": "61ebfb4ff2feb3131a62aab0e0815ffec5f245363f54b42d52ef11a73693ae6e"
+      "bytes": 10738,
+      "sha256": "3295c59c94b4e38fd217b2f1ab7ce84065930a84bb070adf0807cc0031942100"
     },
     {
       "path": "common/sam/resource/thread_mapping.cc",
@@ -5668,13 +5668,13 @@
     },
     {
       "path": "common/sam_lingsheng/launch_runtime.cc",
-      "bytes": 16704,
-      "sha256": "b5c972a250e01c914d459ad019db08604d6311286b5ebda39162f628db7b584a"
+      "bytes": 15766,
+      "sha256": "825cd331667f59284be1b98bb7e61d86680d35a77b19e0ead13750dc97a70ab0"
     },
     {
       "path": "common/sam_lingsheng/launch_runtime.h",
-      "bytes": 3075,
-      "sha256": "f9e2e0dd6743f45c5d1146c3a0abf9aebcf1c8c783292510a2c55addd5808279"
+      "bytes": 2541,
+      "sha256": "e4c9745df694e8ce4a11da6712bc470f99d73bc6af302c021b16aff826281411"
     },
     {
       "path": "common/sam_lingsheng/launcher.py",
@@ -5743,13 +5743,13 @@
     },
     {
       "path": "common/sam_lingsheng/resource_plan_json.cc",
-      "bytes": 25664,
-      "sha256": "1fbf5431fe5d95021e26898ae77ff14242542b08de950001ed4524623ce98202"
+      "bytes": 25498,
+      "sha256": "2d9ab44548cfb7c8933d12c454813ff3f40edb0153bd4cb1552f5f9fe623fb1d"
     },
     {
       "path": "common/sam_lingsheng/resource_plan_json.h",
-      "bytes": 1145,
-      "sha256": "d3e8d759549cc99894319968df4b988080fad1b94fa27c0bab374d4793b111ab"
+      "bytes": 988,
+      "sha256": "324d20edcac73fd173343480813e6008c0cc62c983bfeec9f17a1d37933ab0f7"
     },
     {
       "path": "common/sam_lingsheng/run_dispatch.cc",
@@ -5818,13 +5818,13 @@
     },
     {
       "path": "common/sam_lingsheng/swap_job_plan.cc",
-      "bytes": 33807,
-      "sha256": "e6a82cb3c4dd9181ee23bced7899fd4512762fc675a865f751a4fc31a1e0e20e"
+      "bytes": 33485,
+      "sha256": "3e34e527095ee237595a94d99804d3156803bb5e0160f85fda1bf1c64ca40abe"
     },
     {
       "path": "common/sam_lingsheng/swap_job_plan.h",
-      "bytes": 2720,
-      "sha256": "ec222ed2e6434843bcad8c7d88a6e75d83b9f3f9544b0ba4c06ca8ba84e1c7e9"
+      "bytes": 2535,
+      "sha256": "0703b4e6216fd934cce6a299f1112b83ecfc0e2912c5aa53e20469bc1896a932"
     },
     {
       "path": "common/sam_lingsheng/swap_moment_placements.h",
@@ -6018,8 +6018,8 @@
     },
     {
       "path": "common/sam_x86/qualification/occurrence_fixture.inc",
-      "bytes": 44707,
-      "sha256": "08384b521c5b4033cc267b41285ba8be7970fd6fe09c7f374461bba0bc2f7fab"
+      "bytes": 43839,
+      "sha256": "fadc48ab0d9bc7d29bddb6f979a42594ff209919b28476bd1eb98411d65ed2cc"
     },
     {
       "path": "common/sam_x86/qualification/reference_distributed_occurrence_dense.cc",
@@ -6033,13 +6033,13 @@
     },
     {
       "path": "common/sam_x86/run_cli.cc",
-      "bytes": 5716,
-      "sha256": "c3c1bf0c0e2220c3cf3e6be3fa01e01154257cba52415edd91fab2a72ecd1f51"
+      "bytes": 5019,
+      "sha256": "731916a243c00ce959d56f7e4d8c994791baed067a19528c625567313e8780de"
     },
     {
       "path": "common/sam_x86/run_cli.h",
-      "bytes": 636,
-      "sha256": "89ea322593474e9413af50980df59c8813094ff54e9e260f6b98652b9c3ba89e"
+      "bytes": 593,
+      "sha256": "e8e580115a06003ae484d43df0f0e2a7939e9fa62246bd0da2f155f4e91df1d7"
     },
     {
       "path": "common/sam_x86/swap_adapter.cc",
@@ -6673,13 +6673,13 @@
     },
     {
       "path": "measurement/sam/measurement/distributed_transfer.cc",
-      "bytes": 96816,
-      "sha256": "978756e38e45b280712b4ed513581fc5155596c3a0f133fbe7c1fed28ba847ad"
+      "bytes": 95634,
+      "sha256": "f8251d2665e7dc98da615d96f5c8369c2b8725b7bc24165e261fdc832cd72992"
     },
     {
       "path": "measurement/sam/measurement/distributed_transfer.h",
-      "bytes": 11281,
-      "sha256": "b743348ebc9c613fe86e2cdc7b0e7d14d5267ec713c628f2ef7bfe8a46ca6c8e"
+      "bytes": 10635,
+      "sha256": "970c51be6ec7757fdd4f35fda49fc05d4e54b95475bb4b68e9db7c94b8798203"
     },
     {
       "path": "measurement/sam/measurement/fixed_environment_plan.h",
@@ -7028,8 +7028,8 @@
     },
     {
       "path": "pauli_propagation/core/benchmark/zn_resume_payload.cc",
-      "bytes": 21575,
-      "sha256": "d6779b500b8ef312208213e3838f2ab5017764f474c63437d22e9e77f3ab2222"
+      "bytes": 21560,
+      "sha256": "feb2aaa3456f3ab958cd0cfc314bee95e9f8cbb16f7d824079037fb462133cf2"
     },
     {
       "path": "pauli_propagation/core/benchmark/zn_resume_payload.h",
@@ -9507,14 +9507,34 @@
       "sha256": "dd030a3bcb167f41bf5bcf804c52070e2de6cb638c1fda1a8dbe29241ae96199"
     },
     {
+      "path": "tools/cascade_build.sh",
+      "bytes": 1572,
+      "sha256": "868131ebd9688f648e65f6466f789bd29bb216431a6830d438157f788938685c"
+    },
+    {
       "path": "tools/check.py",
-      "bytes": 12751,
-      "sha256": "e65c9766865ade1e9e8fcaac3b67d87e0caf7dbe39649a0530c7ebc28db45815"
+      "bytes": 13145,
+      "sha256": "fcef9b19aeb417764f808f0898516f80b68ee6f91bb363fa6ca23b533a96a366"
+    },
+    {
+      "path": "tools/dead_functions.py",
+      "bytes": 3373,
+      "sha256": "4b5d9daeb5f6710c114432abc456a559f1e088d2c0657c82d13223f2e36dc180"
     },
     {
       "path": "tools/e2e.py",
       "bytes": 11684,
       "sha256": "73ce3ff918925edda55b828d634078d33c30d3d45dcb515bf17a539e1463cdd2"
+    },
+    {
+      "path": "tools/find_dead_functions.sh",
+      "bytes": 2226,
+      "sha256": "d7be64d35f223b16fe7d26fc822fcafe03b83527b235d37efd1c831493b3e017"
+    },
+    {
+      "path": "tools/gc_cxx.sh",
+      "bytes": 1084,
+      "sha256": "6eaa24961b513da9ce18a472087d0922e94624be04a017d708445ade150a5fbf"
     },
     {
       "path": "tools/golden/e2e/bench-circuit-21.json",
@@ -9637,6 +9657,11 @@
       "sha256": "f7af698571a60916b285bfcc8920cf972e14363b1cd817ae3525955f8a227ed1"
     },
     {
+      "path": "tools/remove_dead_functions.py",
+      "bytes": 10045,
+      "sha256": "1682bfc9e6fc7e2dd7178ca93099914d61816872826e9b91d4ebeca6db5cce49"
+    },
+    {
       "path": "tools/source_reachability.py",
       "bytes": 4689,
       "sha256": "a3edac38a59cf822a9e58a5f8cdbc11d7940f0313626e6638e4121cffb9d5f04"
@@ -9653,7 +9678,7 @@
     }
   ],
   "publication": {
-    "scope": "refactor-step-a",
+    "scope": "refactor-step-b",
     "merge_gate": "Successful complete Gitea CI for the exact current PR head",
     "scientific_validation": "See retained records; build CI is not an HPC trajectory validation"
   }

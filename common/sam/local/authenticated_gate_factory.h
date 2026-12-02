@@ -20,8 +20,6 @@ class FixedPartitionTaskFactory {
   static FixedPartitionLayerSchedule BuildSchedule(
       const CircuitIR &ir, std::size_t layer_index,
       const DenseBlockMps &state);
-  static CrossBlockGatePlan BuildCrossPlan(
-      const FixedPartitionLayerSchedule &schedule);
 };
 
 }  // namespace sam::local

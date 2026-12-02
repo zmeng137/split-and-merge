@@ -44,12 +44,6 @@ class TruncatedSvdResult {
   friend TruncatedSvdResult ExecuteTruncatedFactorization(
       const DenseMatrix &, const FactorizationPlan &,
       const TruncationConfig &, ExactFactorizationBackend &);
-  friend RetainedSvdExecution RetainRawSvd(
-      RawSvdExecution, TruncationDecision &&,
-      SingularValueScalePolicy);
-  friend RetainedSvdExecution RetainPartialRawSvd(
-      PartialRawSvdExecution, TruncationDecision &&,
-      SingularValueScalePolicy);
 
   TruncatedSvdResult(ExactSvdResult factors, TruncationDecision decision,
                      ExactFactorizationMethod method,
@@ -76,12 +70,6 @@ class RawSvdResourceLease {
  private:
   friend class RawSvdExecution;
   friend class PartialRawSvdExecution;
-  friend RetainedSvdExecution RetainRawSvd(
-      RawSvdExecution, TruncationDecision &&,
-      SingularValueScalePolicy);
-  friend RetainedSvdExecution RetainPartialRawSvd(
-      PartialRawSvdExecution, TruncationDecision &&,
-      SingularValueScalePolicy);
 
   RawSvdResourceLease(std::shared_ptr<MemoryLedger> ledger,
                       MemoryReservation raw_resident_reservation) noexcept;
@@ -105,13 +93,6 @@ class RawSvdExecution {
   double right_orthogonality_residual() const;
 
  private:
-  friend RawSvdExecution ExecutePlannedRawSvd(
-      const DenseMatrix &, const SvdFactorizationPlan &,
-      ExactFactorizationBackend &, const std::shared_ptr<MemoryLedger> &,
-      ActualSvdCallObserver &);
-  friend RetainedSvdExecution RetainRawSvd(
-      RawSvdExecution, TruncationDecision &&,
-      SingularValueScalePolicy);
 
   RawSvdExecution(ExactSvdResult full_rank_factors,
                   ExactFactorizationMethod method,
@@ -156,9 +137,6 @@ class PartialRawSvdExecution {
   friend PartialRawSvdExecution CompletePartialProviderReturn(
       PartialSvdProviderAuthorization, ExactSvdResult, long double, double,
       double, double);
-  friend RetainedSvdExecution RetainPartialRawSvd(
-      PartialRawSvdExecution, TruncationDecision &&,
-      SingularValueScalePolicy);
 
   PartialRawSvdExecution(ExactSvdResult evaluated_factors,
                          std::size_t full_rank, long double total_weight,
@@ -219,16 +197,8 @@ class RetainedSvdExecution {
   RetainedSvdExecution &operator=(RetainedSvdExecution &&) = delete;
 
   const TruncatedSvdResult &result() const;
-  /** @brief Tests provenance without dereferencing the observer identity. */
-  bool OriginatedFrom(const ActualSvdCallObserver &) const noexcept;
 
  private:
-  friend RetainedSvdExecution RetainRawSvd(
-      RawSvdExecution, TruncationDecision &&,
-      SingularValueScalePolicy);
-  friend RetainedSvdExecution RetainPartialRawSvd(
-      PartialRawSvdExecution, TruncationDecision &&,
-      SingularValueScalePolicy);
 
   RetainedSvdExecution(TruncatedSvdResult result,
                        MemoryReservation resident_reservation,
@@ -239,21 +209,6 @@ class RetainedSvdExecution {
   const ActualSvdCallObserver *observer_identity_;
 };
 
-RawSvdExecution ExecutePlannedRawSvd(
-    const DenseMatrix &matrix, const SvdFactorizationPlan &plan,
-    ExactFactorizationBackend &backend,
-    const std::shared_ptr<MemoryLedger> &ledger,
-    ActualSvdCallObserver &observer);
-
-RetainedSvdExecution RetainRawSvd(
-    RawSvdExecution raw, TruncationDecision &&decision,
-    SingularValueScalePolicy scale_policy);
-
-/// Byte requirement charged before a partial provider may allocate payload.
-std::size_t PartialSvdProviderResidentBytes(std::size_t rows,
-                                            std::size_t columns,
-                                            std::size_t evaluated_rank);
-
 /// Consumes a partial-provider authorization and its already-acquired
 /// reservation. This is the only public construction boundary for partial
 /// raw evidence.
@@ -261,10 +216,6 @@ PartialRawSvdExecution CompletePartialProviderReturn(
     PartialSvdProviderAuthorization authorization, ExactSvdResult factors,
     long double total_weight, double reconstruction_residual,
     double left_orthogonality_residual, double right_orthogonality_residual);
-
-RetainedSvdExecution RetainPartialRawSvd(
-    PartialRawSvdExecution raw, TruncationDecision &&decision,
-    SingularValueScalePolicy scale_policy);
 
 /// Executes exactly one method selected by plan, truncates its spectrum, and
 /// normalizes the retained Schmidt values to unit squared weight.

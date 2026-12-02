@@ -83,26 +83,6 @@ long double StablePrefixWeight(const std::vector<double> &singular_values,
   return sum.Value();
 }
 
-bool WeightExcessExceedsRoundoff(const long double measured,
-                                 const long double authenticated) {
-  if (measured <= authenticated) {
-    return false;
-  }
-  const long double excess = measured - authenticated;
-  const long double scale = std::max(std::fabs(measured),
-                                     std::fabs(authenticated));
-  if (scale == 0.0L) {
-    return excess != 0.0L;
-  }
-  const long double relative_bound =
-      64.0L * std::numeric_limits<long double>::epsilon() * scale;
-  const long double next = std::nextafter(
-      scale, std::numeric_limits<long double>::infinity());
-  const long double ulp_bound = std::isfinite(next) ? 4.0L * (next - scale)
-                                                     : 0.0L;
-  return excess > std::max(relative_bound, ulp_bound);
-}
-
 std::vector<std::uint64_t> SpectrumBits(
     const std::vector<double> &singular_values) {
   std::vector<std::uint64_t> bits;
@@ -317,86 +297,6 @@ TruncationDecision SelectTruncation(
       renormalization_factor, singular_values[retained_rank - 1],
       tolerance_satisfied, (config.fixed_rank || !tolerance_satisfied) && maximum_rank < full_rank,
       SpectrumBits(singular_values), config);
-}
-
-TruncationDecision SelectPartialTruncation(
-    const std::vector<double> &leading_singular_values,
-    const std::size_t full_rank, const long double total_weight,
-    const TruncationConfig &config) {
-  ValidateConfig(config);
-  ValidateSpectrum(leading_singular_values);
-  if (full_rank == 0 || leading_singular_values.size() >= full_rank) {
-    throw LocalInputError(
-        "partial SVD truncation rank does not match leading spectrum");
-  }
-  if (!std::isfinite(total_weight) || total_weight <= 0.0L) {
-    throw NumericalFailure(
-        "partial SVD truncation total weight is not finite and positive");
-  }
-
-  const std::size_t evaluated_rank = leading_singular_values.size();
-  std::vector<long double> prefix_weights(evaluated_rank + 1, 0.0L);
-  ScaledSquares prefix;
-  for (std::size_t index = 0; index < evaluated_rank; ++index) {
-    prefix.Add(leading_singular_values[index]);
-    prefix_weights[index + 1] = prefix.Value();
-  }
-  const long double evaluated_weight = prefix_weights.back();
-  if (!std::isfinite(evaluated_weight) || evaluated_weight <= 0.0L ||
-      WeightExcessExceedsRoundoff(evaluated_weight, total_weight)) {
-    throw NumericalFailure(
-        "partial SVD truncation leading weight exceeds authenticated total");
-  }
-
-  const std::size_t maximum_rank = std::min(config.dmax, evaluated_rank);
-  std::size_t retained_rank = maximum_rank;
-  bool tolerance_satisfied = false;
-  long double discarded_weight = 0.0L;
-  for (std::size_t rank = 1; !config.fixed_rank && rank <= maximum_rank; ++rank) {
-    const long double kept = prefix_weights[rank];
-    const long double difference = total_weight - kept;
-    const long double discarded = difference >= 0.0L ? difference : 0.0L;
-    const long double relative = discarded / total_weight;
-    if (!std::isfinite(relative) || relative < 0.0L || relative > 1.0L) {
-      throw NumericalFailure("partial SVD truncation relative error is invalid");
-    }
-    if (relative <= static_cast<long double>(config.trunc_tol)) {
-      retained_rank = rank;
-      discarded_weight = discarded;
-      tolerance_satisfied = true;
-      break;
-    }
-  }
-  if (!tolerance_satisfied) {
-    const long double difference = total_weight - prefix_weights[retained_rank];
-    discarded_weight = difference >= 0.0L ? difference : 0.0L;
-  }
-
-  if (config.fixed_rank) {
-    if (evaluated_rank < std::min(config.dmax,full_rank))
-      throw LocalInputError("fixed-rank partial SVD did not evaluate enough vectors");
-    tolerance_satisfied = true;  // No tolerance requested.
-  }
-  const long double kept_weight = prefix_weights[retained_rank];
-  const long double renormalization_factor = 1.0L / std::sqrt(kept_weight);
-  const long double relative = discarded_weight / total_weight;
-  if (!std::isfinite(kept_weight) || kept_weight <= 0.0L ||
-      !std::isfinite(discarded_weight) || discarded_weight < 0.0L ||
-      !std::isfinite(renormalization_factor) ||
-      renormalization_factor <= 0.0L || !std::isfinite(relative) ||
-      relative < 0.0L || relative > 1.0L) {
-    throw NumericalFailure("partial SVD truncation weights are invalid");
-  }
-
-  return TruncationDecision(
-      RetentionDecisionKind::kTruncatedNormalized,
-      SpectrumEvidenceKind::kLeadingPartial, full_rank, evaluated_rank,
-      retained_rank, total_weight, kept_weight, discarded_weight,
-      static_cast<double>(relative), renormalization_factor,
-      leading_singular_values[retained_rank - 1], tolerance_satisfied,
-      (config.fixed_rank || !tolerance_satisfied) && maximum_rank == config.dmax &&
-          config.dmax < full_rank,
-      SpectrumBits(leading_singular_values), config);
 }
 
 TruncationDecision MakeExactRetentionDecision(

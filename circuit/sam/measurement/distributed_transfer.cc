@@ -1677,15 +1677,6 @@ std::size_t DistributedTransfer::block_owner_rank(
   return impl_->blocks.at(block_ordinal).owner_rank;
 }
 
-BatchedBlockPrefixes DistributedTransfer::BatchedAdvanceBlockPrefixes(
-    const std::size_t block_ordinal, const std::size_t batch_size,
-    const std::vector<std::size_t> &physical_indices,
-    const std::vector<sam::Complex> &left_prefixes,
-    const std::size_t threads_per_rank) const {
-  return AdvanceBlockPrefixesImpl(block_ordinal, batch_size, physical_indices,
-      left_prefixes, threads_per_rank, false);
-}
-
 BatchedBlockPrefixes DistributedTransfer::AdvanceBlockPrefixesImpl(
     const std::size_t block_ordinal, const std::size_t batch_size,
     const std::vector<std::size_t> &physical_indices,
@@ -1823,25 +1814,6 @@ BatchedBlockPrefixes DistributedTransfer::AdvanceBlockPrefixesImpl(
   }
   return {batch_size, block.chi_right, std::move(advanced),
           observed_threads};
-}
-
-std::vector<double> DistributedTransfer::ConditionalBlockWeights(
-    const std::size_t block_ordinal,
-    const std::vector<sam::Complex> &left_prefix) const {
-  const auto batched =
-      BatchedConditionalBlockWeights(block_ordinal, 1, left_prefix, 1);
-  std::vector<double> result;
-  result.reserve(batched.values.size());
-  for (const auto value : batched.values) result.push_back(value.real());
-  return result;
-}
-
-std::vector<sam::Complex> DistributedTransfer::AdvanceBlockPrefix(
-    const std::size_t block_ordinal, const std::size_t physical_index,
-    const std::vector<sam::Complex> &left_prefix) const {
-  return BatchedAdvanceBlockPrefixes(block_ordinal, 1, {physical_index},
-                                     left_prefix, 1)
-      .values;
 }
 
 const std::vector<std::size_t> &DistributedTransfer::bit_order_site_ids()

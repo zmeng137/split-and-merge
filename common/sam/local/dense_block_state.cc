@@ -126,14 +126,6 @@ MutableComplexView DenseBlockTensor::data() {
 
 const std::vector<Complex> &DenseBlockTensor::data() const { return data_; }
 
-std::size_t DenseBlockTensor::LocalPosition(std::size_t site) const {
-  const auto found = site_to_local_.find(site);
-  if (found == site_to_local_.end()) {
-    throw LocalInputError("physical site is not owned by this dense block");
-  }
-  return found->second;
-}
-
 std::size_t DenseBlockTensor::block_id() const { return descriptor_.block_id; }
 
 const std::vector<std::size_t> &DenseBlockTensor::physical_sites() const {
@@ -366,10 +358,6 @@ std::uint64_t DenseBlockMps::working_state_revision() const noexcept {
   return working_state_revision_;
 }
 
-std::uint64_t DenseBlockMps::layer_generation() const noexcept {
-  return layer_generation_;
-}
-
 const CanonicalGaugeCertificate &DenseBlockMps::canonical_certificate()
     const noexcept {
   return mutation_tracker_->canonical_certificate();
@@ -401,29 +389,6 @@ std::uint64_t DenseBlockMps::MutationEpochForVerification() const noexcept {
   return mutation_tracker_->epoch();
 }
 
-void DenseBlockMps::InstallVerifiedCertificate(
-    CanonicalGaugeCertificate certificate) noexcept {
-  mutation_tracker_->canonical_certificate_.swap(certificate);
-}
-
 StateStatus DenseBlockMps::status() const noexcept { return status_; }
-
-void DenseBlockMps::MarkTainted() {
-  switch (status_) {
-    case StateStatus::kValid:
-      status_ = StateStatus::kTaintedByNumericalFailure;
-      return;
-    case StateStatus::kIncompleteLayer:
-      status_ = StateStatus::kIncompleteLayerTainted;
-      return;
-    case StateStatus::kTaintedByNumericalFailure:
-    case StateStatus::kIncompleteLayerTainted:
-      return;
-    case StateStatus::kCheckpointDurabilityUncertain:
-      throw LocalInputError(
-          "durability-uncertain state cannot be overwritten by taint");
-  }
-  throw InternalFault("state has an unknown lifecycle status");
-}
 
 }  // namespace sam::local

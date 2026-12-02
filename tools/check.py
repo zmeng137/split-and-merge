@@ -163,6 +163,13 @@ def native_measurement_build():
                '-j' + str(os.cpu_count() or 2), 'all')
 
 
+def native_pauli_propagation_build():
+    """Opt-in Pauli/MPO programs: assemble their source view and build all targets."""
+    run(*PY, 'pauli_propagation/assemble.py')
+    return run(*PY, 'pauli_propagation/build.py', 'build/pauli-propagation',
+               '--workers', str(min(32, len(os.sched_getaffinity(0)))))
+
+
 def native_x86_build_and_qualify():
     run('sh', 'build_x86.sh', env={'SAM_X86_BUILD_JOBS': str(os.cpu_count() or 2),
                                    'SAM_X86_SOURCE_COMMIT': head()})
@@ -231,6 +238,7 @@ NATIVE = [
     ('native MPI test programs', native_test_programs),
     ('production circuit build (CI flags)', native_circuit_build),
     ('standalone measurement build', native_measurement_build),
+    ('Pauli propagation native build', native_pauli_propagation_build),
     ('x86 build + install qualification', native_x86_build_and_qualify),
     ('end-to-end correctness, golden outputs and benchmarks',
      lambda: run(*PY, 'tools/e2e.py')),

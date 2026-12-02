@@ -143,10 +143,6 @@ class PreparedRawSingleBlockReplacement {
  private:
   friend class FixedPartitionStateEditor;
   friend class detail::FixedPartitionStateTestPeer;
-  friend PreparedSingleBlockReplacement VerifyAndFinalizeCanonicalSuccessor(
-      const CanonicalGaugeCertificate &, const DenseBlockMps &,
-      PreparedRawSingleBlockReplacement &&,
-      const ResidualTolerancePolicy &, std::size_t);
 
   PreparedRawSingleBlockReplacement(
       std::shared_ptr<MutationTracker> owner,
@@ -188,10 +184,6 @@ class PreparedRawAdjacentBlockReplacement {
  private:
   friend class FixedPartitionStateEditor;
   friend class detail::FixedPartitionStateTestPeer;
-  friend PreparedAdjacentBlockReplacement VerifyAndFinalizeCanonicalSuccessor(
-      const CanonicalGaugeCertificate &, const DenseBlockMps &,
-      PreparedRawAdjacentBlockReplacement &&,
-      const ResidualTolerancePolicy &, std::size_t);
 
   PreparedRawAdjacentBlockReplacement(
       std::shared_ptr<MutationTracker> owner,
@@ -229,10 +221,6 @@ class PreparedSingleBlockReplacement {
   friend class FixedPartitionStateEditor;
   friend class LayerExecutionTransaction;
   friend class detail::FixedPartitionStateTestPeer;
-  friend PreparedSingleBlockReplacement VerifyAndFinalizeCanonicalSuccessor(
-      const CanonicalGaugeCertificate &, const DenseBlockMps &,
-      PreparedRawSingleBlockReplacement &&,
-      const ResidualTolerancePolicy &, std::size_t);
 
   PreparedSingleBlockReplacement(
       PreparedRawSingleBlockReplacement raw,
@@ -258,10 +246,6 @@ class PreparedAdjacentBlockReplacement {
   friend class FixedPartitionStateEditor;
   friend class LayerExecutionTransaction;
   friend class detail::FixedPartitionStateTestPeer;
-  friend PreparedAdjacentBlockReplacement VerifyAndFinalizeCanonicalSuccessor(
-      const CanonicalGaugeCertificate &, const DenseBlockMps &,
-      PreparedRawAdjacentBlockReplacement &&,
-      const ResidualTolerancePolicy &, std::size_t);
 
   PreparedAdjacentBlockReplacement(
       PreparedRawAdjacentBlockReplacement raw,
@@ -274,11 +258,6 @@ class PreparedAdjacentBlockReplacement {
 /// Prepares checked successors and owns the only atomic state replacement path.
 class FixedPartitionStateEditor {
  public:
-  static PreparedRawSingleBlockReplacement PrepareSingle(
-      const DenseBlockMps &, std::size_t, DenseBlockTensor);
-  static PreparedRawAdjacentBlockReplacement PrepareAdjacent(
-      const DenseBlockMps &, std::size_t, DenseBlockTensor, SchmidtBond,
-      DenseBlockTensor);
 
  private:
   friend class LayerExecutionTransaction;
@@ -287,25 +266,6 @@ class FixedPartitionStateEditor {
   friend class detail::FixedPartitionStateTestPeer;
   friend class detail::LayerExecutionTransactionTestPeer;
 
-  static PreparedSingleBlockReplacement FinalizeWithoutCertificate(
-      PreparedRawSingleBlockReplacement &&) noexcept;
-  static PreparedAdjacentBlockReplacement FinalizeWithoutCertificate(
-      PreparedRawAdjacentBlockReplacement &&) noexcept;
-  static bool CanCommit(
-      const PreparedSingleBlockReplacement &, const DenseBlockMps *) noexcept;
-  static bool CanCommit(
-      const PreparedAdjacentBlockReplacement &, const DenseBlockMps *) noexcept;
-  static bool TryCommit(
-      PreparedSingleBlockReplacement &&, DenseBlockMps *) noexcept;
-  static bool TryCommit(
-      PreparedAdjacentBlockReplacement &&, DenseBlockMps *) noexcept;
-
-  static void BeginLayer(DenseBlockMps *);
-  static void MarkTransactionNumericalFailure(DenseBlockMps *) noexcept;
-  static bool TryPublishLayer(std::uint64_t expected_revision,
-                              std::uint64_t successor_generation,
-                              DenseBlockMps *) noexcept;
-  static void MarkCheckpointDurabilityUncertain(DenseBlockMps *) noexcept;
 };
 
 }  // namespace sam::local

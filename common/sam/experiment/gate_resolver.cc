@@ -167,21 +167,6 @@ TwoSiteResolution ResolveTwo(const GateDefinition &definition) {
   return {MakeFSim(theta, phi), {{"theta", theta}, {"phi", phi}}};
 }
 
-std::uint64_t Fnv1a64(const std::string &bytes) noexcept {
-  std::uint64_t hash = 14695981039346656037ULL;
-  for (const unsigned char byte : bytes) {
-    hash = (hash ^ byte) * 1099511628211ULL;
-  }
-  return hash;
-}
-
-std::uint64_t SplitMix64Finalize(std::uint64_t value) noexcept {
-  value += 0x9e3779b97f4a7c15ULL;
-  value = (value ^ (value >> 30U)) * 0xbf58476d1ce4e5b9ULL;
-  value = (value ^ (value >> 27U)) * 0x94d049bb133111ebULL;
-  return value ^ (value >> 31U);
-}
-
 ordered_json AugmentReceipt(ordered_json receipt,
                             const GateDefinition &definition) {
   if (!receipt.is_object()) Invalid("resolution receipt must be an object");
@@ -297,28 +282,6 @@ std::string ComputeGateCatalogFingerprint(
   const std::string bytes = canonical.dump();
   return Sha256Hex(ComputeSha256(
       reinterpret_cast<const std::uint8_t *>(bytes.data()), bytes.size()));
-}
-
-std::size_t SelectCatalogIndex(const SeededCatalogPolicy &policy,
-                               const GateResolutionContext &context,
-                               std::size_t arity) {
-  if (context.layer_id.empty() || context.location_id.empty() ||
-      context.purpose.empty()) {
-    Invalid("catalog selection domain fields must be nonempty");
-  }
-  const std::string catalog_hash =
-      ComputeGateCatalogFingerprint(policy, arity);
-  const ordered_json key{{"domain", "sam.stage6.catalog-selection.v1"},
-                         {"policy_version", policy.policy_version},
-                         {"catalog_sha256", catalog_hash},
-                         {"master_seed", context.master_seed},
-                         {"circuit_instance", context.circuit_instance},
-                         {"arity", arity},
-                         {"layer_id", context.layer_id},
-                         {"location_id", context.location_id},
-                         {"purpose", context.purpose}};
-  const std::uint64_t draw = SplitMix64Finalize(Fnv1a64(key.dump()));
-  return static_cast<std::size_t>(draw % policy.catalog.size());
 }
 
 }  // namespace sam

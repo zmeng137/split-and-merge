@@ -13,7 +13,6 @@ class LapackExactFactorizationBackend final
   LapackExactFactorizationBackend();
   explicit LapackExactFactorizationBackend(LocalMathBackend backend);
 
-  const LocalMathBackendDescriptor &backend_descriptor() const noexcept;
   ExactSvdResult Svd(const DenseMatrix &matrix) override;
   ThinQrResult Qr(const DenseMatrix &matrix) override;
   ThinLqResult Lq(const DenseMatrix &matrix) override;

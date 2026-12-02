@@ -96,7 +96,6 @@ class DistributedPublicationSession final {
       const DistributedPublicationSession &) = delete;
 
   std::uint64_t durable_generation() const noexcept;
-  bool mutation_allowed() const noexcept;
   PublicationSessionStatus status() const noexcept;
 
  private:
@@ -120,13 +119,6 @@ class DistributedPublicationSession final {
       const VerifiedDistributedCheckpoint &checkpoint);
   static DurableDiagnosticArtifact MakeDiagnostic(
       const VerifiedDistributedCheckpoint &checkpoint);
-  friend DistributedPublicationSession BeginDistributedPublicationSession(
-      const DistributedBlockMps &, const DurableGenerationAnchor &,
-      CollectiveTransport &);
-  friend DistributedBootstrapPublicationResult
-  BootstrapAndPublishDistributedState(
-      const DistributedBlockMps &, CollectiveTransport &,
-      DistributedCheckpointIo &, const DistributedPublicationOptions &);
   friend DistributedRangePublicationResult ExecuteAndPublishDistributedRange(
       const std::vector<sam::local::CrossBlockGateTask> &,
       const std::vector<const FixedPartitionExecutionSchedule *> &,
@@ -158,17 +150,6 @@ struct DistributedBootstrapPublicationResult {
   DistributedRangePublicationResult publication;
   DistributedPublicationSession session;
 };
-
-/// Publishes a deterministic initial state and creates its first authority.
-DistributedBootstrapPublicationResult BootstrapAndPublishDistributedState(
-    const DistributedBlockMps &state, CollectiveTransport &transport,
-    DistributedCheckpointIo &io,
-    const DistributedPublicationOptions &options);
-
-DistributedPublicationSession BeginDistributedPublicationSession(
-    const DistributedBlockMps &state,
-    const DurableGenerationAnchor &anchor,
-    CollectiveTransport &transport);
 
 DistributedRangePublicationResult ExecuteAndPublishDistributedRange(
     const std::vector<sam::local::CrossBlockGateTask> &tasks,

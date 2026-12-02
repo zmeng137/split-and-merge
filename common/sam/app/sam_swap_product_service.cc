@@ -96,11 +96,6 @@ void Export(MPI_Comm world,int rank,int size,const platform::MpiSwapMpsRuntime& 
   }});
 }
 }
-SwapProductResult RunSwapScientificProduct(MPI_Comm world,const distributed::SwapProgram& program,
-    platform::MpiSwapMpsRuntime& engine,const SwapProductOutput& output) {
-  AgreeProductStage(world,[&]{distributed::ValidateSwapProgram(program);});
-  return RunDecodedSwapScientificProduct(world,program,engine,output);
-}
 SwapProductResult RunDecodedSwapScientificProduct(MPI_Comm world,const distributed::SwapProgram& program,
     platform::MpiSwapMpsRuntime& engine,const SwapProductOutput& output) {
   const auto start=Clock::now();int rank=0,size=0;

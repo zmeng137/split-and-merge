@@ -34,12 +34,5 @@ class NativeContainedGroupPolicy {
       const std::shared_ptr<sam::local::MemoryLedger>& ledger,
       std::size_t requested_threads=0) = 0;
 };
-// Duplicates communicator collectively. Its logical rank ordering must match
-// formal state and transport; the returned executor must die before MPI_Finalize.
-std::shared_ptr<sam::distributed::NativeContainedLayerExecutor>
-BuildMpiNativeContainedLayerExecutor(MPI_Comm communicator,
-    const std::shared_ptr<sam::local::MemoryLedger>& ledger,
-    std::size_t frame_elements, std::size_t default_tile,
-    std::shared_ptr<NativeContainedGroupPolicy> policy = nullptr);
 }
 #endif

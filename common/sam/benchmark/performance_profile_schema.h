@@ -12,7 +12,6 @@ namespace sam::benchmark {
 /// Stable names shared by live prefix snapshots and final receipts.
 const char* ExclusiveActivityCategoryName(ExclusiveActivityCategory category);
 
-
 struct DurationNs final {
   ProfileObservationState state;
   std::uint64_t value_ns;
@@ -59,8 +58,6 @@ struct RankProfileArtifactIdentity final {
   std::string executable_sha256;
   std::string profile_root_binding_sha256;
 };
-
-ExactMedianNs ExactMedianNanoseconds(std::vector<std::uint64_t> values);
 
 struct ExclusiveTraceReceipt final {
   std::string relative_path;
@@ -109,9 +106,6 @@ nlohmann::ordered_json BuildRankProfileReceiptJson(
 /// worker arithmetic as nonadditive diagnostics outside the control-thread ledger.
 nlohmann::ordered_json BuildRankProfileDiagnosticsJson(
     const PerformanceProfileSnapshot &snapshot);
-
-nlohmann::ordered_json BuildRunnerPerformanceProfileJson(
-    const RunnerPerformanceProfileInput &input);
 
 nlohmann::ordered_json BuildObservedMetricJson(
     std::uint64_t calls, std::uint64_t total_ns);

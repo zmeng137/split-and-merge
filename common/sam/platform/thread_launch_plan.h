@@ -87,14 +87,6 @@ std::string ComputeAffinityLayoutSha256(
     const std::vector<RankAffinityAssignment> &assignments,
     std::string_view affinity_policy_sha256);
 
-/// Builds the exact canonical `sam.thread-launch-plan.v2` document.
-std::string BuildThreadLaunchPlanDocument(const ThreadLaunchPlanInput &input);
-
-/// Builds a canonical v3 plan bound to one verified environment profile.
-std::string BuildThreadLaunchPlanV3Document(
-    const ThreadLaunchPlanInput &input,
-    std::string_view environment_profile_sha256);
-
 /// Returns the stable user-visible label derived from verified selection data.
 std::string HumanThreadSelectionLabel(
     const ThreadBudgetSelection &selection);

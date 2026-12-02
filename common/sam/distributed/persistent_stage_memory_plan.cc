@@ -189,18 +189,6 @@ sam::local::MemoryReservation PersistentStageReservation::ClaimWorkspace(
   return workspace_->Claim(bytes);
 }
 
-std::size_t BoundPersistentNextBondDimension(
-    std::size_t current_chi, std::size_t physical_dimension,
-    std::size_t matrix_rows, std::size_t matrix_columns) {
-  if (physical_dimension == 0) {
-    throw sam::local::LocalInputError(
-        "persistent stage physical dimension must be positive");
-  }
-  const auto grown =
-      sam::local::CheckedMultiply({current_chi, physical_dimension});
-  return std::min({grown, matrix_rows, matrix_columns});
-}
-
 PersistentStageMemoryPlan BuildPersistentStageMemoryPlan(
     std::vector<std::vector<PersistentStageRankMemory>> phase_rank_memory,
     std::vector<std::size_t> per_rank_budget_bytes) {

@@ -615,79 +615,6 @@ CanonicalDistributedCheckpointV2Header DecodeIndex(
 
 }  // namespace
 
-EncodedCanonicalDistributedCheckpointV2
-EncodeCanonicalDistributedCheckpointV2(
-    CanonicalDistributedCheckpointV2Header header,
-    const std::vector<std::vector<sam::Complex>> &logical_chunk_payloads,
-    const std::vector<std::vector<double>> &schmidt_bond_payloads) {
-  Require(header.logical_chunks.size() == logical_chunk_payloads.size(),
-          "checkpoint-v2 logical payload count is invalid");
-  Require(header.schmidt_bonds.size() == schmidt_bond_payloads.size(),
-          "checkpoint-v2 bond payload count is invalid");
-
-  Writer payload;
-  std::uint64_t cursor = 0;
-  for (std::size_t index = 0; index < logical_chunk_payloads.size(); ++index) {
-    const auto &values = logical_chunk_payloads[index];
-    Require(!values.empty(), "checkpoint-v2 logical payload is empty");
-    const auto begin = payload.bytes().size();
-    for (const auto &value : values) {
-      Require(std::isfinite(value.real()) && std::isfinite(value.imag()),
-              "checkpoint-v2 logical payload is nonfinite");
-      payload.U64(DoubleBits(value.real()));
-      payload.U64(DoubleBits(value.imag()));
-    }
-    const auto count = ToU64(values.size());
-    const auto bytes = CheckedMultiply(count, 16);
-    auto &record = header.logical_chunks[index];
-    record.logical_count = count;
-    record.payload_offset = cursor;
-    record.payload_bytes = bytes;
-    record.payload_checksum =
-        FnvBytes(payload.bytes().data() + begin, ToSize(bytes));
-    cursor = CheckedAdd(cursor, bytes);
-  }
-  for (std::size_t index = 0; index < schmidt_bond_payloads.size(); ++index) {
-    const auto &values = schmidt_bond_payloads[index];
-    Require(!values.empty(), "checkpoint-v2 Schmidt payload is empty");
-    const auto begin = payload.bytes().size();
-    for (const auto value : values) {
-      Require(std::isfinite(value) && value >= 0.0,
-              "checkpoint-v2 Schmidt payload is invalid");
-      payload.U64(DoubleBits(value));
-    }
-    const auto count = ToU64(values.size());
-    const auto bytes = CheckedMultiply(count, 8);
-    auto &record = header.schmidt_bonds[index];
-    record.bond_dimension = ToSize(count);
-    record.spectrum_count = ToSize(count);
-    record.payload_offset = cursor;
-    record.spectrum_checksum =
-        FnvBytes(payload.bytes().data() + begin, ToSize(bytes));
-    cursor = CheckedAdd(cursor, bytes);
-  }
-
-  header.checksums = CheckpointChecksumRecord{};
-  const auto index = EncodeIndex(header);
-  header.checksums.header_sha256 =
-      Sha256Digest(index.data(), index.size());
-  header.checksums.payload_sha256 = Sha256Digest(
-      payload.bytes().data(), payload.bytes().size());
-  ValidateCanonicalDistributedCheckpointV2Header(header);
-
-  Writer file;
-  file.Raw(kSamDistributedCheckpointV2Magic.data(),
-           kSamDistributedCheckpointV2Magic.size());
-  file.U32(kSamDistributedCheckpointV2Version);
-  file.U64(ToU64(index.size()));
-  file.U64(ToU64(payload.bytes().size()));
-  file.Raw(index.data(), index.size());
-  file.Raw(payload.bytes().data(), payload.bytes().size());
-  file.Digest(header.checksums.header_sha256);
-  file.Digest(header.checksums.payload_sha256);
-  return {std::move(header), file.Take()};
-}
-
 DecodedCanonicalDistributedCheckpointV2
 DecodeCanonicalDistributedCheckpointV2(
     const std::vector<std::uint8_t> &bytes) {
@@ -1944,27 +1871,6 @@ std::uint64_t ReadPublishedValidatedRecord(
     cursor += count;
   }
   return checksum;
-}
-
-[[maybe_unused]] const LogicalChunkRecord &ChunkForElement(
-    const CanonicalDistributedCheckpointV2Header &header,
-    std::size_t block_id, std::uint64_t logical_element) {
-  // ReadPublishedHeader has validated canonical (block_id, logical_begin)
-  // order and contiguous coverage. Find the first chunk whose end exceeds
-  // the requested element; chunk lengths need not be uniform.
-  const auto found = std::lower_bound(
-      header.logical_chunks.begin(), header.logical_chunks.end(),
-      std::make_pair(block_id, logical_element),
-      [](const LogicalChunkRecord &chunk, const auto &key) {
-        return chunk.block_id < key.first ||
-               (chunk.block_id == key.first &&
-                CheckedAdd(chunk.logical_begin, chunk.logical_count) <= key.second);
-      });
-  Require(found != header.logical_chunks.end() && found->block_id == block_id &&
-              logical_element >= found->logical_begin &&
-              logical_element - found->logical_begin < found->logical_count,
-          "checkpoint-v2 target element has no logical chunk");
-  return *found;
 }
 
 // Visit contiguous intersections of one canonical file chunk and a rectangular

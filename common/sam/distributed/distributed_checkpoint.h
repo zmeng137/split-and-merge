@@ -84,12 +84,6 @@ struct RecoveredDistributedCheckpoint {
   VerifiedDistributedNorm norm;
 };
 
-RecoveredDistributedCheckpoint RecoverDistributedCheckpoint(
-    DistributedCheckpointIo &io, const RecoveryPlacementPlan &plan,
-    CollectiveTransport &transport,
-    const std::shared_ptr<sam::local::MemoryLedger> &ledger,
-    bool require_formal_publication);
-
 VerifiedDistributedCheckpoint PublishDistributedCheckpoint(
     const CommittedGenerationSnapshot &snapshot,
     const VerifiedDistributedNorm &norm,

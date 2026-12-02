@@ -370,11 +370,6 @@ LapackExactFactorizationBackend::LapackExactFactorizationBackend(
     LocalMathBackend backend)
     : backend_(std::move(backend)) {}
 
-const LocalMathBackendDescriptor &
-LapackExactFactorizationBackend::backend_descriptor() const noexcept {
-  return backend_.descriptor();
-}
-
 ExactSvdResult LapackExactFactorizationBackend::Svd(
     const DenseMatrix &matrix) {
   int m = ToLapackInt(matrix.rows(), "SVD rows");

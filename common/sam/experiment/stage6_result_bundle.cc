@@ -1693,9 +1693,6 @@ void VerifyStage6ResultBundleUnchanged(const VerifiedStage6BundleReceipt& receip
 
   CheckBundleFileIdentity(final_directory, receipt.impl_->directory_identity, true);
 }
-void PublishStage6ResultBundle(const Stage6BundleInput& input, const fs::path& final_directory) {
-  static_cast<void>(PublishStage6ResultBundleVerified(input, final_directory));
-}
 void VerifyStage6ResultBundle(const fs::path& final_directory, const std::size_t metadata_budget_bytes) {
   VerifyStage6ResultBundleImpl(final_directory, nullptr, metadata_budget_bytes);
 }

@@ -175,13 +175,6 @@ class JobBody final : public sam::app::SamProductMpiBody {
 };
 }  // namespace
 
-int sam::app::RunSamJobMain(
-    int argc, char** argv, const SamJobExecutionAdapter* adapter,
-    const SamJobInputGuard* input_guard) {
-  const JobBody body(adapter, input_guard);
-  return RunSamProductMpiMain(argc, argv, body);
-}
-
 int sam::app::RunSamJobInContext(const SamProductMpiContext& context,
     const SamJobExecutionAdapter* adapter,const SamJobInputGuard* input_guard) {
   return JobBody(adapter,input_guard).Run(context);

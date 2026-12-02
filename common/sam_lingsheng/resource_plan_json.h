@@ -13,7 +13,5 @@ ResourcePlanRequest ResourcePlanRequestFromJson(const nlohmann::ordered_json& do
 nlohmann::ordered_json ResourcePlanToJson(const ResourcePlan& plan);
 // Direct swap v2 omits diagnostic slices before JSON allocation; all other fields identical.
 nlohmann::ordered_json ResourcePlanWithoutSliceDiagnosticsToJson(const ResourcePlan& plan);
-/** Reject malformed fields and recompute all derived fields before accepting. */
-ResourcePlan ResourcePlanFromJson(const nlohmann::ordered_json& document);
 }  // namespace sam::lingsheng
 #endif  // SAM_LINGSHENG_RESOURCE_PLAN_JSON_H_
