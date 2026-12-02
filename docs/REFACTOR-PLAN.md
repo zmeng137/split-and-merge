@@ -43,38 +43,40 @@ end-to-end outputs must be recorded **before** step 1 (needs MPI + ScaLAPACK + O
 
 Lingsheng/Donau paths can only be compile-checked locally; flag them in each PR.
 
-## Status (2026-12-01)
+## Status (2026-12-02)
 
-Done; every step kept `python3 tools/check.py --tier all` green (18 checks):
+Every step kept `python3 tools/check.py --tier all` green (18 checks, including
+end-to-end exact references and pre-refactor goldens).
 
-| Step | Commit | Effect |
+| Step | Commits | Effect |
 |---|---|---|
-| 1 | 56ac045, c962b29 | e2e tier: exact references, goldens, benchmarks; Z_n backend (`zn-swap-run`) cases vs exact state vector, goldens recorded from the pre-refactor tree |
-| unreachable files | d753b98 | 25 hand-linked drivers + `sam_qr_experiment`; `source_reachability.py` now reports 0 |
-| 2 | f2eab61 | gc-sections dead functions, two rounds + static cascade (−6.5k lines); Pauli build added to `check.py` |
-| 3 (partial) | dae7797 | `MERGE_PANELS`, `MERGE_STREAMING`, `MOMENT_REUSE` collapsed |
-| 4 (C++) | f7c482b | measurement stack + SVD route merged into `common/` (−5.9k lines); measurement overlay 70 → 19 files |
-| dead Python | 9507816 | 5 unimported modules |
-| duplicates | 34b868e | 4 SHA-256 implementations → 1, with FIPS test |
-| inventory, Python forks | 6e70829 | `docs/ARCHITECTURE.md` (workloads, outputs, guards, benchmark record); 3 superset Python forks merged |
-| 2, round 3 | 18bbf3f | dead functions after the fork merge |
+| tests | 56ac045, c962b29, 34b868e | e2e tier (circuit, Torus, Z_n vs exact state vector; goldens; benchmarks), SHA-256 FIPS test, Pauli build |
+| unreachable files | d753b98 | 25 hand-linked drivers + `sam_qr_experiment` |
+| dead functions | f2eab61, 18bbf3f, 0acc954 | linker gc-sections analysis, fixed point over dead call chains |
+| dead translation units | b73ecd3 | `tools/dead_objects.py`: 7 sources no binary reaches |
+| switches | dae7797, b5f2f81, 2c7f61f | MERGE_PANELS/STREAMING, MOMENT_REUSE, SVD_REUSE, FUSE_SWAP_SVD unconditional; SPLIT_DIRECT (non-placement), COMPACT_WIDTH, BOUNDARY_REFINE removed; OWNER/SELECTIVE always on; PARTIAL default on (`=0` forces complete for reference runs) |
+| formats | da1168c | factor-MPS representation (SAMFPC1/SAMFCJ1) and dead build-macro branches removed |
+| forks | f7c482b, 6e70829, 043269c | measurement stack, SVD route, sam_measure_bench and 8 Python modules merged into `common/` |
+| duplicates | 34b868e | 4 SHA-256 implementations → 1 |
 
-Total since bb0d772: −17.1k lines. Benchmarks unchanged (see ARCHITECTURE.md).
+Owner decisions applied (2026-12-02): old Z_n checkpoints are not resumable
+after the contract-key removal; default Z_n SVD routes changed; factor
+format dropped; Python forks merged where one side was a superset.
 
-Remaining, each needing a decision or cluster validation that cannot be done locally:
+Remaining, by design:
 
-- Switches in the checkpoint numerical contract (`ZnCheckpointNumericsPolicy`:
-  `SVD_REUSE`, `FUSE_SWAP_SVD`, `SPLIT_DIRECT`, `SVD_COMPACT_WIDTH`,
-  `SVD_BOUNDARY_REFINE`): removing a key breaks resume of existing checkpoints.
-  `OWNER_SVD`, `SELECTIVE_SVD`, `PARTIAL_SVD` default to off in code and are
-  enabled by the launchers; making them unconditional changes default numerics.
-  Local e2e cannot reach the partial SVD (needs sector rank >= 2048).
-- Python fork pairs (`sam_auto`, `sam_integrated`, `sam_donau_validation`,
-  `sam_node_admission`, root `native_site.py`/`execution_overlay.py`,
-  lingsheng `host_inventory.py`) diverged both ways with product-specific
-  behaviour; merging needs a behaviour union validated on Donau.
-- Steps 5–7 (checkpoint writers, legacy plan formats, provenance) change
-  compatibility with existing cluster data.
-- CI (`.gitea/workflows/sam.yml`) duplicates `check.py` by hand and does not run
-  the e2e tier or the SHA-256 test; its `verify_records.py` step needs commit
-  bf21f5ea, which is not in this repository's history (fails at every revision).
+- Product-specific Python controllers stay per component, because the two
+  copies implement different products, not old/new versions:
+  `sam_auto/{__main__,controller,planning,runtime}.py` (circuit dispatches Torus
+  swap jobs via circuit-only modules), `sam_integrated/delivery.py` (circuit
+  requires `--circuit-only`), `sam_integrated/start.sh` (blocking vs fail-fast
+  build lock, memory wait), `native_site.py` x2 and `rank_entry.py` (startup
+  policy vs allocated-hardware/node-selection admission). Unifying them means
+  new parameterised controllers that only a Donau run can validate.
+- `kLegacyGeneric`, `launch.v1`, `budget-upper-bound`, native checkpoint v1 and
+  canonical checkpoint v2 are current formats/kinds despite their names.
+- Not locally executable: Z_n partial SVD (sector rank >= 2048), the two-node
+  native comparison programs, LingSheng/KML and Donau paths (compile-checked).
+- CI (`.gitea/workflows/sam.yml`) hand-duplicates part of `check.py`, does not
+  run the e2e tier, and its `verify_records.py` step needs commit bf21f5ea,
+  absent from this repository's history.
