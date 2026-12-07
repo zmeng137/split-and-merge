@@ -1,0 +1,61 @@
+{
+ "schema": "sam.job.v2",
+ "job_id": "circuit-serial-exact",
+ "experiment": {
+  "schema": "sam.experiment.v1",
+  "mode": "alternating_grid_rcs",
+  "geometry": {
+   "tall_column_height": 2,
+   "width": 6
+  },
+  "cycles": 5,
+  "pattern_sequence": "ABCDA",
+  "random": {
+   "master_seed": 1234,
+   "circuit_instance": 0,
+   "generator_version": "splitmix64-counter-v1"
+  },
+  "one_site_gate_set": "google_sqrt_xyw_v1",
+  "two_site_gate": {
+   "kind": "fsim",
+   "theta": 1.2,
+   "phi": 0.4
+  },
+  "numerics": {
+   "chi_max": 64,
+   "trunc_tol": 0
+  },
+  "resources": {
+   "mode": "auto"
+  }
+ },
+ "partition_program": {
+  "schema": "sam.partition_program.v1",
+  "unit": "columns",
+  "candidate_layouts": [
+   {
+    "layout_id": "P",
+    "group_sizes": [
+     2,
+     2,
+     2
+    ]
+   },
+   {
+    "layout_id": "Q",
+    "group_sizes": [
+     1,
+     4,
+     1
+    ]
+   }
+  ],
+  "selection": "min-regroup-count"
+ },
+ "measurement": {
+  "enabled": false
+ },
+ "execution": {
+  "regroup_mode": "serial_incremental_qr"
+ }
+}

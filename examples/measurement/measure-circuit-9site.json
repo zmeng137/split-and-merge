@@ -1,0 +1,393 @@
+{
+ "schema": "sam.measurement.job.v1",
+ "source_attempt": "SOURCE_ATTEMPT",
+ "deployment": {
+  "state": "STATE",
+  "legacy_package": "/unused",
+  "queue": "local"
+ },
+ "request": {
+  "schema": "sam.saved_mps_benchmark.request.v1",
+  "site_ids": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "shots": 200,
+  "seed": 20261201,
+  "repeats": 1,
+  "modes": [
+   "parallel"
+  ],
+  "batch_size": 0,
+  "result_storage": "shared-rank0",
+  "queries": [
+   {
+    "kind": "expectation",
+    "operators": [],
+    "label": "NORM"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      0,
+      "Sz"
+     ]
+    ],
+    "label": "Sz(0)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      0,
+      "Sx"
+     ]
+    ],
+    "label": "Sx(0)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      1,
+      "Sz"
+     ]
+    ],
+    "label": "Sz(1)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      1,
+      "Sx"
+     ]
+    ],
+    "label": "Sx(1)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      2,
+      "Sz"
+     ]
+    ],
+    "label": "Sz(2)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      2,
+      "Sx"
+     ]
+    ],
+    "label": "Sx(2)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      3,
+      "Sz"
+     ]
+    ],
+    "label": "Sz(3)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      3,
+      "Sx"
+     ]
+    ],
+    "label": "Sx(3)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      4,
+      "Sz"
+     ]
+    ],
+    "label": "Sz(4)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      4,
+      "Sx"
+     ]
+    ],
+    "label": "Sx(4)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      5,
+      "Sz"
+     ]
+    ],
+    "label": "Sz(5)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      5,
+      "Sx"
+     ]
+    ],
+    "label": "Sx(5)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      6,
+      "Sz"
+     ]
+    ],
+    "label": "Sz(6)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      6,
+      "Sx"
+     ]
+    ],
+    "label": "Sx(6)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      7,
+      "Sz"
+     ]
+    ],
+    "label": "Sz(7)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      7,
+      "Sx"
+     ]
+    ],
+    "label": "Sx(7)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      8,
+      "Sz"
+     ]
+    ],
+    "label": "Sz(8)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      8,
+      "Sx"
+     ]
+    ],
+    "label": "Sx(8)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      0,
+      "Sz"
+     ],
+     [
+      1,
+      "Sz"
+     ]
+    ],
+    "label": "SzSz(0,1)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      0,
+      "Sz"
+     ],
+     [
+      2,
+      "Sz"
+     ]
+    ],
+    "label": "SzSz(0,2)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      1,
+      "Sz"
+     ],
+     [
+      3,
+      "Sz"
+     ]
+    ],
+    "label": "SzSz(1,3)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      2,
+      "Sz"
+     ],
+     [
+      4,
+      "Sz"
+     ]
+    ],
+    "label": "SzSz(2,4)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      3,
+      "Sz"
+     ],
+     [
+      5,
+      "Sz"
+     ]
+    ],
+    "label": "SzSz(3,5)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      4,
+      "Sz"
+     ],
+     [
+      6,
+      "Sz"
+     ]
+    ],
+    "label": "SzSz(4,6)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      5,
+      "Sz"
+     ],
+     [
+      7,
+      "Sz"
+     ]
+    ],
+    "label": "SzSz(5,7)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      6,
+      "Sz"
+     ],
+     [
+      8,
+      "Sz"
+     ]
+    ],
+    "label": "SzSz(6,8)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      0,
+      "Sz"
+     ],
+     [
+      8,
+      "Sz"
+     ]
+    ],
+    "label": "SzSz(0,8)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      1,
+      "Sx"
+     ],
+     [
+      4,
+      "Sy"
+     ]
+    ],
+    "label": "SxSy(1,4)"
+   },
+   {
+    "kind": "expectation",
+    "operators": [
+     [
+      0,
+      "Sz"
+     ],
+     [
+      4,
+      "Sz"
+     ]
+    ],
+    "label": "connSzSz(0,4)",
+    "connected": true
+   },
+   {
+    "kind": "amplitude",
+    "bitstring": "000000000",
+    "label": "amp000000000"
+   },
+   {
+    "kind": "amplitude",
+    "bitstring": "111111111",
+    "label": "amp111111111"
+   },
+   {
+    "kind": "amplitude",
+    "bitstring": "010101010",
+    "label": "amp010101010"
+   },
+   {
+    "kind": "amplitude",
+    "bitstring": "100100100",
+    "label": "amp100100100"
+   }
+  ]
+ }
+}

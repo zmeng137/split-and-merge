@@ -1,9 +1,0 @@
-{
-  "job": "2063413",
-  "nodes": 63,
-  "ranks": 1008,
-  "threads": 16,
-  "status": "THREE_ADAPTIVE_CASES_PASS; REMAINING_FULL_SVD_CASES_STOPPED_BY_USER",
-  "archive_sha256": "1061004a5687519cfd7a713579ff16672ecdf37be48989ecb836fe758c916600",
-  "scope": "Same actual seven blocks at first large split of7x8 chi4096; no full4096 trajectory/192-node speedup claim."
-}

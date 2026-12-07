@@ -1,9 +1,0 @@
-{
-  "status": "PASS",
-  "assembled_files": 639,
-  "native_closure_files": 555,
-  "unchanged_native_source_commit": "6910c38dc4701223aaaac06b31967e935164d79a",
-  "frontend_help_exit": 0,
-  "checks": "source assembly exact hashes, native closure unchanged, actual assembled CLI help",
-  "remote": "NOT_RUN"
-}

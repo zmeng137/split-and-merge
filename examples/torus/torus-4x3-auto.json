@@ -1,0 +1,26 @@
+{
+ "schema": "sam.swap_ising.v1",
+ "grid": {
+  "rows": 4,
+  "columns": 3
+ },
+ "hamiltonian": {
+  "J": -1.0,
+  "h": -2.0
+ },
+ "evolution": {
+  "dt": 0.05,
+  "steps": 4
+ },
+ "initial_state": {
+  "kind": "uniform_ry",
+  "theta": 0.25
+ },
+ "numerics": {
+  "chi_max": 64,
+  "trunc_tol": 0.0
+ },
+ "routing": {
+  "mode": "auto_pairs"
+ }
+}
