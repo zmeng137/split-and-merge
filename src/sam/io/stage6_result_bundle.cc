@@ -1,0 +1,1963 @@
+#include "core/sha256_stream.h"
+#include "io/stage6_result_bundle.h"
+#include "profiling/performance_profile.h"
+#include "core/strict_json.h"
+#include "io/result_directory_publication.h"
+
+#include "models/circuit_ir.h"
+#include "core/sha256.h"
+#include "io/distributed_checkpoint_io.h"
+#include "io/distributed_checkpoint_v2.h"
+#include "parallel/leased_buffer.h"
+
+#include <algorithm>
+#include <array>
+#include <atomic>
+#include <cerrno>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <limits>
+#include <map>
+#include <set>
+#include <sstream>
+#include <string>
+#include <system_error>
+#include <utility>
+#include <vector>
+
+#if defined(_WIN32)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <io.h>
+#include <process.h>
+#include <windows.h>
+#else
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#if defined(__linux__)
+#include <sys/syscall.h>
+#endif
+#endif
+
+namespace sam {
+namespace {
+
+namespace fs = std::filesystem;
+using nlohmann::ordered_json;
+
+inline constexpr char kBundleManifestSchema[] =
+    "sam.stage6.bundle_manifest.v1";
+inline constexpr char kBundleStatusSchema[] = "sam.stage6.status.v1";
+inline constexpr char kCompiledExecutionSchema[] =
+    "sam.compiled_execution.v1";
+inline constexpr std::size_t kCheckpointIoTileBytes = 1024U * 1024U;
+inline constexpr std::size_t kFactorMaximumIndexBytes = 64U * 1024U * 1024U;
+
+using Sha256 = ::sam::detail::Sha256State;
+
+std::atomic<std::uint64_t> g_stage_counter{0};
+
+[[noreturn]] void Fail(Stage6BundleErrorCode code,
+                       const std::string &message) {
+  throw Stage6BundleError(code, message);
+}
+
+std::uint64_t ProcessId() noexcept {
+#if defined(_WIN32)
+  return static_cast<std::uint64_t>(::_getpid());
+#else
+  return static_cast<std::uint64_t>(::getpid());
+#endif
+}
+
+void ValidateJsonValue(const ordered_json &value) {
+  if (value.is_number_float() &&
+      !std::isfinite(value.get<double>())) {
+    Fail(Stage6BundleErrorCode::kInvalidInput,
+         "Stage 6 bundle JSON contains NaN or Inf");
+  }
+  if (value.is_array()) {
+    for (const auto &element : value) ValidateJsonValue(element);
+  } else if (value.is_object()) {
+    for (auto iterator = value.begin(); iterator != value.end(); ++iterator) {
+      ValidateJsonValue(iterator.value());
+    }
+  }
+}
+
+ordered_json CanonicalizeJson(const ordered_json &value) {
+  ValidateJsonValue(value);
+  if (value.is_array()) {
+    ordered_json result = ordered_json::array();
+    for (const auto &element : value) {
+      result.push_back(CanonicalizeJson(element));
+    }
+    return result;
+  }
+  if (value.is_object()) {
+    std::vector<std::string> keys;
+    keys.reserve(value.size());
+    for (auto iterator = value.begin(); iterator != value.end(); ++iterator) {
+      keys.push_back(iterator.key());
+    }
+    std::sort(keys.begin(), keys.end());
+    ordered_json result = ordered_json::object();
+    for (const auto &key : keys) result[key] = CanonicalizeJson(value.at(key));
+    return result;
+  }
+  return value;
+}
+
+std::string CanonicalJsonBytes(const ordered_json &value) {
+  return CanonicalizeJson(value).dump() + "\n";
+}
+
+void FlushFile(const fs::path &path) {
+#if defined(_WIN32)
+  const HANDLE handle = CreateFileW(
+      path.c_str(), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ, nullptr,
+      OPEN_EXISTING,
+      FILE_ATTRIBUTE_NORMAL, nullptr);
+  if (handle == INVALID_HANDLE_VALUE || !FlushFileBuffers(handle)) {
+    if (handle != INVALID_HANDLE_VALUE) CloseHandle(handle);
+    Fail(Stage6BundleErrorCode::kIoFailure,
+         "cannot flush Stage 6 bundle file");
+  }
+  CloseHandle(handle);
+#else
+  const int descriptor = ::open(path.c_str(), O_RDONLY | O_CLOEXEC);
+  if (descriptor < 0 || ::fsync(descriptor) != 0) {
+    if (descriptor >= 0) ::close(descriptor);
+    Fail(Stage6BundleErrorCode::kIoFailure,
+         "cannot flush Stage 6 bundle file");
+  }
+  ::close(descriptor);
+#endif
+}
+
+void FlushDirectoryWhereSupported(const fs::path &path) {
+#if !defined(_WIN32)
+  const int descriptor = ::open(path.c_str(), O_RDONLY | O_DIRECTORY |
+                                                   O_CLOEXEC);
+  if (descriptor < 0 || ::fsync(descriptor) != 0) {
+    if (descriptor >= 0) ::close(descriptor);
+    Fail(Stage6BundleErrorCode::kIoFailure,
+         "cannot flush Stage 6 bundle directory");
+  }
+  ::close(descriptor);
+#else
+  static_cast<void>(path);
+#endif
+}
+
+std::string ReadBytes(const fs::path &path) {
+  std::ifstream input(path, std::ios::binary);
+  if (!input) {
+    Fail(Stage6BundleErrorCode::kIoFailure,
+         "cannot open Stage 6 bundle file: " + path.string());
+  }
+  std::ostringstream stream;
+  stream << input.rdbuf();
+  if (input.bad()) {
+    Fail(Stage6BundleErrorCode::kIoFailure,
+         "cannot read Stage 6 bundle file: " + path.string());
+  }
+  return stream.str();
+}
+
+void WriteBytes(const fs::path &path, const std::string &bytes) {
+  std::ofstream output(path, std::ios::binary | std::ios::out);
+  if (!output) {
+    Fail(Stage6BundleErrorCode::kIoFailure,
+         "cannot create Stage 6 bundle file: " + path.string());
+  }
+  output.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+  output.flush();
+  if (!output) {
+    Fail(Stage6BundleErrorCode::kIoFailure,
+         "cannot write Stage 6 bundle file: " + path.string());
+  }
+  output.close();
+  if (!output) {
+    Fail(Stage6BundleErrorCode::kIoFailure,
+         "cannot close Stage 6 bundle file: " + path.string());
+  }
+  FlushFile(path);
+}
+
+#if defined(__linux__)
+bool SameStableSource(const struct stat &left,
+                      const struct stat &right) noexcept {
+  return left.st_dev == right.st_dev && left.st_ino == right.st_ino &&
+         left.st_mode == right.st_mode && left.st_size == right.st_size &&
+         left.st_mtim.tv_sec == right.st_mtim.tv_sec &&
+         left.st_mtim.tv_nsec == right.st_mtim.tv_nsec &&
+         left.st_ctim.tv_sec == right.st_ctim.tv_sec &&
+         left.st_ctim.tv_nsec == right.st_ctim.tv_nsec;
+}
+struct BundleFileIdentity final {
+  int descriptor = -1;
+  struct stat initial {};
+  ~BundleFileIdentity() { if (descriptor >= 0) ::close(descriptor); }
+};
+std::shared_ptr<const BundleFileIdentity> CaptureBundleFileIdentity(
+    const fs::path& path, const bool directory = false) {
+  auto result = std::make_shared<BundleFileIdentity>();
+  result->descriptor = ::open(path.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW |
+      (directory ? O_DIRECTORY : 0));
+  struct stat named {};
+  if (result->descriptor < 0 || ::fstat(result->descriptor, &result->initial) != 0 ||
+      ::lstat(path.c_str(), &named) != 0 || !SameStableSource(result->initial, named) ||
+      (directory ? !S_ISDIR(named.st_mode) : !S_ISREG(named.st_mode)))
+    Fail(Stage6BundleErrorCode::kIoFailure, "cannot capture bundle identity: " + path.string());
+  return result;
+}
+void CheckBundleFileIdentity(const fs::path& path,
+    const std::shared_ptr<const BundleFileIdentity>& identity,
+    const bool directory = false) {
+  struct stat opened {}, named {};
+  if (!identity || ::fstat(identity->descriptor, &opened) != 0 ||
+      ::lstat(path.c_str(), &named) != 0)
+    Fail(Stage6BundleErrorCode::kHashMismatch, "bundle identity unavailable: " + path.string());
+  // Renaming a directory changes its timestamps; exact membership and each
+  // child's complete identity are checked separately.
+  const bool unchanged = directory
+      ? S_ISDIR(named.st_mode) && opened.st_dev == identity->initial.st_dev &&
+        opened.st_ino == identity->initial.st_ino && named.st_dev == opened.st_dev &&
+        named.st_ino == opened.st_ino && named.st_mode == identity->initial.st_mode
+      : SameStableSource(identity->initial, opened) && SameStableSource(identity->initial, named);
+  if (!unchanged)
+    Fail(Stage6BundleErrorCode::kHashMismatch, "verified bundle file changed: " + path.string());
+}
+#else
+struct BundleFileIdentity final {};
+std::shared_ptr<const BundleFileIdentity> CaptureBundleFileIdentity(const fs::path&, bool = false) { return {}; }
+void CheckBundleFileIdentity(const fs::path&, const std::shared_ptr<const BundleFileIdentity>&, bool = false) {}
+#endif
+
+struct FileReceipt final {
+  std::string path;
+  std::uintmax_t size;
+  std::string sha256;
+  std::shared_ptr<const BundleFileIdentity> identity{};
+};
+
+std::string VerifiedBundlePayloadDigest(const fs::path& path,
+    const std::string& name, const std::uintmax_t bytes,
+    const std::vector<FileReceipt>* verified_files) {
+  if (verified_files) {
+    const auto found = std::find_if(verified_files->begin(), verified_files->end(),
+        [&](const FileReceipt& value) { return value.path == name; });
+    if (found == verified_files->end() || found->size != bytes)
+      Fail(Stage6BundleErrorCode::kInvalidBundle, "manifest differs from verified receipt: " + name);
+    CheckBundleFileIdentity(path, found->identity);
+#if defined(__linux__)
+    return found->sha256;
+#endif
+  }
+  return Sha256Hex(ComputeFileSha256(path));
+}
+
+FileReceipt VerifyWrittenBytes(const fs::path &root, const std::string &name,
+                               const std::string &expected_bytes) {
+  const fs::path path = root / name;
+  const auto identity = CaptureBundleFileIdentity(path);
+  const std::string actual = ReadBytes(path);
+  CheckBundleFileIdentity(path, identity);
+  const std::string expected_sha = Sha256Hex(ComputeSha256(
+      reinterpret_cast<const std::uint8_t *>(expected_bytes.data()),
+      expected_bytes.size()));
+  const std::string actual_sha = Sha256Hex(ComputeSha256(
+      reinterpret_cast<const std::uint8_t*>(actual.data()), actual.size()));
+  if (actual != expected_bytes || actual_sha != expected_sha) {
+    Fail(Stage6BundleErrorCode::kHashMismatch,
+         "Stage 6 bundle write verification failed: " + name);
+  }
+  return {name, actual.size(), actual_sha, identity};
+}
+
+FileReceipt WriteVerified(const fs::path &root, const std::string &name,
+                          const std::string &bytes, bool first_payload) {
+  WriteBytes(root / name, bytes);
+  static_cast<void>(first_payload);
+  return VerifyWrittenBytes(root, name, bytes);
+}
+
+FileReceipt WriteJsonVerified(const fs::path &root, const std::string &name,
+                              const ordered_json &value,
+                              bool first_payload = false) {
+  return WriteVerified(root, name, CanonicalJsonBytes(value), first_payload);
+}
+
+ordered_json ReadCanonicalJson(const fs::path &path) {
+  try {
+    return CanonicalizeJson(ordered_json::parse(ReadBytes(path)));
+  } catch (const Stage6BundleError &) {
+    throw;
+  } catch (const nlohmann::json::exception &) {
+    Fail(Stage6BundleErrorCode::kInvalidInput,
+         "runner receipt is not valid JSON: " + path.string());
+  }
+}
+
+void RequireRegularFile(const fs::path &path, const char *label) {
+  std::error_code error;
+  const fs::file_status status = fs::symlink_status(path, error);
+  if (error || !fs::is_regular_file(status) || fs::is_symlink(status)) {
+    Fail(Stage6BundleErrorCode::kInvalidInput,
+         std::string(label) + " must be a regular file");
+  }
+}
+
+void ObserveCheckpointIoBuffer(const std::size_t bytes) noexcept {
+  static_cast<void>(bytes);
+}
+
+class Stage6PublishedCheckpointIo final
+    : public distributed::DistributedCheckpointIo {
+ public:
+  explicit Stage6PublishedCheckpointIo(fs::path path, bool whole_file_digest = true)
+      : path_(std::move(path)), whole_file_digest_(whole_file_digest) {}
+
+  ~Stage6PublishedCheckpointIo() override {
+    if (input_.is_open()) input_.close();
+  }
+
+  std::uint64_t request_identity() const noexcept override { return 0; }
+  bool SupportsExclusiveTempNoReplaceAndDirectorySync()
+      const noexcept override {
+    return false;
+  }
+  void CreateExclusiveTemporary(std::uint64_t, std::uint64_t) override {
+    Unsupported();
+  }
+  void OpenTemporaryForPayloadWrites() override { Unsupported(); }
+  void WriteExactAt(std::uint64_t, const std::byte *, std::size_t) override {
+    Unsupported();
+  }
+  void SyncAndClosePayloadWrites() override { Unsupported(); }
+  void OpenTemporaryForReadback() override { Unsupported(); }
+  void ReadExactAt(std::uint64_t, std::byte *, std::size_t) override {
+    Unsupported();
+  }
+  std::uint64_t TemporaryLength() override {
+    Unsupported();
+  }
+  void CloseReadback() override { Unsupported(); }
+  void OpenTemporaryForTrailerWrite() override { Unsupported(); }
+  void SyncAndCloseTrailerWrite() override { Unsupported(); }
+  void PublishNoReplace() override { Unsupported(); }
+  void SyncParentDirectory() override { Unsupported(); }
+  void CleanupTemporaryNoThrow() noexcept override {}
+
+  void OpenPublishedForReadback() override {
+    if (input_.is_open() || opened_once_) Unsupported();
+    opened_once_ = true;
+    RequireRegularFile(path_, "staged final checkpoint");
+    std::error_code error;
+    const auto bytes = fs::file_size(path_, error);
+    if (error || bytes > std::numeric_limits<std::uint64_t>::max()) {
+      Fail(Stage6BundleErrorCode::kIoFailure,
+           "cannot size staged final checkpoint");
+    }
+    length_ = static_cast<std::uint64_t>(bytes);
+    input_.open(path_, std::ios::binary);
+    if (!input_) {
+      Fail(Stage6BundleErrorCode::kIoFailure,
+           "cannot open staged final checkpoint");
+    }
+  }
+
+  void ReadPublishedExactAt(const std::uint64_t offset, std::byte *data,
+                            const std::size_t bytes) override {
+    if (!input_.is_open() || offset > length_ || bytes > length_ - offset) {
+      Fail(Stage6BundleErrorCode::kIoFailure,
+           "staged final checkpoint read is out of range");
+    }
+    input_.clear();
+    input_.seekg(static_cast<std::streamoff>(offset));
+    if (!input_) {
+      Fail(Stage6BundleErrorCode::kIoFailure,
+           "cannot seek staged final checkpoint");
+    }
+    std::size_t consumed = 0;
+    while (consumed < bytes) {
+      const std::size_t count =
+          std::min(kCheckpointIoTileBytes, bytes - consumed);
+      ObserveCheckpointIoBuffer(count);
+      input_.read(reinterpret_cast<char *>(data + consumed),
+                  static_cast<std::streamsize>(count));
+      if (input_.gcount() != static_cast<std::streamsize>(count)) {
+        Fail(Stage6BundleErrorCode::kIoFailure,
+             "cannot read staged final checkpoint");
+      }
+      consumed += count;
+    }
+    if (whole_file_digest_) HashVerifiedRead(offset, data, bytes);
+  }
+
+  std::uint64_t PublishedLength() override {
+    if (!input_.is_open()) Unsupported();
+    return length_;
+  }
+
+  void ClosePublishedReadback() override {
+    if (!input_.is_open()) Unsupported();
+    if (whole_file_digest_) {
+    if (!trailer_seen_ || hashed_bytes_ != length_ - trailer_.size()) {
+      Fail(Stage6BundleErrorCode::kHashMismatch,
+           "checkpoint digest read coverage is incomplete");
+    }
+    whole_file_sha_.Update(trailer_.data(), trailer_.size());
+    digest_ = whole_file_sha_.Final();
+    }
+    input_.close();
+    if (input_.fail()) {
+      Fail(Stage6BundleErrorCode::kIoFailure,
+           "cannot close staged final checkpoint");
+    }
+  }
+
+  /// Returns evidence only after successful independent readback and close.
+  Sha256Digest CompletedDigest() const {
+    if (!whole_file_digest_ || !opened_once_ || input_.is_open() || input_.fail() ||
+        !trailer_seen_ || hashed_bytes_ != length_ - trailer_.size()) {
+      Unsupported();
+    }
+    return digest_;
+  }
+
+ private:
+  /** Hash the exact semantic-read buffers; never re-open a mutable file.
+   * The SAMDPC2 verifier reads prefix/index, then the 64-byte trailer, then
+   * contiguous payload. Defer only that trailer to preserve file byte order.
+   * Unexpected ordering or repeated reads fail closed rather than reusing
+   * partial evidence. This adapter is private and single-use.
+   */
+  void HashVerifiedRead(std::uint64_t offset, const std::byte *data,
+                        std::size_t bytes) {
+    if (length_ >= trailer_.size() &&
+        offset == length_ - trailer_.size() && bytes == trailer_.size()) {
+      if (trailer_seen_) Unsupported();
+      std::memcpy(trailer_.data(), data, bytes);
+      trailer_seen_ = true;
+      return;
+    }
+    if (length_ < trailer_.size() || offset != hashed_bytes_ ||
+        offset > length_ - trailer_.size() ||
+        bytes > length_ - trailer_.size() - offset) {
+      Fail(Stage6BundleErrorCode::kHashMismatch,
+           "checkpoint digest read order is invalid");
+    }
+    whole_file_sha_.Update(reinterpret_cast<const std::uint8_t *>(data), bytes);
+    hashed_bytes_ += bytes;
+  }
+
+  [[noreturn]] static void Unsupported() {
+    throw std::logic_error("unsupported Stage 6 checkpoint I/O phase");
+  }
+
+  fs::path path_;
+  bool whole_file_digest_;
+  std::ifstream input_;
+  std::uint64_t length_ = 0;
+  std::uint64_t hashed_bytes_ = 0;
+  Sha256 whole_file_sha_;
+  std::array<std::uint8_t, 64> trailer_{};
+  Sha256Digest digest_{};
+  bool trailer_seen_ = false;
+  bool opened_once_ = false;
+};
+
+fs::path CreateStagingDirectory(const fs::path &parent,
+                                const fs::path &final_directory) {
+  for (std::size_t attempt = 0; attempt < 64; ++attempt) {
+    const auto ordinal = g_stage_counter.fetch_add(1);
+    const fs::path candidate =
+        parent / (".sam-stage6-stage-" +
+                  final_directory.filename().string() + "-" +
+                  std::to_string(ProcessId()) + "-" +
+                  std::to_string(ordinal));
+    std::error_code error;
+    if (fs::create_directory(candidate, error)) return candidate;
+    if (error && error != std::errc::file_exists) {
+      Fail(Stage6BundleErrorCode::kIoFailure,
+           "cannot create Stage 6 staging directory");
+    }
+  }
+  Fail(Stage6BundleErrorCode::kIoFailure,
+       "cannot reserve a unique Stage 6 staging directory");
+}
+
+void CleanupOwnedStaging(const fs::path &stage,
+                         const fs::path &parent) noexcept {
+  try {
+    std::error_code error;
+    const fs::path stage_absolute =
+        fs::absolute(stage, error).lexically_normal();
+    if (error) return;
+    const fs::path parent_absolute =
+        fs::absolute(parent, error).lexically_normal();
+    if (error || stage_absolute.parent_path() != parent_absolute ||
+        stage_absolute.filename().string().find(".sam-stage6-stage-") != 0) {
+      return;
+    }
+    fs::remove_all(stage_absolute, error);
+  } catch (...) {
+    // Cleanup must not replace the publication error being propagated.
+  }
+}
+
+bool MoveCommitObserved(const fs::path &source,
+                        const fs::path &destination) noexcept {
+  try {
+    std::error_code source_error;
+    const auto source_status = fs::symlink_status(source, source_error);
+    const bool source_missing =
+        source_error == std::errc::no_such_file_or_directory ||
+        (!source_error && !fs::exists(source_status));
+    if (!source_missing) return false;
+
+    std::error_code destination_error;
+    const auto destination_status =
+        fs::symlink_status(destination, destination_error);
+    return !destination_error && fs::is_directory(destination_status) &&
+           !fs::is_symlink(destination_status);
+  } catch (...) {
+    return false;
+  }
+}
+
+enum class QuarantineResult {
+  kDurable,
+  kNotQuarantined,
+  kIndeterminate,
+};
+
+bool RevokePublishedEligibility(const fs::path &published) noexcept;
+
+QuarantineResult QuarantinePublishedDirectory(
+    const fs::path &published, const fs::path &parent) noexcept {
+#if !defined(_WIN32)
+  bool moved = false;
+  fs::path moved_quarantine;
+  try {
+    for (std::size_t attempt = 0; attempt < 64; ++attempt) {
+      const auto id = g_stage_counter.fetch_add(1, std::memory_order_relaxed);
+      const fs::path quarantine =
+          parent / (".sam-stage6-quarantine-" + std::to_string(ProcessId()) +
+                    "-" + std::to_string(id));
+      std::error_code reserve_error;
+      if (!fs::create_directory(quarantine, reserve_error)) {
+        if (!reserve_error) continue;
+        return QuarantineResult::kNotQuarantined;
+      }
+      moved_quarantine = quarantine;
+
+      int rename_result = 0;
+      rename_result = ::rename(published.c_str(), quarantine.c_str());
+      const int rename_error = errno;
+      if (rename_result == 0 ||
+          (rename_error == EIO &&
+           MoveCommitObserved(published, quarantine))) {
+        moved = true;
+        try {
+          FlushDirectoryWhereSupported(parent);
+        } catch (...) {
+          static_cast<void>(RevokePublishedEligibility(quarantine));
+          return QuarantineResult::kIndeterminate;
+        }
+        std::error_code cleanup_error;
+        fs::remove_all(quarantine, cleanup_error);
+        return QuarantineResult::kDurable;
+      }
+      static_cast<void>(::rmdir(quarantine.c_str()));
+      return QuarantineResult::kNotQuarantined;
+    }
+  } catch (...) {
+    if (moved) {
+      static_cast<void>(RevokePublishedEligibility(moved_quarantine));
+      return QuarantineResult::kIndeterminate;
+    }
+  }
+#else
+  static_cast<void>(published);
+  static_cast<void>(parent);
+#endif
+  return QuarantineResult::kNotQuarantined;
+}
+
+bool RevokePublishedEligibility(const fs::path &published) noexcept {
+  try {
+    std::error_code status_error;
+    const auto status = fs::symlink_status(published, status_error);
+    if (status_error == std::errc::no_such_file_or_directory ||
+        (!status_error && !fs::exists(status))) {
+      return true;
+    }
+    if (status_error || !fs::is_directory(status) || fs::is_symlink(status)) {
+      return false;
+    }
+
+    std::error_code remove_error;
+    fs::remove(published / "SUCCESS", remove_error);
+    if (remove_error &&
+        remove_error != std::errc::no_such_file_or_directory) {
+      return false;
+    }
+    FlushDirectoryWhereSupported(published);
+    return true;
+  } catch (...) {
+    return false;
+  }
+}
+
+bool CleanupOwnedPublished(const fs::path &published,
+                           const fs::path &parent,
+                           const std::shared_ptr<const BundleFileIdentity>& identity) noexcept {
+  try { CheckBundleFileIdentity(published, identity, true); }
+  catch (...) { return false; }
+  const QuarantineResult quarantine =
+      QuarantinePublishedDirectory(published, parent);
+  if (quarantine == QuarantineResult::kDurable) return true;
+  if (quarantine == QuarantineResult::kIndeterminate) return false;
+  if (!RevokePublishedEligibility(published)) return false;
+  try {
+    std::error_code error;
+    fs::remove_all(published, error);
+    if (!error) {
+      try {
+        FlushDirectoryWhereSupported(parent);
+      } catch (...) {
+      }
+    }
+  } catch (...) {
+  }
+  return true;
+}
+
+#if !defined(_WIN32)
+std::string ErrnoDescription(const char *operation,
+                             const int error_number) {
+  return std::string(operation) + " errno=" +
+         std::to_string(error_number) + " (" +
+         std::error_code(error_number, std::generic_category()).message() +
+         ")";
+}
+
+bool RenameNoReplaceFallbackEligible(const int error_number) noexcept {
+  return error_number == EINVAL || error_number == ENOSYS ||
+         error_number == EOPNOTSUPP;
+}
+
+#if !defined(__linux__)
+void CreateFallbackPlaceholder(const fs::path &destination,
+                               const int renameat2_error) {
+  if (::mkdir(destination.c_str(), S_IRWXU) == 0) return;
+  const int mkdir_error = errno;
+  const std::string detail =
+      ErrnoDescription("renameat2", renameat2_error) + "; " +
+      ErrnoDescription("fallback mkdir", mkdir_error);
+  if (mkdir_error == EEXIST) {
+    Fail(Stage6BundleErrorCode::kDestinationExists,
+         "Stage 6 result destination already exists: " + detail);
+  }
+  Fail(Stage6BundleErrorCode::kIoFailure,
+       "cannot reserve Stage 6 result destination: " + detail);
+}
+#endif
+
+#if !defined(__linux__)
+void RemoveEmptyFallbackPlaceholder(const fs::path &destination,
+                                    std::string *cleanup_detail) noexcept {
+  if (::rmdir(destination.c_str()) == 0) return;
+  if (cleanup_detail != nullptr) {
+    const int cleanup_error = errno;
+    *cleanup_detail =
+        "; " + ErrnoDescription("fallback rmdir", cleanup_error);
+  }
+}
+#endif
+
+bool RenameDirectoryFallback(const fs::path &source,
+                                    const fs::path &destination,
+                                    const int renameat2_error,
+                                    std::shared_ptr<const BundleFileIdentity>* linked_identity,
+                                    const std::function<void()>& release_source_handles) {
+#if defined(__linux__)
+  try {
+    // Allocate before publication so ownership transfer cannot fail afterwards.
+    auto identity = std::make_shared<BundleFileIdentity>();
+    auto directory = platform::result_publication::PublishByLinks(source, destination,
+        fs::exists(source / "SUCCESS") ? "SUCCESS" : "status.json", release_source_handles);
+    identity->initial = directory->identity;
+    std::swap(identity->descriptor, directory->value);
+    if (linked_identity) *linked_identity = std::move(identity);
+    return true;
+  } catch (const std::system_error& error) {
+    Fail(error.code() == std::errc::file_exists
+             ? Stage6BundleErrorCode::kDestinationExists : Stage6BundleErrorCode::kIoFailure,
+         "cannot publish Stage 6 result directory: " +
+         ErrnoDescription("renameat2", renameat2_error) + "; " + error.what());
+  }
+#else
+  static_cast<void>(linked_identity);
+  static_cast<void>(release_source_handles);
+  CreateFallbackPlaceholder(destination, renameat2_error);
+
+  const int rename_result =
+      ::rename(source.c_str(), destination.c_str());
+  if (rename_result == 0) return false;
+
+  const int fallback_error = errno;
+  if (fallback_error == EIO &&
+      MoveCommitObserved(source, destination)) {
+    return false;
+  }
+  std::string cleanup_detail;
+  RemoveEmptyFallbackPlaceholder(destination, &cleanup_detail);
+  Fail(Stage6BundleErrorCode::kIoFailure,
+       "cannot atomically publish Stage 6 result directory: " +
+           ErrnoDescription("renameat2", renameat2_error) + "; " +
+           ErrnoDescription("fallback rename", fallback_error) +
+           cleanup_detail);
+#endif
+}
+#endif
+
+bool RenameDirectoryNoReplace(const fs::path &source,
+                              const fs::path &destination,
+                              std::shared_ptr<const BundleFileIdentity>* linked_identity = nullptr,
+                              const std::function<void()>& release_source_handles = {}) {
+#if defined(_WIN32)
+  static_cast<void>(linked_identity);
+  static_cast<void>(release_source_handles);
+  if (!MoveFileW(source.c_str(), destination.c_str())) {
+    const DWORD error = GetLastError();
+    if (error == ERROR_ALREADY_EXISTS || error == ERROR_FILE_EXISTS) {
+      Fail(Stage6BundleErrorCode::kDestinationExists,
+           "Stage 6 result destination already exists");
+    }
+    Fail(Stage6BundleErrorCode::kIoFailure,
+         "cannot atomically publish Stage 6 result directory");
+  }
+#elif defined(__linux__) && defined(SYS_renameat2)
+  constexpr unsigned int kRenameNoReplace = 1U;
+  int rename_result = 0;
+  rename_result = static_cast<int>(::syscall(
+      SYS_renameat2, AT_FDCWD, source.c_str(), AT_FDCWD,
+      destination.c_str(), kRenameNoReplace));
+  if (rename_result != 0) {
+    const int rename_error = errno;
+    if (rename_error == EEXIST) {
+      Fail(Stage6BundleErrorCode::kDestinationExists,
+           "Stage 6 result destination already exists: " +
+               ErrnoDescription("renameat2", rename_error));
+    }
+    if (RenameNoReplaceFallbackEligible(rename_error)) {
+      return RenameDirectoryFallback(source, destination, rename_error, linked_identity, release_source_handles);
+    }
+    Fail(Stage6BundleErrorCode::kIoFailure,
+         "cannot atomically publish Stage 6 result directory: " +
+             ErrnoDescription("renameat2", rename_error));
+  }
+#else
+  return RenameDirectoryFallback(source, destination, ENOSYS, linked_identity, release_source_handles);
+#endif
+  return false;
+}
+
+ordered_json FileReceiptsJson(const std::vector<FileReceipt> &receipts) {
+  ordered_json files = ordered_json::array();
+  for (const auto &receipt : receipts) {
+    files.push_back({{"path", receipt.path},
+                     {"sha256", receipt.sha256},
+                     {"size", receipt.size}});
+  }
+  return files;
+}
+
+std::set<std::string> RequiredRunnerReceipts(
+    const bool performance_profile_enabled) {
+  std::set<std::string> names{
+      "checkpoint_receipts.json", "diagnostics.json",
+      "final_normalization.json", "norm_evidence.json", "timings.json",
+      "truncation_journal.json"};
+  if (performance_profile_enabled) {
+    names.insert("performance_profile.json");
+  }
+  return names;
+}
+
+std::set<std::string> RequiredPayloadFiles(
+    const bool performance_profile_enabled, const bool native = false) {
+  std::set<std::string> names{
+      "FINAL.samdpc2",
+      "circuit_ir_v2.json",
+      "compiled_execution.json",
+      "diagnostics.json",
+      "final_normalization.json",
+      "lowering_receipt.json",
+      "norm_evidence.json",
+      "checkpoint_receipts.json",
+      "resolved_circuit.json",
+      "run_manifest.json",
+      "source_manifest.json",
+      "timings.json",
+      "truncation_journal.json"};
+  if (native) { names.erase("FINAL.samdpc2"); names.insert("FINAL.native.json"); }
+  if (performance_profile_enabled) {
+    names.insert("performance_profile.json");
+  }
+  return names;
+}
+
+bool PerformanceProfileEnabled(const ordered_json &run_manifest,
+                               const Stage6BundleErrorCode error_code) {
+  if (!run_manifest.contains("performance_profile")) return false;
+  const auto &request = run_manifest.at("performance_profile");
+  if (!request.is_object() || request.size() != 2 ||
+      !request.contains("schema") || !request.at("schema").is_string() ||
+      request.at("schema").get<std::string>() !=
+          "sam.performance_profile.request.v1" ||
+      !request.contains("enabled") ||
+      !request.at("enabled").is_boolean()) {
+    Fail(error_code, "Stage 6 performance profile request is invalid");
+  }
+  return request.at("enabled").get<bool>();
+}
+
+void RequireDocumentSchema(const ordered_json &document,
+                           const char *expected,
+                           const char *label) {
+  if (!document.is_object() ||
+      document.value("schema", std::string{}) != expected) {
+    Fail(Stage6BundleErrorCode::kInvalidInput,
+         std::string(label) + " schema is invalid");
+  }
+}
+
+void RejectNullReceiptFields(const ordered_json &value) {
+  if (value.is_null()) {
+    Fail(Stage6BundleErrorCode::kInvalidInput,
+         "runner receipt contains an untyped null state");
+  }
+  if (value.is_array()) {
+    for (const auto &element : value) RejectNullReceiptFields(element);
+  } else if (value.is_object()) {
+    for (auto iterator = value.begin(); iterator != value.end(); ++iterator) {
+      RejectNullReceiptFields(iterator.value());
+    }
+  }
+}
+
+constexpr std::uintmax_t kMaximumProfileDetailBytes = 64ULL * 1024 * 1024;
+bool IsCompactDiagnosticProfile(const ordered_json& profile) {
+  return profile.is_object() && profile.value("schema", std::string{}) == "sam.performance_profile.v3";
+}
+void ValidateCompactDiagnosticEnvelope(const ordered_json& profile) {
+  try { benchmark::ValidateCompactPerformanceProfileJson(profile); }
+  catch (const std::exception& error) {
+    Fail(Stage6BundleErrorCode::kInvalidBundle, std::string("compact profile is invalid: ") + error.what());
+  }
+
+  if (!IsCompactDiagnosticProfile(profile) || !profile.contains("rank_count") ||
+      !profile.at("rank_count").is_number_unsigned() || !profile.contains("ranks") ||
+      !profile.at("ranks").is_array() || !profile.contains("details") ||
+      !profile.at("details").is_array() || !profile.contains("summary") ||
+      !profile.at("summary").is_object())
+    Fail(Stage6BundleErrorCode::kInvalidBundle, "compact performance profile envelope is invalid");
+  const auto ranks = profile.at("rank_count").get<std::uint64_t>();
+  if (ranks == 0 || ranks != profile.at("ranks").size() || ranks != profile.at("details").size())
+    Fail(Stage6BundleErrorCode::kInvalidBundle, "compact performance profile rank evidence is incomplete");
+  const std::set<std::string> expected{"logical_rank", "relative_path", "bytes", "sha256", "operation_key_count", "complete"};
+  for (std::size_t rank = 0; rank < profile.at("details").size(); ++rank) {
+    const auto& receipt = profile.at("details").at(rank);
+    if (!receipt.is_object()) Fail(Stage6BundleErrorCode::kInvalidBundle, "performance detail receipt is not an object");
+    std::set<std::string> fields;
+    for (auto it=receipt.begin();it!=receipt.end();++it) fields.insert(it.key());
+    if (fields != expected || !receipt.at("logical_rank").is_number_unsigned() ||
+        receipt.at("logical_rank").get<std::uint64_t>() != rank || !receipt.at("relative_path").is_string() ||
+        !receipt.at("bytes").is_number_unsigned() || receipt.at("bytes").get<std::uintmax_t>() > kMaximumProfileDetailBytes ||
+        !receipt.at("sha256").is_string() || !receipt.at("operation_key_count").is_number_unsigned() ||
+        !receipt.at("complete").is_boolean())
+      Fail(Stage6BundleErrorCode::kInvalidBundle, "performance detail receipt fields are invalid");
+    const auto digest=receipt.at("sha256").get<std::string>();
+    if (receipt.at("relative_path") != benchmark::PerformanceProfileDetailFilename(rank) || digest.size()!=64 ||
+        !std::all_of(digest.begin(),digest.end(),[](char c){return (c>='0'&&c<='9')||(c>='a'&&c<='f');}))
+      Fail(Stage6BundleErrorCode::kInvalidBundle, "performance detail path or digest is invalid");
+  }
+}
+
+void ValidateRunnerReceiptDocument(const std::string &name,
+                                   const ordered_json &document) {
+  if (name == "performance_profile.json" && IsCompactDiagnosticProfile(document)) {
+    ValidateCompactDiagnosticEnvelope(document);
+    return;
+  }
+
+  static const std::map<std::string, std::string> schemas{
+      {"checkpoint_receipts.json", "sam.stage6.checkpoint_receipts.v1"},
+      {"diagnostics.json", "sam.stage6.diagnostics.v1"},
+      {"final_normalization.json", "sam.stage6.final_normalization.v1"},
+      {"norm_evidence.json", "sam.stage6.norm_evidence.v1"},
+      {"performance_profile.json", "sam.performance_profile.v1"},
+      {"timings.json", "sam.stage6.timings.v1"},
+      {"truncation_journal.json", "sam.stage6.truncation_journal.v1"}};
+  const auto expected = schemas.find(name);
+  if (expected == schemas.end() || !document.is_object() ||
+      !document.contains("schema") || !document.at("schema").is_string() ||
+      document.at("schema").get<std::string>() != expected->second) {
+    Fail(Stage6BundleErrorCode::kInvalidInput,
+         "runner receipt schema does not match its file name");
+  }
+  RejectNullReceiptFields(document);
+}
+
+std::string ReadBoundedDiagnosticBytes(const fs::path& path, std::uintmax_t expected_size) {
+  if (expected_size > kMaximumProfileDetailBytes)
+    Fail(Stage6BundleErrorCode::kInvalidBundle, "performance rank detail exceeds its bounded document limit");
+  RequireRegularFile(path, "performance rank detail");
+  const auto identity=CaptureBundleFileIdentity(path);
+  if (fs::file_size(path)!=expected_size)
+    Fail(Stage6BundleErrorCode::kHashMismatch, "performance rank detail size differs from its receipt");
+  std::ifstream input(path,std::ios::binary);
+  if (!input) Fail(Stage6BundleErrorCode::kIoFailure, "cannot open performance rank detail");
+  std::string bytes(static_cast<std::size_t>(expected_size),'\0');
+  input.read(bytes.data(),static_cast<std::streamsize>(bytes.size()));
+  if (input.gcount()!=static_cast<std::streamsize>(bytes.size()) || input.peek()!=std::char_traits<char>::eof())
+    Fail(Stage6BundleErrorCode::kHashMismatch, "performance rank detail changed size during read");
+  CheckBundleFileIdentity(path,identity);
+  return bytes;
+}
+std::string ValidateDiagnosticBytes(const ordered_json& profile,std::size_t rank,const std::string& bytes) {
+  const auto& receipt=profile.at("details").at(rank);
+  const auto digest=Sha256Hex(ComputeSha256(reinterpret_cast<const std::uint8_t*>(bytes.data()),bytes.size()));
+  if (bytes.size()!=receipt.at("bytes").get<std::uintmax_t>() || digest!=receipt.at("sha256").get<std::string>())
+    Fail(Stage6BundleErrorCode::kHashMismatch, "performance rank detail does not match its compact receipt");
+  try {
+    const ordered_json detail=ParseStrictJson(bytes);
+    benchmark::ValidatePerformanceProfileDetailJson(profile,detail,rank);
+  } catch (const Stage6BundleError&) {throw;}
+  catch (const std::exception& error) {
+    Fail(Stage6BundleErrorCode::kInvalidBundle,std::string("performance rank detail is invalid: ")+error.what());
+  }
+  return digest;
+}
+void CopyDiagnosticFiles(const Stage6BundleInput& input,const fs::path& stage,
+    const std::vector<std::pair<std::string,ordered_json>>& runner_receipts,
+    std::vector<FileReceipt>* payload_receipts) {
+  const auto found=std::find_if(runner_receipts.begin(),runner_receipts.end(),[](const auto& v){return v.first=="performance_profile.json";});
+  if (found==runner_receipts.end() || !IsCompactDiagnosticProfile(found->second)) {
+    if (!input.diagnostic_files.empty()) Fail(Stage6BundleErrorCode::kInvalidInput,"diagnostic files require a compact performance profile");
+    return;
+  }
+  const auto& profile=found->second;
+  ValidateCompactDiagnosticEnvelope(profile);
+  if (profile.at("circuit_fingerprint") != input.v2.circuit_ir.fingerprint)
+    Fail(Stage6BundleErrorCode::kInvalidInput,"performance profile circuit identity differs");
+  std::map<std::string,fs::path> sources;
+  for (const auto& source:input.diagnostic_files)
+    if (!sources.emplace(source.filename().string(),source).second)
+      Fail(Stage6BundleErrorCode::kInvalidInput,"duplicate performance detail source");
+  if (sources.size()!=profile.at("details").size())
+    Fail(Stage6BundleErrorCode::kInvalidInput,"performance detail source set is incomplete or has extra files");
+  for (std::size_t rank=0;rank<profile.at("details").size();++rank) {
+    const auto& receipt=profile.at("details").at(rank);
+    const auto name=receipt.at("relative_path").get<std::string>();
+    const auto source=sources.find(name);
+    if (source==sources.end()) Fail(Stage6BundleErrorCode::kInvalidInput,"performance detail source is missing: "+name);
+    const auto identity=CaptureBundleFileIdentity(source->second);
+    const auto bytes=ReadBoundedDiagnosticBytes(source->second,receipt.at("bytes").get<std::uintmax_t>());
+    ValidateDiagnosticBytes(profile,rank,bytes);
+    payload_receipts->push_back(WriteVerified(stage,name,bytes,false));
+    CheckBundleFileIdentity(source->second,identity);
+  }
+}
+std::set<std::string> ExpectedBundlePayloadFiles(
+    bool profile_enabled, const ordered_json& profile, bool native = false) {
+  auto expected = RequiredPayloadFiles(profile_enabled, native);
+  if (!profile_enabled || !IsCompactDiagnosticProfile(profile)) return expected;
+  for (const auto& receipt : profile.at("details")) {
+    if (!expected.insert(receipt.at("relative_path").get<std::string>()).second)
+      Fail(Stage6BundleErrorCode::kInvalidBundle, "duplicate performance detail destination");
+  }
+  return expected;
+}
+
+std::vector<std::pair<std::string, ordered_json>> LoadRunnerReceipts(
+    const std::vector<fs::path> &paths,
+    const bool performance_profile_enabled) {
+  const auto required =
+      RequiredRunnerReceipts(performance_profile_enabled);
+  std::map<std::string, ordered_json> documents;
+  for (const auto &path : paths) {
+    RequireRegularFile(path, "runner receipt");
+    const std::string name = path.filename().string();
+    const ordered_json document = ReadCanonicalJson(path);
+    ValidateRunnerReceiptDocument(name, document);
+    if (required.count(name) == 0 ||
+        !documents.emplace(name, document).second) {
+      Fail(Stage6BundleErrorCode::kInvalidInput,
+           "runner receipt names are missing, duplicated, or unsupported");
+    }
+  }
+  if (documents.size() != required.size()) {
+    Fail(Stage6BundleErrorCode::kInvalidInput,
+         "the complete runner receipt set is required");
+  }
+  return {documents.begin(), documents.end()};
+}
+
+void ValidateCompiledExecution(
+    const std::vector<distributed::CompiledLayerReceipt> &receipts,
+    const CircuitIR &circuit) {
+  if (receipts.size() != circuit.layers.size()) {
+    Fail(Stage6BundleErrorCode::kInvalidInput,
+         "compiled execution does not cover every transport layer");
+  }
+  for (std::size_t index = 0; index < receipts.size(); ++index) {
+    if (receipts[index].layer_ordinal != index ||
+        receipts[index].circuit_fingerprint != circuit.fingerprint) {
+      Fail(Stage6BundleErrorCode::kInvalidInput,
+           "compiled execution is detached from the transport circuit");
+    }
+    ValidateJsonValue(
+        distributed::CompiledLayerReceiptToJson(receipts[index]));
+  }
+}
+
+void ValidateCheckpointEvidence(
+    const distributed::CanonicalDistributedCheckpointV2Header &header,
+    const CircuitIR &circuit,
+    const std::vector<distributed::CompiledLayerReceipt> &compiled,
+    Stage6RunStatus status) {
+  const auto &identity = header.identity;
+  if (identity.source_circuit_fingerprint != circuit.fingerprint ||
+      identity.completed_layer_count != circuit.layers.size() ||
+      compiled.empty() ||
+      identity.final_layer_fingerprint != compiled.back().plan_fingerprint ||
+      header.provenance.layer_plan_fingerprint !=
+          compiled.back().plan_fingerprint) {
+    Fail(Stage6BundleErrorCode::kInvalidInput,
+         "final checkpoint is detached from compiled execution");
+  }
+  std::set<std::size_t> sites;
+  for (const auto &block : header.logical_blocks) {
+    sites.insert(block.physical_site_ids.begin(),
+                 block.physical_site_ids.end());
+  }
+  if (sites.size() != circuit.num_sites) {
+    Fail(Stage6BundleErrorCode::kInvalidInput,
+         "final checkpoint physical-site cover is incomplete");
+  }
+  for (std::size_t site = 0; site < circuit.num_sites; ++site) {
+    if (sites.count(site) == 0) {
+      Fail(Stage6BundleErrorCode::kInvalidInput,
+           "final checkpoint physical-site cover is inconsistent");
+    }
+  }
+  if (Stage6RunStatusIsStage7Eligible(status) &&
+      (!std::holds_alternative<distributed::DerivedNormalizedEvidence>(
+           header.norm_evidence) ||
+       !std::holds_alternative<distributed::AppliedNormalizationRecord>(
+           header.normalization))) {
+    Fail(Stage6BundleErrorCode::kInvalidInput,
+         "Stage 7 eligible checkpoint lacks final normalization evidence");
+  }
+}
+
+#if defined(__linux__)
+
+class ScopedSourceFd final {
+ public:
+  explicit ScopedSourceFd(int fd) noexcept : fd_(fd) {}
+  ~ScopedSourceFd() {
+    if (fd_ >= 0) ::close(fd_);
+  }
+  int get() const noexcept { return fd_; }
+  int Close() noexcept {
+    const int fd = fd_;
+    fd_ = -1;
+    return ::close(fd);
+  }
+
+ private:
+  int fd_;
+};
+#endif
+
+void ValidateProfileCheckpointBinding(const ordered_json& profile,
+    const distributed::CanonicalDistributedCheckpointV2Header& header) {
+  if (IsCompactDiagnosticProfile(profile) &&
+      (profile.at("state_generation") != header.generation ||
+       profile.at("circuit_fingerprint") != header.identity.source_circuit_fingerprint))
+    Fail(Stage6BundleErrorCode::kInvalidBundle, "performance profile is detached from final checkpoint identity");
+}
+
+struct CopiedBundlePayload final { std::uintmax_t bytes; std::string sha256; };
+CopiedBundlePayload CopyStableBundlePayload(const fs::path& source,
+    const fs::path& destination, std::uint8_t* buffer, std::size_t buffer_bytes,
+    std::optional<std::uintmax_t> expected_bytes = std::nullopt) {
+  RequireRegularFile(source, "final checkpoint");
+  std::ofstream output(destination, std::ios::binary | std::ios::out);
+  if (!output) {
+    Fail(Stage6BundleErrorCode::kIoFailure,
+         "cannot open final checkpoint copy streams");
+  }
+  std::uintmax_t copied = 0;
+#if defined(__linux__)
+  int open_flags = O_RDONLY;
+#if defined(O_CLOEXEC)
+  open_flags |= O_CLOEXEC;
+#endif
+#if defined(O_NOFOLLOW)
+  open_flags |= O_NOFOLLOW;
+#endif
+  const int source_fd = ::open(source.c_str(), open_flags);
+  ScopedSourceFd source_handle(source_fd);
+  struct stat source_before {};
+  if (source_fd < 0 || ::fstat(source_fd, &source_before) != 0 ||
+      !S_ISREG(source_before.st_mode)) {
+    Fail(Stage6BundleErrorCode::kIoFailure,
+         "cannot open stable final checkpoint source");
+  }
+  Sha256 copied_source_sha;
+  for (;;) {
+    const ssize_t count = ::read(source_fd, buffer, buffer_bytes);
+    if (count < 0 && errno == EINTR) continue;
+    if (count < 0) {
+      Fail(Stage6BundleErrorCode::kIoFailure,
+           "cannot read source final checkpoint");
+    }
+    if (count == 0) break;
+    const auto bytes = static_cast<std::size_t>(count);
+    if (expected_bytes && (copied > *expected_bytes || bytes > *expected_bytes-copied))
+      Fail(Stage6BundleErrorCode::kHashMismatch,"factor source exceeded its bound publication extent");
+    ObserveCheckpointIoBuffer(bytes);
+    copied_source_sha.Update(buffer, bytes);
+    output.write(reinterpret_cast<const char *>(buffer), count);
+    if (!output) {
+      Fail(Stage6BundleErrorCode::kIoFailure,
+           "cannot write staged final checkpoint");
+    }
+    copied += bytes;
+  }
+  struct stat source_after {};
+  const int stat_result = ::fstat(source_fd, &source_after);
+  const int close_result = source_handle.Close();
+  if (stat_result != 0 || close_result != 0) {
+    Fail(Stage6BundleErrorCode::kIoFailure,
+         "cannot close stable final checkpoint source");
+  }
+#else
+  std::ifstream input(source, std::ios::binary);
+  if (!input) {
+    Fail(Stage6BundleErrorCode::kIoFailure,
+         "cannot open final checkpoint copy streams");
+  }
+  while (input) {
+    input.read(reinterpret_cast<char *>(buffer),
+               static_cast<std::streamsize>(buffer_bytes));
+    const auto count = input.gcount();
+    if (count <= 0) break;
+    const auto bytes = static_cast<std::size_t>(count);
+    if (expected_bytes && (copied > *expected_bytes || bytes > *expected_bytes-copied))
+      Fail(Stage6BundleErrorCode::kHashMismatch,"factor source exceeded its bound publication extent");
+    ObserveCheckpointIoBuffer(bytes);
+    output.write(reinterpret_cast<const char *>(buffer), count);
+    if (!output) {
+      Fail(Stage6BundleErrorCode::kIoFailure,
+           "cannot write staged final checkpoint");
+    }
+    copied += bytes;
+  }
+  if (input.bad()) {
+    Fail(Stage6BundleErrorCode::kIoFailure,
+         "cannot read source final checkpoint");
+  }
+#endif
+  if (expected_bytes && copied != *expected_bytes)
+    Fail(Stage6BundleErrorCode::kHashMismatch,"factor source extent differs from publication");
+  output.flush();
+  output.close();
+  if (!output) {
+    Fail(Stage6BundleErrorCode::kIoFailure,
+         "cannot close staged final checkpoint");
+  }
+  FlushFile(destination);
+
+#if defined(__linux__)
+  struct stat current_source {};
+  if (::stat(source.c_str(), &current_source) != 0 ||
+      !SameStableSource(source_before, source_after) ||
+      !SameStableSource(source_after, current_source) ||
+      copied != static_cast<std::uintmax_t>(source_after.st_size)) {
+    Fail(Stage6BundleErrorCode::kHashMismatch,
+         "final checkpoint source changed while being copied");
+  }
+#endif
+
+#if !defined(__linux__)
+  const std::string source_digest = Sha256Hex(ComputeFileSha256(source));
+#else
+  const std::string source_digest = Sha256Hex(copied_source_sha.Final());
+#endif
+  return {copied, source_digest};
+}
+
+FileReceipt CopyCheckpointVerified(
+    const fs::path &source, const fs::path &stage, const CircuitIR &circuit,
+    const std::vector<distributed::CompiledLayerReceipt> &compiled,
+    const Stage6RunStatus status, const ordered_json* profile,
+    const std::size_t metadata_budget_bytes) {
+  std::shared_ptr<const BundleFileIdentity> verified_identity;
+
+  const auto maximum_index_bytes =
+      distributed::CheckpointV2MaximumIndexBytesForMetadataBudget(metadata_budget_bytes);
+  if (maximum_index_bytes == 0)
+    throw local::ResourceLimit("Stage 6 checkpoint metadata budget cannot hold the header");
+  // Fail on invalid/inadmissible metadata before copying a potentially huge payload.
+  {
+    Stage6PublishedCheckpointIo source_index(source, false);
+    try {
+      const auto inspected = distributed::InspectPublishedDistributedCheckpointV2(
+          source_index, maximum_index_bytes);
+      ValidateCheckpointEvidence(inspected.header, circuit, compiled, status);
+      if (profile) ValidateProfileCheckpointBinding(*profile, inspected.header);
+    } catch (const local::ResourceLimit&) { throw; }
+    catch (const Stage6BundleError&) { throw; }
+    catch (const std::exception& error) {
+      Fail(Stage6BundleErrorCode::kInvalidInput,
+           std::string("final checkpoint metadata is invalid: ") + error.what());
+    }
+  }
+  const fs::path destination = stage / "FINAL.samdpc2";
+  std::vector<std::uint8_t> buffer(kCheckpointIoTileBytes);
+  const auto copied = CopyStableBundlePayload(source, destination, buffer.data(), buffer.size());
+  distributed::InspectedDistributedCheckpointV2 inspected;
+  std::string destination_digest;
+  try {
+    verified_identity = CaptureBundleFileIdentity(destination);
+    Stage6PublishedCheckpointIo checkpoint_io(destination);
+    inspected = distributed::VerifyPublishedDistributedCheckpointV2(
+        checkpoint_io, kCheckpointIoTileBytes,
+        maximum_index_bytes);
+    destination_digest = Sha256Hex(checkpoint_io.CompletedDigest());
+  } catch (const Stage6BundleError &) {
+    throw;
+  } catch (const local::ResourceLimit &) {
+    throw;
+  } catch (const std::exception &) {
+    Fail(Stage6BundleErrorCode::kInvalidInput,
+         "final checkpoint is not a valid SAMDPC2 document");
+  }
+  ValidateCheckpointEvidence(inspected.header, circuit, compiled, status);
+  if (profile) ValidateProfileCheckpointBinding(*profile, inspected.header);
+  std::error_code error;
+  const auto destination_size = fs::file_size(destination, error);
+  if (error || destination_size != copied.bytes ||
+      inspected.total_bytes != copied.bytes ||
+      destination_digest != copied.sha256) {
+    Fail(Stage6BundleErrorCode::kHashMismatch,
+         "Stage 6 final checkpoint copy verification failed");
+  }
+  CheckBundleFileIdentity(destination, verified_identity);
+  return {"FINAL.samdpc2", destination_size, destination_digest, verified_identity};
+}
+
+constexpr const char* kFactorRepresentation = "factor-mps-v1";
+void FactorRequire(bool condition, const char* message) {
+  if (!condition) Fail(Stage6BundleErrorCode::kInvalidBundle, message);
+}
+std::uint64_t FactorWord(const ordered_json& j, const char* key) {
+  FactorRequire(j.contains(key) && j.at(key).is_number_unsigned(), "factor binding requires an unsigned field");
+  return j.at(key).get<std::uint64_t>();
+}
+bool JsonSame(const ordered_json& a, const ordered_json& b) {
+  return CanonicalJsonBytes(a) == CanonicalJsonBytes(b);
+}
+// These are only decoded diagnostic records. No compiler, execution, run or
+// normalized-state authority can be produced by this parser.
+std::vector<distributed::CompiledLayerReceipt> ParseFactorCompiled(const ordered_json& document,const CircuitIR& circuit) {
+  FactorRequire(document.is_object() && document.size()==2 && document.at("schema")==kCompiledExecutionSchema &&
+      document.at("layers").is_array() && document.at("layers").size()==circuit.layers.size(),"factor compiled diagnostic envelope differs");
+  std::vector<distributed::CompiledLayerReceipt> result;result.reserve(circuit.layers.size());
+  for(const auto& layer:document.at("layers")) {
+    distributed::CompiledLayerReceipt r{static_cast<std::size_t>(FactorWord(layer,"layer_ordinal")),layer.at("circuit_fingerprint").get<std::string>(),FactorWord(layer,"plan_fingerprint"),{}};
+    FactorRequire(layer.at("operations").is_array(),"factor compiled operations are not an array");r.operations.reserve(layer.at("operations").size());
+    for(const auto& op:layer.at("operations")) {
+      distributed::CompiledOperationReceipt v;v.operation_id=op.at("operation_id").get<std::string>();
+      const auto kind=op.at("kind").get<std::string>();
+      if(kind=="one_site")v.kind=distributed::CompiledOperationKind::kOneSite;
+      else if(kind=="within_block_two_site")v.kind=distributed::CompiledOperationKind::kWithinBlockTwoSite;
+      else if(kind=="cross_block_two_site")v.kind=distributed::CompiledOperationKind::kCrossBlockTwoSite;
+      else if(kind=="skipped_identity")v.kind=distributed::CompiledOperationKind::kSkippedIdentity;
+      else Fail(Stage6BundleErrorCode::kInvalidBundle,"factor compiled diagnostic kind differs");
+      v.source_gate_ids=op.at("source_gate_ids").get<std::vector<std::string>>();v.ordered_sites=op.at("ordered_sites").get<std::vector<std::size_t>>();
+      v.matrix_sha256=op.at("matrix_sha256").get<std::string>();v.fusion_order=op.at("fusion_order").get<std::string>();
+      if(!op.at("wave_ordinal").is_null())v.wave_ordinal=FactorWord(op,"wave_ordinal");
+      if(!op.at("task_ordinal").is_null())v.task_ordinal=FactorWord(op,"task_ordinal");
+      if(!op.at("skip_reason").is_null())v.skip_reason=op.at("skip_reason").get<std::string>();
+      v.matrix=op.at("matrix");r.operations.push_back(std::move(v));
+    }
+    FactorRequire(JsonSame(layer,distributed::CompiledLayerReceiptToJson(r)),"factor compiled diagnostic has unexpected fields");result.push_back(std::move(r));
+  }
+  ValidateCompiledExecution(result,circuit);return result;
+}
+
+void ValidateBundleDirectoryShape(const fs::path &final_directory) {
+  std::error_code error;
+  const auto status = fs::symlink_status(final_directory, error);
+  if (error || !fs::is_directory(status) || fs::is_symlink(status)) {
+    Fail(Stage6BundleErrorCode::kInvalidBundle,
+         "Stage 6 result is not a regular directory");
+  }
+}
+
+}  // namespace
+
+const char *Stage6RunStatusName(Stage6RunStatus status) noexcept {
+  switch (status) {
+    case Stage6RunStatus::kComplete:
+      return "Complete";
+    case Stage6RunStatus::kCompletedWithWarnings:
+      return "CompletedWithWarnings";
+    case Stage6RunStatus::kFailed:
+      return "Failed";
+    case Stage6RunStatus::kIncompleteDiagnostic:
+      return "IncompleteDiagnostic";
+  }
+  return "Failed";
+}
+
+const char *Stage6RunStatusDisplayName(Stage6RunStatus status) noexcept {
+  return status == Stage6RunStatus::kIncompleteDiagnostic
+             ? "INCOMPLETE - DIAGNOSTIC ONLY"
+             : Stage6RunStatusName(status);
+}
+
+bool Stage6RunStatusIsStage7Eligible(Stage6RunStatus status) noexcept {
+  return status == Stage6RunStatus::kComplete ||
+         status == Stage6RunStatus::kCompletedWithWarnings;
+}
+
+const char *Stage6BundleErrorCodeName(Stage6BundleErrorCode code) noexcept {
+  switch (code) {
+    case Stage6BundleErrorCode::kInvalidInput:
+      return "invalid_input";
+    case Stage6BundleErrorCode::kDestinationExists:
+      return "destination_exists";
+    case Stage6BundleErrorCode::kIoFailure:
+      return "io_failure";
+    case Stage6BundleErrorCode::kHashMismatch:
+      return "hash_mismatch";
+    case Stage6BundleErrorCode::kInvalidBundle:
+      return "invalid_bundle";
+  }
+  return "unknown";
+}
+
+Stage6BundleError::Stage6BundleError(Stage6BundleErrorCode code,
+                                     const std::string &message)
+    : std::runtime_error(message), code_(code) {}
+
+Stage6BundleErrorCode Stage6BundleError::code() const noexcept {
+  return code_;
+}
+
+struct VerifiedStage6BundleReceipt::Impl final {
+  fs::path directory;
+  std::shared_ptr<const BundleFileIdentity> directory_identity;
+  std::vector<FileReceipt> files;
+  std::string manifest_digest;
+  std::size_t checkpoint_metadata_budget_bytes = 0;
+};
+static void VerifyStage6ResultBundleImpl(const fs::path&, const std::vector<FileReceipt>*,
+    std::size_t metadata_budget_bytes = distributed::kCheckpointV2DefaultMetadataBudgetBytes,
+    std::optional<Sha256Digest>* deferred_checkpoint = nullptr);
+VerifiedStage6BundleReceipt::VerifiedStage6BundleReceipt(std::shared_ptr<const Impl> impl)
+    : impl_(std::move(impl)) {}
+const std::string& VerifiedStage6BundleReceipt::manifest_sha256() const noexcept {
+  static const std::string empty;
+  return impl_ ? impl_->manifest_digest : empty;
+}
+void VerifyStage6ResultBundleUnchanged(const VerifiedStage6BundleReceipt& receipt,
+    const fs::path& final_directory) {
+  if (!receipt.impl_ || fs::absolute(final_directory).lexically_normal() != receipt.impl_->directory)
+    Fail(Stage6BundleErrorCode::kInvalidBundle, "verification receipt belongs to another publication");
+  CheckBundleFileIdentity(final_directory, receipt.impl_->directory_identity, true);
+#if !defined(__linux__)
+  if (Sha256Hex(ComputeFileSha256(final_directory / "bundle_manifest.json")) != receipt.impl_->manifest_digest)
+    Fail(Stage6BundleErrorCode::kHashMismatch, "publication manifest differs from verification receipt");
+#endif
+  VerifyStage6ResultBundleImpl(final_directory, &receipt.impl_->files,
+      receipt.impl_->checkpoint_metadata_budget_bytes);
+#if !defined(__linux__)
+  if (Sha256Hex(ComputeFileSha256(final_directory / "bundle_manifest.json")) != receipt.impl_->manifest_digest)
+    Fail(Stage6BundleErrorCode::kHashMismatch, "publication manifest changed during verification");
+#endif
+
+  CheckBundleFileIdentity(final_directory, receipt.impl_->directory_identity, true);
+}
+void VerifyStage6ResultBundle(const fs::path& final_directory, const std::size_t metadata_budget_bytes) {
+  VerifyStage6ResultBundleImpl(final_directory, nullptr, metadata_budget_bytes);
+}
+
+struct Stage6RecoveryInspection::Impl final {
+  fs::path directory;
+  std::shared_ptr<const BundleFileIdentity> directory_identity;
+  struct File final {
+    std::string name;
+#if defined(__linux__)
+    struct stat identity {};
+#else
+    Sha256Digest digest {};
+#endif
+  };
+  std::vector<File> files;
+  std::optional<Sha256Digest> checkpoint_digest;
+};
+Stage6RecoveryInspection::Stage6RecoveryInspection(std::shared_ptr<const Impl> impl)
+    : impl_(std::move(impl)) {}
+const std::optional<Sha256Digest>&
+Stage6RecoveryInspection::checkpoint_sha256() const noexcept {
+  return impl_->checkpoint_digest;
+}
+void VerifyStage6RecoverySourceUnchanged(
+    const Stage6RecoveryInspection& inspection, const fs::path& directory) {
+  const auto& state = inspection.impl_;
+  if (!state || fs::absolute(directory).lexically_normal() != state->directory)
+    Fail(Stage6BundleErrorCode::kInvalidBundle, "recovery inspection belongs to another source");
+  CheckBundleFileIdentity(directory, state->directory_identity, true);
+  std::set<std::string> expected, actual;
+  for (const auto& file : state->files) {
+    const auto path = directory / file.name;
+    RequireRegularFile(path, "recovery source");
+#if defined(__linux__)
+    struct stat current {};
+    if (::lstat(path.c_str(), &current) != 0 ||
+        !SameStableSource(file.identity, current))
+#else
+    if (ComputeFileSha256(path) != file.digest)
+#endif
+      Fail(Stage6BundleErrorCode::kHashMismatch, "recovery source changed: " + file.name);
+    expected.insert(file.name);
+  }
+  for (const auto& entry : fs::directory_iterator(directory))
+    actual.insert(entry.path().filename().string());
+  if (actual != expected)
+    Fail(Stage6BundleErrorCode::kHashMismatch, "recovery source membership changed");
+}
+Stage6RecoveryInspection InspectStage6ResultBundleForRecovery(
+    const fs::path& directory, const std::size_t metadata_budget_bytes) {
+  ValidateBundleDirectoryShape(directory);
+  auto state = std::make_shared<Stage6RecoveryInspection::Impl>();
+  state->directory = fs::absolute(directory).lexically_normal();
+  state->directory_identity = CaptureBundleFileIdentity(directory, true);
+  for (const auto& entry : fs::directory_iterator(directory)) {
+    RequireRegularFile(entry.path(), "recovery source");
+    Stage6RecoveryInspection::Impl::File file;
+    file.name = entry.path().filename().string();
+#if defined(__linux__)
+    if (::lstat(entry.path().c_str(), &file.identity) != 0)
+      Fail(Stage6BundleErrorCode::kIoFailure, "cannot inspect recovery source identity");
+#else
+    file.digest = ComputeFileSha256(entry.path());
+#endif
+    state->files.push_back(std::move(file));
+  }
+  VerifyStage6ResultBundleImpl(directory, nullptr, metadata_budget_bytes,
+                              &state->checkpoint_digest);
+  Stage6RecoveryInspection result(std::move(state));
+  VerifyStage6RecoverySourceUnchanged(result, directory);
+  return result;
+}
+
+fs::path ResolveStage6NativeCheckpoint(const fs::path& stage6,
+    const std::size_t maximum_metadata_bytes) {
+  const auto reference=ReadCanonicalJson(stage6/"FINAL.native.json");
+  RequireDocumentSchema(reference,"sam.stage6.native_reference.v1","native checkpoint reference");
+  fs::path path=reference.at("directory").get<std::string>();
+  if(path.is_relative())path=stage6.parent_path()/path;
+  const auto m=distributed::InspectNativeCheckpointV1(path,maximum_metadata_bytes);
+  const auto sha=Sha256Hex(ComputeFileSha256(path/"manifest.json"));
+  if(sha!=reference.at("manifest_sha256") || m.header.generation!=reference.at("generation"))
+    Fail(Stage6BundleErrorCode::kHashMismatch,"native checkpoint reference changed");
+  return path;
+}
+
+VerifiedStage6BundleReceipt PublishStage6ResultBundleVerified(const Stage6BundleInput &input,
+                               const fs::path &final_directory) {
+  if (final_directory.empty() || final_directory.filename().empty()) {
+    Fail(Stage6BundleErrorCode::kInvalidInput,
+         "Stage 6 result directory is invalid");
+  }
+  ValidateResolvedCircuitObject(input.resolved_circuit);
+  try {
+    ValidateCircuitIrV2Adaptation(input.resolved_circuit, input.v2);
+  } catch (const std::invalid_argument &error_value) {
+    Fail(Stage6BundleErrorCode::kInvalidInput, error_value.what());
+  }
+  RequireDocumentSchema(input.source_manifest,
+                        "sam.stage6.source_manifest.v1",
+                        "source manifest");
+  RequireDocumentSchema(input.run_manifest, "sam.stage6.run_manifest.v1",
+                        "run manifest");
+  ValidateJsonValue(input.source_manifest);
+  ValidateJsonValue(input.run_manifest);
+  const bool performance_profile_enabled = PerformanceProfileEnabled(
+      input.run_manifest, Stage6BundleErrorCode::kInvalidInput);
+  ValidateCompiledExecution(input.compiled_execution, input.v2.circuit_ir);
+  RequireRegularFile(input.final_checkpoint, "final checkpoint");
+  const bool native = bool(input.native_checkpoint);
+  if (!native && input.run_manifest.contains("native_artifact"))
+    Fail(Stage6BundleErrorCode::kInvalidInput,"native publication requires its private receipt");
+  ordered_json native_binding;
+  if (native) {
+    const auto& receipt=*input.native_checkpoint;
+    const auto checkpoint=distributed::InspectNativeCheckpointV1(
+        receipt.directory(), input.checkpoint_metadata_budget_bytes);
+    if(fs::absolute(input.final_checkpoint).lexically_normal()!=
+        (receipt.directory()/"manifest.json").lexically_normal() ||
+        Sha256Hex(ComputeFileSha256(input.final_checkpoint))!=Sha256Hex(receipt.manifest_sha256()) ||
+        checkpoint.header.generation!=receipt.generation())
+      Fail(Stage6BundleErrorCode::kInvalidInput,"native artifact differs from runner receipt");
+    ValidateCheckpointEvidence(checkpoint.header,input.v2.circuit_ir,
+        input.compiled_execution,input.status);
+    auto relative=receipt.directory().lexically_relative(fs::absolute(final_directory.parent_path()));
+    native_binding={{"schema","sam.stage6.native_reference.v1"},
+        {"directory",relative.empty()?receipt.directory().generic_string():relative.generic_string()},
+        {"manifest_sha256",Sha256Hex(receipt.manifest_sha256())},
+        {"generation",receipt.generation()},{"payload_bytes",receipt.payload_bytes()},
+        {"integrity","sha256-per-chunk"},{"payload_copied",false}};
+  }
+  if (input.run_manifest.contains("factor_artifact"))
+    Fail(Stage6BundleErrorCode::kInvalidInput,"factor checkpoint artifacts are unsupported");
+  const auto runner_receipts = LoadRunnerReceipts(
+      input.runner_receipts, performance_profile_enabled);
+
+  const fs::path parent = final_directory.parent_path().empty()
+                              ? fs::path(".")
+                              : final_directory.parent_path();
+  std::error_code error;
+  const auto parent_status = fs::symlink_status(parent, error);
+  if (error) {
+    Fail(Stage6BundleErrorCode::kIoFailure,
+         "cannot inspect Stage 6 result parent: error=" +
+             std::to_string(error.value()) + " (" + error.message() + ")");
+  }
+  if (!fs::is_directory(parent_status) || fs::is_symlink(parent_status)) {
+    Fail(Stage6BundleErrorCode::kInvalidInput,
+         "Stage 6 result parent must be an existing regular directory");
+  }
+  auto final_status = fs::symlink_status(final_directory, error);
+  if (error == std::errc::no_such_file_or_directory) {
+    error.clear();
+    final_status = fs::file_status(fs::file_type::not_found);
+  } else if (error) {
+    Fail(Stage6BundleErrorCode::kIoFailure,
+         "cannot inspect Stage 6 result destination: error=" +
+             std::to_string(error.value()) + " (" + error.message() + ")");
+  }
+  if (final_status.type() != fs::file_type::not_found) {
+    Fail(Stage6BundleErrorCode::kDestinationExists,
+         "Stage 6 result destination already exists");
+  }
+
+  const fs::path stage = CreateStagingDirectory(parent, final_directory);
+  bool published = false;
+  std::shared_ptr<const BundleFileIdentity> directory_identity;
+  try {
+    std::vector<FileReceipt> payload_receipts;
+    const ordered_json resolved_json = ToCanonicalJson(input.resolved_circuit,
+                                                       true);
+    payload_receipts.push_back(WriteJsonVerified(
+        stage, "resolved_circuit.json", resolved_json, true));
+    payload_receipts.push_back(WriteJsonVerified(
+        stage, "circuit_ir_v2.json", ToCanonicalJson(input.v2.circuit_ir,
+                                                       true)));
+    payload_receipts.push_back(WriteJsonVerified(
+        stage, "lowering_receipt.json", input.v2.lowering_receipt));
+
+    ordered_json compiled = {{"schema", kCompiledExecutionSchema},
+                             {"layers", ordered_json::array()}};
+    for (const auto &layer : input.compiled_execution) {
+      compiled["layers"].push_back(
+          distributed::CompiledLayerReceiptToJson(layer));
+    }
+    payload_receipts.push_back(WriteJsonVerified(
+        stage, "compiled_execution.json", compiled));
+
+    ordered_json source_manifest = input.source_manifest;
+    const std::string resolved_bytes = CanonicalJsonBytes(resolved_json);
+    source_manifest["resolved_circuit_sha256"] = Sha256Hex(ComputeSha256(
+        reinterpret_cast<const std::uint8_t *>(resolved_bytes.data()),
+        resolved_bytes.size()));
+    source_manifest["resolved_circuit_fingerprint"] =
+        input.resolved_circuit.fingerprint;
+    source_manifest["circuit_ir_v2_fingerprint"] = input.v2.circuit_ir.fingerprint;
+    payload_receipts.push_back(WriteJsonVerified(
+        stage, "source_manifest.json", source_manifest));
+
+    for (const auto &[name, document] : runner_receipts) {
+      payload_receipts.push_back(WriteJsonVerified(stage, name, document));
+    }
+    CopyDiagnosticFiles(input, stage, runner_receipts, &payload_receipts);
+    const ordered_json* compact_profile = nullptr;
+    for (const auto& entry : runner_receipts)
+      if (entry.first == "performance_profile.json" && IsCompactDiagnosticProfile(entry.second))
+        compact_profile = &entry.second;
+
+    if (native) {
+      payload_receipts.push_back(WriteJsonVerified(stage,"FINAL.native.json",native_binding));
+    } else {
+      payload_receipts.push_back(CopyCheckpointVerified(
+          input.final_checkpoint, stage, input.v2.circuit_ir,
+          input.compiled_execution, input.status, compact_profile,
+          input.checkpoint_metadata_budget_bytes));
+    }
+
+    ordered_json run_manifest = input.run_manifest;
+    run_manifest["status"] = Stage6RunStatusName(input.status);
+    if (native) {
+      run_manifest["representation"]="native-blocks-v1";
+      run_manifest["native_artifact"]=native_binding;
+      run_manifest["measurement_recovery_supported"]=true;
+      run_manifest["resume_supported"]=false;
+    }
+    run_manifest["compiled_layer_receipt_count"] =
+        input.compiled_execution.size();
+    run_manifest["result_payload_files"] = FileReceiptsJson(payload_receipts);
+    payload_receipts.push_back(
+        WriteJsonVerified(stage, "run_manifest.json", run_manifest));
+
+    ordered_json bundle_manifest{
+        {"schema", kBundleManifestSchema},
+        {"status", Stage6RunStatusName(input.status)},
+        {"files", FileReceiptsJson(payload_receipts)}};
+    if (native) bundle_manifest["representation"]="native-blocks-v1";
+    FileReceipt manifest_receipt = WriteJsonVerified(
+        stage, "bundle_manifest.json", bundle_manifest);
+
+    ordered_json status{{"schema", kBundleStatusSchema},
+                        {"status", Stage6RunStatusName(input.status)},
+                        {"display_status",
+                         Stage6RunStatusDisplayName(input.status)},
+                        {"stage7_eligible",
+                         Stage6RunStatusIsStage7Eligible(input.status)},
+                        {"bundle_manifest_sha256",
+                         manifest_receipt.sha256}};
+    FileReceipt status_receipt =
+        WriteJsonVerified(stage, "status.json", status);
+    if (Stage6RunStatusIsStage7Eligible(input.status)) {
+      payload_receipts.push_back(WriteJsonVerified(stage, "SUCCESS",
+                        {{"schema", "sam.stage6.success.v1"},
+                         {"status", Stage6RunStatusName(input.status)},
+                         {"status_sha256", status_receipt.sha256}}));
+    }
+    payload_receipts.push_back(manifest_receipt);
+    payload_receipts.push_back(status_receipt);
+    directory_identity = CaptureBundleFileIdentity(stage, true);
+
+    VerifyStage6ResultBundleImpl(stage, &payload_receipts,
+        input.checkpoint_metadata_budget_bytes);
+    FlushDirectoryWhereSupported(stage);
+    const bool linked_publication = RenameDirectoryNoReplace(stage, final_directory, &directory_identity, [&] {
+      for (auto& file : payload_receipts) file.identity.reset();
+      manifest_receipt.identity.reset();
+      status_receipt.identity.reset();
+    });
+    published = true;
+    if (linked_publication) {
+      // Hard links and removal of staging names change ctime and the directory
+      // inode. Rebind only after rechecking the expected bytes; never bless a
+      // changed payload merely by capturing its new metadata.
+      CheckBundleFileIdentity(final_directory, directory_identity, true);
+      for (auto& file : payload_receipts) {
+        const auto path = final_directory / file.path;
+        auto identity = CaptureBundleFileIdentity(path);
+        if (fs::file_size(path) != file.size || Sha256Hex(ComputeFileSha256(path)) != file.sha256)
+          Fail(Stage6BundleErrorCode::kHashMismatch, "linked Stage 6 payload changed: " + file.path);
+        CheckBundleFileIdentity(path, identity);
+        file.identity = std::move(identity);
+      }
+    }
+    FlushDirectoryWhereSupported(parent);
+    CheckBundleFileIdentity(final_directory, directory_identity, true);
+    VerifyStage6ResultBundleImpl(final_directory, &payload_receipts,
+        input.checkpoint_metadata_budget_bytes);
+    auto receipt = std::make_shared<VerifiedStage6BundleReceipt::Impl>();
+    receipt->directory = fs::absolute(final_directory).lexically_normal();
+    receipt->directory_identity = directory_identity;
+    receipt->files = std::move(payload_receipts);
+    receipt->manifest_digest = manifest_receipt.sha256;
+    receipt->checkpoint_metadata_budget_bytes = input.checkpoint_metadata_budget_bytes;
+    return VerifiedStage6BundleReceipt(std::move(receipt));
+  } catch (const Stage6BundleError &error_value) {
+    if (!published) {
+      CleanupOwnedStaging(stage, parent);
+    } else if (!CleanupOwnedPublished(final_directory, parent, directory_identity)) {
+      throw Stage6BundleError(
+          error_value.code(),
+          std::string(error_value.what()) +
+              "; publication_state=indeterminate");
+    }
+    throw;
+  } catch (const local::ResourceLimit &) {
+    if (!published) {
+      CleanupOwnedStaging(stage, parent);
+    } else if (!CleanupOwnedPublished(final_directory, parent, directory_identity)) {
+      throw Stage6BundleError(Stage6BundleErrorCode::kIoFailure,
+          "metadata resource refusal; publication_state=indeterminate");
+    }
+    throw;
+  } catch (const std::exception &error_value) {
+    if (!published) {
+      CleanupOwnedStaging(stage, parent);
+    } else if (!CleanupOwnedPublished(final_directory, parent, directory_identity)) {
+      throw Stage6BundleError(
+          Stage6BundleErrorCode::kIoFailure,
+          std::string(error_value.what()) +
+              "; publication_state=indeterminate");
+    }
+    throw Stage6BundleError(Stage6BundleErrorCode::kIoFailure,
+                            error_value.what());
+  }
+}
+
+static void VerifyStage6ResultBundleImpl(
+    const fs::path &final_directory, const std::vector<FileReceipt>* verified_files,
+    const std::size_t metadata_budget_bytes,
+    std::optional<Sha256Digest>* deferred_checkpoint) {
+  if (verified_files) {
+    for (const auto& receipt : *verified_files)
+      CheckBundleFileIdentity(final_directory / receipt.path, receipt.identity);
+  }
+  ValidateBundleDirectoryShape(final_directory);
+  RequireRegularFile(final_directory / "bundle_manifest.json",
+                     "bundle manifest");
+  ordered_json manifest;
+  try {
+    manifest = CanonicalizeJson(ordered_json::parse(
+        ReadBytes(final_directory / "bundle_manifest.json")));
+  } catch (const Stage6BundleError &) {
+    throw;
+  } catch (const nlohmann::json::exception &) {
+    Fail(Stage6BundleErrorCode::kInvalidBundle,
+         "Stage 6 bundle manifest is invalid JSON");
+  }
+  if (!manifest.is_object() ||
+      manifest.value("schema", std::string{}) != kBundleManifestSchema ||
+      !manifest.contains("files") || !manifest.at("files").is_array()) {
+    Fail(Stage6BundleErrorCode::kInvalidBundle,
+         "Stage 6 bundle manifest shape is invalid");
+  }
+  ordered_json run_manifest;
+  try {
+    run_manifest = CanonicalizeJson(ordered_json::parse(
+        ReadBytes(final_directory / "run_manifest.json")));
+  } catch (const Stage6BundleError &) {
+    throw;
+  } catch (const nlohmann::json::exception &) {
+    Fail(Stage6BundleErrorCode::kInvalidBundle,
+         "Stage 6 run manifest is invalid JSON");
+  }
+  if (!run_manifest.is_object() ||
+      run_manifest.value("schema", std::string{}) !=
+          "sam.stage6.run_manifest.v1") {
+    Fail(Stage6BundleErrorCode::kInvalidBundle,
+         "Stage 6 run manifest schema is invalid");
+  }
+  const bool performance_profile_enabled = PerformanceProfileEnabled(
+      run_manifest, Stage6BundleErrorCode::kInvalidBundle);
+  ordered_json profile;
+  std::map<std::string, std::size_t> diagnostic_ranks;
+  if (performance_profile_enabled) {
+    profile = ReadCanonicalJson(final_directory / "performance_profile.json");
+    ValidateRunnerReceiptDocument("performance_profile.json", profile);
+    if (IsCompactDiagnosticProfile(profile)) {
+      for (std::size_t rank = 0; rank < profile.at("details").size(); ++rank)
+        diagnostic_ranks.emplace(profile.at("details").at(rank).at("relative_path").get<std::string>(), rank);
+    }
+  }
+  if (run_manifest.contains("factor_artifact") ||
+      (run_manifest.contains("representation") && run_manifest.at("representation")==kFactorRepresentation))
+    Fail(Stage6BundleErrorCode::kInvalidBundle,
+         "factor checkpoint artifacts are unsupported by the ScaLAPACK-only product");
+  const bool native=run_manifest.contains("native_artifact");
+  if (native) {
+    FactorRequire(run_manifest.at("representation")=="native-blocks-v1" &&
+        manifest.at("representation")=="native-blocks-v1","native representation mismatch");
+    const auto reference=ReadCanonicalJson(final_directory/"FINAL.native.json");
+    FactorRequire(JsonSame(reference,run_manifest.at("native_artifact")),
+        "native reference differs from run manifest");
+    const auto checkpoint=ResolveStage6NativeCheckpoint(final_directory,metadata_budget_bytes);
+    const auto inspected=distributed::InspectNativeCheckpointV1(checkpoint,metadata_budget_bytes);
+    const auto circuit=ParseAndValidateCircuitIR(ReadCanonicalJson(final_directory/"circuit_ir_v2.json"));
+    const auto compiled=ParseFactorCompiled(ReadCanonicalJson(final_directory/"compiled_execution.json"),circuit);
+    ValidateCheckpointEvidence(inspected.header,circuit,compiled,Stage6RunStatus::kComplete);
+    if(performance_profile_enabled)ValidateProfileCheckpointBinding(profile,inspected.header);
+  }
+  if (!native && !verified_files) {
+    const auto checkpoint = final_directory / "FINAL.samdpc2";
+    const auto identity = CaptureBundleFileIdentity(checkpoint);
+    Stage6PublishedCheckpointIo index_io(checkpoint, false);
+    const auto maximum_index_bytes = distributed::CheckpointV2MaximumIndexBytesForMetadataBudget(metadata_budget_bytes);
+    if (!maximum_index_bytes) throw local::ResourceLimit("Stage 6 checkpoint metadata budget cannot hold the header");
+    try {
+      const auto inspected = distributed::InspectPublishedDistributedCheckpointV2(index_io, maximum_index_bytes);
+      if (IsCompactDiagnosticProfile(profile)) ValidateProfileCheckpointBinding(profile, inspected.header);
+    } catch (const local::ResourceLimit&) { throw; }
+    catch (const Stage6BundleError&) { throw; }
+    catch (const std::exception& error) {
+      Fail(Stage6BundleErrorCode::kInvalidBundle,
+           std::string("Stage 6 checkpoint metadata is invalid: ") + error.what());
+    }
+    CheckBundleFileIdentity(checkpoint, identity);
+  }
+  std::set<std::string> paths;
+  for (const auto &file : manifest.at("files")) {
+    if (!file.is_object() || !file.contains("path") ||
+        !file.at("path").is_string() || !file.contains("sha256") ||
+        !file.at("sha256").is_string() || !file.contains("size") ||
+        !file.at("size").is_number_unsigned()) {
+      Fail(Stage6BundleErrorCode::kInvalidBundle,
+           "Stage 6 bundle file receipt is invalid");
+    }
+    const std::string name = file.at("path").get<std::string>();
+    if (name.empty() || fs::path(name).filename() != fs::path(name) ||
+        !paths.insert(name).second) {
+      Fail(Stage6BundleErrorCode::kInvalidBundle,
+           "Stage 6 bundle file path is unsafe or duplicated");
+    }
+    const fs::path path = final_directory / name;
+    RequireRegularFile(path, "manifest payload");
+    const auto size = file.at("size").get<std::uintmax_t>();
+    if (fs::file_size(path) != size)
+      Fail(Stage6BundleErrorCode::kHashMismatch, "Stage 6 bundle payload size mismatched: " + name);
+    if (deferred_checkpoint && !native && name == "FINAL.samdpc2") {
+      *deferred_checkpoint = ParseSha256Hex(file.at("sha256").get<std::string>());
+      continue;  // Verified against the actual bytes by streaming recovery.
+    }
+    const auto diagnostic = diagnostic_ranks.find(name);
+    // A detached consumer authenticates and interprets the same bounded bytes.
+    // The transaction path uses its private immutable-file receipt instead.
+    std::string digest;
+    digest = !verified_files && diagnostic != diagnostic_ranks.end()
+        ? ValidateDiagnosticBytes(profile, diagnostic->second,
+            ReadBoundedDiagnosticBytes(path, size))
+        : VerifiedBundlePayloadDigest(path, name, size, verified_files);
+    if (digest != file.at("sha256").get<std::string>()) {
+      Fail(Stage6BundleErrorCode::kHashMismatch,
+           "Stage 6 bundle payload hash mismatched: " + name);
+    }
+  }
+  if (paths != ExpectedBundlePayloadFiles(performance_profile_enabled, profile, native)) {
+    Fail(Stage6BundleErrorCode::kInvalidBundle,
+         "Stage 6 bundle payload set is incomplete or unsupported");
+  }
+
+  RequireRegularFile(final_directory / "status.json", "status marker");
+  ordered_json status;
+  try {
+    status = CanonicalizeJson(ordered_json::parse(
+        ReadBytes(final_directory / "status.json")));
+  } catch (const Stage6BundleError &) {
+    throw;
+  } catch (const nlohmann::json::exception &) {
+    Fail(Stage6BundleErrorCode::kInvalidBundle,
+         "Stage 6 status marker is invalid JSON");
+  }
+  if (!status.is_object() ||
+      status.value("schema", std::string{}) != kBundleStatusSchema) {
+    Fail(Stage6BundleErrorCode::kInvalidBundle,
+         "Stage 6 status marker schema is invalid");
+  }
+  const std::string status_name = status.value("status", std::string{});
+  const std::set<std::string> allowed{"Complete", "CompletedWithWarnings",
+                                      "Failed", "IncompleteDiagnostic"};
+  if (allowed.count(status_name) == 0 ||
+      status_name != manifest.value("status", std::string{}) ||
+      status.value("bundle_manifest_sha256", std::string{}) !=
+          Sha256Hex(ComputeFileSha256(final_directory /
+                                      "bundle_manifest.json"))) {
+    Fail(Stage6BundleErrorCode::kInvalidBundle,
+         "Stage 6 status marker is inconsistent");
+  }
+  const bool eligible = (status_name == "Complete" ||
+                        status_name == "CompletedWithWarnings");
+  const std::string expected_display =
+      status_name == "IncompleteDiagnostic"
+          ? "INCOMPLETE - DIAGNOSTIC ONLY"
+          : status_name;
+  if (!status.contains("stage7_eligible") ||
+      !status.at("stage7_eligible").is_boolean() ||
+      status.at("stage7_eligible").get<bool>() != eligible ||
+      status.value("display_status", std::string{}) != expected_display) {
+    Fail(Stage6BundleErrorCode::kInvalidBundle,
+         "Stage 6 eligibility marker is inconsistent");
+  }
+  std::set<std::string> expected_entries = paths;
+  expected_entries.insert("bundle_manifest.json");
+  expected_entries.insert("status.json");
+  if (eligible) expected_entries.insert("SUCCESS");
+  std::set<std::string> actual_entries;
+  std::error_code directory_error;
+  fs::directory_iterator iterator(final_directory, directory_error);
+  const fs::directory_iterator end;
+  if (directory_error) {
+    Fail(Stage6BundleErrorCode::kInvalidBundle,
+         "Stage 6 bundle directory cannot be inspected");
+  }
+  while (iterator != end) {
+    const fs::path entry_path = iterator->path();
+    RequireRegularFile(entry_path, "bundle entry");
+    actual_entries.insert(entry_path.filename().string());
+    iterator.increment(directory_error);
+    if (directory_error) {
+      Fail(Stage6BundleErrorCode::kInvalidBundle,
+           "Stage 6 bundle directory traversal failed");
+    }
+  }
+  if (actual_entries != expected_entries) {
+    Fail(Stage6BundleErrorCode::kInvalidBundle,
+         "Stage 6 bundle directory contains missing or extra entries");
+  }
+  const bool success_exists = actual_entries.count("SUCCESS") != 0;
+  if (success_exists != eligible) {
+    Fail(Stage6BundleErrorCode::kInvalidBundle,
+         "Stage 6 success marker does not match status");
+  }
+  if (success_exists) {
+    RequireRegularFile(final_directory / "SUCCESS", "success marker");
+    ordered_json success;
+    try {
+      success = ordered_json::parse(ReadBytes(final_directory / "SUCCESS"));
+    } catch (const nlohmann::json::exception &) {
+      Fail(Stage6BundleErrorCode::kInvalidBundle,
+           "Stage 6 success marker is invalid JSON");
+    }
+    if (!success.is_object() ||
+        success.value("schema", std::string{}) !=
+            "sam.stage6.success.v1" ||
+        success.value("status", std::string{}) != status_name ||
+        success.value("status_sha256", std::string{}) !=
+            Sha256Hex(ComputeFileSha256(final_directory / "status.json"))) {
+      Fail(Stage6BundleErrorCode::kInvalidBundle,
+           "Stage 6 success marker is inconsistent");
+    }
+  }
+  if (verified_files) {
+    for (const auto& receipt : *verified_files)
+      CheckBundleFileIdentity(final_directory / receipt.path, receipt.identity);
+  }
+}
+
+}  // namespace sam

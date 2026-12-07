@@ -1,64 +1,105 @@
-# What SAM computes, how, and what it outputs
+# Architecture
 
-Functional inventory used as the baseline for the refactor. Every behaviour
-listed here is pinned by a check in `tools/check.py` (column "Guarded by").
+## What happens in one run
 
-## Workloads
+```
+params.json ──► sam-submit (python/sam_submit) ──► backend launcher (python/sam_x86, or a cluster's registered launcher)
+                                                     │
+          ┌──────────────────────────────────────────┘
+          ▼
+ sam.out science-plan   models/ + io/ parse the input; planning/ derives matrix sizes per block
+ sam.out plan           planning/ + runtime/ choose ranks, process grid, memory admission  -> plan.json
+ mpirun sam.out run     app/ services drive the engine:
+                          mps/        merge a block of columns into one distributed tensor (parallel/)
+                                      apply gates (models/ gate matrices)
+                                      split back by truncated SVD/QR (parallel/ ScaLAPACK providers)
+                          symmetry/   same, per Z_n charge sector (zn-swap-run)
+                          measurement/ observables / samples along the way or at the end
+                          io/         checkpoints, result bundles, CSV/JSONL logs
+                          profiling/  per-rank profiles and frontend progress events
+          ▼
+ result/ (measurements.csv, summary.json, final MPS, stage6/ bundle, ...) — docs/guide/RESULT-FILES.md
+```
 
-| Input `schema` | Workload | Numerical engine | Main outputs | Guarded by |
-|---|---|---|---|---|
-| `sam.job.v2` (experiment / circuit IR / QSIM / QASM 2.0) | Quantum circuit simulation on a 2D qubit grid: gates applied to an MPS, column blocks merged, gates applied, split back by truncated SVD | `sam/distributed` (parallel ScaLAPACK runner) or serial runner; `sam/experiment` parses/materializes circuit sources | `result/stage6/` bundle (norm evidence, truncation journal, timings, final MPS `FINAL.samdpc2` or native shards), `measurement/measurement_result.json`, `measurement/samples.txt` | e2e `circuit-{parallel,serial}-{chi4,exact}`, `qasm-8`: parallel = serial on untruncated state, NORM = 1, goldens; planner goldens |
-| `sam.swap_ising.v1` | Periodic 2D transverse-field Ising ("Torus") time evolution, Strang steps RX·ZZ·RX, column partitions P/Q or automatic pairs | Dense swap runtime (`sam/platform/mpi_swap_mps_runtime`) | `measurements.csv` (`step,time,norm2,mz,mz2`), `summary.json`, `operations.jsonl`, `program.json`, `final-mps/` | e2e `torus-3x3`, `torus-4x3-auto`: exact state vector (`tools/reference/torus_exact.py`) to 1e-11 |
-| same, via `sam.out zn-swap-run` (`sam.zn_swap_run.v1` config) | Same physics with the rows-fold Z_n translation symmetry: tensors stored per charge sector, sector-wise (randomized/partial) SVD | `sam/platform/scalapack_zn_*`, `sam/symmetry` | `moments.jsonl`, `spectra/`, per-rank operation logs, `final-state/`, `acceptance.json`, optional checkpoints | e2e `torus-3x4-zn` (exact, 1e-11), `torus-3x4-zn-chi4` (golden), `zn-5x6-partial` (default partial SVD vs complete-backend golden); ZN portable controls |
-| `sam.measurement.job.v1` | Observables, amplitudes, connected correlators and Born sampling of a saved MPS | `sam/measurement` (distributed transfer environments, shared-prefix sampling) | `result.json`, sample files, numerical progress logs | e2e `*-measure` runs: every value and every Born sample pinned |
-| Pauli/MPO (opt-in) | Reverse Pauli propagation from a saved Z_n state | `pauli_propagation/` overlay on the circuit core | matched-time moments | Pauli step tests; native build |
+## Layers of `src/sam/`
 
-## Entry points
+Bottom to top. The "Includes" column is the intended direction. Measured at the 2026-12
+reorganization, 773 of the 849 cross-layer includes (91%) follow it. The 76 upward ones are real
+couplings in the code, not misfiled files. Most come from three pairs:
 
-- `sam.out` (circuit view, LingSheng/x86 build): `science-plan`, `plan`, `run`,
-  `verify-plan`, `attest-plan`, `verify-result`, `swap-plan`/`swap-run` (legacy
-  aliases), `zn-swap-run`, `build-identity`.
-- `sam-measure-bench.out` (`common/tools/sam_measure_bench`): measurement product.
-- `sam-submit --cluster local|lingsheng|…` (`common/tools/sam_submit`): one
-  submission front end; `sam_x86` installs, qualifies and launches on x86.
-- Resource planners: `sam_resources.py`, `sam_large_resources.py`,
-  `zn_resource_plan.cc` (pinned by `tools/golden/*.json`).
+- `mps` → `io` (13): the engine writes and reads checkpoint formats.
+- `mps` → `planning` (9): the engine asks the SVD-backend planner which route to take.
+- `runtime` ↔ `profiling` (10): environment probes and profiles instrument each other.
 
-## Source map (after refactor)
+Removing these would mean changing code, which the reorganization deliberately did not do.
 
-| Directory | Responsibility | Lines |
-|---|---|---:|
-| `common/sam/distributed` | Block MPS, merge/split transactions, distributed SVD/QR orchestration, checkpoint formats | 61.7k |
-| `common/sam/platform` | MPI/ScaLAPACK/OpenBLAS/KML backends, Z_n tensors and factorizations, swap runtimes | 45.3k |
-| `common/sam/local` | Single-rank tensors, truncation policy and ledgers, memory budgets | 10.2k |
-| `common/sam/app` | Product services: job contracts, CLI, result bundles | 8.8k |
-| `common/sam/measurement` | Environments, observables, correlators, Born sampling | 7.7k |
-| `common/sam/benchmark` | Profiling schema, matched resume payloads | 7.5k |
-| `common/sam/experiment` | Circuit sources: QASM, QSIM, circuit IR, materialization | 5.0k |
-| `common/sam/resource`, `planning`, `contracts`, `symmetry` | Resource planning, hashing/contracts, Z_n bases | 10.7k |
-| `common/sam_lingsheng`, `common/sam_x86` | Cluster (Kunpeng/KML) and x86 platform adapters | |
-| `circuit/` | Overlay with circuit-only tests and tools; the measurement view is `common/` alone | |
+| # | Layer | Responsibility | Includes |
+|---|---|---|---|
+| 0 | `core/` | types, strict JSON, SHA-256, deterministic RNG, checked arithmetic, errors | — |
+| 1 | `linalg/` | single-rank dense matrices, LAPACK/BLAS/KML backends, exact/truncated factorizations, memory budgets | core |
+| 1 | `runtime/` | MPI identity, thread budgets, CPU affinity, memory limits, platform and filesystem qualification | core |
+| 1 | `profiling/` | performance-profile schema, interval ledgers, process telemetry, frontend events | core, runtime |
+| 2 | `parallel/` | block-cyclic layouts, collective transport/transcripts, process groups, tensor shards, distributed SVD/QR/GEMM interfaces and their ScaLAPACK providers | core, linalg, runtime, profiling |
+| 3 | `models/` | circuit IR and compiler, gate matrices, topology, experiment spec, Torus Ising definition | core |
+| 3 | `mps/` | split-and-merge engine: block MPS, merge/split transactions, layer compiler/executor, regroup, SVD retention. `local/` single-rank engine, `native/` ScaLAPACK-resident engine, `swap/` Torus swap evolution | layers 0–2, models |
+| 3 | `symmetry/` | Z_n bases, sector tensor layouts, sector-wise randomized/partial SVD with certification; `distributed/` ScaLAPACK Z_n kernels and `zn-swap-run` runtime | layers 0–2, mps/swap |
+| 4 | `measurement/` | transfer environments, expectation values, connected correlators, amplitudes, Born sampling | layers 0–3 |
+| 4 | `planning/` | resource/scientific planning: chi → matrix shapes → nodes, ranks, grids; SVD backend selection | layers 0–3 |
+| 4 | `io/` | input parsers (QASM 2.0, QSIM, circuit IR v2), checkpoint formats, result bundles, collective file I/O | layers 0–3 |
+| 5 | `app/` | `sam.out` product services: job contract, plan/run CLIs, circuit/swap/measure services | everything below |
 
-## Benchmarks
+Above `src/sam/`:
 
-A broader accuracy/performance/memory study across lattice sizes, field
-strengths, chi and circuit depth is in [STUDY-REPORT.md](STUDY-REPORT.md)
-(`tools/study.py`).
+- `src/platforms/x86/`: `main.cc` of the x86 `sam.out` and the `sam-qualify.out` reference program.
+- `src/platforms/lingsheng/`: `main.cc` of the cluster `sam.out` (also built locally by `make product`
+  as the generic MPI build that runs `zn-swap-run`), launch runtime, resource plan decoding.
+- `src/apps/`: `measure/` (`sam-measure-bench.out`, standalone measurement), `checkpoint_overlap/`,
+  `zn_resource_plan/` (host-only Z_n resource planner).
 
+## Executables and build targets
 
-`tools/e2e.py` times every case and compares with
-`tools/golden/e2e/benchmark-baseline.json` (reported, not gating; >1.25× is
-flagged `SLOWER`). Dedicated benchmark cases: `bench-torus-5x5` (dense Torus,
-25 spins) and `bench-circuit-21` (21-qubit circuit). Refresh the baseline with
-`python3 tools/e2e.py --update-benchmark` on an idle machine.
+All builds run in `src/` and write only to `build/`.
 
-### Refactor benchmark record (2026-12-02, 64-core x86, OpenBLAS, 8 ranks)
+| Command | Output | Make rules |
+|---|---|---|
+| `make` (`scripts/build_x86.sh`) | `build/x86/sam.out`, `sam-qualify.out`, `sam-measure-bench.out` | `src/config/x86.mk`, `src/mk/sam_x86.mk`, `src/mk/measure.mk` |
+| `make product` | `build/product/sam.out`, `sam-context.out` | `src/mk/sam_lingsheng.mk`, `lingsheng_site.mk`, `lingsheng_telemetry.mk` |
+| `make -C src zn-resource-plan` | `build/zn-resource/zn-resource-plan` | `src/Makefile` |
+| cluster (Kunpeng/KML) | same as `make product` with `-f config/lingsheng.mk` | `src/config/lingsheng.mk` |
 
-| Case | Pre-refactor baseline (56ac045) | After refactor | Ratio |
-|---|---:|---:|---:|
-| bench-torus-5x5 | 47.05 s | 46.95 s | 1.00 |
-| bench-circuit-21 | 12.57 s | 12.59 s | 1.00 |
-| torus-3x4-zn (Z_n backend; baseline at c962b29) | 1.45 s | 1.35 s | 0.93 |
+Shared source lists are in `src/mk/product_sources.mk`. Numerics are compiled with
+`-fno-fast-math -ffp-contract=off -Werror`.
 
-All 1186 end-to-end scientific outputs (observables, norms, truncation
-weights, measurement values, Born samples) match the pre-refactor goldens.
+## Python (`python/`)
+
+`python/` is the single `PYTHONPATH` root.
+
+- `sam_submit`: `sam-submit --cluster NAME --params FILE` front end. It dispatches to the backend
+  launcher registered for that cluster in `clusters.json`.
+- `sam_x86`: install/qualify the x86 binaries; local prepare → plan → `mpirun` → status.
+- `sam_job`: job preparation shared by backends (JSON I/O, problem normalization, scientific plan, swap plan).
+- `sam_measure`: measurement request validation, checkpoint probing and result checks.
+- `sam_resources.py`, `sam_large_resources.py`, `zn_resource_launch.py`: resource planners (outputs pinned
+  by `tests/golden/`). `zn/read_native_zn_state.py`: independent reader of saved Z_n states.
+
+The Lingsheng/Donau cluster launch scripts were removed in the 2026-12 reorganization; git history
+still has them. The cluster C++ (`src/platforms/lingsheng`, `src/config/lingsheng.mk`) is kept and
+compile-checked. A cluster backend registers its own launcher in `clusters.json` (docs/guide/CLUSTERS.md).
+
+## Tests (`tests/`)
+
+`python3 tests/check.py [--tier portable|native|all]` runs all of these:
+
+| Tier | What |
+|---|---|
+| portable | source manifest; Python unit tests (`tests/python`); 34 Z_n C++ controls (`tests/zn/validation/portable.py`); Z7 basis/layout/truncation (`tests/unit/zn`); standalone C++ tests; golden planner outputs |
+| native | Lingsheng/KML syntax check; native MPI test programs (`tests/zn/validation/native-*.mk`); product, measurement, Pauli and x86 builds; x86 install qualification; `tests/e2e.py` |
+
+`tests/e2e.py` runs the inputs in `examples/` through the installed `sam-submit` and checks them three ways:
+
+- against independent references: an exact state vector for Torus (`tests/reference/torus_exact.py`),
+  and parallel = serial agreement for circuits;
+- against goldens in `tests/golden/e2e/expected.json`;
+- against benchmark timings (reported, not gating).
+
+`--only NAME` runs one case.

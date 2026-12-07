@@ -1,4 +1,0 @@
-BiSheng Enterprise 5.1.0.2 clang version 19.1.7 (f38ff5c4a507)
-Target: aarch64-unknown-linux-gnu
-Thread model: posix
-InstalledDir: /work_ssd/software/HPCKit/26.0.RC1/compiler/bisheng/bin

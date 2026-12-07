@@ -26,32 +26,22 @@ jobs:
           if [ "$(id -u)" -eq 0 ]; then SUDO=(); else SUDO=(sudo); fi
           "${SUDO[@]}" apt-get update
           "${SUDO[@]}" apt-get install -y --no-install-recommends build-essential clang libomp-dev python3 python3-jsonschema python3-numpy libopenmpi-dev openmpi-bin libscalapack-openmpi-dev libopenblas-dev liblapacke-dev libssl-dev
-      - name: All checks (tools/check.py, both tiers incl. end-to-end goldens)
+      - name: All checks (tests/check.py, both tiers incl. end-to-end goldens)
         shell: bash
-        run: python3 -B tools/check.py --tier all -v
+        run: python3 -B tests/check.py --tier all -v
       - name: Strict Clang check of changed native translation units
         shell: bash
         run: |
           set -euo pipefail
-          git diff --diff-filter=ACMR --name-only "$(git merge-base HEAD origin/main 2>/dev/null || git rev-list --max-parents=0 HEAD)" HEAD -- common | \
-            awk '/\.cc$/ {sub(/^common\//, ""); print}' > build/changed-native.txt
-          cd build/circuit-source
+          git diff --diff-filter=ACMR --name-only "$(git merge-base HEAD origin/main 2>/dev/null || git rev-list --max-parents=0 HEAD)" HEAD -- src | \
+            awk '/\.cc$/ {sub(/^src\//, ""); print}' > build/changed-native.txt
+          cd src
           read -r -a MPI_COMPILE_FLAGS <<< "$(mpicxx --showme:compile)"
+          FLAGS=(-std=c++17 -fsyntax-only -fopenmp -I. -Isam -isystem third_party -Wall -Wextra -Wpedantic -Werror
+                 -DOMPI_SKIP_MPICXX=1 -DSAM_LOCAL_MATH_BACKEND_SYSTEM=1 -DSAM_CHECKPOINT_OPENSSL=1
+                 -DSAM_MEASUREMENT_SCALAPACK_ENABLED=1)
           while IFS= read -r source; do
-            clang++ "${MPI_COMPILE_FLAGS[@]}" -std=c++17 -fsyntax-only -fopenmp \
-              -I. -Isam -isystem third_party -Wall -Wextra -Wpedantic -Werror \
-              -DOMPI_SKIP_MPICXX=1 -DSAM_LOCAL_MATH_BACKEND_SYSTEM=1 \
-              -DSAM_JOB_ENTRY_NO_MAIN=1 \
-              -DSAM_CHECKPOINT_OPENSSL=1 \
-              -DSAM_MEASUREMENT_SCALAPACK_ENABLED=1 -DSAM_SOURCE_COMMIT=\"$(git rev-parse HEAD)\" "$source"
-          done < ../changed-native.txt
-          for component in circuit measurement; do
-            (
-              cd "../$component-source"
-              clang++ "${MPI_COMPILE_FLAGS[@]}" -std=c++17 -fsyntax-only -fopenmp \
-                -I. -Isam -isystem third_party -Wall -Wextra -Wpedantic -Werror \
-                -DOMPI_SKIP_MPICXX=1 -DSAM_LOCAL_MATH_BACKEND_SYSTEM=1 \
-                -DSAM_CHECKPOINT_OPENSSL=1 -DSAM_MEASUREMENT_SCALAPACK_ENABLED=1 \
-                sam/platform/mpi_measurement_backend.cc
-            )
-          done
+            clang++ "${MPI_COMPILE_FLAGS[@]}" "${FLAGS[@]}" -DSAM_JOB_ENTRY_NO_MAIN=1 \
+              -DSAM_SOURCE_COMMIT=\"$(git rev-parse HEAD)\" "$source"
+          done < ../build/changed-native.txt
+          clang++ "${MPI_COMPILE_FLAGS[@]}" "${FLAGS[@]}" sam/measurement/mpi_measurement_backend.cc

@@ -1,0 +1,37 @@
+#ifndef SAM_APP_SAM_JOB_PRODUCT_SERVICE_H_
+#define SAM_APP_SAM_JOB_PRODUCT_SERVICE_H_
+
+#include "app/sam_distributed_product_runtime.h"
+#include "app/sam_job_contract.h"
+#include "io/sam_job_result.h"
+
+#include <mpi.h>
+
+#include <filesystem>
+#include <optional>
+
+namespace sam::app {
+
+struct SamJobProductResult final {
+  SamJobCompletionStatus status;
+  std::filesystem::path result_root;
+};
+
+/// Selects the qualified production backend from the actual MPI world size.
+SamJobProductResult RunSamJobProduct(const SamJobRequest &job,
+                                     MPI_Comm world,
+                                     std::optional<std::filesystem::path>
+                                         layer_gate_root = std::nullopt,
+                                     std::optional<
+                                         sam::platform::ThreadRuntimePreflightPaths>
+                                         thread_runtime_preflight =
+                                             std::nullopt,
+                                     sam::benchmark::PerformanceProfileRecorder
+                                         *performance_profile = nullptr,
+                                     const SamDistributedExecutionExtension
+                                         *execution_extension = nullptr);
+
+
+}  // namespace sam::app
+
+#endif  // SAM_APP_SAM_JOB_PRODUCT_SERVICE_H_

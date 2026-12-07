@@ -1,8 +1,0 @@
-{
-  "status": "PASS",
-  "groups": [
-    3,
-    7
-  ],
-  "check": "Exact coordinate-sensitive fingerprints after forward and roundtrip redistribution"
-}
